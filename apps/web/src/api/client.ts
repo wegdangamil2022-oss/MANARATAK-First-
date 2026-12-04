@@ -34,10 +34,73 @@ export interface ReferenceCountryDto {
   metadata?: Record<string, unknown>;
 }
 
+export interface PublicStudyDestinationGuideSections {
+  templateVersion?: string;
+  countryIdentity?: {
+    officialNameAr?: string;
+    officialNameEn?: string;
+    capitalAr?: string;
+    locationAr?: string;
+    currencyLabelAr?: string;
+    officialLanguageAr?: string;
+    studyLanguageLabelAr?: string;
+    lastReviewedLabelAr?: string;
+  };
+  degreeTracks?: {
+    introAr?: string;
+    rows: Array<{ track: string; duration: string; language: string; tuition: string }>;
+    notableFieldsAr?: string;
+    extraNotesAr?: string;
+  };
+  admissionDetails?: {
+    introAr?: string;
+    documentsAr: string[];
+    deadlinesNoteAr?: string;
+    extraNotesAr?: string;
+  };
+  tuitionByField?: {
+    introAr?: string;
+    currencyHeaderAr?: string;
+    rows: Array<{ field: string; cost: string; note?: string }>;
+    footerNoteAr?: string;
+  };
+  livingBudget?: {
+    introAr?: string;
+    rows: Array<{ item: string; monthlyCost: string }>;
+    footerNoteAr?: string;
+  };
+  visaDetails?: {
+    summaryAr?: string;
+    requirementsAr?: string[];
+    extraNotesAr?: string;
+  };
+  studentCities?: Array<{ nameAr: string; regionAr?: string; summaryAr: string }>;
+  studentLifeAndWork?: {
+    lifeSummaryAr?: string;
+    workRulesAr?: string;
+    extraNotesAr?: string;
+  };
+  recognitionAndPostGrad?: {
+    recognitionAr?: string;
+    postGradWorkAr?: string;
+    extraNotesAr?: string;
+  };
+  applicationRoadmap?: {
+    steps: Array<{ stepNumber: number; titleAr: string; detailAr: string }>;
+    timelineNoteAr?: string;
+  };
+  faqItems?: Array<{ questionAr: string; answerAr: string }>;
+  officialSourceGroups?: Array<{ categoryAr: string; links: Array<{ labelAr: string; url: string }> }>;
+  lastReviewedNoteAr?: string;
+}
+
 export interface PublicStudyDestinationDto {
   publicId: string;
   slug: string;
   isFeatured: boolean;
+  scholarshipsCount?: number | null;
+  universitiesCount?: number | null;
+  guideSections?: PublicStudyDestinationGuideSections | null;
   overviewAr?: string | null;
   overviewEn?: string | null;
   studySystemSummaryAr?: string | null;
@@ -180,16 +243,36 @@ export interface ScholarshipFilters {
   studyLanguageReferenceId?: string;
   currencyReferenceId?: string;
   degreeLevelId?: string;
+  degreeLevel?: 'BACHELOR' | 'MASTER' | 'DOCTORATE' | 'FELLOWSHIP' | string;
   majorId?: string;
+  majorName?: string;
   internationalTestId?: string;
   universityId?: string;
   academicProgramId?: string;
   fundingCoverage?: string;
+  fundingType?: 'FULL' | 'PARTIAL' | 'MIXED';
   sponsorName?: string;
   applicationDeadlineFrom?: string;
   applicationDeadlineTo?: string;
   cursor?: string;
+  page?: number;
   limit?: number;
+  summary?: boolean;
+}
+
+export interface PublicScholarshipMajorFacetDto {
+  id: string;
+  labelAr: string;
+  labelEn: string;
+  count: number;
+}
+
+export interface PublicScholarshipFacetsDto {
+  total: number;
+  countries: Array<{ id: string; labelAr: string; labelEn: string; count: number }>;
+  degrees: Array<{ code: string; count: number }>;
+  fundingTypes: Array<{ code: 'FULLY_FUNDED' | 'MIXED' | 'PARTIALLY_FUNDED'; count: number }>;
+  majorsByDegree: Record<string, PublicScholarshipMajorFacetDto[]>;
 }
 
 export interface AdminScholarshipFilters {
@@ -198,6 +281,7 @@ export interface AdminScholarshipFilters {
   country?: string;
   degreeLevel?: string;
   fundingCoverage?: string;
+  fundingType?: 'FULL' | 'PARTIAL';
   sponsorName?: string;
   verificationStatus?: string;
   translationState?: 'NEEDS_TRANSLATION' | 'TRANSLATED';
@@ -226,11 +310,28 @@ export interface UniversityFilters {
   countryIso2Code?: string;
   regionReferenceId?: string;
   cityReferenceId?: string;
+  continent?: string;
+  countryName?: string;
+  cityName?: string;
   institutionType?: string;
   majorId?: string;
   search?: string;
   cursor?: string;
+  page?: number;
   limit?: number;
+  summary?: boolean;
+}
+
+export interface PublicUniversityFacetsDto {
+  continents: string[];
+  countries: Array<{
+    id: string;
+    nameAr: string;
+    nameEn: string;
+    region: string | null;
+    iso2Code: string | null;
+  }>;
+  citiesByCountry: Record<string, string[]>;
 }
 
 export interface MajorFilters {
@@ -240,19 +341,48 @@ export interface MajorFilters {
   academicFieldOrDiscipline?: string;
   collegeOrFaculty?: string;
   cursor?: string;
+  page?: number;
   limit?: number;
+  summary?: boolean;
 }
 
 export interface CourseFilters {
   search?: string;
-  majorId?:string;
+  taxonomyNodeId?: string;
+  majorId?: string;
+  internationalTestId?: string;
   accessType?: string;
   originType?: string;
   platformName?: string;
   category?: string;
   learningLanguage?: string;
+  difficultyLevel?: string;
+  isFreeCertificate?: boolean;
   cursor?: string;
+  page?: number;
   limit?: number;
+  summary?: boolean;
+}
+
+export interface PublicCourseFacetOption {
+  id: string;
+  labelAr: string;
+  labelEn: string;
+  count: number;
+}
+
+export interface PublicCourseValueFacet {
+  value: string;
+  count: number;
+}
+
+export interface PublicCourseFacetsDto {
+  total: number;
+  academicFields: PublicCourseFacetOption[];
+  majors: PublicCourseFacetOption[];
+  platforms: PublicCourseValueFacet[];
+  languages: PublicCourseValueFacet[];
+  levels: PublicCourseValueFacet[];
 }
 
 export type NativeCourseStatus =
@@ -325,7 +455,7 @@ export interface CourseRelationshipReviewModel {
     status: string;
     sourceImportRecordId?: string | null;
     titleEn?: string;
-    relatedMajors?: Array<{ id: string; name: string }>;
+    relatedMajors?: Array<{ id: string; slug?: string; name: string }>;
     curriculumModules?: Array<{ title: string; description: string }>;
     lessonsCount?: number;
     shortCourseTopicsRaw?: string | null;
@@ -527,7 +657,9 @@ export interface ServiceFilters {
   serviceAvailabilityStatus?: string;
   deliveryMode?: string;
   cursor?: string;
+  page?: number;
   limit?: number;
+  summary?: boolean;
 }
 
 export interface InternationalTestFilters {
@@ -537,6 +669,7 @@ export interface InternationalTestFilters {
   providerName?: string;
   page?: number;
   pageSize?: number;
+  summary?: boolean;
 }
 
 export interface PublicSearchRequest {
@@ -569,6 +702,30 @@ export interface PublicScholarshipDto {
   providerName?: string | null;
   description?: string | null;
   notes?: string | null;
+  officialEnglishName?: string | null;
+  applicationStatusLabel?: string | null;
+  deadlineText?: string | null;
+  importantNotes?: string[];
+  majorStructure?: {
+    tabs: Array<{
+      degreeKey: 'bachelor' | 'master' | 'phd' | 'fellowship' | 'general';
+      degreeLabel: string;
+      groups: Array<{
+        languageId: string;
+        languageLabel: string;
+        showHeader: boolean;
+        majors: string[];
+      }>;
+      majorIds?: Record<string, string>;
+    }>;
+    notes: string[];
+  };
+  benefitGroups?: Array<{
+    id: string;
+    title: string;
+    badge?: string;
+    items: string[];
+  }>;
   academicYear?: string | null;
   cycleName?: string | null;
   countryScope?: string | null;
@@ -648,9 +805,15 @@ export interface PublicScholarshipDto {
     durationText?: string | null;
     frequencyCode?: string | null;
     benefitTypeCode: string;
+    coverageTypeCode?: string | null;
     valueText?: string | null;
     amount?: string | number | null;
     currencyReferenceId?: string | null;
+  }>;
+  publishedStudyOptions?: Array<{
+    language: string;
+    programs: string[];
+    institution?: string;
   }>;
   fundingCoverage: string;
   coverageDetails: string;
@@ -676,6 +839,7 @@ export interface PublicScholarshipDto {
 }
 
 export interface PublicUniversityDto {
+  publicProfile?: import('@manaratak/domain').UniversityPublicProfileDto;
   image?: { url: string; expiresAt: string } | null;
   localization?: {
     requestedLocale?: string;
@@ -707,6 +871,12 @@ export interface PublicUniversityDto {
   countryReferenceId?: string | null;
   regionReferenceId?: string | null;
   cityReferenceId?: string | null;
+  cityReferenceLabel?: string | null;
+  countryReferenceNameAr?: string | null;
+  countryReferenceNameEn?: string | null;
+  countryIso2Code?: string | null;
+  countryRegion?: string | null;
+  hasFullDetails?: boolean;
 
   sourceUrl?: string | null;
   officialSourceUrl?: string | null;
@@ -750,6 +920,7 @@ export interface PublicMajorDto {
 
   academicFieldOrDiscipline?: string | null;
   collegeOrFaculty?: string | null;
+  studyDuration?: string | null;
   classificationCode?: string | null;
   sourceUrl?: string | null;
   officialSourceUrl?: string | null;
@@ -815,6 +986,9 @@ export interface PublicCourseDto {
   studyDuration?: string | null;
   certificateAvailable?: boolean | null;
   category?: string | null;
+  academicFieldId?: string | null;
+  academicFieldAr?: string | null;
+  academicFieldEn?: string | null;
   difficultyLevel?: string | null;
   sourceUrl?: string | null;
   officialSourceUrl?: string | null;
@@ -826,7 +1000,7 @@ export interface PublicCourseDto {
   targetAudience?: string[];
   learningOutcomes?: string[];
   titleEn?: string;
-  relatedMajors?: Array<{ id: string; name: string }>;
+  relatedMajors?: Array<{ id: string; slug?: string; name: string }>;
   curriculumModules?: Array<{ title: string; description: string }>;
   lessonsCount?: number;
   shortCourseTopicsRaw?: string | null;
@@ -1637,6 +1811,7 @@ export interface PublicInternationalTestDto {
   languageRelationships?: PublicInternationalTestReferenceRelationshipDto[];
   officialLinks?: PublicInternationalTestOfficialLinkDto[];
   preparationMaterials?: PublicInternationalTestPreparationMaterialDto[];
+  contentSections?: Array<{ sectionKey: string; number: number; title: string; content: string }>;
 
   [key: string]: unknown;
 }
@@ -1841,7 +2016,9 @@ export interface CareerFilters {
   cityReferenceId?: string;
   employerId?: string;
   cursor?: string;
+  page?: number;
   limit?: number;
+  summary?: boolean;
 }
 
 export interface PaginatedResult<T> {
@@ -1883,18 +2060,105 @@ function onRefreshed(ok: boolean) {
   refreshSubscribers = [];
 }
 
+const PUBLIC_GET_CACHE_TTL_MS = 5 * 60 * 1000;
+const PUBLIC_GET_CACHE_MAX_ENTRIES = 350;
+const publicGetResponseCache = new Map<string, { body: string; contentType: string; expiresAt: number }>();
+const publicGetInFlight = new Map<string, Promise<{ status: number; body: string; contentType: string }>>();
+
+export function clearPublicApiResponseCache(): void {
+  publicGetResponseCache.clear();
+}
+
 export async function apiFetch(
   input: string | URL | Request,
   init?: RequestInit,
 ): Promise<Response> {
   const urlStr = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  const method = (init?.method || 'GET').toUpperCase();
+  const isCacheablePublicGet =
+    method === 'GET' &&
+    urlStr.includes('/public/') &&
+    !urlStr.endsWith('/reference') &&
+    !init?.headers;
+
+  if (isCacheablePublicGet) {
+    const now = Date.now();
+    const cached = publicGetResponseCache.get(urlStr);
+    if (cached && cached.expiresAt > now) {
+      publicGetResponseCache.delete(urlStr);
+      publicGetResponseCache.set(urlStr, cached);
+      return new Response(cached.body, {
+        status: 200,
+        headers: { 'Content-Type': cached.contentType },
+      });
+    }
+
+    const existingFlight = publicGetInFlight.get(urlStr);
+    if (existingFlight) {
+      const shared = await existingFlight;
+      return new Response(shared.body, {
+        status: shared.status,
+        headers: { 'Content-Type': shared.contentType },
+      });
+    }
+
+    const flight = (async () => {
+      const res = await csrfManager.fetchWithCsrf(input, ensureCanonicalMutationHeaders(init) || {});
+      const body = await res.text();
+      const contentType = res.headers.get('content-type') || 'application/json; charset=utf-8';
+      if (res.status === 200 && body.length <= 4 * 1024 * 1024) {
+        if (publicGetResponseCache.size >= PUBLIC_GET_CACHE_MAX_ENTRIES) {
+          const oldest = publicGetResponseCache.keys().next().value;
+          if (oldest) publicGetResponseCache.delete(oldest);
+        }
+        publicGetResponseCache.set(urlStr, {
+          body,
+          contentType,
+          expiresAt: Date.now() + PUBLIC_GET_CACHE_TTL_MS,
+        });
+      }
+      return { status: res.status, body, contentType };
+    })();
+
+    publicGetInFlight.set(urlStr, flight);
+    try {
+      const result = await flight;
+      return new Response(result.body, {
+        status: result.status,
+        headers: { 'Content-Type': result.contentType },
+      });
+    } finally {
+      publicGetInFlight.delete(urlStr);
+    }
+  }
+
   const isAuthRoute =
     urlStr.includes('/auth/login') ||
     urlStr.includes('/auth/refresh') ||
-    urlStr.includes('/auth/logout');
+    urlStr.includes('/auth/logout') ||
+    urlStr.includes('/auth/register') ||
+    urlStr.includes('/auth/verify-email') ||
+    urlStr.includes('/auth/resend-verification') ||
+    urlStr.includes('/auth/forgot-password') ||
+    urlStr.includes('/auth/reset-password') ||
+    urlStr.includes('/auth/google');
+
+  const isPublicUnauthenticatedAuthPost =
+    method === 'POST' &&
+    (urlStr.includes('/auth/login') ||
+      urlStr.includes('/auth/register') ||
+      urlStr.includes('/auth/verify-email') ||
+      urlStr.includes('/auth/resend-verification') ||
+      urlStr.includes('/auth/forgot-password') ||
+      urlStr.includes('/auth/reset-password'));
 
   const modifiedInit = ensureCanonicalMutationHeaders(init) || {};
-  const response = await csrfManager.fetchWithCsrf(input, modifiedInit);
+  const response = isPublicUnauthenticatedAuthPost
+    ? await (typeof window !== 'undefined' && window.fetch ? window.fetch.bind(window) : fetch)(input, {
+        ...modifiedInit,
+        credentials: modifiedInit.credentials ?? 'include',
+      })
+    : await csrfManager.fetchWithCsrf(input, modifiedInit);
 
   if (response.status === 401 && !isAuthRoute) {
     if (isRefreshing) {
@@ -2063,6 +2327,11 @@ export interface PublicGlobalSearchPage {
   items: PublicGlobalSearchItem[];
   hasMore: boolean;
   nextCursor: string | null;
+  total?: number;
+  allTotal?: number;
+  page?: number;
+  totalPages?: number;
+  countsByKind?: Partial<Record<PublicGlobalSearchKind, number>>;
 }
 
 export class ApiClient {
@@ -2085,7 +2354,7 @@ export class ApiClient {
     options?: { method?: 'GET' | 'POST'; body?: unknown; key: string },
   ): Promise<T> {
     if (
-      !/^\/(?:readiness|command-status|cases(?:\/[a-zA-Z0-9-]+(?:\/(?:messages(?:\/[a-zA-Z0-9-]+\/status)?|close))?)?)(?:\?[^#]*)?$/.test(
+      !/^\/(?:readiness|command-status|cases(?:\/[a-zA-Z0-9-]+(?:\/(?:messages(?:\/[a-zA-Z0-9-]+\/status)?|attachments(?:\/[a-zA-Z0-9-]+)?|close))?)?)(?:\?[^#]*)?$/.test(
         path,
       )
     )
@@ -2105,6 +2374,70 @@ export class ApiClient {
     if (!res.ok)
       throw Error('[' + res.status + '] ' + (await parseErrorMessage(res, 'SUPPORT_UNAVAILABLE')));
     return res.json();
+  }
+
+  static async uploadMySupportAttachment(
+    caseId: string,
+    file: File,
+  ): Promise<{
+    attachment: {
+      id: string;
+      caseId: string;
+      uploaderKind: 'STUDENT' | 'AGENT';
+      filename: string;
+      mimeType: string;
+      byteSize: number;
+      createdAt: string;
+    };
+  }> {
+    const key =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `att-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+    const mimeType = file.type || 'application/octet-stream';
+    const res = await apiFetch(
+      `${API_BASE_URL}/student/support/cases/${encodeURIComponent(caseId)}/attachments?filename=${encodeURIComponent(file.name)}`,
+      {
+        method: 'POST',
+        cache: 'no-store',
+        headers: getStudentHeaders({
+          'Content-Type': mimeType,
+          'Idempotency-Key': key,
+        }),
+        body: file,
+      },
+    );
+    if (!res.ok) {
+      throw Error('[' + res.status + '] ' + (await parseErrorMessage(res, 'تعذر رفع المرفق')));
+    }
+    return res.json();
+  }
+
+  static async downloadMySupportAttachment(
+    caseId: string,
+    attachmentId: string,
+    fallbackFilename = 'attachment',
+  ): Promise<void> {
+    const res = await apiFetch(
+      `${API_BASE_URL}/student/support/cases/${encodeURIComponent(caseId)}/attachments/${encodeURIComponent(attachmentId)}`,
+      {
+        method: 'GET',
+        cache: 'no-store',
+        headers: getStudentHeaders(),
+      },
+    );
+    if (!res.ok) {
+      throw Error('[' + res.status + '] ' + (await parseErrorMessage(res, 'تعذر تنزيل المرفق')));
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fallbackFilename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
   static async getUniversityProgramPage<T>(params: URLSearchParams): Promise<T> {
     const response = await apiFetch(`${API_BASE_URL}/public/university-programs?${params}`, {
@@ -2140,6 +2473,7 @@ export class ApiClient {
     q: string;
     locale?: 'ar' | 'en';
     limit?: number;
+    page?: number;
     cursor?: string;
     kinds?: PublicGlobalSearchKind[];
     signal?: AbortSignal;
@@ -2149,6 +2483,7 @@ export class ApiClient {
       locale: input.locale ?? currentPublicLocale(),
       limit: String(input.limit ?? 20),
     });
+    if (input.page && input.page >= 1) params.set('page', String(input.page));
     if (input.cursor) params.set('cursor', input.cursor);
     if (input.kinds?.length) params.set('kinds', input.kinds.join(','));
     const res = await apiFetch(`${API_BASE_URL}/search/public?${params.toString()}`, {
@@ -2166,6 +2501,7 @@ export class ApiClient {
       isFeatured?: boolean;
       page?: number;
       pageSize?: number;
+      summary?: boolean;
     } = {},
   ): Promise<PaginatedResult<PublicStudyDestinationDto>> {
     const params = new URLSearchParams();
@@ -2291,6 +2627,14 @@ export class ApiClient {
     return res.json();
   }
 
+  static async getScholarshipFacets(signal?: AbortSignal): Promise<PublicScholarshipFacetsDto> {
+    const res = await apiFetch(`${API_BASE_URL}/public/scholarships/facets`, { signal });
+    if (!res.ok) {
+      throw new Error('Failed to fetch scholarship facets');
+    }
+    return res.json();
+  }
+
   static async getScholarshipBySlug(
     slug: string,
     locale: 'ar' | 'en' = currentPublicLocale(),
@@ -2337,6 +2681,14 @@ export class ApiClient {
     return res.json();
   }
 
+  static async getUniversityFacets(signal?: AbortSignal): Promise<PublicUniversityFacetsDto> {
+    const res = await apiFetch(`${API_BASE_URL}/public/universities/facets`, { signal });
+    if (!res.ok) {
+      throw new Error('Failed to fetch university facets');
+    }
+    return res.json();
+  }
+
   static async getUniversityBySlug(
     slug: string,
     locale: 'ar' | 'en' = currentPublicLocale(),
@@ -2353,6 +2705,26 @@ export class ApiClient {
         (typeof errorData.error === 'string' ? errorData.error : errorData.error?.message) ||
           'Failed to fetch university',
       );
+    }
+    return res.json();
+  }
+
+  static async getMajorFacets(
+    filters: { degreeLevel?: string; locale?: 'ar' | 'en' } = {},
+    signal?: AbortSignal,
+  ): Promise<{
+    academicFields: Array<{ value: string; count: number }>;
+    degreeLevels: Array<{ code: string; count: number }>;
+    total: number;
+  }> {
+    const params = new URLSearchParams();
+    if (filters.degreeLevel) params.set('degreeLevel', filters.degreeLevel);
+    params.set('locale', filters.locale ?? currentPublicLocale());
+    const res = await apiFetch(`${API_BASE_URL}/public/majors/facets?${params.toString()}`, {
+      signal,
+    });
+    if (!res.ok) {
+      throw new Error('Failed to fetch major facets');
     }
     return res.json();
   }
@@ -2386,8 +2758,19 @@ export class ApiClient {
     locale: 'ar' | 'en' = currentPublicLocale(),
     degreeLevel?: string,
   ): Promise<PublicMajorDto> {
+    const normalizedLevel = (() => {
+      const raw = degreeLevel?.trim();
+      if (!raw) return undefined;
+      const lower = raw.toLowerCase();
+      if (['bachelor', 'master', 'doctorate', 'fellowship'].includes(lower)) return lower;
+      if (raw.includes('بكالوريوس')) return 'bachelor';
+      if (raw.includes('ماجستير')) return 'master';
+      if (raw.includes('دكتوراه')) return 'doctorate';
+      if (raw.includes('زمالة')) return 'fellowship';
+      return lower;
+    })();
     const res = await apiFetch(
-      `${API_BASE_URL}/public/majors/${encodeURIComponent(slug)}${degreeLevel ? `/${encodeURIComponent(degreeLevel.toLowerCase())}` : ''}?locale=${encodeURIComponent(locale)}`,
+      `${API_BASE_URL}/public/majors/${encodeURIComponent(slug)}${normalizedLevel ? `/${encodeURIComponent(normalizedLevel)}` : ''}?locale=${encodeURIComponent(locale)}`,
     );
     if (!res.ok) {
       if (res.status === 404) {
@@ -2403,6 +2786,29 @@ export class ApiClient {
   }
 
   static getCourseLaunchUrl(slug:string){return `${API_BASE_URL}/public/courses/${encodeURIComponent(slug)}/launch`;}
+
+  static async getCourseFacets(
+    filters: Pick<CourseFilters, 'originType' | 'accessType' | 'taxonomyNodeId'> = {},
+    locale: 'ar' | 'en' = currentPublicLocale(),
+    signal?: AbortSignal,
+  ): Promise<PublicCourseFacetsDto> {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        params.append(key, value.toString());
+      }
+    });
+    params.set('locale', locale);
+    const res = await apiFetch(`${API_BASE_URL}/public/courses/facets?${params.toString()}`, { signal });
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(
+        (typeof errorData.error === 'string' ? errorData.error : errorData.error?.message) ||
+          'Failed to fetch course facets',
+      );
+    }
+    return res.json();
+  }
 
   static async getCourses(
     filters: CourseFilters,
@@ -3193,31 +3599,7 @@ export class ApiClient {
     return this.getCurrentSessionIdentity();
   }
 
-  static async login(
-    email: string,
-    password: string,
-    rememberMe?: boolean,
-    mfaCode?: string,
-  ): Promise<void> {
-    const res = await apiFetch(`${API_BASE_URL}/auth/login`, {
-      method: 'POST',
-      headers: getStudentHeaders({ 'Content-Type': 'application/json' }),
-      body: JSON.stringify({
-        email: email.trim(),
-        password,
-        rememberMe,
-        ...(mfaCode ? { mfaCode } : {}),
-      }),
-    });
-    const body = await res.json().catch(() => ({}));
-    if (!res.ok || !body?.data?.authenticated) {
-      const msg =
-        body?.error?.message || body?.detail || body?.message || 'تعذر تسجيل الدخول بهذه البيانات';
-      const err: any = new Error(msg);
-      err.status = res.status;
-      err.code = body?.error?.code || body?.code;
-      throw err;
-    }
+  private static clearAuthSessionStorage(): void {
     if (typeof window !== 'undefined') {
       try {
         // Keep the short-lived anonymous tools session for explicit post-login result adoption.
@@ -3239,6 +3621,45 @@ export class ApiClient {
       window.localStorage?.removeItem('manaratak_refresh_token');
       window.sessionStorage?.removeItem('manaratak_refresh_token');
     } catch {}
+  }
+
+  static async login(
+    email: string,
+    password: string,
+    rememberMe?: boolean,
+    mfaCode?: string,
+  ): Promise<{
+    authenticated: boolean;
+    identity?: {
+      principalId: string;
+      displayName: string;
+      primaryEmail?: string;
+      roles?: string[];
+      roleNames?: string[];
+      effectivePermissions?: string[];
+    };
+  }> {
+    const res = await apiFetch(`${API_BASE_URL}/auth/login`, {
+      method: 'POST',
+      headers: getStudentHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({
+        email: email.trim(),
+        password,
+        rememberMe,
+        ...(mfaCode ? { mfaCode } : {}),
+      }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok || !body?.data?.authenticated) {
+      const msg =
+        body?.error?.message || body?.detail || body?.message || 'تعذر تسجيل الدخول بهذه البيانات';
+      const err: any = new Error(msg);
+      err.status = res.status;
+      err.code = body?.error?.code || body?.code;
+      throw err;
+    }
+    this.clearAuthSessionStorage();
+    return body.data;
   }
 
   static async register(
@@ -3266,7 +3687,22 @@ export class ApiClient {
     return body.data;
   }
 
-  static async verifyEmail(token: string): Promise<{ isEmailVerified: boolean; email?: string }> {
+  static async verifyEmail(
+    token: string,
+  ): Promise<{
+    isEmailVerified: boolean;
+    verified?: boolean;
+    authenticated?: boolean;
+    email?: string;
+    identity?: {
+      principalId: string;
+      displayName: string;
+      primaryEmail?: string;
+      roles?: string[];
+      roleNames?: string[];
+      effectivePermissions?: string[];
+    };
+  }> {
     const res = await apiFetch(`${API_BASE_URL}/auth/verify-email`, {
       method: 'POST',
       headers: getStudentHeaders({ 'Content-Type': 'application/json' }),
@@ -3283,6 +3719,49 @@ export class ApiClient {
       err.status = res.status;
       err.code = body?.error?.code || body?.code;
       throw err;
+    }
+    if (body?.data?.authenticated) {
+      this.clearAuthSessionStorage();
+    }
+    return body.data;
+  }
+
+  static async verifyEmailCode(
+    email: string,
+    code: string,
+  ): Promise<{
+    isEmailVerified: boolean;
+    verified?: boolean;
+    authenticated?: boolean;
+    email?: string;
+    identity?: {
+      principalId: string;
+      displayName: string;
+      primaryEmail?: string;
+      roles?: string[];
+      roleNames?: string[];
+      effectivePermissions?: string[];
+    };
+  }> {
+    const res = await apiFetch(`${API_BASE_URL}/auth/verify-email`, {
+      method: 'POST',
+      headers: getStudentHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ email: email.trim(), code: code.trim() }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const msg =
+        body?.error?.message ||
+        body?.detail ||
+        body?.message ||
+        'رمز التحقق غير صحيح أو منتهي الصلاحية.';
+      const err: any = new Error(msg);
+      err.status = res.status;
+      err.code = body?.error?.code || body?.code;
+      throw err;
+    }
+    if (body?.data?.authenticated) {
+      this.clearAuthSessionStorage();
     }
     return body.data;
   }
@@ -3305,6 +3784,27 @@ export class ApiClient {
     return body.data;
   }
 
+  static getGoogleAuthStartUrl(locale: 'ar' | 'en' = 'ar', mode: 'login' | 'signup' = 'login'): string {
+    const safeLocale = locale === 'en' ? 'en' : 'ar';
+    const safeMode = mode === 'signup' ? 'signup' : 'login';
+    return `${API_BASE_URL}/auth/google/start?locale=${safeLocale}&mode=${safeMode}`;
+  }
+
+  static async getGoogleAuthStatus(): Promise<{ configured: boolean }> {
+    try {
+      const res = await apiFetch(`${API_BASE_URL}/auth/google/status`, {
+        method: 'GET',
+        headers: getStudentHeaders(),
+        cache: 'no-store',
+      });
+      if (!res.ok) return { configured: false };
+      const body = await res.json().catch(() => ({}));
+      return { configured: Boolean(body?.data?.configured) };
+    } catch {
+      return { configured: false };
+    }
+  }
+
   static async requestPasswordReset(email: string): Promise<void> {
     const res = await apiFetch(`${API_BASE_URL}/auth/forgot-password`, {
       method: 'POST',
@@ -3324,7 +3824,7 @@ export class ApiClient {
   }
 
   static async loginStudent(email: string, password: string): Promise<void> {
-    return this.login(email, password);
+    await this.login(email, password);
   }
 
   static async logoutStudent(): Promise<void> {

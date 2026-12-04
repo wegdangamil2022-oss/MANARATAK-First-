@@ -108,6 +108,14 @@ export interface CountryEntityRef {
   name: string;
   nameEn?: string;
   meta?: string;
+  fundingType?: string;
+  degreeLevels?: string[];
+  deadline?: string;
+  university?: string;
+  city?: string;
+  institutionType?: string;
+  imageUrl?: string;
+  globalRank?: number | null;
 }
 
 export interface CountryOfficialLink {
@@ -172,6 +180,7 @@ export interface CountryDestination {
   requiredExams?: CountryEntityRef[];
   officialLinks?: CountryOfficialLink[];
   relatedArticles?: RelatedArticleRef[];
+  guideSections?: import('../../api/client').PublicStudyDestinationGuideSections | null;
 }
 
 export interface UniversityRanking {
@@ -294,6 +303,8 @@ export interface University {
   type?: string; // e.g. جامعة، كلية جامعية، معهد
   ownership?: string; // e.g. حكومية، خاصة
   country: string;
+  countryIso2Code?: string;
+  hasFullDetails?: boolean;
   continent?: string;
   city?: string;
   foundationYear?: number;
@@ -322,6 +333,7 @@ export interface University {
 
 export interface ImportedCourseEntityRef {
   id?: string;
+  slug?: string;
   name: string;
   meta?: string;
 }
@@ -338,6 +350,7 @@ export interface ImportedCourse {
   titleEn?: string;
   provider: string;
   platform?: string;
+  academicFieldId?: string;
   field: string;
   language: string;
   languageEn?: string;
@@ -359,7 +372,7 @@ export interface ImportedCourse {
   relatedArticles?: RelatedArticleRef[];
 }
 
-export type ServiceAudience = 'student' | 'general';
+export type ServiceAudience = 'student' | 'general' | 'travel';
 
 export type ServiceContextCategory =
   | 'universities'
@@ -387,19 +400,28 @@ export interface ServiceContextLink {
 }
 
 /**
- * Public-template service prototype.
- *
- * Important separation for Phase 20:
- * - `contextualLinks` are discovery/navigation suggestions only.
- * - `requestContextFields` belong to the student's individual request context.
- * - Neither field asserts a canonical direct relation to a university/scholarship/country.
- * Production direct-relation and availability contracts stay deferred to the canonical API/schema phase.
+ * Public-template service model supporting Unified V5.0 3-sector storefront catalog
+ * and live owner-API ServiceCatalogRecord hydration.
  */
 export interface Service {
   /** Stable public route key (slug in live mode). */
   id: string;
   publicId?: string;
   ownerId?: string;
+  /** Stable catalog code e.g. SCH-01, DOC-06, BUS-01, TRV-MED-01 */
+  code?: string;
+  /** Department identifier inside its sector */
+  departmentId?: string;
+  /** Lucide icon identifier for rich service cards */
+  iconName?: string;
+  /** Canonical reference code when a service is displayed across sectors without DB duplication */
+  sharedRefCode?: string;
+  targetAudience?: string;
+  deliverables?: string[];
+  steps?: string[];
+  relatedServiceCodes?: string[];
+  isPopular?: boolean;
+  isBundle?: boolean;
   supportedCountryReferenceIds?: string[];
   supportedLanguageReferenceIds?: string[];
   slug: string;
@@ -439,7 +461,7 @@ export interface Course {
   instructor: string;
   duration: string;
   lessonsCount: number | null;
-  level: 'مبتدئ' | 'متوسط' | 'متقدم' | 'مبتدئ ومتوسط' | 'جميع المستويات' | 'غير محدد رسميًا';
+  level: 'مبتدئ' | 'متوسط' | 'متقدم' | 'مبتدئ ومتوسط' | 'مبتدئ / متوسط' | 'جميع المستويات' | 'غير محدد رسميًا';
   isFree: boolean;
   rating: number | null;
   studentsCount: number | null;
@@ -470,6 +492,7 @@ export interface Major {
   category: string;
   degreeLevels?: DegreeLevel[];
   degreeLevelName?: string;
+  degreeLevelDisplay?: string;
   iconName: string;
   code?: string;
   duration?: string;
@@ -482,10 +505,13 @@ export interface Major {
 
   // Detailed Information
   associatedMajor?: string;
+  relatedMasterMajors?: string;
   academicField?: string;
   professionalOrResearchField?: string;
   fellowshipType?: string;
   fellowshipTypeDetails?: string[];
+  fellowshipTrainingBenefits?: string;
+  officialInstitutionalUrl?: string;
   licensingRequirement?: string;
   targetAudience?: string[];
   previousQualifications?: string[];
@@ -502,6 +528,7 @@ export interface Major {
   similarFellowships?: { name: string; difference: string }[];
   professionalRegulatoryAlert?: string;
   programTypes?: string;
+  masterProgramTypesList?: string[];
   studyModes?: string;
   natureOfStudy?: string;
   availabilityNature?: string;
@@ -510,6 +537,8 @@ export interface Major {
   doctorateTypes?: string[];
   targetBackgrounds?: string[];
   closeBackgrounds?: string[];
+  remedialBackgrounds?: string[];
+  foundationPrerequisites?: string[];
   directEntryInfo?: string[];
   experienceOrLicensing?: string[];
   programStages?: string[];
@@ -527,7 +556,9 @@ export interface Major {
   whatYouWillStudy?: string[];
   foundationSubjects?: string[];
   coreSubjects?: string[];
+  electiveSubjects?: string[];
   practicalSide?: string[];
+  practicalSideProse?: string;
   subSpecialties?: string[];
   graduationRequirements?: string[];
   acquiredSkills?: string[];
@@ -535,6 +566,8 @@ export interface Major {
   relatedJobs?: { job: string; entry: string; matchRate?: string; notes?: string }[];
   postgraduateOpportunitiesIntro?: string;
   postgraduateOpportunities?: string[];
+  professionalCertifications?: string[];
+  bachelorRelationRows?: { relationType: string; majors: string }[];
   similarMajors?: { name: string; difference: string }[];
   academicAlertPoints?: { num?: string; title: string; desc: string }[];
   academicAlert?: string;
@@ -585,6 +618,7 @@ export interface PublicArticle {
   cmsSeo?: { locale: string; availableLocales: Array<{ locale: string; slug: string }>; title: string; description: string; noIndex: boolean; noFollow: boolean };
   contentTypeLabelAr: string;
   categoryAr: string;
+  countryAr?: string;
   author: string;
   reviewer?: string;
   updatedAt: string;
@@ -610,6 +644,13 @@ export type FavoriteKind =
   | 'career';
 
 export type FavoriteKey = `${FavoriteKind}:${string}`;
+
+export interface FavoriteToggleMeta {
+  title?: string;
+  subtitle?: string;
+  meta?: string;
+  slug?: string;
+}
 
 export interface ApplicationMilestone {
   id: string;
@@ -640,7 +681,8 @@ export interface PushNotificationItem {
   timestamp: string;
   type: 'urgent' | 'opportunity' | 'course' | 'deadline' | 'system';
   read: boolean;
-  actionType?: 'scholarship' | 'course' | 'ai-tools' | 'tracker';
+  tags?: string[];
+  actionType?: 'scholarship' | 'course' | 'article' | 'country' | 'ai-tools' | 'tracker';
   targetId?: string;
 }
 
@@ -698,12 +740,15 @@ export interface Exam {
   name: string;
   nameEn: string;
   category: string;
+  categoryLabel?: string;
   description: string;
   tags: string[];
 
   // Golden public-test fields. They align with the normalized InternationalTest
   // contracts while keeping this standalone public-template snapshot mock-driven.
+  abbreviation?: string;
   providerName?: string;
+  contentSections?: Array<{ sectionKey: string; number: number; title: string; content: string }>;
   testCode?: string;
   language?: string;
   scoreRange?: string;

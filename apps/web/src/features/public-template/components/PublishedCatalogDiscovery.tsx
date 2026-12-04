@@ -4,14 +4,14 @@ import { ApiClient } from '../../../api/client';
 import { useTranslation } from '../../../i18n/I18nProvider';
 import { mapPublicScholarshipDto } from '../publicScholarshipDataSource';
 import { mapPublicUniversityDto, mapCourse, mapArticle } from '../publicLiveDataSource';
-import type { Scholarship, University, PublicArticle } from '../types';
+import type { FavoriteToggleMeta, Scholarship, University, PublicArticle } from '../types';
 import { useBoundedCatalog } from '../useBoundedCatalog';
 import { PublicCatalogChoices } from './PublicCatalogChoices';
 type CourseSelection = ReturnType<typeof mapCourse>;
 type Item = { id: string; title: string; description: string; select: () => void };
 export function PublishedCatalogDiscovery({ kind, onBack, countryId = '', onScholarship, onUniversity, onCourse, onArticle, courseTrack, initialQuery = '', favoriteIds = [], onToggleFavorite }: {
   courseTrack?: 'native' | 'paid' | 'imported' | null; initialQuery?: string;
-  favoriteIds?: string[]; onToggleFavorite?: (id: string) => void;
+  favoriteIds?: string[]; onToggleFavorite?: (id: string, meta?: FavoriteToggleMeta) => void;
   kind: 'scholarships' | 'universities' | 'courses' | 'articles'; countryId?: string; onBack?: () => void;
   onScholarship?: (item: Scholarship) => void; onUniversity?: (item: University) => void;
   onCourse?: (item: CourseSelection) => void; onArticle?: (item: PublicArticle) => void;
@@ -56,7 +56,7 @@ export function PublishedCatalogDiscovery({ kind, onBack, countryId = '', onScho
     <button type="button" onClick={() => { setQuery(''); setCountry(''); setDegree(''); setFunding(''); setTrack(''); setMajor(''); setStudyLanguage('');setNationality('');setSponsorName(''); }}>{ar ? 'مسح الفلاتر' : 'Reset filters'}</button>
     <p role="status">{page.busy ? (ar ? 'جار التحميل' : 'Loading') : page.error ? (ar ? 'تعذر التحميل' : 'Unavailable') : page.total === 0 ? (ar ? 'لا توجد نتائج مطابقة' : 'No matching results') : `${ar ? 'الإجمالي' : 'Total'}: ${page.total ?? '—'}`}</p>
     {page.error && <button type="button" onClick={page.retry}>{ar ? 'إعادة المحاولة' : 'Retry'}</button>}
-    <div className="grid gap-3 md:grid-cols-2">{page.rows.map(item => <article key={item.id} className="mn-card p-4"><h2><button type="button" onClick={item.select}>{item.title}</button></h2><p>{item.description}</p>{onToggleFavorite && <FavoriteButton active={favoriteIds.includes(item.id)} onToggle={() => onToggleFavorite(item.id)} />}</article>)}</div>
+    <div className="grid gap-3 md:grid-cols-2">{page.rows.map(item => <article key={item.id} className="mn-card p-4"><h2><button type="button" onClick={item.select}>{item.title}</button></h2><p>{item.description}</p>{onToggleFavorite && <FavoriteButton active={favoriteIds.includes(item.id)} onToggle={() => onToggleFavorite(item.id, { title: item.title, subtitle: item.description, slug: item.id })} />}</article>)}</div>
     {page.cursor && <button type="button" disabled={page.busy} onClick={page.more}>{ar ? 'تحميل المزيد' : 'Load more'}</button>}
   </section>;
 }

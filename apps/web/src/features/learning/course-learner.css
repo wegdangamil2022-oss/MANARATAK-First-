@@ -60,7 +60,7 @@
 }
 .mn-course-learner button:focus-visible,
 .mn-course-learner a:focus-visible {
-  outline: 2px solid #d6a43b;
+  outline: 2px solid #DFC276;
   outline-offset: 3px;
 }
 .mn-course-learner .mn-native-progress::-webkit-progress-value {

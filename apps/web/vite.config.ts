@@ -3,7 +3,7 @@ import { cmsAppEntryPlugin } from './config/CmsAppEntryPlugin';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import { fileURLToPath } from 'node:url';
-import { defineConfig, Plugin } from 'vite';
+import { defineConfig, loadEnv, Plugin } from 'vite';
 import { frontendSecurityHeadersPlugin } from '../frontend-security/ViteFrontendSecurityHeaders';
 import { assertPublicBuildDataMode, prototypeCapabilityEnabled } from './src/config/PublicDataModePolicy';
 
@@ -24,7 +24,7 @@ function disableHmrPlugin(): Plugin {
   };
 }
 
-function expressApiPlugin(): Plugin {
+function expressApiPlugin(apiProxyTarget = ''): Plugin {
   let cachedApp: any = null;
   return {
     name: 'express-api-plugin',
@@ -43,7 +43,7 @@ function expressApiPlugin(): Plugin {
           res.end();
           return;
         }
-        if (req.url && (req.url === '/api' || req.url.startsWith('/api/') || req.url.startsWith('/api?'))) {
+        if (!apiProxyTarget && req.url && (req.url === '/api' || req.url.startsWith('/api/') || req.url.startsWith('/api?'))) {
           const method = (req.method || 'GET').toUpperCase();
           const localReadOnly = process.env.VITE_LOCAL_ADMIN_READ_ONLY === 'true';
           if (localReadOnly && !['GET', 'HEAD', 'OPTIONS'].includes(method)) {
@@ -96,6 +96,8 @@ function expressApiPlugin(): Plugin {
 
 export default defineConfig(({ mode }) => {
   const rootDir = path.resolve(__dirname, '../..');
+  const env = loadEnv(mode, __dirname, '');
+  const apiProxyTarget = (process.env.VITE_API_PROXY_TARGET || env.VITE_API_PROXY_TARGET || '').trim();
   const disableHmr = process.env.DISABLE_HMR === 'true';
   process.env.PRISMA_TELEMETRY_DISABLED = '1';
   assertPublicBuildDataMode({ mode, nodeEnv: process.env.NODE_ENV, dataMode: process.env.VITE_PUBLIC_TEMPLATE_DATA_MODE });
@@ -106,7 +108,7 @@ export default defineConfig(({ mode }) => {
       '__MANARATAK_PROTOTYPE_DATA_ENABLED__': JSON.stringify(prototypeCapabilityEnabled(process.env.NODE_ENV || mode)),
     },
     plugins: [frontendSecurityHeadersPlugin(), react(), tailwindcss(), cmsAppEntryPlugin(),
-      expressApiPlugin(), disableHmrPlugin()],
+      expressApiPlugin(apiProxyTarget), disableHmrPlugin()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),
@@ -122,12 +124,18 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       sourcemap: false,
-      minify: false,
+      minify: 'esbuild',
       rollupOptions: {
         output: {
           manualChunks(id) {
             if (id.includes('admin-preview')) {
               return 'admin-preview-data';
+            }
+            if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/') || id.includes('node_modules/react-router')) {
+              return 'vendor-react';
+            }
+            if (id.includes('node_modules/lucide-react/')) {
+              return 'vendor-icons';
             }
           }
         }
@@ -135,6 +143,14 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       proxy: {
+        ...(apiProxyTarget
+          ? {
+              '/api': {
+                target: apiProxyTarget,
+                changeOrigin: false,
+              },
+            }
+          : {}),
         '/mailpit': {
           target: 'http://127.0.0.1:8025',
           changeOrigin: true,

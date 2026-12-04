@@ -113,3 +113,4 @@ export const INITIAL_NOTIFICATIONS: PushNotificationItem[] = [
     targetId: 'hungary-stipendium',
   },
 ];
+

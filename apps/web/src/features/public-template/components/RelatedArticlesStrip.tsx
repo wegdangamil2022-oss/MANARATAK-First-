@@ -27,12 +27,12 @@ const RelatedArticleCover: React.FC<{ category: string; title: string }> = ({
             <stop offset="1" stopColor="#0A1633" />
           </linearGradient>
         </defs>
-        <circle cx="340" cy="40" r="85" fill="#D6A43B" fillOpacity="0.08" />
+        <circle cx="340" cy="40" r="85" fill="#DFC276" fillOpacity="0.08" />
         <circle cx="60" cy="200" r="65" fill="white" fillOpacity="0.05" />
-        <path d="M 200 52 L 260 77 L 200 102 L 140 77 Z" fill="#D6A43B" />
-        <rect x="175" y="88" width="50" height="18" rx="4" fill="#F2CD78" />
-        <path d="M 250 80 L 250 112" stroke="#F2CD78" strokeWidth="3" strokeLinecap="round" />
-        <circle cx="250" cy="115" r="4" fill="#F2CD78" />
+        <path d="M 200 52 L 260 77 L 200 102 L 140 77 Z" fill="#DFC276" />
+        <rect x="175" y="88" width="50" height="18" rx="4" fill="#DFC276" />
+        <path d="M 250 80 L 250 112" stroke="#DFC276" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="250" cy="115" r="4" fill="#DFC276" />
       </svg>
     );
   }
@@ -47,8 +47,8 @@ const RelatedArticleCover: React.FC<{ category: string; title: string }> = ({
             <stop offset="1" stopColor="#0E7C86" />
           </linearGradient>
         </defs>
-        <circle cx="200" cy="95" r="44" fill="#D6A43B" fillOpacity="0.18" stroke="#F2CD78" strokeWidth="2.5" />
-        <text x="200" y="104" textAnchor="middle" fill="#F2CD78" fontSize="24" fontWeight="900" fontFamily="sans-serif">
+        <circle cx="200" cy="95" r="44" fill="#DFC276" fillOpacity="0.18" stroke="#DFC276" strokeWidth="2.5" />
+        <text x="200" y="104" textAnchor="middle" fill="#DFC276" fontSize="24" fontWeight="900" fontFamily="sans-serif">
           IELTS
         </text>
       </svg>
@@ -65,10 +65,10 @@ const RelatedArticleCover: React.FC<{ category: string; title: string }> = ({
           <stop offset="1" stopColor="#0E7C86" />
         </linearGradient>
       </defs>
-      <circle cx="330" cy="45" r="70" fill="#D6A43B" fillOpacity="0.1" />
-      <circle cx="200" cy="95" r="38" fill="#D6A43B" fillOpacity="0.18" stroke="#D6A43B" strokeWidth="2.5" />
-      <path d="M 200 72 L 234 86 L 200 100 L 166 86 Z" fill="#F2CD78" />
-      <rect x="182" y="96" width="36" height="12" rx="3" fill="#D6A43B" />
+      <circle cx="330" cy="45" r="70" fill="#DFC276" fillOpacity="0.1" />
+      <circle cx="200" cy="95" r="38" fill="#DFC276" fillOpacity="0.18" stroke="#DFC276" strokeWidth="2.5" />
+      <path d="M 200 72 L 234 86 L 200 100 L 166 86 Z" fill="#DFC276" />
+      <rect x="182" y="96" width="36" height="12" rx="3" fill="#DFC276" />
     </svg>
   );
 };
@@ -103,10 +103,10 @@ export const RelatedArticlesStrip: React.FC<RelatedArticlesStripProps> = ({
               type="button"
               onClick={() => onOpenArticle?.(article.id)}
               disabled={!onOpenArticle}
-              className="snap-start shrink-0 w-[160px] sm:w-[184px] relative group flex flex-col rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] hover:border-[#142B5F]/45 dark:hover:border-[#D6A43B]/55 shadow-2xs hover:shadow-xs transition-all duration-300 cursor-pointer overflow-hidden text-start enabled:active:scale-[0.99] disabled:cursor-default"
+              className="snap-start shrink-0 w-[160px] sm:w-[184px] relative group flex flex-col rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] hover:border-[#142B5F]/45 dark:hover:border-[#DFC276]/55 shadow-2xs hover:shadow-xs transition-all duration-300 cursor-pointer overflow-hidden text-start enabled:active:scale-[0.99] disabled:cursor-default"
             >
               {/* Partial Box Header Line matching FeaturedArticles */}
-              <div className="absolute top-0 left-0 right-0 h-1/2 border-t-[3px] border-r-[3px] border-l-[3px] border-[#142B5F] dark:border-[#D6A43B] rounded-t-xl pointer-events-none z-20" />
+              <div className="absolute top-0 left-0 right-0 h-1/2 border-t-[3px] border-r-[3px] border-l-[3px] border-[#142B5F] dark:border-[#DFC276] rounded-t-xl pointer-events-none z-20" />
 
               {/* Thumbnail Header */}
               <div className="w-full h-20 sm:h-24 relative overflow-hidden bg-[var(--mn-surface-muted)]">
@@ -123,17 +123,17 @@ export const RelatedArticlesStrip: React.FC<RelatedArticlesStripProps> = ({
 
               {/* Content Body */}
               <div className="flex flex-col p-2 sm:p-2.5 flex-1 w-full">
-                <h4 className="font-bold text-[10.5px] sm:text-[11.5px] text-[var(--mn-heading)] leading-snug line-clamp-2 group-hover:text-[#142B5F] dark:group-hover:text-[#D6A43B] transition-colors mb-1.5 font-['Cairo',sans-serif]">
+                <h4 className="font-bold text-[10.5px] sm:text-[11.5px] text-[var(--mn-heading)] leading-snug line-clamp-2 group-hover:text-[#142B5F] dark:group-hover:text-[#DFC276] transition-colors mb-1.5 font-['Cairo',sans-serif]">
                   {article.title}
                 </h4>
 
                 {/* Footer */}
                 <div className="mt-auto flex items-center justify-between pt-1.5 border-t border-[var(--mn-border)]/60 w-full">
                   <span className="flex items-center gap-1 text-[var(--mn-text-muted)] text-[8.5px] sm:text-[9px] font-semibold truncate">
-                    <Clock className="w-3 h-3 text-[#D6A43B] shrink-0" />
+                    <Clock className="w-3 h-3 text-[#DFC276] shrink-0" />
                     <span className="truncate">{metaLabel}</span>
                   </span>
-                  <div className="w-5 h-5 rounded-full bg-[#142B5F] border border-[#D6A43B]/70 text-[#F2CD78] flex items-center justify-center transition-transform group-hover:scale-105 shrink-0 shadow-2xs">
+                  <div className="w-5 h-5 rounded-full bg-[#142B5F] border border-[#DFC276]/70 text-[#DFC276] flex items-center justify-center transition-transform group-hover:scale-105 shrink-0 shadow-2xs">
                     <ArrowUpLeft className="w-3 h-3" />
                   </div>
                 </div>
@@ -145,3 +145,5 @@ export const RelatedArticlesStrip: React.FC<RelatedArticlesStripProps> = ({
     </section>
   );
 };
+
+

@@ -33,7 +33,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-[#FAF7F0] dark:bg-[#0E1F44] text-[#142B5F] dark:text-[#F2CD78] font-['Cairo',sans-serif] text-center">
+        <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-[#F6F8FA] dark:bg-[#09152F] text-[#142B5F] dark:text-[#DFC276] font-['Cairo',sans-serif] text-center">
           <div className="max-w-md p-6 bg-white dark:bg-[#142B5F] rounded-2xl shadow-lg border border-[var(--mn-border)] space-y-4">
             <h2 className="text-lg font-bold">حدث خطأ أثناء تحميل الصفحة</h2>
             <p className="text-xs text-[var(--mn-text-muted)] leading-relaxed">

@@ -27,7 +27,7 @@ export const CoursesList: React.FC<CoursesListProps> = ({ courses }) => {
         {courses.map((course) => (
           <div
             key={course.id}
-            className="bg-[var(--mn-surface)] rounded-2xl border border-[#142B5F] dark:border-[#D6A43B]/60 hover:border-[#142B5F] shadow-xs hover:shadow-md transition-all overflow-hidden p-3.5 space-y-2.5 text-start mn-panel "
+            className="bg-[var(--mn-surface)] rounded-2xl border border-[#142B5F] dark:border-[#DFC276]/60 hover:border-[#142B5F] shadow-xs hover:shadow-md transition-all overflow-hidden p-3.5 space-y-2.5 text-start mn-panel "
           >
             <div className="flex items-start gap-3">
               <img

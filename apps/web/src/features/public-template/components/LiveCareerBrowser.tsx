@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ApiClient, type PublicCareerJobDto, type ReferenceCountryDto } from '../../../api/client';
 import { useTranslation } from '../../../i18n/I18nProvider';
-export function LiveCareerBrowser({ detailId, onDetailChange, onBack, favoriteIds = [], onToggleFavorite }: { detailId?: string; onDetailChange?: (id:string)=>void; onBack?:()=>void; favoriteIds?: string[]; onToggleFavorite?: (id:string)=>void }) {
+import type { FavoriteToggleMeta } from '../types';
+export function LiveCareerBrowser({ detailId, onDetailChange, onBack, favoriteIds = [], onToggleFavorite }: { detailId?: string; onDetailChange?: (id:string)=>void; onBack?:()=>void; favoriteIds?: string[]; onToggleFavorite?: (id:string, meta?: FavoriteToggleMeta)=>void }) {
   const { language, dir } = useTranslation(), c = (ar:string,en:string)=>language==='ar'?ar:en;
   const [search,setSearch]=useState(''),[country,setCountry]=useState(''),[countrySearch,setCountrySearch]=useState('');
   const [type,setType]=useState(''),[employment,setEmployment]=useState(''),[remote,setRemote]=useState('');
@@ -50,7 +51,7 @@ export function LiveCareerBrowser({ detailId, onDetailChange, onBack, favoriteId
     <select aria-label={c('نوع العمل','Employment type')} value={employment} onChange={event=>setEmployment(event.target.value)}><option value="">{c('كل أنواع العمل','All employment types')}</option>{['FULL_TIME','PART_TIME','CONTRACT','INTERNSHIP','REMOTE','HYBRID'].map(value=><option key={value}>{value}</option>)}</select>
     <select aria-label={c('مكان العمل','Work mode')} value={remote} onChange={event=>setRemote(event.target.value)}><option value="">{c('كل المواقع','All work modes')}</option><option value="true">{c('عن بعد','Remote')}</option><option value="false">{c('غير البعيد','Non remote')}</option></select></div>
     <p>{c('النتائج','Results')}: {total}</p>{notice&&<p role="alert">{notice}</p>}{loading&&<p>{c('جارٍ التحميل','Loading')}</p>}
-    {jobs.map(row=><article key={row.id} className="space-y-2 rounded-2xl border p-4"><button className="text-lg font-bold" onClick={()=>open(row.slug)}>{row.title}</button><p>{row.employer?.displayName} · {row.country} · {row.city}</p><p>{salary(row)}</p><p>{row.description.slice(0,240)}</p>{onToggleFavorite&&<button onClick={()=>onToggleFavorite(row.slug)}>{favoriteIds.includes(row.slug)?c('إزالة من المحفوظات','Remove from saved'):c('حفظ الفرصة','Save opportunity')}</button>}</article>)}
+    {jobs.map(row=><article key={row.id} className="space-y-2 rounded-2xl border p-4"><button className="text-lg font-bold" onClick={()=>open(row.slug)}>{row.title}</button><p>{row.employer?.displayName} · {row.country} · {row.city}</p><p>{salary(row)}</p><p>{row.description.slice(0,240)}</p>{onToggleFavorite&&<button onClick={()=>onToggleFavorite(row.slug, { title: row.title, subtitle: [row.employer?.displayName, row.country].filter(Boolean).join(' · '), slug: row.slug })}>{favoriteIds.includes(row.slug)?c('إزالة من المحفوظات','Remove from saved'):c('حفظ الفرصة','Save opportunity')}</button>}</article>)}
     {!loading&&!jobs.length&&<p>{c('لا توجد فرص مطابقة','No matching opportunities')}</p>}
     {cursor&&<button disabled={loading} onClick={()=>void more()}>{c('المزيد','Load more')}</button>}<button disabled={loading} onClick={()=>setReload(value=>value+1)}>{c('تحديث','Refresh')}</button>
   </section>;

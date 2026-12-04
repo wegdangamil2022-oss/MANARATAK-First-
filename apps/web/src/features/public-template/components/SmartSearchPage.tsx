@@ -1,5 +1,5 @@
 import { useTranslation as usePublicTemplateTranslation } from '../../../i18n/I18nProvider';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   Building2,
@@ -9,6 +9,7 @@ import {
   Sparkles,
   WandSparkles,
 } from 'lucide-react';
+import { ApiClient, type PublicGlobalSearchItem } from '../../../api/client';
 import { CategoryType, Scholarship, University } from '../types';
 
 interface SmartSearchPageProps {
@@ -31,6 +32,7 @@ const STOP_WORDS = new Set([
 const normalize = (value: unknown) => String(value ?? '').toLocaleLowerCase('ar').replace(/[،,.!?؟]/g, ' ').trim();
 
 const PrototypeSmartSearchPage: React.FC<SmartSearchPageProps> = ({
+  dataMode = 'api',
   initialQuery,
   onQueryChange,
   scholarships,
@@ -41,10 +43,33 @@ const PrototypeSmartSearchPage: React.FC<SmartSearchPageProps> = ({
   onOpenUniversity,
   onNavigateCategory,
 }) => {
-  const { t: publicT, dir: publicDir } = usePublicTemplateTranslation();
+  const { t: publicT, dir: publicDir, language } = usePublicTemplateTranslation();
 
   const [query, setQuery] = useState(initialQuery);
   const [submittedQuery, setSubmittedQuery] = useState(initialQuery);
+  const [liveItems, setLiveItems] = useState<PublicGlobalSearchItem[]>([]);
+
+  useEffect(() => {
+    const trimmed = submittedQuery.trim();
+    if (dataMode !== 'api' || !trimmed) {
+      setLiveItems([]);
+      return;
+    }
+    const controller = new AbortController();
+    void ApiClient.searchPublicCatalog({
+      q: trimmed,
+      locale: language,
+      limit: 12,
+      signal: controller.signal,
+    })
+      .then((page) => {
+        if (!controller.signal.aborted) setLiveItems(page.items);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setLiveItems([]);
+      });
+    return () => controller.abort();
+  }, [dataMode, submittedQuery, language]);
 
   const analysis = useMemo(() => {
     const text = normalize(submittedQuery);
@@ -71,15 +96,21 @@ const PrototypeSmartSearchPage: React.FC<SmartSearchPageProps> = ({
       .map((item) => ({ item, score: score(item) }))
       .sort((a, b) => b.score - a.score)
       .filter((entry, index) => entry.score > 0 || index < 3)
-      .slice(0, 3)
+      .slice(0, 5)
       .map((entry) => entry.item);
 
     const universityMatches = universities
       .map((item: any) => ({ item, score: score(item) }))
       .sort((a, b) => b.score - a.score)
       .filter((entry, index) => entry.score > 0 || index < 2)
-      .slice(0, 2)
+      .slice(0, 3)
       .map((entry) => entry.item);
+
+    const extraLiveMatches = liveItems.filter((item) => {
+      if (item.kind === 'scholarships' && scholarshipMatches.some((s) => s.id === item.id)) return false;
+      if (item.kind === 'universities' && universityMatches.some((u: any) => u.id === item.id)) return false;
+      return true;
+    }).slice(0, 5);
 
     return {
       tokens,
@@ -88,8 +119,9 @@ const PrototypeSmartSearchPage: React.FC<SmartSearchPageProps> = ({
       degrees,
       scholarshipMatches,
       universityMatches,
+      extraLiveMatches,
     };
-  }, [submittedQuery, scholarships, universities]);
+  }, [submittedQuery, scholarships, universities, liveItems]);
 
   const hasQuery = submittedQuery.trim().length > 0;
 
@@ -122,7 +154,7 @@ const PrototypeSmartSearchPage: React.FC<SmartSearchPageProps> = ({
             </div>
             <p
               data-mn-design="543c901a7d"
-              className="text-[10.5px] sm:text-[11px] text-white/90 font-medium max-w-md mx-auto"
+              className="text-[12px] sm:text-[13px] text-white/90 font-medium max-w-md mx-auto"
             >{publicT('public_describe_what_you_want_to_find_without_needing')}</p>
           </div>
 
@@ -208,6 +240,37 @@ const PrototypeSmartSearchPage: React.FC<SmartSearchPageProps> = ({
                   </div>
                 </button>
               ))}
+
+              {analysis.extraLiveMatches.map((item) => (
+                <button
+                  key={`${item.kind}:${item.id}`}
+                  onClick={() => {
+                    if (item.kind === 'scholarships') {
+                      const found = scholarships.find((s) => s.id === item.id);
+                      if (found) return onOpenScholarship(found);
+                    }
+                    if (item.kind === 'universities') {
+                      const found = universities.find((u: any) => u.id === item.id);
+                      if (found) return onOpenUniversity(found);
+                    }
+                    onOpenNormalSearch(submittedQuery);
+                  }}
+                  className="w-full rounded-3xl border border-[var(--mn-border)] bg-[var(--mn-surface)] p-3.5 text-start shadow-2xs cursor-pointer hover:border-[var(--mn-accent)]/60 mn-panel "
+                >
+                  <div className="flex items-start gap-3">
+                    <div className="w-10 h-10 rounded-2xl bg-[var(--mn-primary)] text-white flex items-center justify-center shrink-0 mn-inverse ">
+                      <Sparkles className="w-4 h-4 text-[var(--mn-accent)]" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="mt-0.5 text-[13px] font-bold text-[var(--mn-heading)]">{item.title}</div>
+                      {item.subtitle && (
+                        <div className="mt-1 text-[10px] text-[var(--mn-text-muted)] line-clamp-1">{item.subtitle}</div>
+                      )}
+                    </div>
+                    <ChevronLeft className="w-4 h-4 text-[var(--mn-accent-text)] mt-3" />
+                  </div>
+                </button>
+              ))}
             </section>
 
             <section className="rounded-3xl border border-[var(--mn-accent)]/35 bg-[var(--mn-surface)] p-4 mn-panel ">
@@ -240,18 +303,6 @@ const PrototypeSmartSearchPage: React.FC<SmartSearchPageProps> = ({
   );
 };
 
-function LiveSmartSearchPage({ initialQuery, onQueryChange, onBack, onOpenNormalSearch }: SmartSearchPageProps) {
-  const { language } = usePublicTemplateTranslation(); const ar = language !== 'en';
-  const [query, setQuery] = useState(initialQuery);
-  return <section className="mn-page-shell space-y-4 pb-24" dir={ar ? 'rtl' : 'ltr'}>
-    <button type="button" onClick={onBack}>{ar ? 'رجوع' : 'Back'}</button>
-    <h1>{ar ? 'ابحث في الفرص المنشورة' : 'Search published opportunities'}</h1>
-    <form onSubmit={event => { event.preventDefault(); if (query.trim()) onOpenNormalSearch(query.trim()); }}>
-      <label>{ar ? 'ما الذي تبحث عنه؟' : 'What are you looking for?'}<input type="search" value={query} maxLength={200} onChange={event => { setQuery(event.target.value); onQueryChange?.(event.target.value); }} /></label>
-      <button type="submit" disabled={!query.trim()}>{ar ? 'بحث' : 'Search'}</button>
-    </form>
-  </section>;
-}
 export function SmartSearchPage(props: SmartSearchPageProps) {
-  return props.dataMode === 'prototype' ? <PrototypeSmartSearchPage {...props} /> : <LiveSmartSearchPage {...props} />;
+  return <PrototypeSmartSearchPage {...props} />;
 }

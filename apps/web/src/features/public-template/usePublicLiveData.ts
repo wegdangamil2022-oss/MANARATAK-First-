@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { loadPublicLiveSnapshot, type PublicLiveLoadResult, type PublicLiveLocale } from './publicLiveDataSource';
+import { loadPublicLiveSnapshot, peekPublicLiveSnapshot, type PublicLiveLoadResult, type PublicLiveLocale } from './publicLiveDataSource';
 import { resolvePublicTemplateDataMode, type PublicTemplateDataMode } from './publicScholarshipDataSource';
 
 declare const __MANARATAK_PROTOTYPE_DATA_ENABLED__: boolean;
@@ -15,13 +15,17 @@ export function usePublicLiveData(value: unknown, locale: PublicLiveLocale = 'ar
 
   const requestedMode = resolvePublicTemplateDataMode(value);
   const mode: PublicTemplateDataMode = isProd ? 'api' : requestedMode;
-  const [result, setResult] = useState<PublicLiveLoadResult>(initial);
+  const [result, setResult] = useState<PublicLiveLoadResult>(() =>
+    mode === 'api' ? (peekPublicLiveSnapshot(locale) ?? initial) : initial,
+  );
   const [reloadVersion, setReloadVersion] = useState(0);
   const reload = useCallback(() => setReloadVersion((v) => v + 1), []);
 
   useEffect(() => {
     let active = true;
-    setResult(initial);
+    const warm = mode === 'api' ? peekPublicLiveSnapshot(locale) : null;
+    if (!warm) setResult(initial);
+    else setResult(warm);
     if (mode === 'prototype') {
       void import('./publicPrototypeDataSource').then(({ loadPublicPrototypeSnapshot }) => {
         if (active) setResult(loadPublicPrototypeSnapshot());
@@ -38,12 +42,21 @@ export function usePublicLiveData(value: unknown, locale: PublicLiveLocale = 'ar
     const load = async (force = false) => {
       const request = ++generation;
       try {
-        const next = await (force ? loadPublicLiveSnapshot(locale, true) : loadPublicLiveSnapshot(locale));
+        const next = await loadPublicLiveSnapshot(locale, force, (partial) => {
+          if (active && request === generation) setResult(partial);
+        });
         if (active && request === generation) setResult(next);
       } catch {
-        if (active && request === generation) setResult({ ...initial,
-          statuses: Object.fromEntries(Object.keys(initial.statuses).map(key => [key, 'unavailable'])) as PublicLiveLoadResult['statuses'],
-        });
+        if (active && request === generation) {
+          setResult((prev) => {
+            const hasAnyReady = Object.values(prev.statuses).some((status) => status === 'ready');
+            if (hasAnyReady) return prev;
+            return {
+              ...initial,
+              statuses: Object.fromEntries(Object.keys(initial.statuses).map((key) => [key, 'unavailable'])) as PublicLiveLoadResult['statuses'],
+            };
+          });
+        }
       }
     };
     void load(reloadVersion > 0);

@@ -1,37 +1,42 @@
-import { useTranslation as usePublicTemplateTranslation } from '../../../i18n/I18nProvider';
 import { useTranslation } from '../../../i18n/I18nProvider';
-import { serviceCopy } from '../serviceCopy';
-import React, { useRef, useState } from 'react';
+import React, { useMemo } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
   BadgeCheck,
+  Briefcase,
   Check,
   ChevronLeft,
-  DollarSign,
   Clock3,
+  FileCheck2,
   FileText,
   Globe2,
-  GraduationCap,
+  Heart,
   HelpCircle,
   Info,
+  Landmark,
   Layers3,
-  MessageSquareText,
+  ListChecks,
+  Send,
   ShieldCheck,
   Sparkles,
+  Users,
   Wallet,
   X,
 } from 'lucide-react';
-import { CategoryType, Service } from '../types';
-import { FavoriteButton } from './FavoriteButton';
-import { DetailBackButton, DetailSectionHeader, useDetailSearchTarget } from './DetailUi';
+import type { CategoryType, FavoriteToggleMeta, Service } from '../types';
+import { getRelatedUnifiedServices, getSectorMeta } from '../data/services';
+import { DetailBackButton, useDetailSearchTarget } from './DetailUi';
+import { ServiceIcon } from './serviceIcons';
 
 interface ServiceDetailProps {
   service: Service;
+  allServices?: Service[];
   onBack: () => void;
+  onSelectService?: (service: Service) => void;
   onOpenContext?: (category: CategoryType) => void;
   isFavorite?: boolean;
-  onToggleFavorite?: (id: string) => void;
+  onToggleFavorite?: (id: string, meta?: FavoriteToggleMeta) => void;
   onRequestService?: (
     requestParameters: Record<string, unknown>,
     idempotencyKey: string,
@@ -40,443 +45,660 @@ interface ServiceDetailProps {
   searchTerm?: string;
 }
 
-function SectionTitle({
+const SECTION_CARD_CLASS =
+  'relative w-full bg-white dark:bg-[#10264A] rounded-2xl p-3.5 sm:p-4 md:p-5 border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 shadow-[0_2px_14px_rgba(20,43,95,0.045)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.25)] overflow-hidden mn-panel';
+
+function OfficialSectionHeader({
   id,
-  icon,
+  icon: Icon,
   title,
   subtitle,
+  dir = 'rtl',
+  level = 3,
 }: {
   id?: string;
-  icon: React.ReactNode;
+  icon: React.ComponentType<{ className?: string }>;
   title: string;
   subtitle?: string;
+  dir?: 'rtl' | 'ltr';
+  level?: 2 | 3 | 4;
 }) {
-  return <DetailSectionHeader id={id} iconNode={icon} title={title} subtitle={subtitle} />;
+  const Heading = level === 2 ? 'h2' : level === 3 ? 'h3' : 'h4';
+  const underlineGradient =
+    dir === 'ltr'
+      ? 'bg-[linear-gradient(90deg,rgba(20,43,95,0.52)_0%,rgba(14,124,134,0.38)_58%,transparent_100%)] dark:bg-[linear-gradient(90deg,rgba(223,194,118,0.92)_0%,rgba(223,194,118,0.55)_58%,transparent_100%)]'
+      : 'bg-[linear-gradient(270deg,rgba(20,43,95,0.52)_0%,rgba(14,124,134,0.38)_58%,transparent_100%)] dark:bg-[linear-gradient(270deg,rgba(223,194,118,0.92)_0%,rgba(223,194,118,0.55)_58%,transparent_100%)]';
+
+  return (
+    <>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 inset-x-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#142B5F]/32 dark:via-[#DFC276]/35 to-transparent"
+      />
+      <div className="mb-3.5 md:mb-4">
+        <div
+          id={id}
+          className="scroll-mt-28 flex items-center justify-start ps-[12%] sm:ps-[22%] md:ps-[34%]"
+        >
+          <div className="inline-flex items-center gap-2 md:gap-2.5 min-w-0 max-w-full">
+            <span
+              aria-hidden="true"
+              className="relative overflow-hidden w-6.5 h-6.5 md:w-7.5 md:h-7.5 rounded-lg bg-[#142B5F] text-[#DFC276] flex items-center justify-center shrink-0 shadow-[0_2px_8px_rgba(20,43,95,0.2)]"
+            >
+              <span className="pointer-events-none absolute top-0 right-0 w-2 h-2 md:w-2.25 md:h-2.25 bg-[#DFC276] rounded-bl-[4px]" />
+              <Icon className="w-3.25 h-3.25 md:w-3.75 md:h-3.75 relative z-10 text-[#DFC276]" />
+            </span>
+            <span className="inline-flex flex-col items-start min-w-0">
+              <Heading className="text-[13.5px] sm:text-[14px] md:text-[15px] font-extrabold text-[#142B5F] dark:text-[#F1F5F9] leading-snug tracking-tight text-start">
+                {title}
+              </Heading>
+              <span
+                aria-hidden="true"
+                className={`w-full min-w-[68px] h-[1.5px] mt-1 rounded-full ${underlineGradient}`}
+              />
+            </span>
+          </div>
+        </div>
+        {subtitle && (
+          <p className="mt-1.5 text-center text-[10px] sm:text-[10.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+            {subtitle}
+          </p>
+        )}
+      </div>
+    </>
+  );
 }
 
 export const ServiceDetail: React.FC<ServiceDetailProps> = ({
   service,
+  allServices,
   onBack,
+  onSelectService,
   onOpenContext,
   isFavorite = false,
   onToggleFavorite,
-  onRequestService,
   searchAnchor,
   searchTerm,
 }) => {
-  const { t: publicT } = usePublicTemplateTranslation();
-
   const { language, dir } = useTranslation();
+  const isAr = language !== 'en';
+  const publicDir: 'rtl' | 'ltr' = dir === 'ltr' ? 'ltr' : 'rtl';
   useDetailSearchTarget(searchAnchor, searchTerm);
-  const [showRequestNotice, setShowRequestNotice] = useState(false);
-  const [requestParameters, setRequestParameters] = useState<Record<string, string>>({});
-  const [requestError, setRequestError] = useState<string | null>(null);
-  const [requesting, setRequesting] = useState(false);
-  const requestPending = useRef(false);
-  const intent = useRef<{ payload: string; key: string } | null>(null);
-  const [consent, setConsent] = useState(false);
-  const isStudent = service.audience === 'student';
+
+  const sectorMeta = getSectorMeta(service.audience);
+  const relatedServices = useMemo(
+    () => getRelatedUnifiedServices(service, allServices),
+    [service, allServices],
+  );
+
+  const handleSaveClick = () => {
+    onToggleFavorite?.(service.id, {
+      title: service.title,
+      subtitle: service.shortDescription,
+      meta: service.category,
+      slug: service.slug || service.id,
+    });
+  };
+
+  const quickInfoCards = [
+    {
+      id: 'price',
+      label: isAr ? 'سعر الخدمة' : 'Service Price',
+      value: isAr ? 'يُحدد لاحقاً' : 'TBD Later',
+      icon: Wallet,
+      highlight: true,
+    },
+    {
+      id: 'turnaround',
+      label: isAr ? 'مدة التنفيذ' : 'Turnaround',
+      value: service.turnaround,
+      icon: Clock3,
+      highlight: false,
+    },
+    {
+      id: 'delivery',
+      label: isAr ? 'آلية التنفيذ' : 'Delivery Mode',
+      value: service.deliveryMode,
+      icon: Layers3,
+      highlight: false,
+    },
+    {
+      id: 'department',
+      label: isAr ? 'القسم التخصصي' : 'Department',
+      value: service.category,
+      icon: Briefcase,
+      highlight: false,
+    },
+  ];
 
   return (
     <div
-      className="min-h-screen bg-[var(--mn-page)] pb-24 font-['Cairo',sans-serif] text-[var(--mn-heading)] mn-panel "
-      dir={dir}
+      className="w-full max-w-md md:max-w-[1120px] lg:max-w-[1160px] mx-auto pt-0 pb-24 text-start font-['Cairo',sans-serif] animate-in fade-in duration-200 bg-[#F6F8FA] dark:bg-[#09152F] min-h-screen mn-panel"
+      dir={publicDir}
     >
-      {language === 'en' &&
-        /[\u0600-\u06ff]/.test(
-          service.requirements.join(' ') + service.faqs.map((f) => f.question + f.answer).join(' '),
-        ) && <p role="note">Some service details are shown in their original language.</p>}
-      <div className="relative overflow-hidden border-b-[3px] border-[var(--mn-accent)]/70 bg-gradient-to-b from-[var(--mn-primary)] via-[var(--mn-hero-secondary)] to-[var(--mn-primary)] px-4 pb-5 pt-4 text-white shadow-md mn-inverse ">
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute left-4 top-2 grid grid-cols-5 gap-1.5 opacity-20">
-            {Array.from({ length: 15 }).map((_, index) => (
-              <div key={index} className="h-1 w-1 rounded-full bg-[var(--mn-accent)] mn-gold " />
-            ))}
-          </div>
-          <div className="absolute -left-12 -top-12 h-48 w-48 rounded-full border border-[var(--mn-accent)]/25" />
-          <div className="absolute -right-6 bottom-0 opacity-25">
-            {isStudent ? (
-              <GraduationCap className="h-36 w-36" strokeWidth={1} />
-            ) : (
-              <FileText className="h-36 w-36" strokeWidth={1} />
-            )}
-          </div>
+      {/* 1. TOP CURVED HERO CONTAINER (Matches ScholarshipDetailModal: Navy Right -> Petrol Left + Glass Emblem + Muted Champagne Arc) */}
+      <div className="relative w-full overflow-hidden">
+        <div className="absolute top-2.5 left-2.5 md:top-3.5 md:left-4 z-30 flex flex-col md:flex-row items-center gap-1.5 md:gap-2 scale-85 md:scale-100 origin-top-left">
+          <DetailBackButton onBack={onBack} mode="back" />
+          {onToggleFavorite && (
+            <button
+              type="button"
+              onClick={handleSaveClick}
+              className="mn-detail-close transition-all active:scale-95 cursor-pointer"
+              aria-label={
+                isFavorite
+                  ? isAr
+                    ? 'إزالة من المفضلة'
+                    : 'Remove from favorites'
+                  : isAr
+                    ? 'إضافة إلى المفضلة'
+                    : 'Add to favorites'
+              }
+              title={
+                isFavorite
+                  ? isAr
+                    ? 'إزالة من المفضلة'
+                    : 'Remove from favorites'
+                  : isAr
+                    ? 'إضافة إلى المفضلة'
+                    : 'Add to favorites'
+              }
+            >
+              <Heart
+                className={`h-3.5 w-3.5 md:h-4 md:w-4 ${
+                  isFavorite
+                    ? 'fill-[#0E7C86] text-[#0E7C86] dark:fill-[#34BFC9] dark:text-[#34BFC9]'
+                    : 'text-[#142B5F] dark:text-[#EDF5F5]'
+                }`}
+              />
+            </button>
+          )}
         </div>
 
-        {onToggleFavorite && (
-          <FavoriteButton
-            active={isFavorite}
-            onToggle={(event) => {
-              event.stopPropagation();
-              onToggleFavorite(service.id);
-            }}
-            className="absolute left-4 top-4 z-20 bg-[var(--mn-surface)]/95 mn-panel "
-          />
-        )}
+        {/* SVG Curved Hero Background: Navy (#142B5F) on Right -> Petrol (#0E7C86) on Left */}
+        <div className="relative w-full h-[116px] sm:h-[124px] md:h-[146px]">
+          <svg
+            viewBox="0 0 500 116"
+            preserveAspectRatio="none"
+            className="w-full h-full absolute inset-0 block"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="serviceHeroNavyRight" x1="100%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#142B5F" />
+                <stop offset="52%" stopColor="#153B75" />
+                <stop offset="100%" stopColor="#0E7C86" />
+              </linearGradient>
+            </defs>
 
-        <div className="relative z-20 mb-3">
-          <DetailBackButton onBack={onBack} />
-        </div>
+            <path d="M 0,0 L 500,0 L 500,92 Q 250,112 0,92 Z" fill="url(#serviceHeroNavyRight)" />
 
-        <div className="relative z-10 mx-auto max-w-md text-right sm:max-w-xl md:max-w-[1120px] lg:max-w-[1160px]">
-          <div className="mb-2 flex flex-wrap gap-1.5">
-            <span className="rounded-full border border-white/15 bg-white/10 px-2 py-1 text-[8.5px] font-bold text-[var(--mn-accent-soft)]">
-              {service.badge}
-            </span>
-            <span className="rounded-full border border-white/15 bg-white/10 px-2 py-1 text-[8.5px] font-bold text-white">
-              {serviceCopy(service.category, language)}
-            </span>
+            <g opacity="0.18">
+              <path
+                d="M -50,30 Q 120,-10 260,35 T 550,20"
+                stroke="#DFC276"
+                strokeWidth="1.25"
+                fill="none"
+              />
+              <path
+                d="M -30,62 Q 150,22 320,56 T 560,36"
+                stroke="#DFC276"
+                strokeWidth="0.9"
+                fill="none"
+              />
+              <circle cx="40" cy="24" r="1.4" fill="#DFC276" />
+              <circle cx="56" cy="18" r="1" fill="#DFC276" />
+              <circle cx="448" cy="22" r="1.4" fill="#DFC276" />
+              <circle cx="462" cy="36" r="1" fill="#DFC276" />
+            </g>
+
+            <path
+              d="M 0,92 Q 250,112 500,92"
+              fill="none"
+              stroke="#DFC276"
+              strokeOpacity="0.65"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
+          </svg>
+
+          {/* Hero Content: Clean Glass Emblem + Service Title + Single Clean Subtitle */}
+          <div
+            className="absolute inset-0 flex items-center gap-3 md:gap-4 px-4 sm:px-6 md:px-8 pt-1 pb-4 z-10"
+            dir={publicDir}
+          >
+            <div className="w-11 h-11 md:w-14 md:h-14 rounded-2xl bg-white/10 backdrop-blur-md border border-[#DFC276]/45 flex items-center justify-center shadow-[0_6px_18px_rgba(0,0,0,0.18)] shrink-0">
+              <ServiceIcon
+                name={service.iconName}
+                audience={service.audience}
+                className="w-6 h-6 md:w-7 md:h-7 text-[#DFC276]"
+              />
+            </div>
+
+            <div className="flex flex-col text-start min-w-0 flex-1 pl-8 sm:pl-9 md:pl-16">
+              <h1 className="text-[13.5px] sm:text-[14.5px] md:text-lg lg:text-xl font-bold text-white leading-snug line-clamp-2 break-words drop-shadow-2xs">
+                {service.title}
+              </h1>
+              <p className="text-[9.5px] sm:text-[10.5px] md:text-xs font-semibold text-[#DDEFF2] font-['Cairo',sans-serif] mt-0.5 truncate">
+                {service.shortDescription}
+              </p>
+            </div>
           </div>
-          <h1 className="text-[20px] font-bold leading-8 text-white sm:text-2xl">
-            {service.title}
-          </h1>
-          <p className="mt-1.5 max-w-xl text-[10.5px] font-semibold leading-5 text-[var(--mn-on-dark-muted)] sm:text-xs">
-            {service.shortDescription}
-          </p>
         </div>
       </div>
 
-      <main className="mx-auto max-w-md mn-inline-gutter pb-24 pt-3 md:pt-5 sm:max-w-xl md:max-w-[1120px] lg:max-w-[1160px]">
-        <section className="mb-3 grid grid-cols-3 gap-1.5">
-          <div className="rounded-xl border border-[var(--mn-border-gold)] bg-[var(--mn-surface)] p-2 text-center shadow-2xs mn-panel ">
-            <Wallet className="mx-auto h-4 w-4 text-[var(--mn-accent-text)]" />
-            <span className="mt-1 block text-[8px] font-bold text-[var(--mn-text-muted)]">
-              {serviceCopy('السعر', language)}
-            </span>
-            <span className="mt-0.5 block text-[9px] font-bold text-[var(--mn-text)]">
-              {service.priceLabel}
-            </span>
-          </div>
-          <div className="rounded-xl border border-[var(--mn-border-gold)] bg-[var(--mn-surface)] p-2 text-center shadow-2xs mn-panel ">
-            <Clock3 className="mx-auto h-4 w-4 text-[var(--mn-heading)]" />
-            <span className="mt-1 block text-[8px] font-bold text-[var(--mn-text-muted)]">
-              {serviceCopy('مدة التنفيذ', language)}
-            </span>
-            <span className="mt-0.5 block text-[9px] font-bold text-[var(--mn-text)]">
-              {service.turnaround}
-            </span>
-          </div>
-          <div className="rounded-xl border border-[var(--mn-border-gold)] bg-[var(--mn-surface)] p-2 text-center shadow-2xs mn-panel ">
-            <Layers3 className="mx-auto h-4 w-4 text-[var(--mn-heading)]" />
-            <span className="mt-1 block text-[8px] font-bold text-[var(--mn-text-muted)]">
-              {serviceCopy('التنفيذ', language)}
-            </span>
-            <span className="mt-0.5 block text-[9px] font-bold leading-4 text-[var(--mn-text)]">
-              {service.deliveryMode}
-            </span>
-          </div>
-        </section>
-
-        <section className="mb-3 rounded-2xl border border-[var(--mn-border)] bg-[var(--mn-surface)] p-3 shadow-sm mn-panel ">
-          <SectionTitle
-            icon={<Info className="h-4 w-4" />}
-            id="service-about"
-            title={serviceCopy('عن الخدمة', language)}
+      {/* 2. FLOATING BODY (-mt-3) MATCHING PublishedScholarshipDetails */}
+      <div className="px-2.5 sm:px-3 md:px-4 space-y-3.5 md:space-y-4.5 z-20 relative -mt-3">
+        {/* Compact Department & Sector Card (Matches donorCard style + «يُحدد لاحقاً» Pill) */}
+        <div
+          className="relative w-full bg-white dark:bg-[#10264A] rounded-2xl py-2.5 md:py-3.5 pl-3 pr-2.5 sm:px-4 md:px-5 border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 shadow-[0_4px_16px_rgba(20,43,95,0.06)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.28)] flex items-center gap-2 md:gap-3.5 overflow-hidden mn-panel"
+          dir={publicDir}
+        >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#0E7C86] dark:to-[#38C6D4]"
           />
-          <p className="text-[10px] font-semibold leading-5 text-[var(--mn-text-muted)]">
-            {service.description}
-          </p>
+          <div className="w-7.5 h-7.5 md:w-9.5 md:h-9.5 rounded-lg md:rounded-xl bg-[#142B5F] flex items-center justify-center shrink-0 shadow-[0_2px_8px_rgba(20,43,95,0.18)]">
+            <Landmark className="w-3.75 h-3.75 md:w-4.5 md:h-4.5 text-[#DFC276]" />
+          </div>
+          <div className="w-px h-6 md:h-8 bg-[#142B5F]/12 dark:bg-white/12 shrink-0" />
+          <div className="space-y-0.5 min-w-0 flex-1 text-start">
+            <h2 className="text-[10.5px] sm:text-xs md:text-[14.5px] font-bold text-[#142B5F] dark:text-[#F1F5F9] leading-snug line-clamp-1 font-['Cairo',sans-serif]">
+              {service.category}
+            </h2>
+            <p className="text-[9px] sm:text-[9.5px] md:text-[11.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] font-['Cairo',sans-serif] truncate">
+              {isAr ? sectorMeta.title : sectorMeta.titleEn}
+            </p>
+          </div>
+          <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#DDEFF2]/85 dark:bg-[#0E7C86]/20 border border-[#0E7C86]/15 dark:border-[#34BFC9]/25 text-[9.5px] font-bold text-[#0E7C86] dark:text-[#7FD4DE] shrink-0">
+            {isAr ? 'يُحدد لاحقاً' : 'TBD Later'}
+          </span>
+        </div>
+
+        {/* Clean 2x2 Quick Info Grid (Soft Knowledge Mist Square Icons) */}
+        <div className="grid grid-cols-2 gap-2 md:gap-3" dir={publicDir}>
+          {quickInfoCards.map((card) => {
+            const Icon = card.icon;
+            return (
+              <div
+                key={card.id}
+                className="bg-white dark:bg-[#10264A] rounded-2xl p-2.5 md:p-3.5 border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 shadow-[0_2px_10px_rgba(20,43,95,0.035)] flex items-center gap-2.5 md:gap-3 min-w-0 mn-panel"
+              >
+                <div className="w-8.5 h-8.5 md:w-10 md:h-10 rounded-xl bg-[#DDEFF2]/75 dark:bg-[#142B5F] dark:border dark:border-[#7EAEE5]/25 text-[#0E7C86] dark:text-[#DFC276] flex items-center justify-center shrink-0">
+                  <Icon className="w-4 h-4 md:w-5 md:h-5" />
+                </div>
+                <div className="flex flex-col min-w-0 text-start">
+                  <span className="text-[10px] sm:text-[10.5px] md:text-xs font-semibold text-[#5C707C] dark:text-[#9BB4C7] leading-tight truncate">
+                    {card.label}
+                  </span>
+                  <span
+                    className={`text-[10.5px] sm:text-[11px] md:text-sm font-bold font-['Cairo',sans-serif] leading-tight truncate mt-0.5 ${
+                      card.highlight
+                        ? 'font-extrabold text-[#0E7C86] dark:text-[#34BFC9]'
+                        : 'text-[#142B5F] dark:text-[#F1F5F9]'
+                    }`}
+                  >
+                    {card.value}
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* ABOUT & TARGET AUDIENCE SECTION */}
+        <section className={SECTION_CARD_CLASS} dir={publicDir}>
+          <OfficialSectionHeader
+            id="service-about"
+            icon={FileText}
+            title={isAr ? 'عن الخدمة ونطاق العمل' : 'About This Service'}
+            dir={publicDir}
+          />
+          <div className="space-y-2.5">
+            <div className="relative overflow-hidden rounded-xl bg-[#F6F8FA] dark:bg-[#0B1529]/70 border border-[#142B5F]/8 dark:border-[#7EAEE5]/22 pl-3.5 pr-4 py-3 md:p-4">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#0E7C86] dark:to-[#38C6D4]"
+              />
+              <p className="text-[11px] sm:text-[11.5px] md:text-xs font-bold text-[#203442] dark:text-[#DCE7F0] leading-[1.9] text-start pr-1">
+                {service.description}
+              </p>
+            </div>
+
+            {service.targetAudience && (
+              <div className="flex items-start gap-2.5 rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/22 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-3">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#DDEFF2]/85 dark:bg-[#142B5F] text-[#0E7C86] dark:text-[#DFC276]">
+                  <Users className="w-3.5 h-3.5" />
+                </span>
+                <div className="text-[10.5px] sm:text-[11px] leading-relaxed">
+                  <span className="font-extrabold text-[#142B5F] dark:text-[#DFC276]">
+                    {isAr ? 'الفئة المستهدفة: ' : 'Who is it for: '}
+                  </span>
+                  <span className="font-semibold text-[#334B57] dark:text-[#DCE7F0]">
+                    {service.targetAudience}
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
         </section>
 
-        <div className="md:grid md:grid-cols-2 md:gap-4 items-stretch">
-          <section className="mb-3 md:mb-0 rounded-2xl border border-[var(--mn-border)] bg-[var(--mn-surface)] p-3 md:p-4 shadow-sm mn-panel h-full">
-            <SectionTitle
-              icon={<BadgeCheck className="h-4 w-4" />}
+        {/* INCLUDES & EXCLUDES SECTIONS */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 md:gap-4 items-stretch">
+          <section className={`${SECTION_CARD_CLASS} h-full`} dir={publicDir}>
+            <OfficialSectionHeader
               id="service-includes"
-              title={serviceCopy('ما الذي تشمل الخدمة؟', language)}
+              icon={BadgeCheck}
+              title={isAr ? 'ما الذي تشمله الخدمة؟' : 'What Is Included'}
+              dir={publicDir}
             />
-            <ul className="space-y-1.5">
+            <ul className="space-y-2">
               {service.includes.map((item) => (
                 <li
                   key={item}
-                  className="flex items-start gap-1.5 text-[9.5px] font-semibold leading-4 text-[var(--mn-text-muted)]"
+                  className="flex items-start gap-2 px-3 py-2.5 rounded-xl bg-[#F6F8FA] dark:bg-[#0B1529]/70 border border-[#142B5F]/8 dark:border-[#7EAEE5]/22 text-[10.5px] sm:text-[11px] font-bold leading-snug text-[#203442] dark:text-[#E2ECF4]"
                 >
-                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--mn-success-text)]" />
+                  <span className="mt-0.5 w-4 h-4 rounded-full bg-[#0E7C86] text-white flex items-center justify-center shrink-0">
+                    <Check className="w-2.5 h-2.5 stroke-[3]" />
+                  </span>
                   <span>{item}</span>
                 </li>
               ))}
             </ul>
           </section>
 
-          <section className="mb-3 md:mb-0 rounded-2xl border border-[var(--mn-border)] bg-[var(--mn-surface)] p-3 md:p-4 shadow-sm mn-panel h-full">
-            <SectionTitle
-              icon={<AlertCircle className="h-4 w-4" />}
+          <section className={`${SECTION_CARD_CLASS} h-full`} dir={publicDir}>
+            <OfficialSectionHeader
               id="service-excludes"
-              title={serviceCopy('ما الذي لا تشمل الخدمة؟', language)}
+              icon={AlertCircle}
+              title={isAr ? 'ما الذي لا تشمله الخدمة؟' : 'What Is Excluded'}
+              dir={publicDir}
             />
-            <ul className="space-y-1.5">
+            <ul className="space-y-2">
               {service.excludes.map((item) => (
                 <li
                   key={item}
-                  className="flex items-start gap-1.5 text-[9.5px] font-semibold leading-4 text-[var(--mn-text-muted)]"
+                  className="flex items-start gap-2 px-3 py-2.5 rounded-xl bg-[#F6F8FA] dark:bg-[#0B1529]/70 border border-[#142B5F]/8 dark:border-[#7EAEE5]/22 text-[10.5px] sm:text-[11px] font-semibold leading-snug text-[#4A606E] dark:text-[#B5CBD9]"
                 >
-                  <X className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--mn-danger-text)]" />
+                  <span className="mt-0.5 w-4 h-4 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300 flex items-center justify-center shrink-0">
+                    <X className="w-2.5 h-2.5 stroke-[2.8]" />
+                  </span>
                   <span>{item}</span>
                 </li>
               ))}
             </ul>
           </section>
         </div>
-        <div className="hidden md:block md:mb-3" />
 
-        {service.packages?.length ? (
-          <section className="mb-3 rounded-2xl border border-[var(--mn-border)] bg-[var(--mn-surface)] p-3 shadow-sm mn-panel ">
-            <SectionTitle
-              icon={<DollarSign className="h-4 w-4" />}
-              id="service-packages"
-              title={serviceCopy('الباقات', language)}
-              subtitle={serviceCopy('خيارات الخدمة المنشورة عند توفرها', language)}
-            />
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {service.packages.map((pkg) => (
-                <div
-                  key={pkg.name}
-                  className="rounded-xl border border-[var(--mn-border-gold)] bg-[var(--mn-page)] p-2.5 mn-panel "
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-[10px] font-bold text-[var(--mn-heading)]">{pkg.name}</h3>
-                    <span className="rounded-full bg-[var(--mn-accent)]/10 px-2 py-0.5 text-[9px] font-bold text-[var(--mn-accent-text)]">
-                      {pkg.price}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-[9px] font-semibold leading-4 text-[var(--mn-text-muted)]">
-                    {pkg.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </section>
+        {/* DELIVERABLES & EXECUTION STEPS */}
+        {(service.deliverables?.length || service.steps?.length) ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 md:gap-4 items-stretch">
+            {service.deliverables?.length ? (
+              <section className={`${SECTION_CARD_CLASS} h-full`} dir={publicDir}>
+                <OfficialSectionHeader
+                  id="service-deliverables"
+                  icon={FileCheck2}
+                  title={isAr ? 'المخرجات النهائية التي تستلمها' : 'Final Deliverables'}
+                  dir={publicDir}
+                />
+                <ul className="space-y-2">
+                  {service.deliverables.map((item) => (
+                    <li
+                      key={item}
+                      className="relative overflow-hidden rounded-xl border border-[#142B5F]/8 dark:border-[#7EAEE5]/22 bg-[#F6F8FA] dark:bg-[#0B1529]/70 pl-3 pr-3.5 py-2.5 text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-[#F1F5F9] leading-relaxed"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute top-2 bottom-2 right-0 w-[2.5px] rounded-l-full bg-[#0E7C86] dark:bg-[#38C6D4]"
+                      />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+
+            {service.steps?.length ? (
+              <section className={`${SECTION_CARD_CLASS} h-full`} dir={publicDir}>
+                <OfficialSectionHeader
+                  id="service-steps"
+                  icon={ListChecks}
+                  title={isAr ? 'مراحل تنفيذ الخدمة' : 'Execution Steps'}
+                  dir={publicDir}
+                />
+                <ol className="space-y-2">
+                  {service.steps.map((step, index) => (
+                    <li
+                      key={step}
+                      className="flex items-start gap-2.5 rounded-xl bg-[#F6F8FA] dark:bg-[#0B1529]/70 border border-[#142B5F]/8 dark:border-[#7EAEE5]/22 px-3 py-2.5 text-[10.5px] sm:text-[11px] font-bold text-[#203442] dark:text-[#E2ECF4] leading-relaxed"
+                    >
+                      <span className="flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-lg bg-[#142B5F] dark:bg-[#DFC276] text-[10px] font-extrabold text-[#DFC276] dark:text-[#142B5F] tabular-nums">
+                        {index + 1}
+                      </span>
+                      <span className="pt-0.5">{step}</span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ) : null}
+          </div>
         ) : null}
 
-        <section className="mb-3 rounded-2xl border border-[var(--mn-border)] bg-[var(--mn-surface)] p-3 shadow-sm mn-panel ">
-          <SectionTitle
-            icon={<FileText className="h-4 w-4" />}
+        {/* REQUIREMENTS SECTION (Matches PublishedScholarshipDetails Eligibility Grid) */}
+        <section className={SECTION_CARD_CLASS} dir={publicDir}>
+          <OfficialSectionHeader
             id="service-requirements"
-            title={serviceCopy('ما الذي نحتاجه منك؟', language)}
+            icon={ShieldCheck}
+            title={isAr ? 'المستندات والمتطلبات الأساسية' : 'What We Need From You'}
+            dir={publicDir}
           />
-          <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+          <ul className="flex flex-col gap-2 md:grid md:grid-cols-2 md:gap-3 items-stretch">
             {service.requirements.map((item) => (
               <li
                 key={item}
-                className="rounded-xl border border-[var(--mn-border)] bg-[var(--mn-page)] px-2.5 py-2 text-[9.5px] font-bold leading-4 text-[var(--mn-text-muted)] mn-panel "
+                className="h-full flex items-start gap-2.5 px-3.5 py-2.5 md:px-4 md:py-3 rounded-xl bg-[#F6F8FA] dark:bg-[#0B1529]/70 border border-[#142B5F]/8 dark:border-[#7EAEE5]/22"
               >
-                {item}
+                <span className="inline-flex items-center gap-1 shrink-0 mt-0.5">
+                  <span className="w-1 h-4 rounded-full bg-[#142B5F] dark:bg-[#0E7C86]" />
+                  <span className="w-1 h-2.5 rounded-full bg-[#0E7C86] dark:bg-[#38C6D4]" />
+                </span>
+                <span className="text-[10.5px] sm:text-[11px] font-bold text-[#203442] dark:text-[#E2ECF4] leading-relaxed">
+                  {item}
+                </span>
               </li>
             ))}
           </ul>
         </section>
 
-        <section className="mb-3 rounded-2xl border border-[var(--mn-accent)]/25 bg-[var(--mn-accent)]/5 p-3 shadow-sm">
-          <SectionTitle
-            icon={<Globe2 className="h-4 w-4" />}
-            id="service-context"
-            title={serviceCopy('استكشف في منارتك', language)}
-            subtitle={serviceCopy(
-              'ظهور سياقي فقط — لا يعني أن الخدمة مرتبطة أو معتمدة من هذه الكيانات',
-              language,
-            )}
-          />
-          <div className="mb-2 rounded-xl border border-[var(--mn-accent)]/20 bg-[var(--mn-surface)] px-2.5 py-2 text-[9px] font-bold leading-4 text-[var(--mn-text-muted)] mn-panel ">
-            <span className="font-bold text-[var(--mn-heading)]">
-              {serviceCopy('فصل الترابط:', language)}
-            </span>
-            {serviceCopy(
-              'اختيارات الطالب داخل الطلب لا تتحول إلى علاقات دائمة للخدمة. الروابط أدناه تساعده على الاستكشاف فقط.',
-              language,
-            )}
-          </div>
-          <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-            {service.contextualLinks.map((link) => (
-              <button
-                key={`${link.category}-${link.label}`}
-                type="button"
-                onClick={() => onOpenContext?.(link.category)}
-                className="group flex min-h-12 items-center justify-between gap-2 rounded-xl border border-[var(--mn-border-gold)] bg-[var(--mn-surface)] px-2.5 py-2 text-right transition hover:border-[var(--mn-accent)] active:scale-[0.99] mn-panel "
-              >
-                <div className="min-w-0">
-                  <span className="block text-[9.5px] font-bold text-[var(--mn-heading)]">
-                    {link.label}
-                  </span>
-                  <span className="mt-0.5 block text-[8.5px] font-semibold leading-4 text-[var(--mn-text-muted)]">
-                    {link.description}
-                  </span>
+        {/* FAQs SECTION */}
+        {service.faqs.length > 0 && (
+          <section className={SECTION_CARD_CLASS} dir={publicDir}>
+            <OfficialSectionHeader
+              id="service-faq"
+              icon={HelpCircle}
+              title={isAr ? 'الأسئلة الشائعة حول الخدمة' : 'Frequently Asked Questions'}
+              dir={publicDir}
+            />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 md:gap-3 items-stretch">
+              {service.faqs.map((faq) => (
+                <div
+                  key={faq.question}
+                  className="rounded-xl border border-[#142B5F]/8 dark:border-[#7EAEE5]/22 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-3 md:p-3.5 h-full"
+                >
+                  <h4 className="text-[11px] sm:text-xs font-extrabold text-[#142B5F] dark:text-[#DFC276] leading-snug">
+                    {faq.question}
+                  </h4>
+                  <p className="mt-1.5 text-[10.5px] sm:text-[11px] font-semibold leading-relaxed text-[#4A606E] dark:text-[#B5CBD9]">
+                    {faq.answer}
+                  </p>
                 </div>
-                <ArrowLeft className="h-4 w-4 shrink-0 text-[var(--mn-accent-text)] transition-transform group-hover:-translate-x-0.5" />
-              </button>
-            ))}
-          </div>
-        </section>
-
-        {service.availabilityNote && (
-          <section className="mb-3 rounded-2xl border border-[var(--mn-border-brand)] bg-[var(--mn-surface-muted)]/60 p-3">
-            <div className="flex items-start gap-2">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--mn-heading)]" />
-              <div>
-                <h2 className="text-[10px] font-bold text-[var(--mn-heading)]">
-                  {serviceCopy('التوفر ليس مجرد ظهور سياقي', language)}
-                </h2>
-                <p className="mt-1 text-[9px] font-semibold leading-4 text-[var(--mn-text-muted)]">
-                  {service.availabilityNote}
-                </p>
-              </div>
+              ))}
             </div>
           </section>
         )}
 
-        <section className="mb-3 rounded-2xl border border-[var(--mn-border)] bg-[var(--mn-surface)] p-3 shadow-sm mn-panel ">
-          <SectionTitle
-            icon={<MessageSquareText className="h-4 w-4" />}
-            id="service-request-context"
-            title={serviceCopy('سياق طلب الطالب', language)}
-            subtitle={serviceCopy('بيانات الطلب وليست تعريفًا ثابتًا للخدمة', language)}
-          />
-          {onRequestService ? (
-            <div className="grid gap-2 sm:grid-cols-2">
-              {service.requestContextFields.map((field) => (
-                <label key={field} className="text-[9px] font-bold text-[var(--mn-text-muted)]">
-                  {field}
-                  <input
-                    required
-                    value={requestParameters[field] ?? ''}
-                    onChange={(event) =>
-                      setRequestParameters((current) => ({
-                        ...current,
-                        [field]: event.target.value,
-                      }))
-                    }
-                    className="mt-1 w-full rounded-xl border border-[var(--mn-border)] bg-[var(--mn-page)] px-2.5 py-2 text-[10px] text-[var(--mn-text)] outline-none focus:ring-2 focus:ring-[var(--mn-focus)]"
-                    placeholder={publicT('public_enter_field', { v0: field })}
-                  />
-                </label>
-              ))}
-            </div>
-          ) : (
-            <div className="flex flex-wrap gap-1.5">
-              {service.requestContextFields.map((field) => (
-                <span
-                  key={field}
-                  className="rounded-full border border-[var(--mn-border)] bg-[var(--mn-page)] px-2 py-1 text-[8.5px] font-bold text-[var(--mn-text-muted)] mn-panel "
+        {/* RELATED SERVICES SECTION */}
+        {relatedServices.length > 0 && onSelectService && (
+          <section className={SECTION_CARD_CLASS} dir={publicDir}>
+            <OfficialSectionHeader
+              id="service-related"
+              icon={Sparkles}
+              title={isAr ? 'خدمات مرتبطة ومكملة قد تهمك' : 'Related Services'}
+              subtitle={
+                isAr
+                  ? 'اقتراحات اختيارية مكملة — لا تُضاف للتكلفة تلقائياً'
+                  : 'Optional complementary services — never bundled automatically'
+              }
+              dir={publicDir}
+            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 md:gap-3">
+              {relatedServices.map((rel) => (
+                <button
+                  key={rel.id}
+                  type="button"
+                  onClick={() => onSelectService(rel)}
+                  className="group flex items-center gap-2.5 rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/22 bg-[#F6F8FA] dark:bg-[#0B1529]/70 hover:bg-white dark:hover:bg-[#152E56] hover:border-[#0E7C86]/50 dark:hover:border-[#DFC276]/55 p-2.5 md:p-3 text-start transition-all cursor-pointer"
                 >
-                  {field}
-                </span>
+                  <span className="relative overflow-hidden w-8.5 h-8.5 rounded-lg bg-[#142B5F] text-[#DFC276] flex items-center justify-center shrink-0 shadow-[0_2px_6px_rgba(20,43,95,0.16)]">
+                    <span className="pointer-events-none absolute top-0 right-0 w-1.5 h-1.5 bg-[#DFC276] rounded-bl-[3px]" />
+                    <ServiceIcon
+                      name={rel.iconName}
+                      audience={rel.audience}
+                      className="w-4 h-4 text-[#DFC276] relative z-10"
+                    />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[11px] sm:text-xs font-extrabold text-[#142B5F] dark:text-[#F1F5F9] group-hover:text-[#0E7C86] dark:group-hover:text-[#DFC276] truncate">
+                      {rel.title}
+                    </div>
+                    <div className="text-[9.5px] sm:text-[10px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] line-clamp-1 mt-0.5">
+                      {rel.shortDescription}
+                    </div>
+                  </div>
+                  <ChevronLeft className="w-4 h-4 text-[#0E7C86] dark:text-[#DFC276] shrink-0" />
+                </button>
               ))}
             </div>
-          )}
-        </section>
+          </section>
+        )}
 
-        <section className="mb-3 rounded-2xl border border-[var(--mn-border)] bg-[var(--mn-surface)] p-3 shadow-sm mn-panel ">
-          <SectionTitle
-            icon={<HelpCircle className="h-4 w-4" />}
-            id="service-faq"
-            title={serviceCopy('الأسئلة الشائعة', language)}
+        {/* EXPLORE MORE ON MANARATAK */}
+        {service.contextualLinks.length > 0 && onOpenContext && (
+          <section className={SECTION_CARD_CLASS} dir={publicDir}>
+            <OfficialSectionHeader
+              id="service-context"
+              icon={Globe2}
+              title={isAr ? 'استكشف أقسام منارتك المرتبطة' : 'Explore MANARATAK'}
+              dir={publicDir}
+            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 md:gap-2.5">
+              {service.contextualLinks.map((link) => (
+                <button
+                  key={`${link.category}-${link.label}`}
+                  type="button"
+                  onClick={() => onOpenContext(link.category)}
+                  className="group flex min-h-12 items-center justify-between gap-2 rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/22 bg-[#F6F8FA] dark:bg-[#0B1529]/70 hover:bg-white dark:hover:bg-[#152E56] px-3 py-2.5 text-start transition hover:border-[#0E7C86] active:scale-[0.99] cursor-pointer"
+                >
+                  <div className="min-w-0">
+                    <span className="block text-[11px] font-extrabold text-[#142B5F] dark:text-[#F1F5F9]">
+                      {link.label}
+                    </span>
+                    <span className="mt-0.5 block text-[9.5px] font-semibold leading-4 text-[#5C707C] dark:text-[#9BB4C7]">
+                      {link.description}
+                    </span>
+                  </div>
+                  <ArrowLeft className="h-4 w-4 shrink-0 text-[#0E7C86] dark:text-[#DFC276] transition-transform group-hover:-translate-x-0.5" />
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* TRANSPARENCY & CANCELLATION POLICY (Calm Unified Gold Note Style Matching PublishedScholarshipDetails) */}
+        <section className={SECTION_CARD_CLASS} dir={publicDir}>
+          <OfficialSectionHeader
+            id="service-cancellation"
+            icon={Info}
+            title={isAr ? 'ضوابط التوفر والشفافية والإلغاء' : 'Transparency & Cancellation Policy'}
+            dir={publicDir}
           />
-          <div className="space-y-2 md:space-y-0 md:grid md:grid-cols-2 md:gap-3 items-stretch">
-            {service.faqs.map((faq) => (
-              <div
-                key={faq.question}
-                className="rounded-xl border border-[var(--mn-border)] bg-[var(--mn-page)] p-2.5 md:p-3.5 mn-panel h-full"
-              >
-                <h3 className="text-[9.5px] font-bold text-[var(--mn-text)]">{faq.question}</h3>
-                <p className="mt-1 text-[9px] font-semibold leading-4 text-[var(--mn-text-muted)]">
-                  {faq.answer}
+          <div className="flex flex-col gap-2.5 md:grid md:grid-cols-2 md:gap-3.5 items-stretch">
+            {service.availabilityNote && (
+              <div className="h-full relative overflow-hidden flex items-start gap-2.5 bg-[#F7EED5] dark:bg-[#242B3A] rounded-xl py-3 pl-3.5 pr-4 md:p-4 border border-[#DFC276]/60 dark:border-[#DFC276]/42">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-3 right-0 bottom-3 w-[3px] rounded-l-full bg-gradient-to-b from-[#DFC276] via-[#D2B05B] to-[#C6A44E] dark:from-[#DFC276] dark:to-[#C6A44E]"
+                />
+                <Info className="w-4 h-4 text-[#A87F24] dark:text-[#DFC276] shrink-0 mt-0.5 stroke-[2.2]" />
+                <p className="text-[11px] sm:text-[11.5px] md:text-xs font-bold text-[#203442] dark:text-[#E2ECF4] leading-[1.85] font-['Cairo',sans-serif]">
+                  <span className="text-[#142B5F] dark:text-[#DFC276] font-extrabold">
+                    {isAr ? 'التوفر والتسعير: ' : 'Availability & Pricing: '}
+                  </span>
+                  {service.availabilityNote}
                 </p>
               </div>
-            ))}
+            )}
+
+            <div
+              className={`h-full relative overflow-hidden flex items-start gap-2.5 bg-[#F7EED5] dark:bg-[#242B3A] rounded-xl py-3 pl-3.5 pr-4 md:p-4 border border-[#DFC276]/60 dark:border-[#DFC276]/42 ${
+                service.availabilityNote ? '' : 'md:col-span-2'
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-3 right-0 bottom-3 w-[3px] rounded-l-full bg-gradient-to-b from-[#DFC276] via-[#D2B05B] to-[#C6A44E] dark:from-[#DFC276] dark:to-[#C6A44E]"
+              />
+              <Info className="w-4 h-4 text-[#A87F24] dark:text-[#DFC276] shrink-0 mt-0.5 stroke-[2.2]" />
+              <p className="text-[11px] sm:text-[11.5px] md:text-xs font-bold text-[#203442] dark:text-[#E2ECF4] leading-[1.85] font-['Cairo',sans-serif]">
+                <span className="text-[#142B5F] dark:text-[#DFC276] font-extrabold">
+                  {isAr ? 'سياسة الإلغاء: ' : 'Cancellation Policy: '}
+                </span>
+                {service.cancellationPolicy}
+              </p>
+            </div>
           </div>
         </section>
 
-        <section className="mb-4 rounded-2xl border border-[var(--mn-border)] bg-[var(--mn-surface)] p-3 shadow-sm mn-panel ">
-          <SectionTitle
-            icon={<ShieldCheck className="h-4 w-4" />}
-            id="service-cancellation"
-            title={serviceCopy('سياسة الإلغاء', language)}
+        {/* FINAL BOTTOM ACTION CARD: Clean «طلب الخدمة» Card (Button Non-Interactive Temporarily) */}
+        <section className={SECTION_CARD_CLASS} dir={publicDir}>
+          <OfficialSectionHeader
+            id="service-request"
+            icon={Send}
+            title={isAr ? 'طلب الخدمة' : 'Request Service'}
+            dir={publicDir}
           />
-          <p className="text-[9.5px] font-semibold leading-4 text-[var(--mn-text-muted)]">
-            {service.cancellationPolicy}
-          </p>
-        </section>
+          <div className="space-y-3">
+            <div className="relative overflow-hidden rounded-xl bg-[#F6F8FA] dark:bg-[#0B1529]/70 border border-[#142B5F]/8 dark:border-[#7EAEE5]/22 py-3 pl-3.5 pr-4 flex items-center justify-between gap-2.5">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#DFC276] dark:to-[#0E7C86]"
+              />
+              <div className="min-w-0">
+                <h4 className="text-[12px] sm:text-[13px] font-extrabold text-[#142B5F] dark:text-[#F1F5F9] leading-snug">
+                  {service.title}
+                </h4>
+                <p className="mt-0.5 text-[10px] sm:text-[10.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+                  {isAr
+                    ? 'سعر الخدمة: يُحدد لاحقاً بعد مراجعة تفاصيل الطلب'
+                    : 'Service Price: Determined later upon review'}
+                </p>
+              </div>
+              <span className="shrink-0 rounded-full bg-[#DDEFF2]/85 dark:bg-[#0E7C86]/20 border border-[#0E7C86]/15 dark:border-[#34BFC9]/25 px-3 py-1 text-[10px] font-extrabold text-[#0E7C86] dark:text-[#7FD4DE]">
+                {isAr ? 'يُحدد لاحقاً' : 'TBD'}
+              </span>
+            </div>
 
-        <label className="mb-3 flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={consent}
-            onChange={(event) => setConsent(event.target.checked)}
-          />
-          {serviceCopy(
-            'أوافق على معالجة بيانات الطلب لتنفيذ الخدمة، وحجب معطياته بعد 180 يومًا.',
-            language,
-          )}
-        </label>
-        <button
-          type="button"
-          disabled={requesting || service.requestable === false || !consent}
-          onClick={async () => {
-            if (requestPending.current || service.requestable === false) return;
-            if (!onRequestService) {
-              setShowRequestNotice(true);
-              return;
-            }
-            const missing = service.requestContextFields.find(
-              (field) => !requestParameters[field]?.trim(),
-            );
-            if (missing) {
-              setRequestError(
-                language === 'ar'
-                  ? publicT('public_complete_required_field', { v0: missing })
-                  : `Complete the required field: ${missing}`,
-              );
-              return;
-            }
-            requestPending.current = true;
-            setRequestError(null);
-            setRequesting(true);
-            const parameters = Object.fromEntries(
-              Object.entries(requestParameters).map(([key, value]) => [key, value.trim()]),
-            );
-            const payload = JSON.stringify({ serviceId: service.id, parameters });
-            if (!intent.current || intent.current.payload !== payload)
-              intent.current = { payload, key: crypto.randomUUID() };
-            try {
-              await onRequestService(parameters, intent.current.key);
-              intent.current = null;
-            } catch (cause) {
-              setRequestError(
-                cause instanceof Error ? cause.message : serviceCopy('تعذر إرسال الطلب', language),
-              );
-            } finally {
-              requestPending.current = false;
-              setRequesting(false);
-            }
-          }}
-          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-l from-[var(--mn-primary)] to-[var(--mn-hero-secondary)] px-4 text-[11px] font-bold text-white shadow-md transition active:scale-[0.99] disabled:opacity-60 mn-inverse "
-        >
-          <Sparkles className="h-4 w-4 text-[var(--mn-accent-text)]" />
-          {requesting
-            ? serviceCopy('جارٍ إنشاء الطلب...', language)
-            : service.requestable === false
-              ? serviceCopy('استقبال الطلبات غير متاح حالياً', language)
-              : serviceCopy('اطلب الخدمة', language)}
-        </button>
-        {requestError && (
-          <p
-            role="alert"
-            className="mt-3 rounded-xl border border-[var(--mn-danger-border)] bg-[var(--mn-danger-soft)] p-3 text-sm leading-6 text-[var(--mn-danger-text)]"
-          >
-            {requestError}
-          </p>
-        )}
-        {showRequestNotice && !onRequestService && (
-          <p
-            role="status"
-            className="mt-3 rounded-xl border border-[var(--mn-border)] bg-[var(--mn-surface)] p-3 text-sm leading-6 text-[var(--mn-text-muted)]"
-          >
-            {serviceCopy(
-              'هذه معاينة prototype فقط؛ لا يتم إنشاء طلب حقيقي في وضع المعاينة.',
-              language,
-            )}
-          </p>
-        )}
-      </main>
+            <div
+              role="button"
+              aria-disabled="true"
+              className="w-full min-h-11 rounded-xl bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] border border-transparent dark:border-[#38C6D4]/35 px-4 py-2.5 flex items-center justify-center gap-2 text-[12px] sm:text-[13px] font-extrabold text-white shadow-xs cursor-default select-none mn-inverse"
+            >
+              <Send className="h-4 w-4 text-[#DFC276]" />
+              <span>{isAr ? 'طلب الخدمة' : 'Request Service'}</span>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
   );
 };

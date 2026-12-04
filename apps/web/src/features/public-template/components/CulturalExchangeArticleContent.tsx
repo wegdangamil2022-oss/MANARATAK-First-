@@ -26,12 +26,12 @@ import {
   ShieldAlert,
   Sparkles,
 } from 'lucide-react';
-import { DetailSectionHeader } from './DetailUi';
+import { MajorSectionHeader } from './modal/MajorDetailPrimitives';
 import { CulturalExchangeGovernoratesAccordion } from './CulturalExchangeGovernoratesAccordion';
 
-/* أيقونة العناوين الفرعية باللون النيلي وداخلها أبيض — مطابقة لقسم الآيلتس */
+/* أيقونة العناوين الفرعية باللون البترولي المعتمد وداخلها أبيض — مطابقة لقسم الآيلتس */
 const StandaloneHeadingBadge: React.FC<{ icon: React.ElementType }> = ({ icon: Icon }) => (
-  <span className="w-6 h-6 rounded-md bg-[#142B5F] border-[1.5px] border-[#142B5F] ring-1 ring-[#142B5F]/40 text-white mn-sub-item-icon inline-flex items-center justify-center shrink-0 shadow-2xs">
+  <span className="w-7 h-7 rounded-lg bg-[#0E7C86] border border-[#0E7C86] text-white mn-sub-item-icon inline-flex items-center justify-center shrink-0 shadow-2xs">
     <Icon className="w-3.5 h-3.5 text-white" />
   </span>
 );
@@ -42,7 +42,7 @@ const NavDashDotIcon: React.FC = () => (
     aria-hidden="true"
     className="inline-flex items-center gap-1 align-middle ml-2 shrink-0"
   >
-    <span className="w-3.5 h-[2px] rounded-full bg-[#142B5F] dark:bg-[#F2CD78]" />
+    <span className="w-3.5 h-[2px] rounded-full bg-[#142B5F] dark:bg-[#DFC276]" />
     <span className="w-1.5 h-1.5 rounded-full bg-[#0E7C86] dark:bg-[#38C6D4]" />
   </span>
 );
@@ -51,7 +51,7 @@ const NavDashDotIcon: React.FC = () => (
 const InlineDashDotIcon: React.FC = () => (
   <span
     aria-hidden="true"
-    className="inline-block w-2 h-2 rounded-full bg-[#142B5F] dark:bg-[#F2CD78] align-middle ml-2 shrink-0"
+    className="inline-block w-2 h-2 rounded-full bg-[#142B5F] dark:bg-[#DFC276] align-middle ml-2 shrink-0"
   />
 );
 
@@ -59,7 +59,7 @@ const InlineDashDotIcon: React.FC = () => (
 const InlineDiamondIcon: React.FC = () => (
   <span
     aria-hidden="true"
-    className="inline-block w-2.5 h-2.5 rotate-45 rounded-[2px] bg-[#142B5F] dark:bg-[#F2CD78] align-middle ml-2 shrink-0"
+    className="inline-block w-2.5 h-2.5 rotate-45 rounded-[2px] bg-[#142B5F] dark:bg-[#DFC276] align-middle ml-2 shrink-0"
   />
 );
 
@@ -67,9 +67,9 @@ const InlineDiamondIcon: React.FC = () => (
 const InlineCornerB20: React.FC = () => (
   <span
     aria-hidden="true"
-    className="relative inline-flex w-3.5 h-3.5 border-t-[2px] border-r-[2px] border-[#142B5F] dark:border-[#F2CD78] rounded-tr-[3px] items-center justify-center align-middle ml-2 shrink-0"
+    className="relative inline-flex w-3.5 h-3.5 border-t-[2px] border-r-[2px] border-[#142B5F] dark:border-[#DFC276] rounded-tr-[3px] items-center justify-center align-middle ml-2 shrink-0"
   >
-    <span className="w-1.5 h-1.5 bg-[#142B5F] dark:bg-[#F2CD78]" />
+    <span className="w-1.5 h-1.5 bg-[#142B5F] dark:bg-[#DFC276]" />
   </span>
 );
 
@@ -115,7 +115,7 @@ export const CulturalExchangeArticleContent: React.FC = () => {
       {/* فهرس التنقل السريع بين الأقسام — خط ونقطة خفيفة بدون خط جانبي أو جوهرة */}
       <div className="relative w-full bg-[var(--mn-surface)] rounded-none md:rounded-2xl px-2 sm:px-2.5 md:px-6 py-3.5 sm:py-4 md:py-6 border-y md:border border-[var(--mn-border-brand)] shadow-md shadow-[var(--mn-shadow-ink)]/60 overflow-hidden space-y-3 mn-panel">
         <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[var(--mn-section-line)] to-transparent z-10" />
-        <DetailSectionHeader
+        <MajorSectionHeader
           icon={Compass}
           title="فهرس التنقل السريع بين الأقسام"
           subtitle="13 قسمًا مرجعيًا — اختر أي قسم للانتقال المباشر"
@@ -157,7 +157,7 @@ export const CulturalExchangeArticleContent: React.FC = () => {
         className="relative w-full bg-[var(--mn-surface)] rounded-none md:rounded-2xl px-2 sm:px-2.5 md:px-6 py-3.5 sm:py-4 md:py-6 border-y md:border border-[var(--mn-border-brand)] shadow-md shadow-[var(--mn-shadow-ink)]/60 overflow-hidden space-y-3.5 mn-panel"
       >
         <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[var(--mn-section-line)] to-transparent z-10" />
-        <DetailSectionHeader
+        <MajorSectionHeader
           icon={GraduationCap}
           title="١. منح التبادل الثقافي والأهلية"
           className="mb-1"
@@ -227,7 +227,7 @@ export const CulturalExchangeArticleContent: React.FC = () => {
             {/* فاحص الأهلية التفاعلي كمربع أبيض مستقل وواضح */}
             <div className="rounded-xl bg-[var(--mn-surface)] border border-[var(--mn-border)] p-3 space-y-2.5 shadow-2xs w-full">
               <div className="flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-[#142B5F] dark:text-[#F2CD78] shrink-0" />
+                <Sparkles className="w-3.5 h-3.5 text-[#142B5F] dark:text-[#DFC276] shrink-0" />
                 <span className="text-[11.5px] sm:text-[12px] font-bold text-[var(--mn-heading)]">
                   فاحص أهليتك بحسب سنة التخرج (دورة 2027 كمثال):
                 </span>
@@ -259,13 +259,13 @@ export const CulturalExchangeArticleContent: React.FC = () => {
                 {checkGradYear === '2026' || checkGradYear === '2025' ? (
                   <>
                     <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-[#0E7C86]" />
-                    <span className="text-[#0E7C86] dark:text-[#21A7B4]">
+                    <span className="text-[#0E7C86] dark:text-[#38C6D4]">
                       أنت مؤهل! خريجو سنة {checkGradYear} هم ضمن أحدث دفعتين مقبولتين للمفاضلة العامة وفق المثال.
                     </span>
                   </>
                 ) : (
                   <>
-                    <AlertCircle className="w-3.5 h-3.5 shrink-0 text-[#142B5F] dark:text-[#7EB6FF]" />
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0 text-[#142B5F] dark:text-[#DFC276]" />
                     <span className="text-[var(--mn-heading)]">
                       غير مشمول بالمفاضلة لحديثي التخرج لعام {checkGradYear}؛ فالشرط يقتصر على آخر دفعتين، ويُنصح بالتقديم على المنح الخارجية المباشرة.
                     </span>
@@ -294,7 +294,7 @@ export const CulturalExchangeArticleContent: React.FC = () => {
         className="relative w-full bg-[var(--mn-surface)] rounded-none md:rounded-2xl px-2 sm:px-2.5 md:px-6 py-3.5 sm:py-4 md:py-6 border-y md:border border-[var(--mn-border-brand)] shadow-md shadow-[var(--mn-shadow-ink)]/60 overflow-hidden space-y-3.5 mn-panel"
       >
         <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[var(--mn-section-line)] to-transparent z-10" />
-        <DetailSectionHeader
+        <MajorSectionHeader
           icon={ArrowRightLeft}
           title="٢. التبادل الثقافي والمنح الخارجية"
           className="mb-1"
@@ -326,7 +326,7 @@ export const CulturalExchangeArticleContent: React.FC = () => {
                 <InlineCornerB20 />
                 <span>هل أستطيع التقديم بشكل مستقل في نفس دول التبادل؟</span>
               </h4>
-              <span className="text-[10.5px] font-bold text-[#0E7C86] dark:text-[#21A7B4]">
+              <span className="text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
                 مثال: المجر والصين والأردن وكوبا
               </span>
             </div>
@@ -375,7 +375,7 @@ export const CulturalExchangeArticleContent: React.FC = () => {
 
           {/* جدول مقارنة مساري الصين بأسلوب الجداول Edge-to-Edge */}
           <div className="-mx-2 sm:-mx-2.5 border-y border-[var(--mn-border)] bg-[var(--mn-surface)] overflow-hidden font-['Cairo',sans-serif]">
-            <div className="grid grid-cols-12 bg-gradient-to-l from-[#153B75] to-[#056579] border-b border-[var(--mn-border)]">
+            <div className="grid grid-cols-12 bg-gradient-to-l from-[#142B5F] via-[#153B75] to-[#0E7C86] border-b border-[var(--mn-border)]">
               <div className="col-span-4 py-2 px-2.5 sm:px-3 text-[11.5px] font-bold text-white border-l border-white/15">
                 المسار
               </div>
@@ -393,7 +393,7 @@ export const CulturalExchangeArticleContent: React.FC = () => {
                 </div>
               </div>
               <div className="grid grid-cols-12 items-stretch bg-[var(--mn-page)]">
-                <div className="col-span-4 py-2.5 px-2.5 sm:px-3 border-l border-[var(--mn-border)] text-[#0E7C86] dark:text-[#21A7B4] flex items-center">
+                <div className="col-span-4 py-2.5 px-2.5 sm:px-3 border-l border-[var(--mn-border)] text-[#0E7C86] dark:text-[#38C6D4] flex items-center">
                   الفئة B – Type B
                 </div>
                 <div className="col-span-8 py-2.5 px-2.5 sm:px-3 text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -510,7 +510,7 @@ export const CulturalExchangeArticleContent: React.FC = () => {
         className="relative w-full bg-[var(--mn-surface)] rounded-none md:rounded-2xl px-2 sm:px-2.5 md:px-6 py-3.5 sm:py-4 md:py-6 border-y md:border border-[var(--mn-border-brand)] shadow-md shadow-[var(--mn-shadow-ink)]/60 overflow-hidden space-y-3.5 mn-panel"
       >
         <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[var(--mn-section-line)] to-transparent z-10" />
-        <DetailSectionHeader
+        <MajorSectionHeader
           icon={Calculator}
           title="٣. اختبار المفاضلة والحاسبة التفاعلية"
           className="mb-1"
@@ -531,7 +531,7 @@ export const CulturalExchangeArticleContent: React.FC = () => {
 
           {/* جدول الأركان الأربعة بأسلوب جداول IELTS Edge-to-Edge */}
           <div className="-mx-2 sm:-mx-2.5 border-y border-[var(--mn-border)] bg-[var(--mn-surface)] overflow-hidden font-['Cairo',sans-serif]">
-            <div className="grid grid-cols-12 bg-gradient-to-l from-[#153B75] to-[#056579] border-b border-[var(--mn-border)] text-white text-[11.5px] font-bold">
+            <div className="grid grid-cols-12 bg-gradient-to-l from-[#142B5F] via-[#153B75] to-[#0E7C86] border-b border-[var(--mn-border)] text-white text-[11.5px] font-bold">
               <div className="col-span-4 py-2 px-2.5 sm:px-3 border-l border-white/15">
                 المعيار الأساسي
               </div>
@@ -605,7 +605,7 @@ export const CulturalExchangeArticleContent: React.FC = () => {
               </div>
               <div className="h-full rounded-lg bg-[var(--mn-surface)] border border-[var(--mn-border)] px-3 py-2.5 flex items-center shadow-2xs">
                 <InlinePetrolDot />
-                <span className="text-[11.5px] sm:text-[12px] font-bold text-[#0E7C86] dark:text-[#21A7B4]">
+                <span className="text-[11.5px] sm:text-[12px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
                   70% من امتحان المفاضلة
                 </span>
               </div>
@@ -615,10 +615,10 @@ export const CulturalExchangeArticleContent: React.FC = () => {
             <div className="rounded-xl bg-[var(--mn-surface)] border border-[var(--mn-border)] p-3 space-y-2.5 shadow-2xs">
               <div className="flex items-center justify-between flex-wrap gap-1.5">
                 <span className="text-[11.5px] sm:text-[12px] font-bold text-[var(--mn-heading)] flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#142B5F] dark:text-[#F2CD78] shrink-0" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#142B5F] dark:text-[#DFC276] shrink-0" />
                   حاسبة نتيجة المفاضلة التفاعلية (احسب درجاتك الموزونة):
                 </span>
-                <span className="text-[10.5px] font-bold text-[#0E7C86] dark:text-[#21A7B4]">
+                <span className="text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
                   معادلة معتمدة
                 </span>
               </div>
@@ -672,9 +672,9 @@ export const CulturalExchangeArticleContent: React.FC = () => {
                           const val = Math.min(100, Math.max(0, Number(e.target.value)));
                           setCalcExamGrade(val);
                         }}
-                        className="w-14 px-1 py-0.5 text-center text-[11.5px] font-bold bg-[var(--mn-page)] border border-[var(--mn-border)] rounded text-[#0E7C86] dark:text-[#21A7B4]"
+                        className="w-14 px-1 py-0.5 text-center text-[11.5px] font-bold bg-[var(--mn-page)] border border-[var(--mn-border)] rounded text-[#0E7C86] dark:text-[#38C6D4]"
                       />
-                      <span className="text-[#0E7C86] dark:text-[#21A7B4] text-[11.5px]">%</span>
+                      <span className="text-[#0E7C86] dark:text-[#38C6D4] text-[11.5px]">%</span>
                     </div>
                   </div>
                   <input
@@ -688,7 +688,7 @@ export const CulturalExchangeArticleContent: React.FC = () => {
                   />
                   <div className="text-[11px] text-[var(--mn-text-muted)] font-bold flex justify-between">
                     <span>المساهمة الفعلية:</span>
-                    <strong className="text-[#0E7C86] dark:text-[#21A7B4]">{(calcExamGrade * 0.7).toFixed(1)} درجة</strong>
+                    <strong className="text-[#0E7C86] dark:text-[#38C6D4]">{(calcExamGrade * 0.7).toFixed(1)} درجة</strong>
                   </div>
                 </div>
               </div>
@@ -761,7 +761,7 @@ export const CulturalExchangeArticleContent: React.FC = () => {
         className="relative w-full bg-[var(--mn-surface)] rounded-none md:rounded-2xl px-2 sm:px-2.5 md:px-6 py-3.5 sm:py-4 md:py-6 border-y md:border border-[var(--mn-border-brand)] shadow-md shadow-[var(--mn-shadow-ink)]/60 overflow-hidden space-y-3.5 mn-panel"
       >
         <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[var(--mn-section-line)] to-transparent z-10" />
-        <DetailSectionHeader
+        <MajorSectionHeader
           icon={Globe}
           title="٤. مفاضلة الخارج والدراسات العليا"
           className="mb-1"
@@ -884,7 +884,7 @@ export const CulturalExchangeArticleContent: React.FC = () => {
         className="relative w-full bg-[var(--mn-surface)] rounded-none md:rounded-2xl px-2 sm:px-2.5 md:px-6 py-3.5 sm:py-4 md:py-6 border-y md:border border-[var(--mn-border-brand)] shadow-md shadow-[var(--mn-shadow-ink)]/60 overflow-hidden space-y-3.5 mn-panel"
       >
         <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[var(--mn-section-line)] to-transparent z-10" />
-        <DetailSectionHeader
+        <MajorSectionHeader
           icon={ClipboardCheck}
           title="٥. التسجيل والوثائق ومواد الاختبار"
           className="mb-1"
@@ -981,7 +981,7 @@ export const CulturalExchangeArticleContent: React.FC = () => {
           <div className="-mx-2 sm:-mx-2.5 border-y border-[var(--mn-border)] bg-[var(--mn-surface)] overflow-x-auto font-['Cairo',sans-serif]">
             <table className="w-full min-w-[420px] text-right border-collapse">
               <thead>
-                <tr className="bg-gradient-to-l from-[#153B75] to-[#056579] text-white text-[11.5px] font-bold">
+                <tr className="bg-gradient-to-l from-[#142B5F] via-[#153B75] to-[#0E7C86] text-white text-[11.5px] font-bold">
                   <th className="py-2 px-2.5 sm:px-3 border-l border-white/15 w-1/5">المادة</th>
                   <th className="py-2 px-2.5 sm:px-3 border-l border-white/15 w-2/5">الوحدات والدروس المقررة</th>
                   <th className="py-2 px-2.5 sm:px-3">الأجزاء والدروس المحذوفة</th>
@@ -991,7 +991,7 @@ export const CulturalExchangeArticleContent: React.FC = () => {
                 <tr className="bg-[var(--mn-surface)]">
                   <td className="py-2.5 px-2.5 sm:px-3 border-l border-[var(--mn-border)] text-[var(--mn-heading)]">
                     <div className="flex items-center gap-1.5">
-                      <Calculator className="w-3.5 h-3.5 text-[#142B5F] dark:text-[#F2CD78] shrink-0" />
+                      <Calculator className="w-3.5 h-3.5 text-[#142B5F] dark:text-[#DFC276] shrink-0" />
                       <span>مادة الرياضيات</span>
                     </div>
                   </td>
@@ -1007,21 +1007,21 @@ export const CulturalExchangeArticleContent: React.FC = () => {
                 <tr className="bg-[var(--mn-page)]">
                   <td className="py-2.5 px-2.5 sm:px-3 border-l border-[var(--mn-border)] text-[var(--mn-heading)]">
                     <div className="flex items-center gap-1.5">
-                      <Beaker className="w-3.5 h-3.5 text-[#142B5F] dark:text-[#F2CD78] shrink-0" />
+                      <Beaker className="w-3.5 h-3.5 text-[#142B5F] dark:text-[#DFC276] shrink-0" />
                       <span>مادة الكيمياء</span>
                     </div>
                   </td>
                   <td className="py-2.5 px-2.5 sm:px-3 border-l border-[var(--mn-border)] text-[var(--mn-text)] leading-[1.85]">
                     جميع الوحدات داخلة في الامتحان (من الوحدة 1 إلى الوحدة 6) شاملة كافة المفاهيم والمعادلات والقوانين المقررة للصف الثالث الثانوي.
                   </td>
-                  <td className="py-2.5 px-2.5 sm:px-3 text-[#0E7C86] dark:text-[#21A7B4]">
+                  <td className="py-2.5 px-2.5 sm:px-3 text-[#0E7C86] dark:text-[#38C6D4]">
                     كاملة بدون أي دروس ملغاة.
                   </td>
                 </tr>
                 <tr className="bg-[var(--mn-surface)]">
                   <td className="py-2.5 px-2.5 sm:px-3 border-l border-[var(--mn-border)] text-[var(--mn-heading)]">
                     <div className="flex items-center gap-1.5">
-                      <Languages className="w-3.5 h-3.5 text-[#142B5F] dark:text-[#F2CD78] shrink-0" />
+                      <Languages className="w-3.5 h-3.5 text-[#142B5F] dark:text-[#DFC276] shrink-0" />
                       <span>اللغة الإنجليزية</span>
                     </div>
                   </td>
@@ -1085,7 +1085,7 @@ export const CulturalExchangeArticleContent: React.FC = () => {
         className="relative w-full bg-[var(--mn-surface)] rounded-none md:rounded-2xl px-2 sm:px-2.5 md:px-6 py-3.5 sm:py-4 md:py-6 border-y md:border border-[var(--mn-border-brand)] shadow-md shadow-[var(--mn-shadow-ink)]/60 overflow-hidden space-y-4 mn-panel"
       >
         <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[var(--mn-section-line)] to-transparent z-10" />
-        <DetailSectionHeader
+        <MajorSectionHeader
           icon={Compass}
           title="٦. ما قبل اختبار المفاضلة وما بعده"
           className="mb-1"
@@ -1220,7 +1220,7 @@ export const CulturalExchangeArticleContent: React.FC = () => {
         className="relative w-full bg-[var(--mn-surface)] rounded-none md:rounded-2xl px-2 sm:px-2.5 md:px-6 py-3.5 sm:py-4 md:py-6 border-y md:border border-[var(--mn-border-brand)] shadow-md shadow-[var(--mn-shadow-ink)]/60 overflow-hidden space-y-4 mn-panel"
       >
         <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[var(--mn-section-line)] to-transparent z-10" />
-        <DetailSectionHeader
+        <MajorSectionHeader
           icon={Landmark}
           title="٧. ملحق خاص: منحة الحكومة المجرية"
           className="mb-1"
@@ -1249,7 +1249,7 @@ export const CulturalExchangeArticleContent: React.FC = () => {
               <SelectiveAccentBar />
               <p className="w-full text-[11.5px] sm:text-[12px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
                 <InlineDiamondIcon />
-                <strong className="text-[#0E7C86] dark:text-[#21A7B4] ml-1">ملاحظة حاسمة:</strong>
+                <strong className="text-[#0E7C86] dark:text-[#38C6D4] ml-1">ملاحظة حاسمة:</strong>
                 فإذا أغلقت المنصة المجرية ولم يكن لديك طلب مسجل فيها، فلن تستطيع وزارة التعليم العالي ترشيحك للمجر لاحقًا، حتى لو حصلت على أعلى نتيجة في اختبار المفاضلة أو كنت الأول على محافظتك.
               </p>
             </div>
@@ -1276,7 +1276,7 @@ export const CulturalExchangeArticleContent: React.FC = () => {
                   <span className="block text-[13.5px] font-bold">47</span>
                   <span>مقعد بكالوريوس</span>
                 </div>
-                <div className="text-[#0E7C86] dark:text-[#21A7B4] px-2">
+                <div className="text-[#0E7C86] dark:text-[#38C6D4] px-2">
                   <span className="block text-[13.5px] font-bold">15</span>
                   <span>مقعد ماجستير</span>
                 </div>
@@ -1293,7 +1293,7 @@ export const CulturalExchangeArticleContent: React.FC = () => {
                     <InlineCornerB20 />
                     <span>متى يبدأ التقديم؟</span>
                   </h4>
-                  <span className="text-[11px] font-bold text-[#0E7C86] dark:text-[#21A7B4] shrink-0">
+                  <span className="text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] shrink-0">
                     قبل المفاضلة
                   </span>
                 </div>
@@ -1450,7 +1450,7 @@ export const CulturalExchangeArticleContent: React.FC = () => {
         className="relative w-full bg-[var(--mn-surface)] rounded-none md:rounded-2xl px-2 sm:px-2.5 md:px-6 py-3.5 sm:py-4 md:py-6 border-y md:border border-[var(--mn-border-brand)] shadow-md shadow-[var(--mn-shadow-ink)]/60 overflow-hidden space-y-4 mn-panel"
       >
         <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[var(--mn-section-line)] to-transparent z-10" />
-        <DetailSectionHeader
+        <MajorSectionHeader
           icon={Globe}
           title="٨. ملحق خاص: منحة الحكومة الصينية"
           className="mb-1"
@@ -1496,7 +1496,7 @@ export const CulturalExchangeArticleContent: React.FC = () => {
                     <InlineCornerB20 />
                     <span>مواعيد التقديم</span>
                   </h4>
-                  <span className="text-[11px] font-bold text-[#0E7C86] dark:text-[#21A7B4] shrink-0">
+                  <span className="text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] shrink-0">
                     فبراير إلى مارس
                   </span>
                 </div>
@@ -1538,7 +1538,7 @@ export const CulturalExchangeArticleContent: React.FC = () => {
                   <InlineDashDotIcon />
                   <span>اختبار CSCA لطلاب البكالوريوس</span>
                 </h4>
-                <span className="text-[11px] font-bold text-[#0E7C86] dark:text-[#21A7B4] shrink-0">
+                <span className="text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] shrink-0">
                   خاص بالبكالوريوس
                 </span>
               </div>
@@ -1639,7 +1639,7 @@ export const CulturalExchangeArticleContent: React.FC = () => {
         className="relative w-full bg-[var(--mn-surface)] rounded-none md:rounded-2xl px-2 sm:px-2.5 md:px-6 py-3.5 sm:py-4 md:py-6 border-y md:border border-[var(--mn-border-brand)] shadow-md shadow-[var(--mn-shadow-ink)]/60 overflow-hidden space-y-4 mn-panel"
       >
         <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[var(--mn-section-line)] to-transparent z-10" />
-        <DetailSectionHeader
+        <MajorSectionHeader
           icon={Award}
           title="٩. منحة جامعة الأمير محمد بن فهد"
           className="mb-1"
@@ -1739,7 +1739,7 @@ export const CulturalExchangeArticleContent: React.FC = () => {
         className="relative w-full bg-[var(--mn-surface)] rounded-none md:rounded-2xl px-2 sm:px-2.5 md:px-6 py-3.5 sm:py-4 md:py-6 border-y md:border border-[var(--mn-border-brand)] shadow-md shadow-[var(--mn-shadow-ink)]/60 overflow-hidden space-y-4 mn-panel"
       >
         <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[var(--mn-section-line)] to-transparent z-10" />
-        <DetailSectionHeader
+        <MajorSectionHeader
           icon={MapPin}
           title="١٠. منح مصر والجزائر وكوبا وباكستان"
           className="mb-1"
@@ -1870,7 +1870,7 @@ export const CulturalExchangeArticleContent: React.FC = () => {
         className="relative w-full bg-[var(--mn-surface)] rounded-none md:rounded-2xl px-2 sm:px-2.5 md:px-6 py-3.5 sm:py-4 md:py-6 border-y md:border border-[var(--mn-border-brand)] shadow-md shadow-[var(--mn-shadow-ink)]/60 overflow-hidden space-y-4 mn-panel"
       >
         <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[var(--mn-section-line)] to-transparent z-10" />
-        <DetailSectionHeader
+        <MajorSectionHeader
           icon={Scale}
           title="١١. توزيع المقاعد وحصص المحافظات"
           className="mb-1"
@@ -1943,7 +1943,7 @@ export const CulturalExchangeArticleContent: React.FC = () => {
         className="relative w-full bg-[var(--mn-surface)] rounded-none md:rounded-2xl px-2 sm:px-2.5 md:px-6 py-3.5 sm:py-4 md:py-6 border-y md:border border-[var(--mn-border-brand)] shadow-md shadow-[var(--mn-shadow-ink)]/60 overflow-hidden space-y-4 mn-panel"
       >
         <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[var(--mn-section-line)] to-transparent z-10" />
-        <DetailSectionHeader
+        <MajorSectionHeader
           icon={ShieldAlert}
           title="١٢. النتائج والتظلمات ومراحل القبول"
           className="mb-1"
@@ -1983,7 +1983,7 @@ export const CulturalExchangeArticleContent: React.FC = () => {
                 </p>
               </div>
               <div className="h-full flex flex-col justify-between p-3 rounded-xl bg-[var(--mn-surface)] border border-[var(--mn-border)] shadow-2xs space-y-1.5">
-                <strong className="text-[#0E7C86] dark:text-[#21A7B4] text-[12px] sm:text-[12.5px] flex items-center pb-1.5 border-b border-[var(--mn-border)]">
+                <strong className="text-[#0E7C86] dark:text-[#38C6D4] text-[12px] sm:text-[12.5px] flex items-center pb-1.5 border-b border-[var(--mn-border)]">
                   <InlineDiamondIcon />
                   <span>3. اكتمال الإيفاد والسفر</span>
                 </strong>
@@ -2040,7 +2040,7 @@ export const CulturalExchangeArticleContent: React.FC = () => {
         className="relative w-full bg-[var(--mn-surface)] rounded-none md:rounded-2xl px-2 sm:px-2.5 md:px-6 py-3.5 sm:py-4 md:py-6 border-y md:border border-[var(--mn-border-brand)] shadow-md shadow-[var(--mn-shadow-ink)]/60 overflow-hidden space-y-4 mn-panel"
       >
         <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[var(--mn-section-line)] to-transparent z-10" />
-        <DetailSectionHeader
+        <MajorSectionHeader
           icon={PlaneTakeoff}
           title="١٣. ما بعد القبول والإيفاد والسفر"
           className="mb-1"
@@ -2136,7 +2136,7 @@ export const CulturalExchangeArticleContent: React.FC = () => {
             <ArrowLeft className="text-[#0E7C86] w-3.5 h-3.5 mx-0.5 shrink-0" />
             <span className="text-[11.5px] sm:text-[12px] font-bold text-[var(--mn-heading)]">السفر</span>
             <ArrowLeft className="text-[#0E7C86] w-3.5 h-3.5 mx-0.5 shrink-0" />
-            <span className="text-[11.5px] sm:text-[12px] font-bold text-[#0E7C86] dark:text-[#21A7B4]">التسجيل والدراسة</span>
+            <span className="text-[11.5px] sm:text-[12px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">التسجيل والدراسة</span>
           </div>
         </div>
       </div>

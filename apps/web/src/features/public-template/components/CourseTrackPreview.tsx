@@ -1,5 +1,5 @@
 import { useTranslation as usePublicTemplateTranslation } from '../../../i18n/I18nProvider';
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Search,
   X,
@@ -12,21 +12,51 @@ import {
   BookOpen,
   PlayCircle,
 } from 'lucide-react';
-import type { Course } from '../types';
+import { ApiClient } from '../../../api/client';
+import { mapCourse } from '../publicLiveDataSource';
+import { useBoundedCatalog } from '../useBoundedCatalog';
+import type { Course, FavoriteToggleMeta } from '../types';
 import { FavoriteButton } from './FavoriteButton';
-import { PublicCardsPagination, PublicFilterSelectModal, usePaginatedCatalog } from './DetailUi';
+import { CatalogLoadingState } from './CatalogLoadingState';
+import { PublicCardsPagination, PublicInlineFilterPanel, usePaginatedCatalog } from './DetailUi';
+import { cleanFilterLabel, isCleanFilterOption } from '../filterHygiene';
+
+function shortenCourseCardTitle(raw: string): string {
+  const trimmed = (raw || '').trim();
+  if (!trimmed) return '';
+  const hasArabic = /[\u0600-\u06FF]/.test(trimmed);
+  const colonIdx = trimmed.search(/[:：]/);
+  if (colonIdx > 0) {
+    const prefix = trimmed.slice(0, colonIdx).trim();
+    const suffix = trimmed.slice(colonIdx + 1).trim();
+    if (hasArabic) {
+      const prefixArabicChars = (prefix.match(/[\u0600-\u06FF]/g) || []).length;
+      if (prefixArabicChars >= 10 && suffix.length >= 18) {
+        return prefix;
+      }
+    } else {
+      const prefixLatinChars = (prefix.match(/[A-Za-z]/g) || []).length;
+      if (prefixLatinChars >= 12 && suffix.length >= 18) {
+        return prefix;
+      }
+    }
+  }
+  return trimmed;
+}
 
 interface CourseTrackPreviewProps {
+  dataMode?: 'api' | 'prototype';
   track: 'native' | 'paid';
   courses: Course[];
   onBack: () => void;
   onSelectCourse: (course: Course) => void;
   favoriteIds?: string[];
-  onToggleFavorite?: (id: string) => void;
+  onToggleFavorite?: (id: string, meta?: FavoriteToggleMeta) => void;
   onRestrictedCourse?: () => void;
 }
 
 export const CourseTrackPreview: React.FC<CourseTrackPreviewProps> = ({
+  dataMode = 'prototype',
   track,
   courses = [],
   onBack,
@@ -35,10 +65,44 @@ export const CourseTrackPreview: React.FC<CourseTrackPreviewProps> = ({
   onToggleFavorite,
   onRestrictedCourse,
 }) => {
-  const { t: publicT, dir: publicDir } = usePublicTemplateTranslation();
+  const { t: publicT, dir: publicDir, language } = usePublicTemplateTranslation();
+  const locale = language === 'en' ? 'en' : 'ar';
+  const isLiveApi = dataMode !== 'prototype';
 
   const isNative = track === 'native';
-  const rawCourses = courses;
+
+  const liveCatalog = useBoundedCatalog<Course>(
+    JSON.stringify(['courses-track', isLiveApi, track, locale]),
+    async (cursor, signal) => {
+      if (!isLiveApi) return { data: [], total: 0, nextCursor: null };
+      const result = await ApiClient.getCourses(
+        {
+          originType: isNative ? 'NATIVE_MANARATAK_COURSE' : undefined,
+          accessType: isNative ? undefined : 'PAID',
+          cursor,
+          limit: 100,
+        },
+        locale,
+        signal,
+      );
+      const mapped = result.data
+        .map((dto) => mapCourse(dto))
+        .filter((entry) => (isNative ? entry.track === 'native' : entry.track === 'paid'))
+        .map((entry) => entry.course);
+      return { data: mapped, total: result.total, nextCursor: result.nextCursor ?? null };
+    },
+    { autoLoadMax: 600 },
+  );
+
+  const rawCourses = !isLiveApi
+    ? courses
+    : liveCatalog.rows.length > 0
+      ? liveCatalog.rows
+      : liveCatalog.busy && courses.length > 0
+        ? courses
+        : liveCatalog.rows;
+  const isLiveLoading = isLiveApi && liveCatalog.busy && rawCourses.length === 0;
+  const isLiveError = isLiveApi && Boolean(liveCatalog.error) && rawCourses.length === 0;
   const pageTitle = isNative ? 'دورات منارتك' : 'الدورات المدفوعة';
   const pageSubtitle = isNative
     ? 'برامج تدريبية وتأهيلية معتمدة لإتقان ملفات القبول، خطابات الدافع، وبناء السيرة الذاتية الأكاديمية'
@@ -54,7 +118,8 @@ export const CourseTrackPreview: React.FC<CourseTrackPreviewProps> = ({
   const categories = useMemo(() => {
     const set = new Set<string>();
     rawCourses.forEach((c) => {
-      if (c.category) set.add(c.category);
+      const clean = cleanFilterLabel(c.category);
+      if (isCleanFilterOption(clean, 48)) set.add(clean);
     });
     [
       'المنح والقبولات الجامعية',
@@ -71,7 +136,8 @@ export const CourseTrackPreview: React.FC<CourseTrackPreviewProps> = ({
   const levels = useMemo(() => {
     const set = new Set<string>();
     rawCourses.forEach((c) => {
-      if (c.level) set.add(c.level);
+      const clean = cleanFilterLabel(c.level);
+      if (isCleanFilterOption(clean, 36)) set.add(clean);
     });
     ['مبتدئ', 'متوسط', 'متقدم', 'جميع المستويات'].forEach((lvl) => set.add(lvl));
     return ['الكل', ...Array.from(set)];
@@ -103,6 +169,7 @@ export const CourseTrackPreview: React.FC<CourseTrackPreviewProps> = ({
     });
   }, [rawCourses, searchQuery, selectedCategory, selectedLevel]);
 
+  const COURSES_PAGE_SIZE = 20;
   const {
     currentPage,
     setCurrentPage,
@@ -111,8 +178,13 @@ export const CourseTrackPreview: React.FC<CourseTrackPreviewProps> = ({
   } = usePaginatedCatalog(
     filteredCourses,
     `${searchQuery}|${selectedCategory}|${selectedLevel}|${track}`,
-    30,
+    COURSES_PAGE_SIZE,
   );
+
+  useEffect(() => {
+    if (!isLiveApi) return;
+    liveCatalog.ensureLoaded(currentPage * COURSES_PAGE_SIZE);
+  }, [isLiveApi, currentPage, liveCatalog.ensureLoaded]);
 
   const handleResetFilters = () => {
     setSearchQuery('');
@@ -137,7 +209,7 @@ export const CourseTrackPreview: React.FC<CourseTrackPreviewProps> = ({
       {/* ========================================================================= */}
       {/* HERO CURVED BANNER */}
       {/* ========================================================================= */}
-      <div className="relative mn-search-hero text-white px-3 sm:px-4 pt-4 pb-3 overflow-hidden shadow-xs mn-inverse">
+      <div className="relative mn-search-hero mn-section-hero-unified text-white px-3 sm:px-4 pt-2.5 pb-2.5 sm:pt-4 sm:pb-3 overflow-hidden shadow-xs mn-inverse">
         {/* Back Button */}
         {onBack && (
           <button
@@ -182,7 +254,7 @@ export const CourseTrackPreview: React.FC<CourseTrackPreviewProps> = ({
         <div className="max-w-md sm:max-w-xl md:max-w-3xl lg:max-w-4xl mx-auto text-center relative z-10 space-y-2 md:space-y-3 pt-1 md:pt-2">
           {/* Sparkle Icon */}
           <div className="flex justify-center">
-            <Sparkles className="h-5 w-5 text-[var(--mn-accent-text)] drop-shadow-[0_0_8px_rgba(214,164,59,0.8)]" aria-hidden="true" />
+            <Sparkles className="h-5 w-5 text-[var(--mn-accent-text)] drop-shadow-[0_0_8px_rgba(223,194,118,0.8)]" aria-hidden="true" />
           </div>
 
           {/* Main Title */}
@@ -198,34 +270,44 @@ export const CourseTrackPreview: React.FC<CourseTrackPreviewProps> = ({
             </div>
 
             {/* Subtitle */}
-            <p className="text-[11px] sm:text-xs md:text-sm text-white font-medium font-['Cairo',sans-serif] leading-relaxed max-w-md md:max-w-2xl mx-auto truncate">
+            <p className="text-[12px] sm:text-[13.5px] md:text-[15px] text-[#DDEFF2] font-medium font-['Cairo',sans-serif] leading-relaxed max-w-md md:max-w-2xl mx-auto px-2 line-clamp-2">
               {pageSubtitle}
             </p>
           </div>
 
           {/* Integrated Search Bar in Hero */}
-          <div className="pt-1 max-w-sm sm:max-w-md md:max-w-xl lg:max-w-2xl mx-auto px-1">
-            <div className="relative">
+          <form
+            onSubmit={(e) => e.preventDefault()}
+            className="pt-0.5 sm:pt-1 w-full max-w-[366px] sm:max-w-[436px] md:max-w-[556px] mx-auto px-1"
+          >
+            <div className="relative flex items-center bg-white dark:bg-[#10264A] rounded-full shadow-sm border border-[#142B5F]/12 dark:border-white/14 focus-within:border-[#0E7C86] dark:focus-within:border-[#34BFC9] transition-all p-[3px] sm:p-1 mn-panel">
+              <Search className="w-3.5 h-3.5 md:w-4 md:h-4 text-[#0E7C86] dark:text-[#34BFC9] mr-2.5 sm:mr-3 ml-1.5 shrink-0 pointer-events-none" />
               <input
-                type="text"
+                type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={publicT('public_search_by_course_instructor_or_skill')}
-                className="w-full py-2.5 md:py-3 pl-4 pr-10 bg-[var(--mn-surface)] text-[var(--mn-heading)] rounded-full text-[12px] md:text-sm font-bold placeholder:text-[var(--mn-text-muted)] placeholder:text-[12px] md:placeholder:text-sm placeholder:font-bold placeholder:font-['Cairo',sans-serif] focus:outline-none shadow-md border border-[var(--mn-border)] focus:border-[var(--mn-accent)] transition-all text-center font-['Cairo',sans-serif] mn-panel"
+                className="flex-1 min-w-0 py-[4.5px] sm:py-1.5 px-1 bg-transparent text-[#203442] dark:text-[#EDF5F5] text-[11.5px] md:text-[13px] font-semibold placeholder:text-[#5C707C] dark:placeholder:text-[#9BB4C7] placeholder:text-[11px] md:placeholder:text-[12.5px] placeholder:font-medium placeholder:font-['Cairo',sans-serif] focus:outline-none text-start font-['Cairo',sans-serif]"
                 data-mn-design="8bba664dec"
               />
-              <Search className="w-4 h-4 text-[var(--mn-accent-text)] absolute right-3.5 top-1/2 -translate-y-1/2" />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 p-1 text-[var(--mn-text-muted)] hover:text-[var(--mn-text)] cursor-pointer"
+                  aria-label="مسح البحث"
+                  className="p-1 text-[#5C707C] dark:text-[#9BB4C7] hover:text-[#142B5F] dark:hover:text-white cursor-pointer shrink-0"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
               )}
+              <button
+                type="submit"
+                className="px-3 sm:px-4 py-[4.5px] sm:py-1.5 rounded-full bg-gradient-to-l from-[#142B5F] to-[#0E7C86] hover:from-[#0E7C86] hover:to-[#142B5F] text-white text-[10.5px] sm:text-[11.5px] font-bold shadow-xs transition-all cursor-pointer active:scale-95 shrink-0 font-['Cairo',sans-serif]"
+              >
+                {publicDir === 'ltr' ? 'Search' : 'بحث'}
+              </button>
             </div>
-          </div>
+          </form>
         </div>
 
         {activeFiltersCount > 0 && (
@@ -244,84 +326,85 @@ export const CourseTrackPreview: React.FC<CourseTrackPreviewProps> = ({
         {/* ========================================================================= */}
         {/* 2 SEPARATE FLOATING FILTER TILES (المجال • المستوى) INSIDE HERO           */}
         {/* ========================================================================= */}
-        <div className="max-w-lg md:max-w-2xl lg:max-w-3xl mx-auto mn-inline-gutter mt-2.5 md:mt-3.5 relative z-20 pb-0">
+        <div className="max-w-[256px] sm:max-w-[350px] md:max-w-[454px] lg:max-w-[522px] mx-auto mn-inline-gutter mt-2.5 md:mt-3.5 relative z-20 pb-0">
           <div className="grid grid-cols-2 gap-2 sm:gap-2.5 md:gap-3.5">
             {/* Tile 1: المجال / التصنيف */}
             <button
               type="button"
-              onClick={() => setOpenFilterModal('category')}
-              className={`relative border-1.5 rounded-xl sm:rounded-2xl p-2 sm:p-2.5 flex flex-col items-center justify-center text-center shadow-[0_4px_14px_rgba(0,0,0,0.06)] transition-all h-[58px] sm:h-[64px] cursor-pointer ${
+              onClick={() => setOpenFilterModal((prev) => (prev === 'category' ? null : 'category'))}
+              className={`relative min-w-0 overflow-hidden border-1.5 rounded-xl sm:rounded-2xl p-2 sm:p-2.5 flex flex-col items-center justify-center text-center shadow-[0_4px_14px_rgba(0,0,0,0.06)] transition-all h-[58px] sm:h-[64px] cursor-pointer ${
                 openFilterModal === 'category' || selectedCategory !== 'الكل'
                   ? 'bg-gradient-to-l from-[#142B5F] via-[#153B75] to-[#0E7C86] border-[#142B5F] text-white mn-inverse'
-                  : 'bg-[var(--mn-surface)] hover:bg-[var(--mn-surface-muted)] border-[#142B5F]/50 dark:border-[#D6A43B]/60 hover:border-[#142B5F] text-[var(--mn-heading)] dark:text-[var(--mn-accent-soft)] mn-panel'
+                  : 'bg-[var(--mn-surface)] hover:bg-[var(--mn-surface-muted)] border-[#142B5F]/50 dark:border-[#DFC276]/60 hover:border-[#142B5F] text-[var(--mn-heading)] dark:text-[var(--mn-accent-soft)] mn-panel'
               }`}
             >
-              <div className="flex items-center justify-center gap-1 font-bold text-[11px] sm:text-xs font-['Cairo',sans-serif] w-full">
-                <Layers className={`w-3.5 h-3.5 shrink-0 ${openFilterModal === 'category' || selectedCategory !== 'الكل' ? 'text-[#F2CD78]' : 'text-[#142B5F] dark:text-[#D6A43B]'}`} />
-                <span className="truncate">
+              <div className="min-w-0 flex items-center justify-center gap-1 font-bold text-[10px] sm:text-xs font-['Cairo',sans-serif] w-full">
+                <Layers className={`w-3.5 h-3.5 shrink-0 ${openFilterModal === 'category' || selectedCategory !== 'الكل' ? 'text-[#DFC276]' : 'text-[#142B5F] dark:text-[#DFC276]'}`} />
+                <span className="min-w-0 truncate">
                   {selectedCategory === 'الكل' ? publicT('public_all_domains_2') : selectedCategory}
                 </span>
               </div>
-              <ChevronDown className={`w-3.5 h-3.5 mt-0.5 ${openFilterModal === 'category' || selectedCategory !== 'الكل' ? 'text-white/85' : 'text-[var(--mn-text-muted)] dark:text-[var(--mn-accent-soft)]'}`} />
+              <ChevronDown className={`w-3.5 h-3.5 mt-0.5 shrink-0 transition-transform duration-200 ${openFilterModal === 'category' ? 'rotate-180 text-white' : selectedCategory !== 'الكل' ? 'text-white/85' : 'text-[var(--mn-text-muted)] dark:text-[var(--mn-accent-soft)]'}`} />
             </button>
 
             {/* Tile 2: المستوى */}
             <button
               type="button"
-              onClick={() => setOpenFilterModal('level')}
-              className={`relative border-1.5 rounded-xl sm:rounded-2xl p-2 sm:p-2.5 flex flex-col items-center justify-center text-center shadow-[0_4px_14px_rgba(0,0,0,0.06)] transition-all h-[58px] sm:h-[64px] cursor-pointer ${
+              onClick={() => setOpenFilterModal((prev) => (prev === 'level' ? null : 'level'))}
+              className={`relative min-w-0 overflow-hidden border-1.5 rounded-xl sm:rounded-2xl p-2 sm:p-2.5 flex flex-col items-center justify-center text-center shadow-[0_4px_14px_rgba(0,0,0,0.06)] transition-all h-[58px] sm:h-[64px] cursor-pointer ${
                 openFilterModal === 'level' || selectedLevel !== 'الكل'
                   ? 'bg-gradient-to-l from-[#142B5F] via-[#153B75] to-[#0E7C86] border-[#142B5F] text-white mn-inverse'
-                  : 'bg-[var(--mn-surface)] hover:bg-[var(--mn-surface-muted)] border-[#142B5F]/50 dark:border-[#D6A43B]/60 hover:border-[#142B5F] text-[var(--mn-heading)] dark:text-[var(--mn-accent-soft)] mn-panel'
+                  : 'bg-[var(--mn-surface)] hover:bg-[var(--mn-surface-muted)] border-[#142B5F]/50 dark:border-[#DFC276]/60 hover:border-[#142B5F] text-[var(--mn-heading)] dark:text-[var(--mn-accent-soft)] mn-panel'
               }`}
             >
-              <div className="flex items-center justify-center gap-1 font-bold text-[11px] sm:text-xs font-['Cairo',sans-serif] w-full">
-                <GraduationCap className={`w-3.5 h-3.5 shrink-0 ${openFilterModal === 'level' || selectedLevel !== 'الكل' ? 'text-[#F2CD78]' : 'text-[#142B5F] dark:text-[#D6A43B]'}`} />
-                <span className="truncate">
+              <div className="min-w-0 flex items-center justify-center gap-1 font-bold text-[10px] sm:text-xs font-['Cairo',sans-serif] w-full">
+                <GraduationCap className={`w-3.5 h-3.5 shrink-0 ${openFilterModal === 'level' || selectedLevel !== 'الكل' ? 'text-[#DFC276]' : 'text-[#142B5F] dark:text-[#DFC276]'}`} />
+                <span className="min-w-0 truncate">
                   {selectedLevel === 'الكل' ? publicT('public_all_levels_2') : selectedLevel}
                 </span>
               </div>
-              <ChevronDown className={`w-3.5 h-3.5 mt-0.5 ${openFilterModal === 'level' || selectedLevel !== 'الكل' ? 'text-white/85' : 'text-[var(--mn-text-muted)] dark:text-[var(--mn-accent-soft)]'}`} />
+              <ChevronDown className={`w-3.5 h-3.5 mt-0.5 shrink-0 transition-transform duration-200 ${openFilterModal === 'level' ? 'rotate-180 text-white' : selectedLevel !== 'الكل' ? 'text-white/85' : 'text-[var(--mn-text-muted)] dark:text-[var(--mn-accent-soft)]'}`} />
             </button>
           </div>
         </div>
-
-        <PublicFilterSelectModal
-          isOpen={openFilterModal === 'category'}
-          onClose={() => setOpenFilterModal(null)}
-          title={publicT('public_choose_domain')}
-          icon={Layers}
-          selectedValue={selectedCategory}
-          onSelect={setSelectedCategory}
-          options={categories.map((cat) => ({
-            value: cat,
-            label: cat === 'الكل' ? publicT('public_all_domains_2') : cat,
-          }))}
-        />
-
-        <PublicFilterSelectModal
-          isOpen={openFilterModal === 'level'}
-          onClose={() => setOpenFilterModal(null)}
-          title={publicT('public_choose_level')}
-          icon={GraduationCap}
-          selectedValue={selectedLevel}
-          onSelect={setSelectedLevel}
-          options={levels.map((lvl) => ({
-            value: lvl,
-            label: lvl === 'الكل' ? publicT('public_all_levels_2') : lvl,
-          }))}
-        />
       </div>
 
       {/* Gold Divider Ribbon Line */}
-      <div className="w-full h-0.5 bg-gradient-to-r from-[var(--mn-accent-text)] via-[var(--mn-accent-soft)] to-[var(--mn-accent-text)] shadow-xs mb-1" />
+      <div className="w-full h-0.5 bg-gradient-to-r from-[var(--mn-accent-text)] via-[var(--mn-accent-soft)] to-[var(--mn-accent-text)] shadow-xs mb-3" />
+
+      {/* Inline Attached Filter Panels */}
+      <PublicInlineFilterPanel
+        isOpen={openFilterModal === 'category'}
+        onClose={() => setOpenFilterModal(null)}
+        title={publicT('public_choose_domain')}
+        icon={Layers}
+        selectedValue={selectedCategory}
+        onSelect={setSelectedCategory}
+        options={categories.map((cat) => ({
+          value: cat,
+          label: cat === 'الكل' ? publicT('public_all_domains_2') : cat,
+        }))}
+      />
+
+      <PublicInlineFilterPanel
+        isOpen={openFilterModal === 'level'}
+        onClose={() => setOpenFilterModal(null)}
+        title={publicT('public_choose_level')}
+        icon={GraduationCap}
+        selectedValue={selectedLevel}
+        onSelect={setSelectedLevel}
+        options={levels.map((lvl) => ({
+          value: lvl,
+          label: lvl === 'الكل' ? publicT('public_all_levels_2') : lvl,
+        }))}
+      />
 
       {/* ========================================================================= */}
       {/* RESULTS COUNT */}
       {/* ========================================================================= */}
       <div className="max-w-xl md:max-w-[1120px] lg:max-w-[1160px] mx-auto px-4 mt-4 flex items-center justify-between">
         <div className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--mn-heading)]">
-          <BookOpen className="w-4 h-4 text-[#142B5F] dark:text-[#E5B54F]" />
+          <BookOpen className="w-4 h-4 text-[#142B5F] dark:text-[#DFC276]" />
           <span>{publicT('public_available_courses')}{filteredCourses.length})</span>
         </div>
       </div>
@@ -344,7 +427,7 @@ export const CourseTrackPreview: React.FC<CourseTrackPreviewProps> = ({
                 }
               }}
               onClick={() => handleCardClick(course)}
-              className="bg-[var(--mn-surface)] rounded-xl sm:rounded-2xl border border-[#142B5F] dark:border-[#D6A43B]/60 hover:border-[#142B5F] dark:hover:border-[#D6A43B] shadow-xs hover:shadow-md transition-all relative overflow-hidden group mn-panel text-start cursor-pointer select-none w-full h-full flex flex-col active:scale-[0.99]"
+              className="bg-[var(--mn-surface)] rounded-xl sm:rounded-2xl border border-[#142B5F] dark:border-[#DFC276]/60 hover:border-[#142B5F] dark:hover:border-[#DFC276] shadow-xs hover:shadow-md transition-all relative overflow-hidden group mn-panel text-start cursor-pointer select-none w-full h-full flex flex-col active:scale-[0.99]"
             >
               {/* Navy Top Line */}
               <div className="h-[3px] w-full bg-[#142B5F] shrink-0" />
@@ -353,7 +436,7 @@ export const CourseTrackPreview: React.FC<CourseTrackPreviewProps> = ({
                 {/* Header: Smaller Image + Title & Distributed Meta Row + Favorite */}
                 <div className="flex items-center justify-between gap-2.5">
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                    <div className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-[var(--mn-border)] shrink-0 shadow-2xs">
+                    <div className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl overflow-hidden bg-slate-100 dark:bg-[#0B1529]/70 border border-[var(--mn-border)] shrink-0 shadow-2xs">
                       <img
                         src={
                           course.imageUrl ||
@@ -369,9 +452,12 @@ export const CourseTrackPreview: React.FC<CourseTrackPreviewProps> = ({
                       )}
                     </div>
 
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <h3 className="text-[12px] sm:text-[13px] font-bold text-[var(--mn-heading)] leading-snug group-hover:text-[var(--mn-primary)] dark:group-hover:text-[#E5B54F] transition-colors line-clamp-1 font-['Cairo',sans-serif]">
-                        {course.title}
+                    <div className="min-w-0 flex-1 space-y-1 overflow-hidden">
+                      <h3
+                        title={course.title}
+                        className="text-[12px] sm:text-[13px] font-bold text-[var(--mn-heading)] leading-snug group-hover:text-[var(--mn-primary)] dark:group-hover:text-[#DFC276] transition-colors line-clamp-2 break-words font-['Cairo',sans-serif]"
+                      >
+                        {shortenCourseCardTitle(course.title)}
                       </h3>
 
                       <div className="flex items-center gap-1.5">
@@ -388,7 +474,12 @@ export const CourseTrackPreview: React.FC<CourseTrackPreviewProps> = ({
                         active={isFavorited}
                         onToggle={(e) => {
                           e.stopPropagation();
-                          onToggleFavorite(course.id);
+                          onToggleFavorite(course.id, {
+                            title: course.title,
+                            subtitle: [course.provider || course.instructor, course.level].filter(Boolean).join(' · '),
+                            meta: course.category,
+                            slug: course.slug || course.id,
+                          });
                         }}
                       />
                     </div>
@@ -420,7 +511,7 @@ export const CourseTrackPreview: React.FC<CourseTrackPreviewProps> = ({
                     className="shrink-0 flex items-center gap-1 px-2.5 py-0.5 sm:px-3 sm:py-1 bg-[var(--mn-primary)] hover:bg-[#1a3777] text-white rounded-lg sm:rounded-xl text-[9.5px] sm:text-[10.5px] font-bold active:scale-95 transition-all shadow-2xs mn-inverse cursor-pointer"
                     data-mn-design="26ecd1db9e"
                   >
-                    <PlayCircle className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#E5B54F]" />
+                    <PlayCircle className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#DFC276]" />
                     <span>{publicT('public_continue_course')}</span>
                   </button>
                 </div>
@@ -436,6 +527,7 @@ export const CourseTrackPreview: React.FC<CourseTrackPreviewProps> = ({
               totalPages={totalPages}
               onPageChange={(page) => {
                 setCurrentPage(page);
+                if (isLiveApi) liveCatalog.ensureLoaded(page * COURSES_PAGE_SIZE);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               dir={publicDir}
@@ -443,21 +535,49 @@ export const CourseTrackPreview: React.FC<CourseTrackPreviewProps> = ({
           </div>
         )}
 
-        {/* Empty State */}
+        {/* Loading / Empty State */}
         {filteredCourses.length === 0 && (
-          <div className="col-span-full bg-[var(--mn-surface)] rounded-3xl border border-dashed border-[var(--mn-border)] p-8 text-center space-y-3 mn-panel">
-            <BookOpen className="w-10 h-10 mx-auto text-[#142B5F] dark:text-[#E5B54F]" />
-            <h3 className="text-sm font-bold text-[var(--mn-heading)]">{publicT('public_no_matching_courses_found')}</h3>
-            <p className="text-[11px] text-[var(--mn-text-muted)]">{publicT('public_try_changing_your_search_terms_or_resetting_the')}</p>
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              className="mt-2 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[var(--mn-primary)] text-white text-[11px] font-bold mn-inverse cursor-pointer"
-            >
-              <RotateCcw className="w-3 h-3" />
-              <span>{publicT('public_reset_filters_2')}</span>
-            </button>
-          </div>
+          isLiveLoading ? (
+            <div className="col-span-full">
+              <CatalogLoadingState
+                label={locale === 'ar' ? 'جارٍ تحميل الدورات...' : 'Loading courses...'}
+                count={4}
+              />
+            </div>
+          ) : (
+            <div className="col-span-full bg-[var(--mn-surface)] rounded-2xl border border-dashed border-[var(--mn-border)] p-6 text-center space-y-2.5 mn-panel">
+              <BookOpen className="w-8 h-8 mx-auto text-[#0E7C86] dark:text-[#DFC276]" />
+              <h3 className="text-xs sm:text-sm font-bold text-[var(--mn-heading)]">
+                {isLiveError
+                  ? (locale === 'ar' ? 'تعذر تحميل الدورات حالياً' : 'Could not load courses')
+                  : publicT('public_no_matching_courses_found')}
+              </h3>
+              <p className="text-[11px] text-[var(--mn-text-muted)]">
+                {isLiveError
+                  ? (locale === 'ar' ? 'يرجى المحاولة مرة أخرى بعد لحظات.' : 'Please try again in a moment.')
+                  : publicT('public_try_changing_your_search_terms_or_resetting_the')}
+              </p>
+              {isLiveError ? (
+                <button
+                  type="button"
+                  onClick={liveCatalog.retry}
+                  className="mt-1.5 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[var(--mn-primary)] text-white text-[11px] font-bold mn-inverse cursor-pointer"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  <span>{locale === 'ar' ? 'إعادة المحاولة' : 'Retry'}</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="mt-1.5 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[var(--mn-primary)] text-white text-[11px] font-bold mn-inverse cursor-pointer"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  <span>{publicT('public_reset_filters_2')}</span>
+                </button>
+              )}
+            </div>
+          )
         )}
       </div>
     </div>

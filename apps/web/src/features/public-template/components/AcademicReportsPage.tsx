@@ -429,7 +429,7 @@ export function AcademicReportsPage({ locale, onBack, dataMode = 'api' }: Academ
           onClick={() => setActiveSubTab('overview')}
           className={`px-4 py-2 text-xs font-bold rounded-xl whitespace-nowrap transition-all cursor-pointer ${
             activeSubTab === 'overview'
-              ? 'bg-[#142B5F] text-[#D6A43B] dark:bg-[#D6A43B] dark:text-[#142B5F]'
+              ? 'bg-[#142B5F] text-[#DFC276] dark:bg-[#DFC276] dark:text-[#142B5F]'
               : 'bg-[var(--mn-surface)] border border-[var(--mn-border)] text-[var(--mn-text-muted)] hover:text-[var(--mn-text)]'
           }`}
         >
@@ -441,7 +441,7 @@ export function AcademicReportsPage({ locale, onBack, dataMode = 'api' }: Academ
           onClick={() => setActiveSubTab('linkage')}
           className={`px-4 py-2 text-xs font-bold rounded-xl whitespace-nowrap transition-all cursor-pointer ${
             activeSubTab === 'linkage'
-              ? 'bg-[#142B5F] text-[#D6A43B] dark:bg-[#D6A43B] dark:text-[#142B5F]'
+              ? 'bg-[#142B5F] text-[#DFC276] dark:bg-[#DFC276] dark:text-[#142B5F]'
               : 'bg-[var(--mn-surface)] border border-[var(--mn-border)] text-[var(--mn-text-muted)] hover:text-[var(--mn-text)]'
           }`}
         >
@@ -453,7 +453,7 @@ export function AcademicReportsPage({ locale, onBack, dataMode = 'api' }: Academ
           onClick={() => setActiveSubTab('unresolved')}
           className={`px-4 py-2 text-xs font-bold rounded-xl whitespace-nowrap transition-all cursor-pointer ${
             activeSubTab === 'unresolved'
-              ? 'bg-[#142B5F] text-[#D6A43B] dark:bg-[#D6A43B] dark:text-[#142B5F]'
+              ? 'bg-[#142B5F] text-[#DFC276] dark:bg-[#DFC276] dark:text-[#142B5F]'
               : 'bg-[var(--mn-surface)] border border border-[var(--mn-border)] text-[var(--mn-text-muted)] hover:text-[var(--mn-text)]'
           }`}
         >
@@ -465,7 +465,7 @@ export function AcademicReportsPage({ locale, onBack, dataMode = 'api' }: Academ
           onClick={() => setActiveSubTab('simulator')}
           className={`px-4 py-2 text-xs font-bold rounded-xl whitespace-nowrap transition-all cursor-pointer ${
             activeSubTab === 'simulator'
-              ? 'bg-[#142B5F] text-[#D6A43B] dark:bg-[#D6A43B] dark:text-[#142B5F]'
+              ? 'bg-[#142B5F] text-[#DFC276] dark:bg-[#DFC276] dark:text-[#142B5F]'
               : 'bg-[var(--mn-surface)] border border-[var(--mn-border)] text-[var(--mn-text-muted)] hover:text-[var(--mn-text)]'
           }`}
         >
@@ -477,7 +477,7 @@ export function AcademicReportsPage({ locale, onBack, dataMode = 'api' }: Academ
           onClick={() => setActiveSubTab('explorer')}
           className={`px-4 py-2 text-xs font-bold rounded-xl whitespace-nowrap transition-all cursor-pointer ${
             activeSubTab === 'explorer'
-              ? 'bg-[#142B5F] text-[#D6A43B] dark:bg-[#D6A43B] dark:text-[#142B5F]'
+              ? 'bg-[#142B5F] text-[#DFC276] dark:bg-[#DFC276] dark:text-[#142B5F]'
               : 'bg-[var(--mn-surface)] border border-[var(--mn-border)] text-[var(--mn-text-muted)] hover:text-[var(--mn-text)]'
           }`}
         >
@@ -771,7 +771,7 @@ export function AcademicReportsPage({ locale, onBack, dataMode = 'api' }: Academ
               </div>
               <button
                 type="submit"
-                className="h-11 px-5 rounded-xl bg-[#142B5F] text-[#D6A43B] dark:bg-[#D6A43B] dark:text-[#142B5F] font-bold text-xs hover:opacity-90 active:scale-95 transition-all cursor-pointer flex items-center gap-1.5"
+                className="h-11 px-5 rounded-xl bg-[#142B5F] text-[#DFC276] dark:bg-[#DFC276] dark:text-[#142B5F] font-bold text-xs hover:opacity-90 active:scale-95 transition-all cursor-pointer flex items-center gap-1.5"
               >
                 <Code className="h-4 w-4" />
                 {t('فرز التخصص', 'Resolve Major')}
@@ -841,7 +841,7 @@ export function AcademicReportsPage({ locale, onBack, dataMode = 'api' }: Academ
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-[var(--mn-border)] text-xs leading-relaxed text-[var(--mn-text)] space-y-1">
+              <div className="p-3 rounded-xl bg-[#F6F8FA] dark:bg-[#0B1529]/70 border border-[var(--mn-border)] text-xs leading-relaxed text-[var(--mn-text)] space-y-1">
                 <span className="font-bold text-[var(--mn-heading)] block">{t('تفاصيل قرار الحلّال الذكي وتحليل الفجوات:', 'Smart decision details:')}</span>
                 <p>{simulationResult.description}</p>
               </div>
@@ -872,7 +872,7 @@ export function AcademicReportsPage({ locale, onBack, dataMode = 'api' }: Academ
                 <span>
                   <b className="font-mono text-xs text-[var(--mn-accent-text)] ml-1">({field.code})</b> {field.title}
                 </span>
-                <span className="text-[10px] bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] bg-slate-100 dark:bg-[#0B1529]/70 px-2 py-0.5 rounded-full">
                   {field.count} {t('سجل', 'items')}
                 </span>
               </button>

@@ -8,7 +8,7 @@
   --font-cairo: "Cairo", "Noto Sans Arabic", sans-serif;
   --color-primary: #142B5F;
   --color-secondary: #0E7C86;
-  --color-accent: #D6A43B;
+  --color-accent: #DFC276;
 }
 
 /* Universal Cairo Font Enforcement across the entire platform */
@@ -41,7 +41,8 @@ samp {
   color-scheme: light;
   font-size: 16px;
   -webkit-text-size-adjust: 100%;
-  background: #f7f7f5;
+  text-size-adjust: 100%;
+  background: #f6f8fa;
   color: #334b57;
   font-family: 'Cairo', 'Noto Sans Arabic', system-ui, -apple-system, sans-serif !important;
 }
@@ -50,12 +51,14 @@ html,
 body,
 #root {
   min-height: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   font-family: 'Cairo', 'Noto Sans Arabic', system-ui, -apple-system, sans-serif !important;
 }
 
 body {
   margin: 0;
-  background: #f7f7f5;
+  background: #f6f8fa;
   color: #334b57;
   font-family: 'Cairo', 'Noto Sans Arabic', system-ui, -apple-system, sans-serif !important;
   text-rendering: optimizeLegibility;
@@ -65,7 +68,7 @@ body {
 .dark body,
 html.dark,
 html.dark body {
-  background-color: #0E1F44;
+  background-color: #09152f;
   color: #F8FAFC;
 }
 
@@ -156,12 +159,12 @@ textarea::placeholder {
 .mn-native-progress-secondary::-moz-progress-bar { background: var(--mn-secondary, #0E7C86); }
 .mn-native-progress-primary::-webkit-progress-value { background: var(--mn-primary, #142B5F); }
 .mn-native-progress-primary::-moz-progress-bar { background: var(--mn-primary, #142B5F); }
-.mn-native-progress-accent::-webkit-progress-value { background: var(--mn-accent, #D6A43B); }
-.mn-native-progress-accent::-moz-progress-bar { background: var(--mn-accent, #D6A43B); }
+.mn-native-progress-accent::-webkit-progress-value { background: var(--mn-accent, #DFC276); }
+.mn-native-progress-accent::-moz-progress-bar { background: var(--mn-accent, #DFC276); }
 .mn-native-progress-accent-on-dark { background: rgb(255 255 255 / 10%); }
 .mn-native-progress-accent-on-dark::-webkit-progress-bar { background: rgb(255 255 255 / 10%); }
-.mn-native-progress-accent-on-dark::-webkit-progress-value { background: var(--mn-accent, #D6A43B); }
-.mn-native-progress-accent-on-dark::-moz-progress-bar { background: var(--mn-accent, #D6A43B); }
+.mn-native-progress-accent-on-dark::-webkit-progress-value { background: var(--mn-accent, #DFC276); }
+.mn-native-progress-accent-on-dark::-moz-progress-bar { background: var(--mn-accent, #DFC276); }
 
 @keyframes swipeLeftMotion {
   0% {
@@ -183,3 +186,8 @@ textarea::placeholder {
 .animate-swipe-line {
   animation: swipeLeftMotion 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
+
+:root {
+  --mn-css-build: "20261202-r3";
+}
+

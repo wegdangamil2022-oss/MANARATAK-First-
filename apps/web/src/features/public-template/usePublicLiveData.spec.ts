@@ -9,7 +9,7 @@ vi.mock('react', () => ({
   useEffect: (effect: () => void | (() => void)) => { harness.effects.push(effect); },
   useState: (value: unknown) => [value, (next: unknown) => { harness.updates.push(next); }],
 }));
-vi.mock('./publicLiveDataSource', () => ({ loadPublicLiveSnapshot: harness.live }));
+vi.mock('./publicLiveDataSource', () => ({ loadPublicLiveSnapshot: harness.live, peekPublicLiveSnapshot: vi.fn(() => null) }));
 vi.mock('./publicPrototypeDataSource', () => {
   harness.prototypeModule(); return { loadPublicPrototypeSnapshot: harness.prototype };
 });
@@ -28,7 +28,7 @@ describe('public data mode effect boundary with isolated loaders', () => {
     vi.stubGlobal('__MANARATAK_PROTOTYPE_DATA_ENABLED__', true);
     const { usePublicLiveData } = await import('./usePublicLiveData');
     expect(usePublicLiveData(value).mode).toBe('api'); harness.effects[0]();
-    await vi.waitFor(() => expect(harness.live).toHaveBeenCalledWith('ar'));
+    await vi.waitFor(() => expect(harness.live).toHaveBeenCalledWith('ar', false, expect.any(Function)));
     expect(harness.prototypeModule).not.toHaveBeenCalled(); expect(harness.prototype).not.toHaveBeenCalled();
   });
   it('forces production to API even if prototype is requested', async () => {

@@ -50,7 +50,7 @@ export const Header: React.FC<HeaderProps> = ({
     <>
       <header
         id="manaratak-header"
-        className="w-full bg-[#FFFFFF] dark:bg-[#142B51] border-b border-[#E3E7E7] dark:border-[#E5BF65]/22 shadow-[0_2px_10px_rgba(20,43,81,0.04)] sticky top-0 z-40 transition-colors mn-panel dark:mn-panel "
+        className="w-full bg-[#FFFFFF] dark:bg-[#10264A] border-b border-[#142B5F]/10 dark:border-[#DFC276]/30 shadow-[0_2px_10px_rgba(20,43,95,0.04)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.28)] sticky top-0 z-40 transition-colors mn-panel dark:mn-panel "
       >
         {/* Main Top Bar */}
         <div className="w-full min-h-[58px] sm:h-20 md:h-22 py-1 sm:py-0 px-3 sm:px-6 flex items-center">
@@ -72,40 +72,43 @@ export const Header: React.FC<HeaderProps> = ({
               className="mn-header-brand flex items-center gap-2 sm:gap-2.5 md:gap-3 cursor-pointer select-none group"
               aria-label={publicT('public_manaratak_home')}
             >
-              {/* Circular Logo Container */}
+              {/* Circular Logo Container — Crisp Gold Circular Rim (Zero Blur Glow) */}
               <div
                 className="w-[52px] h-[52px] sm:w-[68px] sm:h-[68px] md:w-[72px] md:h-[72px] rounded-full shrink-0 flex items-center justify-center transition-transform group-active:scale-95 p-0 bg-transparent border-0 overflow-hidden"
               >
-                <ManaratakLogo size={68} className="w-full h-full rounded-full object-contain" />
+                <ManaratakLogo
+                  size={68}
+                  className="w-full h-full rounded-full object-contain scale-[1.08]"
+                />
               </div>
 
               {/* Brand Typography */}
               <div className="flex flex-col justify-center text-center sm:text-start transition-opacity group-hover:opacity-90">
                 {/* Platform Name: MANARATAK */}
-                <span className="text-[15px] sm:text-lg md:text-xl font-bold leading-tight tracking-wider text-[#142B51] dark:text-[#E5BF65] uppercase font-sans text-center sm:text-start">
+                <span className="text-[15px] sm:text-lg md:text-xl font-bold leading-tight tracking-wider text-[#142B5F] dark:text-[#DFC276] uppercase font-sans text-center sm:text-start">
                   MANARATAK
                 </span>
                 {/* Subtitle: منارتك للفرص التعليمية */}
-                <span className="text-[9px] sm:text-[11px] md:text-xs font-bold sm:font-medium text-[#233744] dark:text-[#cad8e0] leading-tight mt-0.5 whitespace-nowrap font-sans text-center sm:text-start">
+                <span className="text-[9px] sm:text-[11px] md:text-xs font-bold sm:font-medium text-[#5C707C] dark:text-[#9BB4C7] leading-tight mt-0.5 whitespace-nowrap font-sans text-center sm:text-start">
                   {isRtl ? publicT('public_manaratak_educational_opportunities') : 'Educational Opportunities'}
                 </span>
               </div>
             </div>
 
-            {/* Actions Controls */}
+            {/* Actions Controls — Deep Royal Navy with Champagne Royal Gold borders & icons in both modes */}
             <div className="mn-header-actions flex items-center gap-1.5 sm:gap-2 md:gap-2.5">
               {/* Dark Mode Switcher */}
               {onToggleDarkMode && (
                 <button
                   id="btn-dark-mode-toggle"
                   onClick={onToggleDarkMode}
-                  className="h-8 sm:h-9 md:h-10 px-2 sm:px-2.5 md:px-3.5 bg-[#142B51] text-[#D4A846] border border-[#D4A846]/55 hover:bg-[#147F87] hover:text-white dark:bg-[#E5BF65] dark:text-[#142B51] dark:border-[#E5BF65] dark:hover:bg-[#f0d184] dark:hover:text-[#142B51] rounded-lg md:rounded-xl font-bold text-[11px] sm:text-xs md:text-sm flex items-center gap-1 md:gap-1.5 shadow-2xs transition-all active:scale-95 cursor-pointer"
+                  className="h-8 sm:h-9 md:h-10 px-2 sm:px-2.5 md:px-3.5 bg-[#142B5F] text-[#DFC276] border border-[#DFC276]/55 hover:bg-[#0E7C86] hover:text-white hover:border-[#0E7C86] dark:bg-[#142B5F] dark:text-[#DFC276] dark:border-[#DFC276]/75 dark:hover:bg-[#1B3A7A] dark:hover:border-[#DFC276] dark:hover:text-[#EBD69C] rounded-lg md:rounded-xl font-bold text-[11px] sm:text-xs md:text-sm flex items-center gap-1 md:gap-1.5 shadow-2xs dark:shadow-[0_2px_10px_rgba(223,194,118,0.18)] transition-all active:scale-95 cursor-pointer"
                   title={isDarkMode ? publicT('public_switch_to_light_mode_2') : publicT('public_switch_to_dark_mode')}
                   aria-label={publicT('public_toggle_dark_mode')}
                 >
                   {isDarkMode ? (
                     <>
-                      <Sun className="w-3.5 h-3.5 md:w-4 md:h-4" />
+                      <Sun className="w-3.5 h-3.5 md:w-4 md:h-4 stroke-[2.3]" />
                       <span className="font-bold text-[10px] sm:text-xs md:text-[13px] hidden xs:inline">{publicT('public_light')}</span>
                     </>
                   ) : (
@@ -121,11 +124,11 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 id="btn-student-account"
                 onClick={onOpenProfile}
-                className="min-h-[34px] sm:min-h-[40px] md:min-h-[42px] px-2.5 sm:px-3.5 md:px-4 rounded-xl bg-[#142B51] text-[#D4A846] border border-[#D4A846]/55 hover:bg-[#147F87] hover:text-white dark:bg-[#E5BF65] dark:text-[#142B51] dark:border-[#E5BF65] dark:hover:bg-[#f0d184] dark:hover:text-[#142B51] font-bold text-xs sm:text-sm flex items-center gap-1.5 sm:gap-2 transition-all active:scale-95 cursor-pointer shadow-xs"
+                className="min-h-[34px] sm:min-h-[40px] md:min-h-[42px] px-2.5 sm:px-3.5 md:px-4 rounded-xl bg-[#142B5F] text-[#DFC276] border border-[#DFC276]/55 hover:bg-[#0E7C86] hover:text-white hover:border-[#0E7C86] dark:bg-[#142B5F] dark:text-[#DFC276] dark:border-[#DFC276]/75 dark:hover:bg-[#1B3A7A] dark:hover:border-[#DFC276] dark:hover:text-[#EBD69C] font-bold text-xs sm:text-sm flex items-center gap-1.5 sm:gap-2 transition-all active:scale-95 cursor-pointer shadow-xs dark:shadow-[0_2px_10px_rgba(223,194,118,0.18)]"
                 aria-label={publicT('public_student_account')}
                 title={publicT('public_my_account_and_student_workspace')}
               >
-                <User className="w-4 h-4 sm:w-5 sm:h-5" />
+                <User className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.2]" />
                 <span className="hidden sm:inline font-bold">
                   {isRtl ? publicT('public_student_account') : 'Student Account'}
                 </span>
@@ -135,11 +138,11 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 id="btn-header-menu"
                 onClick={onOpenMenu}
-                className="min-h-[34px] min-w-[34px] sm:min-h-[40px] sm:min-w-[40px] md:min-h-[42px] md:min-w-[42px] rounded-xl bg-[#142B51] text-[#D4A846] border border-[#D4A846]/55 hover:bg-[#147F87] hover:text-white dark:bg-[#E5BF65] dark:text-[#142B51] dark:border-[#E5BF65] dark:hover:bg-[#f0d184] dark:hover:text-[#142B51] flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-2xs"
+                className="min-h-[34px] min-w-[34px] sm:min-h-[40px] sm:min-w-[40px] md:min-h-[42px] md:min-w-[42px] rounded-xl bg-[#142B5F] text-[#DFC276] border border-[#DFC276]/55 hover:bg-[#0E7C86] hover:text-white hover:border-[#0E7C86] dark:bg-[#142B5F] dark:text-[#DFC276] dark:border-[#DFC276]/75 dark:hover:bg-[#1B3A7A] dark:hover:border-[#DFC276] dark:hover:text-[#EBD69C] flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-2xs dark:shadow-[0_2px_10px_rgba(223,194,118,0.18)]"
                 aria-label={publicT('public_main_menu')}
                 title={publicT('public_menu')}
               >
-                <Menu className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.2]" />
+                <Menu className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.3]" />
               </button>
             </div>
           </div>

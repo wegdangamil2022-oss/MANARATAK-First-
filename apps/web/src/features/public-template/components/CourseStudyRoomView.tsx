@@ -84,26 +84,26 @@ function RequirementHeaderCard({
   category: string;
 }) {
   return (
-    <div className="w-full relative overflow-hidden rounded-xl bg-gradient-to-r from-[#10224D] via-[#142B5F] to-[#10224D] text-white shadow-md border border-[#D6A43B]/35 select-none font-['Cairo',sans-serif]">
+    <div className="w-full relative overflow-hidden rounded-xl bg-gradient-to-r from-[#10224D] via-[#142B5F] to-[#10224D] text-white shadow-md border border-[#DFC276]/35 select-none font-['Cairo',sans-serif]">
       {/* Background Subtle Golden Lines (Rectangular / Straight Accents) */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         {/* Top subtle golden light */}
-        <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78]/60 to-transparent" />
-
+        <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276]/60 to-transparent" />
+        
         {/* Subtle decorative straight lines */}
         <div className="absolute inset-0 opacity-15">
-          <div className="absolute top-3 left-6 w-32 h-[1px] bg-gradient-to-r from-[#D6A43B] to-transparent" />
-          <div className="absolute bottom-3 right-8 w-44 h-[1px] bg-gradient-to-l from-[#D6A43B] to-transparent" />
+          <div className="absolute top-3 left-6 w-32 h-[1px] bg-gradient-to-r from-[#C6A44E] to-transparent" />
+          <div className="absolute bottom-3 right-8 w-44 h-[1px] bg-gradient-to-l from-[#C6A44E] to-transparent" />
         </div>
 
         {/* Bottom straight golden accent line */}
-        <div className="absolute bottom-0 inset-x-0 h-[2px] bg-gradient-to-r from-[#D6A43B]/20 via-[#D6A43B] dark:via-[#F2CD78] to-[#D6A43B]/20" />
+        <div className="absolute bottom-0 inset-x-0 h-[2px] bg-gradient-to-r from-[#C6A44E]/20 via-[#DFC276] dark:via-[#DFC276] to-[#DFC276]/20" />
       </div>
 
       {/* Main Content Area: Spacious & Stretching Edge-to-Edge */}
       <div className="relative z-10 py-3.5 px-3.5 sm:px-5 flex items-center gap-3.5">
         {/* Golden Icon Box (Rectangular rounded-lg) */}
-        <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg border border-[#D6A43B]/80 flex items-center justify-center shrink-0 shadow-[0_0_10px_rgba(214,164,59,0.35)] bg-gradient-to-br from-[#142B5F] to-[#0A1633] text-[#F2CD78]">
+        <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg border border-[#DFC276]/80 flex items-center justify-center shrink-0 shadow-[0_0_10px_rgba(223,194,118,0.35)] bg-gradient-to-br from-[#142B5F] to-[#0A1633] text-[#DFC276]">
           <Icon className="w-5 h-5" />
         </div>
 
@@ -114,8 +114,8 @@ function RequirementHeaderCard({
           </h3>
 
           <div className="flex items-center gap-1.5 pt-0.5">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-white/10 backdrop-blur-xs border border-[#D6A43B]/35 text-white text-[11px] font-bold shadow-xs w-fit">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#D6A43B] shadow-[0_0_6px_rgba(214,164,59,0.9)] shrink-0" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-white/10 backdrop-blur-xs border border-[#DFC276]/35 text-white text-[11px] font-bold shadow-xs w-fit">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#DFC276] shadow-[0_0_6px_rgba(223,194,118,0.9)] shrink-0" />
               <span>{category}</span>
             </span>
           </div>
@@ -139,15 +139,15 @@ function RequirementSampleButton({
         onClick={() =>
           onTrigger('ليس لديك صلاحية لمشاهدة هذا النموذج. المحتوى مخصص للمشتركين فقط.')
         }
-        className="w-fit inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg sm:rounded-xl bg-gradient-to-r from-[#093547] via-[#0E5670] to-[#0A3F54] hover:from-[#0E5670] hover:to-[#093547] dark:from-[#062430] dark:via-[#0b3b4c] dark:to-[#082a38] text-white dark:text-[#F2CD78] border border-[#187594]/60 hover:border-[#2BB3DB]/80 dark:border-[#D6A43B]/50 dark:hover:border-[#F2CD78] shadow-2xs transition-all cursor-pointer group font-['Cairo',sans-serif] active:scale-[0.98]"
+        className="w-fit inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg sm:rounded-xl bg-gradient-to-r from-[#093547] via-[#0E5670] to-[#0A3F54] hover:from-[#0E5670] hover:to-[#093547] dark:from-[#062430] dark:via-[#0b3b4c] dark:to-[#082a38] text-white dark:text-[#DFC276] border border-[#187594]/60 hover:border-[#2BB3DB]/80 dark:border-[#DFC276]/50 dark:hover:border-[#DFC276] shadow-2xs transition-all cursor-pointer group font-['Cairo',sans-serif] active:scale-[0.98]"
       >
-        <div className="w-5 h-5 rounded-md bg-white/10 dark:bg-[#D6A43B]/20 border border-white/15 dark:border-[#D6A43B]/40 flex items-center justify-center text-[#F2CD78] group-hover:scale-110 transition-transform shrink-0">
-          <ImageIcon className="w-3 h-3 text-[#F2CD78]" />
+        <div className="w-5 h-5 rounded-md bg-white/10 dark:bg-[#DFC276]/20 border border-white/15 dark:border-[#DFC276]/40 flex items-center justify-center text-[#DFC276] group-hover:scale-110 transition-transform shrink-0">
+          <ImageIcon className="w-3 h-3 text-[#DFC276]" />
         </div>
-        <span className="font-['Cairo',sans-serif] text-[13px] font-bold text-white dark:text-[#F2CD78] tracking-normal">
+        <span className="font-['Cairo',sans-serif] text-[13px] font-bold text-white dark:text-[#DFC276] tracking-normal">
           {label}
         </span>
-        <ZoomIn className="w-3.5 h-3.5 text-[#F2CD78]/80 group-hover:text-[#F2CD78] transition-colors" />
+        <ZoomIn className="w-3.5 h-3.5 text-[#DFC276]/80 group-hover:text-[#DFC276] transition-colors" />
       </button>
     </div>
   );
@@ -855,22 +855,22 @@ function GovernoratesSeatsAccordion() {
       <div className="p-3.5 sm:p-4 bg-[#142B5F]/5 dark:bg-white/[0.01] border-b border-[var(--mn-border)] space-y-2.5">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-lg bg-[#142B5F]/10 dark:bg-[#F2CD78]/15 text-[#142B5F] dark:text-[#F2CD78] flex items-center justify-center shrink-0">
+            <div className="w-6 h-6 rounded-lg bg-[#142B5F]/10 dark:bg-[#DFC276]/15 text-[#142B5F] dark:text-[#DFC276] flex items-center justify-center shrink-0">
               <MapPin className="w-3.5 h-3.5" />
             </div>
-            <span className="text-[12px] font-bold font-['Cairo',sans-serif] text-[#142B5F] dark:text-[#F2CD78]">
+            <span className="text-[12px] font-bold font-['Cairo',sans-serif] text-[#142B5F] dark:text-[#DFC276]">
               بيانات جميع المحافظات (22 محافظة) + فئة الخارج لدورة 2026/2027 المدققة
             </span>
           </div>
-          <span className="text-[11.5px] font-bold font-['Cairo',sans-serif] text-[#142B5F] dark:text-[#F2CD78] bg-[#142B5F]/10 dark:bg-[#F2CD78]/15 px-2.5 py-0.5 rounded-full border border-[#142B5F]/20 dark:border-[var(--mn-border)]">
+          <span className="text-[11.5px] font-bold font-['Cairo',sans-serif] text-[#142B5F] dark:text-[#DFC276] bg-[#142B5F]/10 dark:bg-[#DFC276]/15 px-2.5 py-0.5 rounded-full border border-[#142B5F]/20 dark:border-[var(--mn-border)]">
             23 بطاقة تفاعلية — انقر للتفاصيل
           </span>
         </div>
 
         {/* Note Card with side border */}
-        <div className="border-r-2 border-[#D6A43B] dark:border-[#F2CD78] pr-2.5 py-1">
+        <div className="border-r-2 border-[#DFC276] dark:border-[#DFC276] pr-2.5 py-1">
           <p className="text-[12px] font-bold font-['Cairo',sans-serif] text-[var(--mn-text)] leading-[1.85] text-justify">
-            لكل محافظة نعرض إجمالي البكالوريوس، ثم توزيع البكالوريوس على كل دولة، ثم الماجستير، ثم الطب البشري مع توضيح الدولة. <strong className="text-[#142B5F] dark:text-[#F2CD78] font-bold">تنبيه جوهري:</strong> مقاعد الطب البشري محسوبة أصلًا ضمن إجمالي مقاعد البكالوريوس وليست مقاعد إضافية منفصلة.
+            لكل محافظة نعرض إجمالي البكالوريوس، ثم توزيع البكالوريوس على كل دولة، ثم الماجستير، ثم الطب البشري مع توضيح الدولة. <strong className="text-[#142B5F] dark:text-[#DFC276] font-bold">تنبيه جوهري:</strong> مقاعد الطب البشري محسوبة أصلًا ضمن إجمالي مقاعد البكالوريوس وليست مقاعد إضافية منفصلة.
           </p>
         </div>
       </div>
@@ -884,7 +884,7 @@ function GovernoratesSeatsAccordion() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={publicT('public_course_search_for_a_governorate_e_g_aden_taiz_140')}
-            className="w-full pr-8 pl-3 py-1.5 text-[12px] font-bold font-['Cairo',sans-serif] rounded-lg border border-[var(--mn-border)] bg-[var(--mn-page)] text-[var(--mn-text)] placeholder:text-[var(--mn-text-muted)] focus:outline-none focus:border-[#142B5F] dark:focus:border-[#F2CD78] transition-colors"
+            className="w-full pr-8 pl-3 py-1.5 text-[12px] font-bold font-['Cairo',sans-serif] rounded-lg border border-[var(--mn-border)] bg-[var(--mn-page)] text-[var(--mn-text)] placeholder:text-[var(--mn-text-muted)] focus:outline-none focus:border-[#142B5F] dark:focus:border-[#DFC276] transition-colors"
           />
           <Search className="w-4 h-4 text-[var(--mn-text-muted)] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
         </div>
@@ -898,7 +898,7 @@ function GovernoratesSeatsAccordion() {
               onClick={() => setSortMode("desc_seats")}
               className={`px-2.5 py-1 rounded font-bold transition-colors flex items-center gap-1.5 cursor-pointer text-[12px] font-[Cairo,sans-serif] ${
                 sortMode === "desc_seats"
-                  ? "bg-[#142B5F] text-white dark:bg-[#F2CD78] dark:text-[#142B5F]"
+                  ? "bg-[#142B5F] text-white dark:bg-[#DFC276] dark:text-[#142B5F]"
                   : "text-[var(--mn-text-muted)] hover:text-[var(--mn-heading)]"
               }`}
               title={publicT('public_course_sort_by_number_of_places_highest_first_141')}
@@ -911,7 +911,7 @@ function GovernoratesSeatsAccordion() {
               onClick={() => setSortMode("official")}
               className={`px-2.5 py-1 rounded font-bold transition-colors cursor-pointer text-[12px] font-[Cairo,sans-serif] ${
                 sortMode === "official"
-                  ? "bg-[#142B5F] text-white dark:bg-[#F2CD78] dark:text-[#142B5F]"
+                  ? "bg-[#142B5F] text-white dark:bg-[#DFC276] dark:text-[#142B5F]"
                   : "text-[var(--mn-text-muted)] hover:text-[var(--mn-heading)]"
               }`}
               title={publicT('public_course_sort_by_the_ministrys_official_list_143')}
@@ -958,7 +958,7 @@ function GovernoratesSeatsAccordion() {
                 >
                   <div className="flex items-center flex-wrap gap-2 sm:gap-3">
                     {/* Governorate Name Badge (Navy Box with 13px Cairo Font) */}
-                    <div className="px-3 py-1 rounded-lg bg-[#142B5F] text-white dark:bg-[#142B5F] dark:text-[#F2CD78] border border-[#142B5F] dark:border-[#F2CD78]/40 shadow-xs flex items-center gap-1.5 shrink-0">
+                    <div className="px-3 py-1 rounded-lg bg-[#142B5F] text-white dark:bg-[#142B5F] dark:text-[#DFC276] border border-[#142B5F] dark:border-[#DFC276]/40 shadow-xs flex items-center gap-1.5 shrink-0">
                       <span className="font-mono text-[11px] font-bold opacity-80">
                         {gov.isSpecialCategory ? (
                           <PlaneTakeoff className="w-3.5 h-3.5 inline-block" />
@@ -970,14 +970,14 @@ function GovernoratesSeatsAccordion() {
                         {gov.name}
                       </span>
                       {gov.isSpecialCategory && (
-                        <span className="px-1.5 py-0.2 rounded text-[10px] font-bold font-[Cairo,sans-serif] bg-white/20 text-white dark:bg-[#F2CD78]/20 dark:text-[#F2CD78]">{publicT('public_course_abroad_148')}{' '}</span>
+                        <span className="px-1.5 py-0.2 rounded text-[10px] font-bold font-[Cairo,sans-serif] bg-white/20 text-white dark:bg-[#DFC276]/20 dark:text-[#DFC276]">{publicT('public_course_abroad_148')}{' '}</span>
                       )}
                     </div>
 
                     {/* Summary Badges (11.5px Cairo Font with Unified Brand Identity) */}
                     <div className="flex items-center flex-wrap gap-1.5 text-[11.5px] font-bold font-[Cairo,sans-serif]">
                       {/* Total badge */}
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-md font-bold font-[Cairo,sans-serif] bg-[#142B5F]/10 text-[#142B5F] dark:bg-[#F2CD78]/15 dark:text-[#F2CD78] border border-[#142B5F]/20 dark:border-[var(--mn-border)]">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-md font-bold font-[Cairo,sans-serif] bg-[#142B5F]/10 text-[#142B5F] dark:bg-[#DFC276]/15 dark:text-[#DFC276] border border-[#142B5F]/20 dark:border-[var(--mn-border)]">
                         <span className="font-mono ml-1">{totalAll}</span>{' '}{publicT('public_course_total_149')}{' '}</span>
 
                       {/* Bachelor badge */}
@@ -989,8 +989,8 @@ function GovernoratesSeatsAccordion() {
                         <span className="font-mono ml-1">{gov.masterTotal}</span>{' '}{publicT('public_course_masters_151')}{' '}</span>
 
                       {/* Medicine badge */}
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-bold font-[Cairo,sans-serif] bg-[var(--mn-surface)] text-[#142B5F] dark:text-[#F2CD78] border border-[var(--mn-border)]">
-                        <Stethoscope className="w-3 h-3 text-[#D6A43B]" />
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-bold font-[Cairo,sans-serif] bg-[var(--mn-surface)] text-[#142B5F] dark:text-[#DFC276] border border-[var(--mn-border)]">
+                        <Stethoscope className="w-3 h-3 text-[#DFC276]" />
                         <span className="font-mono ml-0.5">{gov.medicineTotal}</span>{' '}{publicT('public_course_medicine_152')}{' '}</span>
                     </div>
                   </div>
@@ -1001,7 +1001,7 @@ function GovernoratesSeatsAccordion() {
                     </span>
                     <ChevronDown
                       className={`w-4 h-4 transition-transform duration-200 ${
-                        isOpen ? "rotate-180 text-[#142B5F] dark:text-[#F2CD78]" : "text-[var(--mn-text-muted)]"
+                        isOpen ? "rotate-180 text-[#142B5F] dark:text-[#DFC276]" : "text-[var(--mn-text-muted)]"
                       }`}
                     />
                   </div>
@@ -1011,8 +1011,8 @@ function GovernoratesSeatsAccordion() {
                 {isOpen && (
                   <div className="px-3.5 pb-3.5 sm:px-4 sm:pb-4 pt-1.5 bg-[var(--mn-surface)]/50 border-t border-[var(--mn-border)]/70 space-y-3 font-['Cairo',sans-serif]">
                     {/* Medical clarification note with side border */}
-                    <div className="flex items-center gap-2 text-[11.5px] font-bold font-['Cairo',sans-serif] text-[#142B5F] dark:text-[#F2CD78] bg-[#142B5F]/5 dark:bg-white/[0.01] border-r-2 border-[#D6A43B] dark:border-[#F2CD78] px-3 py-2 rounded-l-lg mt-1 border-y border-l border-[var(--mn-border)]/60">
-                      <Stethoscope className="w-3.5 h-3.5 shrink-0 text-[#D6A43B]" />
+                    <div className="flex items-center gap-2 text-[11.5px] font-bold font-['Cairo',sans-serif] text-[#142B5F] dark:text-[#DFC276] bg-[#142B5F]/5 dark:bg-white/[0.01] border-r-2 border-[#DFC276] dark:border-[#DFC276] px-3 py-2 rounded-l-lg mt-1 border-y border-l border-[var(--mn-border)]/60">
+                      <Stethoscope className="w-3.5 h-3.5 shrink-0 text-[#DFC276]" />
                       <span>
                         مقاعد الطب البشري ({gov.medicineTotal}) محسوبة أصلًا ضمن مقاعد البكالوريوس الـ ({gov.bachelorTotal})، وليست مقاعد إضافية منفصلة.
                       </span>
@@ -1021,8 +1021,8 @@ function GovernoratesSeatsAccordion() {
                     {/* Section 1: Bachelor Distribution */}
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
-                        <h6 className="text-[12px] font-bold text-[#142B5F] dark:text-[#F2CD78] flex items-center gap-1.5 font-['Cairo',sans-serif]">
-                          <GradCap className="w-4 h-4 text-[#D6A43B]" />
+                        <h6 className="text-[12px] font-bold text-[#142B5F] dark:text-[#DFC276] flex items-center gap-1.5 font-['Cairo',sans-serif]">
+                          <GradCap className="w-4 h-4 text-[#DFC276]" />
                           توزيع مقاعد البكالوريوس ({gov.bachelorTotal} مقعداً):
                         </h6>
                       </div>
@@ -1033,7 +1033,7 @@ function GovernoratesSeatsAccordion() {
                             key={idx}
                             className={`p-2 rounded-lg border flex items-center justify-between gap-1.5 text-[11.5px] font-bold font-[Cairo,sans-serif] transition-colors ${
                               item.count > 0
-                                ? "bg-[var(--mn-page)] border-[var(--mn-border)] shadow-2xs hover:border-[#142B5F]/30 dark:hover:border-[#F2CD78]/40"
+                                ? "bg-[var(--mn-page)] border-[var(--mn-border)] shadow-2xs hover:border-[#142B5F]/30 dark:hover:border-[#DFC276]/40"
                                 : "bg-[var(--mn-page)]/40 border-[var(--mn-border)]/50 opacity-40"
                             }`}
                           >
@@ -1043,7 +1043,7 @@ function GovernoratesSeatsAccordion() {
                             <span
                               className={`px-2 py-0.5 rounded font-mono text-[11.5px] font-bold shrink-0 ${
                                 item.count > 0
-                                  ? "bg-[#142B5F]/10 text-[#142B5F] dark:bg-[#F2CD78]/20 dark:text-[#F2CD78]"
+                                  ? "bg-[#142B5F]/10 text-[#142B5F] dark:bg-[#DFC276]/20 dark:text-[#DFC276]"
                                   : "bg-[var(--mn-surface-muted)] text-[var(--mn-text-muted)]"
                               }`}
                             >
@@ -1058,8 +1058,8 @@ function GovernoratesSeatsAccordion() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-0.5">
                       {/* Master's Box */}
                       <div className="p-3 rounded-lg bg-[var(--mn-page)] border border-[var(--mn-border)] border-r-2 border-r-[#142B5F] dark:border-r-[#7EB6FF] space-y-2 font-['Cairo',sans-serif]">
-                        <h6 className="text-[12px] font-bold text-[#142B5F] dark:text-[#F2CD78] flex items-center gap-1.5 font-['Cairo',sans-serif]">
-                          <BriefcaseBusiness className="w-3.5 h-3.5 text-[#D6A43B]" />
+                        <h6 className="text-[12px] font-bold text-[#142B5F] dark:text-[#DFC276] flex items-center gap-1.5 font-['Cairo',sans-serif]">
+                          <BriefcaseBusiness className="w-3.5 h-3.5 text-[#DFC276]" />
                           مقاعد الماجستير ({gov.masterTotal} {gov.masterTotal === 1 ? "مقعد" : gov.masterTotal === 2 ? "مقعدان" : "مقاعد"}):
                         </h6>
                         {gov.masterDistribution.length > 0 ? (
@@ -1067,7 +1067,7 @@ function GovernoratesSeatsAccordion() {
                             {gov.masterDistribution.map((m, idx) => (
                               <span
                                 key={idx}
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#142B5F]/10 text-[#142B5F] dark:bg-[#F2CD78]/15 dark:text-[#F2CD78] border border-[#142B5F]/20 dark:border-[var(--mn-border)] text-[11.5px] font-bold font-['Cairo',sans-serif]"
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#142B5F]/10 text-[#142B5F] dark:bg-[#DFC276]/15 dark:text-[#DFC276] border border-[#142B5F]/20 dark:border-[var(--mn-border)] text-[11.5px] font-bold font-['Cairo',sans-serif]"
                               >
                                 <span>{m.country}:</span>
                                 <span className="font-mono">{m.count}</span>
@@ -1081,8 +1081,8 @@ function GovernoratesSeatsAccordion() {
 
                       {/* Medicine Box */}
                       <div className="p-3 rounded-lg bg-[var(--mn-page)] border border-[var(--mn-border)] border-r-2 border-r-[#142B5F] dark:border-r-[#7EB6FF] space-y-2 font-['Cairo',sans-serif]">
-                        <h6 className="text-[12px] font-bold text-[#142B5F] dark:text-[#F2CD78] flex items-center gap-1.5 font-['Cairo',sans-serif]">
-                          <Stethoscope className="w-3.5 h-3.5 text-[#D6A43B]" />
+                        <h6 className="text-[12px] font-bold text-[#142B5F] dark:text-[#DFC276] flex items-center gap-1.5 font-['Cairo',sans-serif]">
+                          <Stethoscope className="w-3.5 h-3.5 text-[#DFC276]" />
                           توزيع الطب البشري ({gov.medicineTotal} {gov.medicineTotal === 1 ? "مقعد" : gov.medicineTotal === 2 ? "مقعدان" : "مقاعد"}):
                         </h6>
                         {gov.medicineDistribution.length > 0 ? (
@@ -1090,7 +1090,7 @@ function GovernoratesSeatsAccordion() {
                             {gov.medicineDistribution.map((med, idx) => (
                               <span
                                 key={idx}
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#142B5F]/10 text-[#142B5F] dark:bg-[#F2CD78]/15 dark:text-[#F2CD78] border border-[#142B5F]/20 dark:border-[var(--mn-border)] text-[11.5px] font-bold font-['Cairo',sans-serif]"
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#142B5F]/10 text-[#142B5F] dark:bg-[#DFC276]/15 dark:text-[#DFC276] border border-[#142B5F]/20 dark:border-[var(--mn-border)] text-[11.5px] font-bold font-['Cairo',sans-serif]"
                               >
                                 <span>{med.country}:</span>
                                 <span className="font-mono">{med.count}</span>
@@ -1339,18 +1339,18 @@ export function CourseStudyRoomView({
         dir="rtl"
       >
         {/* Top Navbar (Scrolls with the page, NOT sticky) */}
-        <div className="bg-[#142B5F] text-white border-b border-[#D6A43B]/25 shadow-sm">
+        <div className="bg-[#142B5F] text-white border-b border-[#DFC276]/25 shadow-sm">
           <div className="w-full px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => setActiveItemId('')}
-              className="flex items-center gap-1.5 text-[13px] font-bold text-white hover:text-[#D6A43B] transition-all bg-white/10 hover:bg-white/15 px-2.5 py-1 rounded-md border border-white/10 cursor-pointer font-['Cairo',sans-serif]"
+              className="flex items-center gap-1.5 text-[13px] font-bold text-white hover:text-[#DFC276] transition-all bg-white/10 hover:bg-white/15 px-2.5 py-1 rounded-md border border-white/10 cursor-pointer font-['Cairo',sans-serif]"
               data-mn-design="346df39503"
             >
               <ArrowRight className="w-3.5 h-3.5 shrink-0" />
               <span className="leading-none">{publicT('public_course_back_to_lecture_list_162')}</span>
             </button>
-
+            
             <div className="text-center hidden sm:block">
               <span className="text-[10px] text-white/60 block font-bold">{publicT('public_course_lecture_163')}{' '}{activeLecture.id}: {activeLecture.title}</span>
             </div>
@@ -1365,7 +1365,7 @@ export function CourseStudyRoomView({
 
         {/* Dedicated Single-Column Classroom Layout - 100% Width */}
         <div className="w-full px-0 sm:px-4 lg:px-6 py-4 space-y-4">
-
+          
           {/* Realistic LMS Cinema-Style Video Frame */}
           <div
             role="button"
@@ -1381,7 +1381,7 @@ export function CourseStudyRoomView({
               setVideoLockedNotice(true);
               triggerRestriction('ليس لديك صلاحية لتشغيل هذا الفيديو. المحتوى مخصص للمشتركين فقط.');
             }}
-            className="relative w-full aspect-video rounded-none sm:rounded-2xl overflow-hidden bg-slate-950 border-y sm:border-2 border-[#142B5F] dark:border-[#D6A43B]/40 shadow-xl group select-none cursor-pointer text-right"
+            className="relative w-full aspect-video rounded-none sm:rounded-2xl overflow-hidden bg-slate-950 border-y sm:border-2 border-[#142B5F] dark:border-[#DFC276]/40 shadow-xl group select-none cursor-pointer text-right"
           >
             {/* Realistic Lecture Video Cover Backdrop */}
             <div className="absolute inset-0">
@@ -1399,7 +1399,7 @@ export function CourseStudyRoomView({
               <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
                 <defs>
                   <pattern id="vidGridLines" width="10" height="10" patternUnits="userSpaceOnUse">
-                    <path d="M 10 0 L 0 0 0 10" fill="none" stroke="#D6A43B" strokeWidth="0.3" />
+                    <path d="M 10 0 L 0 0 0 10" fill="none" stroke="#DFC276" strokeWidth="0.3" />
                   </pattern>
                 </defs>
                 <rect width="100" height="100" fill="url(#vidGridLines)" />
@@ -1409,7 +1409,7 @@ export function CourseStudyRoomView({
             {/* Top Video Header Bar */}
             <div className="absolute top-0 inset-x-0 p-3 sm:p-4 flex items-center justify-between z-10 bg-gradient-to-b from-black/85 via-black/40 to-transparent">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#142B5F]/85 backdrop-blur-md border border-[#D6A43B]/50 text-[#F2CD78] text-[9.5px] sm:text-[10.5px] font-bold shadow-xs">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#142B5F]/85 backdrop-blur-md border border-[#DFC276]/50 text-[#DFC276] text-[9.5px] sm:text-[10.5px] font-bold shadow-xs">
                   <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
                   <span>{publicT('public_course_recorded_lecture_1080p_fhd_165')}</span>
                 </span>
@@ -1425,7 +1425,7 @@ export function CourseStudyRoomView({
             <div className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center z-10">
               {/* Lecture Title & Platform Watermark */}
               <div className="max-w-md mx-auto mb-2.5 sm:mb-3.5 px-2">
-                <span className="text-[10px] sm:text-[11px] font-bold text-[#D6A43B] tracking-wider block mb-1">{publicT('public_course_manaratak_learning_platform_scholarships_and_admission_course_166')}{' '}</span>
+                <span className="text-[10px] sm:text-[11px] font-bold text-[#DFC276] tracking-wider block mb-1">{publicT('public_course_manaratak_learning_platform_scholarships_and_admission_course_166')}{' '}</span>
                 <h3 className="text-white text-xs sm:text-base font-bold font-['Cairo',sans-serif] leading-snug drop-shadow-md">
                   {activeItem.title}
                 </h3>
@@ -1433,14 +1433,14 @@ export function CourseStudyRoomView({
 
               {/* Glowing High-Definition Play Button */}
               <div className="relative group-hover:scale-110 transition-transform duration-300">
-                <div className="absolute -inset-2.5 rounded-full bg-[#D6A43B]/25 blur-md group-hover:bg-[#D6A43B]/45 transition-colors animate-pulse" />
-                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-[#1E3B7D] to-[#0A1633] border-2 border-[#D6A43B] flex items-center justify-center shadow-[0_0_30px_rgba(214,164,59,0.55)]">
-                  <Play className="w-6 h-6 sm:w-7 sm:h-7 text-[#D6A43B] fill-[#D6A43B] rotate-180 translate-x-[2px]" />
+                <div className="absolute -inset-2.5 rounded-full bg-[#DFC276]/25 blur-md group-hover:bg-[#DFC276]/45 transition-colors animate-pulse" />
+                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-[#1E3B7D] to-[#0A1633] border-2 border-[#DFC276] flex items-center justify-center shadow-[0_0_30px_rgba(223,194,118,0.55)]">
+                  <Play className="w-6 h-6 sm:w-7 sm:h-7 text-[#DFC276] fill-[#DFC276] rotate-180 translate-x-[2px]" />
                 </div>
               </div>
 
               <div className="mt-2.5 sm:mt-3 flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white/90 text-[10px] font-bold">
-                <Play className="w-3 h-3 text-[#D6A43B] fill-[#D6A43B] rotate-180" />
+                <Play className="w-3 h-3 text-[#DFC276] fill-[#DFC276] rotate-180" />
                 <span>{publicT('public_course_click_to_play_the_lecture_167')}</span>
               </div>
             </div>
@@ -1449,13 +1449,13 @@ export function CourseStudyRoomView({
             <div className="absolute bottom-0 inset-x-0 z-10 bg-gradient-to-t from-black/95 via-black/75 to-transparent pt-6 pb-2.5 px-3 sm:px-4">
               {/* Progress Slider Track */}
               <div className="w-full h-1 bg-white/25 rounded-full overflow-hidden mb-2 relative group/track">
-                <div className="h-full w-0 group-hover:w-1/4 bg-gradient-to-r from-[#D6A43B] to-[#F3CE74] rounded-full transition-all duration-300" />
+                <div className="h-full w-0 group-hover:w-1/4 bg-gradient-to-r from-[#C6A44E] to-[#F3CE74] rounded-full transition-all duration-300" />
               </div>
 
               {/* Controls Row */}
               <div className="flex items-center justify-between text-white/90 text-xs">
                 <div className="flex items-center gap-3">
-                  <Play className="w-3.5 h-3.5 text-white fill-white rotate-180 hover:text-[#D6A43B] transition-colors" />
+                  <Play className="w-3.5 h-3.5 text-white fill-white rotate-180 hover:text-[#DFC276] transition-colors" />
                   <span className="text-[10px] text-white/80 font-mono">00:00 / {activeItem.duration ? activeItem.duration.replace(' دقيقة', ':00') : '50:00'}</span>
                 </div>
                 <div className="flex items-center gap-2.5 text-white/80 text-[10px]">
@@ -1484,15 +1484,15 @@ export function CourseStudyRoomView({
             dir="rtl"
           >
             {/* Distinctive Top Accent Line */}
-            <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#D6A43B] dark:via-[#F2CD78] to-transparent" />
+            <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#DFC276] dark:via-[#DFC276] to-transparent" />
 
             {/* Circular Icon with Gold Border */}
-            <div className="w-10 h-10 rounded-full bg-[#142B5F] dark:bg-[#1E2030] flex items-center justify-center shrink-0 shadow-sm border border-[#D6A43B] ring-2 ring-[#D6A43B]/20">
-              <GraduationCap className="w-5 h-5 text-[#D6A43B]" />
+            <div className="w-10 h-10 rounded-full bg-[#142B5F] dark:bg-[#1E2030] flex items-center justify-center shrink-0 shadow-sm border border-[#DFC276] ring-2 ring-[#DFC276]/20">
+              <GraduationCap className="w-5 h-5 text-[#DFC276]" />
             </div>
 
             {/* Vertical Gold Divider Line */}
-            <div className="w-[1px] h-7 bg-[#D6A43B]/40 shrink-0" />
+            <div className="w-[1px] h-7 bg-[#DFC276]/40 shrink-0" />
 
             {/* Lesson Title & Module Subtitle without any truncation */}
             <div className="space-y-1 min-w-0 flex-1 text-right">
@@ -1524,7 +1524,7 @@ export function CourseStudyRoomView({
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify font-['Cairo',sans-serif]">
                     القبول الجامعي هو موافقة الجامعة على دراسة الطالب لديها في تخصص أو برنامج معين، وذلك بعد أن يتقدم للجامعة ويرسل الوثائق المطلوبة، ثم تقوم الجامعة بمراجعة ملفه والتأكد من استيفائه لشروط القبول. وعند الموافقة، يحصل الطالب على قبول جامعي، سواء كانت الدراسة على حسابه الخاص أو ضمن منحة دراسية.
                   </p>
-                  <p className="text-[11.5px] font-bold text-[#142B5F] dark:text-[#F2CD78]">
+                  <p className="text-[11.5px] font-bold text-[#142B5F] dark:text-[#DFC276]">
                     وينقسم إلى قسمين:
                   </p>
                 </div>
@@ -1533,13 +1533,13 @@ export function CourseStudyRoomView({
                 <div className="rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] shadow-2xs overflow-hidden font-['Cairo',sans-serif]">
                   {/* Point 1: القبول المسبق أو المشروط */}
                   <div className="relative p-3.5 space-y-1.5 text-right transition-colors hover:bg-[var(--mn-surface-muted)]/40 border-b border-[var(--mn-border)]/80">
-                    <div className="absolute top-3 right-0 bottom-3 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#D6A43B] dark:via-[#F2CD78] to-[#705518] dark:from-[#D6A43B] dark:via-[#F2CD78] dark:to-[#A37B24]" />
+                    <div className="absolute top-3 right-0 bottom-3 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#DFC276] dark:via-[#DFC276] to-[#705518] dark:from-[#C6A44E] dark:via-[#DFC276] dark:to-[#A37B24]" />
                     <div className="pr-2 space-y-1">
                       <div className="flex items-center gap-2">
-                        <div className="w-5.5 h-5.5 rounded-full bg-[#D6A43B]/10 dark:bg-[#F2CD78]/15 border border-[#D6A43B]/25 text-[#D6A43B] dark:text-[#F2CD78] flex items-center justify-center shrink-0 font-bold text-[11px]">
+                        <div className="w-5.5 h-5.5 rounded-full bg-[#DFC276]/10 dark:bg-[#DFC276]/15 border border-[#DFC276]/25 text-[#DFC276] dark:text-[#DFC276] flex items-center justify-center shrink-0 font-bold text-[11px]">
                           ١
                         </div>
-                        <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                        <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                           القبول المسبق أو المشروط — Pre-Admission / Conditional Admission:
                         </h5>
                       </div>
@@ -1557,7 +1557,7 @@ export function CourseStudyRoomView({
                         <div className="w-5.5 h-5.5 rounded-full bg-[#142B5F]/10 dark:bg-[#7EB6FF]/15 border border-[#142B5F]/25 text-[#142B5F] dark:text-[#7EB6FF] flex items-center justify-center shrink-0 font-bold text-[11px]">
                           ٢
                         </div>
-                        <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                        <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                           القبول النهائي — Admission Letter:
                         </h5>
                       </div>
@@ -1570,11 +1570,11 @@ export function CourseStudyRoomView({
 
                 {/* The Core Rule Box matching Requirements style */}
                 <div className="relative overflow-hidden p-2.5 sm:p-3 rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] flex items-start gap-2.5 font-['Cairo',sans-serif]">
-                  <div className="w-6 h-6 rounded-lg bg-[#D6A43B]/15 text-[#D6A43B] dark:text-[#F2CD78] flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-6 h-6 rounded-lg bg-[#DFC276]/15 text-[#DFC276] dark:text-[#DFC276] flex items-center justify-center shrink-0 mt-0.5">
                     <Lightbulb className="w-3.5 h-3.5" />
                   </div>
                   <div className="space-y-0.5 flex-1 text-right">
-                    <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                    <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                       قاعدة مهمة:
                     </span>
                     <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -1599,22 +1599,22 @@ export function CourseStudyRoomView({
                 {/* Definition Box */}
                 <div className="border-r-2 border-[#142B5F] dark:border-[#7EB6FF] pr-3.5 py-2 bg-[#142B5F]/8 dark:bg-[#142B5F]/20 rounded-l-lg">
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify font-['Cairo',sans-serif]">
-                    <strong className="text-[#142B5F] dark:text-[#F2CD78] font-bold text-[12px] font-['Cairo',sans-serif]">المنحة الدراسية:</strong> هي تمويل كلي أو جزئي يساعد الطالب على إكمال دراسته، وقد يكون هذا التمويل مقدمًا من حكومة، أو جامعة، أو مؤسسة، أو منظمة، أو جهة مانحة أخرى.
+                    <strong className="text-[#142B5F] dark:text-[#DFC276] font-bold text-[12px] font-['Cairo',sans-serif]">المنحة الدراسية:</strong> هي تمويل كلي أو جزئي يساعد الطالب على إكمال دراسته، وقد يكون هذا التمويل مقدمًا من حكومة، أو جامعة، أو مؤسسة، أو منظمة، أو جهة مانحة أخرى.
                   </p>
                 </div>
 
                 {/* Subsection 1: هل كل المنح الدراسية مجانية بالكامل؟ */}
                 <div className="space-y-3 pt-2 border-t border-[var(--mn-border)]">
                   <div className="inline-flex flex-col gap-1">
-                    <div className="flex items-center gap-2 text-[#142B5F] dark:text-[#F2CD78]">
+                    <div className="flex items-center gap-2 text-[#142B5F] dark:text-[#DFC276]">
                       <div className="w-5.5 h-5.5 rounded-md bg-[#0E7C86]/10 dark:bg-[#0E7C86]/20 border border-[#0E7C86]/25 flex items-center justify-center shrink-0">
                         <HelpCircle className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#2DD4BF]" />
                       </div>
-                      <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] font-['Cairo',sans-serif]">
+                      <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] font-['Cairo',sans-serif]">
                         هل كل المنح الدراسية مجانية بالكامل؟
                       </h4>
                     </div>
-                    <div className="h-[2px] w-28 bg-gradient-to-l from-[#D6A43B] via-[#F2CD78] to-transparent rounded-full mr-7" />
+                    <div className="h-[2px] w-28 bg-gradient-to-l from-[#C6A44E] via-[#DFC276] to-transparent rounded-full mr-7" />
                   </div>
 
                   {/* Single unified box for the explanation AND its features matching requirements */}
@@ -1622,7 +1622,7 @@ export function CourseStudyRoomView({
                     <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] via-[#0E7C86] to-[#142B5F] dark:from-[#21A7B4] dark:via-[#0E7C86] dark:to-[#21A7B4]" />
                     <div className="pr-2 space-y-2">
                       <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
-                        <strong className="mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">لا</strong>، وجود كلمة «منحة» لا يعني بالضرورة أن جميع تكاليف الدراسة والمعيشة ستكون مجانية؛ فالمنح تختلف من حيث مستوى التمويل والمزايا التي تقدمها، فقد تكون المنحة:
+                        <strong className="mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">لا</strong>، وجود كلمة «منحة» لا يعني بالضرورة أن جميع تكاليف الدراسة والمعيشة ستكون مجانية؛ فالمنح تختلف من حيث مستوى التمويل والمزايا التي تقدمها، فقد تكون المنحة:
                       </p>
 
                       {/* The features listed inside the exact same box */}
@@ -1635,8 +1635,8 @@ export function CourseStudyRoomView({
                           'تشمل تذاكر السفر.',
                           'أو تكون مجرد خصم جزئي على الرسوم الدراسية.',
                         ].map((item, idx) => (
-                          <div key={idx} className="flex items-center gap-2 bg-[var(--mn-surface-muted)]/50 dark:bg-white/[0.03] border border-[var(--mn-border)]/60 rounded-lg px-2.5 py-1.5">
-                            <div className="w-1.5 h-1.5 rounded-full bg-[#D6A43B] dark:bg-[#F2CD78] shrink-0" />
+                          <div key={idx} className="flex items-center gap-2 bg-[var(--mn-surface-muted)]/50 dark:bg-[#0B1529]/70 border border-[var(--mn-border)]/60 rounded-lg px-2.5 py-1.5">
+                            <div className="w-1.5 h-1.5 rounded-full bg-[#DFC276] dark:bg-[#DFC276] shrink-0" />
                             <span className="text-[11.5px] font-bold text-[var(--mn-text)]">
                               {item}
                             </span>
@@ -1659,15 +1659,15 @@ export function CourseStudyRoomView({
                 {/* Subsection 2: أنواع المنح الدراسية حسب الجهة المقدمة لها */}
                 <div className="space-y-3 pt-2 border-t border-[var(--mn-border)]">
                   <div className="inline-flex flex-col gap-1">
-                    <div className="flex items-center gap-2 text-[#142B5F] dark:text-[#F2CD78]">
-                      <div className="w-5.5 h-5.5 rounded-md bg-[#D6A43B]/15 dark:bg-[#F2CD78]/15 text-[#D6A43B] dark:text-[#F2CD78] flex items-center justify-center shrink-0">
+                    <div className="flex items-center gap-2 text-[#142B5F] dark:text-[#DFC276]">
+                      <div className="w-5.5 h-5.5 rounded-md bg-[#DFC276]/15 dark:bg-[#DFC276]/15 text-[#DFC276] dark:text-[#DFC276] flex items-center justify-center shrink-0">
                         <Layers className="w-3.5 h-3.5" />
                       </div>
-                      <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] font-['Cairo',sans-serif]">
+                      <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] font-['Cairo',sans-serif]">
                         أنواع المنح الدراسية حسب الجهة المقدمة لها:
                       </h4>
                     </div>
-                    <div className="h-[2px] w-28 bg-gradient-to-l from-[#D6A43B] via-[#F2CD78] to-transparent rounded-full mr-7" />
+                    <div className="h-[2px] w-28 bg-gradient-to-l from-[#C6A44E] via-[#DFC276] to-transparent rounded-full mr-7" />
                   </div>
 
                   <div className="rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] shadow-2xs overflow-hidden font-['Cairo',sans-serif]">
@@ -1679,17 +1679,17 @@ export function CourseStudyRoomView({
                           <div className="w-5.5 h-5.5 rounded-full bg-[#142B5F]/10 dark:bg-[#7EB6FF]/15 border border-[#142B5F]/25 text-[#142B5F] dark:text-[#7EB6FF] flex items-center justify-center shrink-0 font-bold text-[11px]">
                             ١
                           </div>
-                          <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                          <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                             المنح الحكومية:
                           </h5>
                         </div>
                         <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify pr-0.5">
                           تقدمها حكومات الدول للطلاب، وقد تشمل عددًا من الجامعات داخل الدولة.
                         </p>
-                        <div className="mt-1 flex items-baseline gap-1.5 text-[10.5px] leading-[1.75] bg-[var(--mn-surface-muted)]/50 dark:bg-white/[0.03] border border-[var(--mn-border)]/60 rounded-md px-2.5 py-1.5">
-                          <div className="flex items-center gap-1 shrink-0 text-[#D6A43B] dark:text-[#F2CD78]">
+                        <div className="mt-1 flex items-baseline gap-1.5 text-[10.5px] leading-[1.75] bg-[var(--mn-surface-muted)]/50 dark:bg-[#0B1529]/70 border border-[var(--mn-border)]/60 rounded-md px-2.5 py-1.5">
+                          <div className="flex items-center gap-1 shrink-0 text-[#DFC276] dark:text-[#DFC276]">
                             <Lightbulb className="w-3.5 h-3.5" />
-                            <span className="mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">أمثلة:</span>
+                            <span className="mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">أمثلة:</span>
                           </div>
                           <span className="font-bold text-[var(--mn-text)] text-justify">
                             المنحة التركية، المنحة الروسية، المنحة الكورية، منحة الحكومة الصينية، منحة الحكومة المجرية.
@@ -1700,23 +1700,23 @@ export function CourseStudyRoomView({
 
                     {/* 2. المنح الجامعية */}
                     <div className="relative p-3.5 space-y-1.5 text-right transition-colors hover:bg-[var(--mn-surface-muted)]/40 border-b border-[var(--mn-border)]/80">
-                      <div className="absolute top-3 right-0 bottom-3 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#D6A43B] dark:via-[#F2CD78] to-[#705518] dark:from-[#D6A43B] dark:via-[#F2CD78] dark:to-[#A37B24]" />
+                      <div className="absolute top-3 right-0 bottom-3 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#DFC276] dark:via-[#DFC276] to-[#705518] dark:from-[#C6A44E] dark:via-[#DFC276] dark:to-[#A37B24]" />
                       <div className="pr-2 space-y-1">
                         <div className="flex items-center gap-2">
-                          <div className="w-5.5 h-5.5 rounded-full bg-[#D6A43B]/15 text-[#D6A43B] dark:text-[#F2CD78] border border-[#D6A43B]/30 flex items-center justify-center shrink-0 font-bold text-[11px]">
+                          <div className="w-5.5 h-5.5 rounded-full bg-[#DFC276]/15 text-[#DFC276] dark:text-[#DFC276] border border-[#DFC276]/30 flex items-center justify-center shrink-0 font-bold text-[11px]">
                             ٢
                           </div>
-                          <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                          <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                             المنح الجامعية:
                           </h5>
                         </div>
                         <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify pr-0.5">
                           تقدمها جامعة معينة، وتكون المنحة مرتبطة بالدراسة في تلك الجامعة.
                         </p>
-                        <div className="mt-1 flex items-baseline gap-1.5 text-[10.5px] leading-[1.75] bg-[var(--mn-surface-muted)]/50 dark:bg-white/[0.03] border border-[var(--mn-border)]/60 rounded-md px-2.5 py-1.5">
-                          <div className="flex items-center gap-1 shrink-0 text-[#D6A43B] dark:text-[#F2CD78]">
+                        <div className="mt-1 flex items-baseline gap-1.5 text-[10.5px] leading-[1.75] bg-[var(--mn-surface-muted)]/50 dark:bg-[#0B1529]/70 border border-[var(--mn-border)]/60 rounded-md px-2.5 py-1.5">
+                          <div className="flex items-center gap-1 shrink-0 text-[#DFC276] dark:text-[#DFC276]">
                             <Lightbulb className="w-3.5 h-3.5" />
-                            <span className="mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">أمثلة:</span>
+                            <span className="mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">أمثلة:</span>
                           </div>
                           <span className="font-bold text-[var(--mn-text)] text-justify">
                             منحة جامعة قطر، منحة جامعة بكين، ومنح الجامعات المختلفة للطلاب الدوليين.
@@ -1733,17 +1733,17 @@ export function CourseStudyRoomView({
                           <div className="w-5.5 h-5.5 rounded-full bg-[#0E7C86]/10 text-[#0E7C86] dark:bg-[#0E7C86]/25 dark:text-[#2DD4BF] border border-[#0E7C86]/25 flex items-center justify-center shrink-0 font-bold text-[11px]">
                             ٣
                           </div>
-                          <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                          <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                             منح المؤسسات والجهات الخاصة:
                           </h5>
                         </div>
                         <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify pr-0.5">
                           تقدمها المؤسسات والمنظمات والشركات والبنوك والجهات الخيرية، وقد تكون متاحة في جامعة واحدة أو عدة جامعات.
                         </p>
-                        <div className="mt-1 flex items-baseline gap-1.5 text-[10.5px] leading-[1.75] bg-[var(--mn-surface-muted)]/50 dark:bg-white/[0.03] border border-[var(--mn-border)]/60 rounded-md px-2.5 py-1.5">
-                          <div className="flex items-center gap-1 shrink-0 text-[#D6A43B] dark:text-[#F2CD78]">
+                        <div className="mt-1 flex items-baseline gap-1.5 text-[10.5px] leading-[1.75] bg-[var(--mn-surface-muted)]/50 dark:bg-[#0B1529]/70 border border-[var(--mn-border)]/60 rounded-md px-2.5 py-1.5">
+                          <div className="flex items-center gap-1 shrink-0 text-[#DFC276] dark:text-[#DFC276]">
                             <Lightbulb className="w-3.5 h-3.5" />
-                            <span className="mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">أمثلة:</span>
+                            <span className="mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">أمثلة:</span>
                           </div>
                           <span className="font-bold text-[var(--mn-text)] text-justify">
                             منح مؤسسة قطر، مؤسسة الوادي، مؤسسة بارعة، والمنح التي تقدمها البنوك أو الشركات أو المؤسسات الخيرية لدعم الطلاب.
@@ -1755,11 +1755,11 @@ export function CourseStudyRoomView({
 
                   {/* Note / Alert Box */}
                   <div className="relative overflow-hidden p-2.5 sm:p-3 rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] flex items-start gap-2.5 font-['Cairo',sans-serif]">
-                    <div className="w-6 h-6 rounded-lg bg-[#D6A43B]/15 text-[#D6A43B] dark:text-[#F2CD78] flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-6 h-6 rounded-lg bg-[#DFC276]/15 text-[#DFC276] dark:text-[#DFC276] flex items-center justify-center shrink-0 mt-0.5">
                       <Sparkles className="w-3.5 h-3.5" />
                     </div>
                     <div className="space-y-0.5 flex-1 text-right">
-                      <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                      <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                         ملاحظة:
                       </span>
                       <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -1786,7 +1786,7 @@ export function CourseStudyRoomView({
                 </h3>
               </div>
               {/* Centered Gold Underline directly under the title text */}
-              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent rounded-full mt-2" />
+              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent rounded-full mt-2" />
             </div>
 
             {/* Four Distinct Relationship Cards matching Requirements section styling */}
@@ -1799,17 +1799,17 @@ export function CourseStudyRoomView({
                     <div className="w-5.5 h-5.5 rounded-full bg-[#142B5F]/10 dark:bg-[#7EB6FF]/15 border border-[#142B5F]/25 text-[#142B5F] dark:text-[#7EB6FF] flex items-center justify-center shrink-0 font-bold text-[11px]">
                       ١
                     </div>
-                    <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       قبول جامعي بدون منحة
                     </h4>
                   </div>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify pr-0.5">
                     يعني أن الجامعة وافقت على دراستك لديها، لكنها لم تمنحك أي تمويل دراسي. في هذه الحالة تكون الرسوم الدراسية وتكاليف الدراسة الأخرى عليك أنت، بدون أي منحة دراسية.
                   </p>
-                  <div className="mt-1 flex items-baseline gap-1.5 text-[10.5px] leading-[1.75] bg-[var(--mn-surface-muted)]/50 dark:bg-white/[0.03] border border-[var(--mn-border)]/60 rounded-md px-2.5 py-1.5">
-                    <div className="flex items-center gap-1 shrink-0 text-[#D6A43B] dark:text-[#F2CD78]">
+                  <div className="mt-1 flex items-baseline gap-1.5 text-[10.5px] leading-[1.75] bg-[var(--mn-surface-muted)]/50 dark:bg-[#0B1529]/70 border border-[var(--mn-border)]/60 rounded-md px-2.5 py-1.5">
+                    <div className="flex items-center gap-1 shrink-0 text-[#DFC276] dark:text-[#DFC276]">
                       <Lightbulb className="w-3.5 h-3.5" />
-                      <span className="mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">مثال توضيحي:</span>
+                      <span className="mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">مثال توضيحي:</span>
                     </div>
                     <span className="font-bold text-[var(--mn-text)] text-justify">
                       إذا قمت بالتقديم على جامعة في إيطاليا لدراسة الطب، وكانت الرسوم الدراسية 10,000 دولار سنويًا، وحصلت على القبول، فهذا يعني أن لديك قبولًا جامعيًا فقط. وإذا أردت الدراسة فعليًا، فعليك دفع الرسوم وجميع التكاليف المطلوبة على حسابك الخاص.
@@ -1826,17 +1826,17 @@ export function CourseStudyRoomView({
                     <div className="w-5.5 h-5.5 rounded-full bg-[#0E7C86]/10 text-[#0E7C86] dark:bg-[#0E7C86]/25 dark:text-[#2DD4BF] border border-[#0E7C86]/25 flex items-center justify-center shrink-0 font-bold text-[11px]">
                       ٢
                     </div>
-                    <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       قبول جامعي ومنحة في الوقت نفسه
                     </h4>
                   </div>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify pr-0.5">
                     يعني أن الجامعة وافقت على دراستك لديها، وفي نفس الوقت منحتك تمويلًا دراسيًا أو إعفاءً من الرسوم.
                   </p>
-                  <div className="mt-1 flex items-baseline gap-1.5 text-[10.5px] leading-[1.75] bg-[var(--mn-surface-muted)]/50 dark:bg-white/[0.03] border border-[var(--mn-border)]/60 rounded-md px-2.5 py-1.5">
-                    <div className="flex items-center gap-1 shrink-0 text-[#D6A43B] dark:text-[#F2CD78]">
+                  <div className="mt-1 flex items-baseline gap-1.5 text-[10.5px] leading-[1.75] bg-[var(--mn-surface-muted)]/50 dark:bg-[#0B1529]/70 border border-[var(--mn-border)]/60 rounded-md px-2.5 py-1.5">
+                    <div className="flex items-center gap-1 shrink-0 text-[#DFC276] dark:text-[#DFC276]">
                       <Lightbulb className="w-3.5 h-3.5" />
-                      <span className="mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">مثال توضيحي:</span>
+                      <span className="mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">مثال توضيحي:</span>
                     </div>
                     <span className="font-bold text-[var(--mn-text)] text-justify">
                       إذا قمت بالتقديم على جامعة في إيطاليا لدراسة الطب، وكانت الرسوم الدراسية 10,000 دولار سنويًا، ثم أرسلت لك الجامعة قبولًا في الطب مع منحة تغطي الرسوم الدراسية كاملة، فهذا يعني أنك حصلت على قبول جامعي ومنحة دراسية في الوقت نفسه، ولن تكون مطالبًا بدفع الرسوم التي تغطيها المنحة.
@@ -1846,24 +1846,24 @@ export function CourseStudyRoomView({
               </div>
 
               {/* Card 3: قبول جامعي أولًا ثم التقديم على المنحة */}
-              <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3.5 shadow-2xs space-y-2 text-right transition-colors hover:border-[#D6A43B]/50">
-                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#D6A43B] dark:via-[#F2CD78] to-[#705518] dark:from-[#D6A43B] dark:via-[#F2CD78] dark:to-[#A37B24]" />
+              <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3.5 shadow-2xs space-y-2 text-right transition-colors hover:border-[#DFC276]/50">
+                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#DFC276] dark:via-[#DFC276] to-[#705518] dark:from-[#C6A44E] dark:via-[#DFC276] dark:to-[#A37B24]" />
                 <div className="pr-2 space-y-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-5.5 h-5.5 rounded-full bg-[#D6A43B]/15 text-[#D6A43B] dark:text-[#F2CD78] border border-[#D6A43B]/30 flex items-center justify-center shrink-0 font-bold text-[11px]">
+                    <div className="w-5.5 h-5.5 rounded-full bg-[#DFC276]/15 text-[#DFC276] dark:text-[#DFC276] border border-[#DFC276]/30 flex items-center justify-center shrink-0 font-bold text-[11px]">
                       ٣
                     </div>
-                    <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       قبول جامعي أولًا ثم التقديم على المنحة
                     </h4>
                   </div>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify pr-0.5">
                     يعني أن بعض المنح ترتبط بقبولك في جامعة أو برنامج دراسي محدد، لذلك تحتاج إلى التقديم على الجامعة والحصول على القبول حتى تستطيع الاستفادة من المنحة.
                   </p>
-                  <div className="mt-1 flex items-baseline gap-1.5 text-[10.5px] leading-[1.75] bg-[var(--mn-surface-muted)]/50 dark:bg-white/[0.03] border border-[var(--mn-border)]/60 rounded-md px-2.5 py-1.5">
-                    <div className="flex items-center gap-1 shrink-0 text-[#D6A43B] dark:text-[#F2CD78]">
+                  <div className="mt-1 flex items-baseline gap-1.5 text-[10.5px] leading-[1.75] bg-[var(--mn-surface-muted)]/50 dark:bg-[#0B1529]/70 border border-[var(--mn-border)]/60 rounded-md px-2.5 py-1.5">
+                    <div className="flex items-center gap-1 shrink-0 text-[#DFC276] dark:text-[#DFC276]">
                       <Lightbulb className="w-3.5 h-3.5" />
-                      <span className="mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">مثال توضيحي:</span>
+                      <span className="mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">مثال توضيحي:</span>
                     </div>
                     <span className="font-bold text-[var(--mn-text)] text-justify">
                       برنامج «استثمر موهبتك في إيطاليا» في بعض الجامعات الإيطالية. يتقدم الطالب للبرنامج الدراسي وللمنحة بشكل منفصل، ولا يستطيع الاستفادة من المنحة إذا لم يحصل على قبول في البرنامج الدراسي الذي اختاره. يعني القبول الجامعي هنا خطوة أساسية حتى تكتمل إجراءات المنحة.
@@ -1880,17 +1880,17 @@ export function CourseStudyRoomView({
                     <div className="w-5.5 h-5.5 rounded-full bg-[#0E7C86]/10 text-[#0E7C86] dark:bg-[#0E7C86]/25 dark:text-[#2DD4BF] border border-[#0E7C86]/25 flex items-center justify-center shrink-0 font-bold text-[11px]">
                       ٤
                     </div>
-                    <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       القبول الجامعي اختياري لكنه يقوّي فرصة الحصول على المنحة
                     </h4>
                   </div>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify pr-0.5">
                     يعني أن بعض المنح تسمح لك بالتقديم حتى لو لم يكن لديك قبول جامعي مسبق، لكن حصولك على قبول أو قبول مبدئي من إحدى الجامعات قد يجعل ملفك أقوى ويزيد أولوية طلبك حسب شروط المنحة.
                   </p>
-                  <div className="mt-1 flex items-baseline gap-1.5 text-[10.5px] leading-[1.75] bg-[var(--mn-surface-muted)]/50 dark:bg-white/[0.03] border border-[var(--mn-border)]/60 rounded-md px-2.5 py-1.5">
-                    <div className="flex items-center gap-1 shrink-0 text-[#D6A43B] dark:text-[#F2CD78]">
+                  <div className="mt-1 flex items-baseline gap-1.5 text-[10.5px] leading-[1.75] bg-[var(--mn-surface-muted)]/50 dark:bg-[#0B1529]/70 border border-[var(--mn-border)]/60 rounded-md px-2.5 py-1.5">
+                    <div className="flex items-center gap-1 shrink-0 text-[#DFC276] dark:text-[#DFC276]">
                       <Lightbulb className="w-3.5 h-3.5" />
-                      <span className="mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">مثال توضيحي:</span>
+                      <span className="mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">مثال توضيحي:</span>
                     </div>
                     <span className="font-bold text-[var(--mn-text)] text-justify">
                       في بعض مسارات منحة الحكومة الصينية، يمكن للطالب التقديم على المنحة بدون قبول جامعي مسبق، لكن إذا حصل على خطاب قبول أو قبول مبدئي من جامعة صينية وأرفقه مع طلبه، فقد تكون له أولوية أكبر في المنافسة على المنحة. لذلك القبول هنا ليس شرطًا للتقديم، لكنه يعتبر نقطة قوة في الملف.
@@ -1917,7 +1917,7 @@ export function CourseStudyRoomView({
                 </h3>
               </div>
               {/* Centered Gold Underline directly under the title text */}
-              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent rounded-full mt-2" />
+              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent rounded-full mt-2" />
             </div>
 
             {/* Five Distinct Beautiful Relationship Cards */}
@@ -1930,17 +1930,17 @@ export function CourseStudyRoomView({
                     <div className="w-5.5 h-5.5 rounded-full bg-[#142B5F]/10 dark:bg-[#7EB6FF]/15 border border-[#142B5F]/25 text-[#142B5F] dark:text-[#7EB6FF] flex items-center justify-center shrink-0 font-bold text-[11px]">
                       ١
                     </div>
-                    <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       المنحة نفسها تتولى إجراءات القبول أو التسكين الجامعي
                     </h4>
                   </div>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify pr-0.5">
                     يعني أن بعض المنح لا تطلب منك أن تحصل على قبول جامعي منفصل قبل التقديم، بل تتولى هي إجراءات التسكين في الجامعة أو البرنامج ضمن مسار المنحة نفسها.
                   </p>
-                  <div className="mt-1 flex items-baseline gap-1.5 text-[10.5px] leading-[1.75] bg-[var(--mn-surface-muted)]/50 dark:bg-white/[0.03] border border-[var(--mn-border)]/60 rounded-md px-2.5 py-1.5">
-                    <div className="flex items-center gap-1 shrink-0 text-[#D6A43B] dark:text-[#F2CD78]">
+                  <div className="mt-1 flex items-baseline gap-1.5 text-[10.5px] leading-[1.75] bg-[var(--mn-surface-muted)]/50 dark:bg-[#0B1529]/70 border border-[var(--mn-border)]/60 rounded-md px-2.5 py-1.5">
+                    <div className="flex items-center gap-1 shrink-0 text-[#DFC276] dark:text-[#DFC276]">
                       <Lightbulb className="w-3.5 h-3.5" />
-                      <span className="mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">مثال توضيحي:</span>
+                      <span className="mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">مثال توضيحي:</span>
                     </div>
                     <span className="font-bold text-[var(--mn-text)] text-justify">
                       في منحة الحكومة التركية «Türkiye Scholarships» يتقدم الطالب للمنحة ويختار الجامعات والتخصصات التي يرغب فيها، ثم يتم التسكين الجامعي ضمن إجراءات المنحة. لذلك لا يحتاج الطالب في هذا المسار إلى الحصول على قبول جامعي مستقل قبل التقديم بالطريقة المعتادة.
@@ -1957,17 +1957,17 @@ export function CourseStudyRoomView({
                     <div className="w-5.5 h-5.5 rounded-full bg-[#0E7C86]/10 text-[#0E7C86] dark:bg-[#0E7C86]/25 dark:text-[#2DD4BF] border border-[#0E7C86]/25 flex items-center justify-center shrink-0 font-bold text-[11px]">
                       ٢
                     </div>
-                    <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       التقديم على المنحة لا يعني أنك قدّمت للجامعة
                     </h4>
                   </div>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify pr-0.5">
                     يعني أن بعض المنح لها طلب مستقل عن طلب القبول الجامعي، لذلك تقديمك على المنحة واختيارك للجامعة أو التخصص داخل طلبها لا يعني أنك قدّمت فعليًا إلى الجامعة.
                   </p>
-                  <div className="mt-1 flex items-baseline gap-1.5 text-[10.5px] leading-[1.75] bg-[var(--mn-surface-muted)]/50 dark:bg-white/[0.03] border border-[var(--mn-border)]/60 rounded-md px-2.5 py-1.5">
-                    <div className="flex items-center gap-1 shrink-0 text-[#D6A43B] dark:text-[#F2CD78]">
+                  <div className="mt-1 flex items-baseline gap-1.5 text-[10.5px] leading-[1.75] bg-[var(--mn-surface-muted)]/50 dark:bg-[#0B1529]/70 border border-[var(--mn-border)]/60 rounded-md px-2.5 py-1.5">
+                    <div className="flex items-center gap-1 shrink-0 text-[#DFC276] dark:text-[#DFC276]">
                       <Lightbulb className="w-3.5 h-3.5" />
-                      <span className="mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">مثال توضيحي:</span>
+                      <span className="mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">مثال توضيحي:</span>
                     </div>
                     <span className="font-bold text-[var(--mn-text)] text-justify">
                       في منحة تشيفنينغ البريطانية تختار الجامعات والبرامج التي ترغب في دراستها داخل طلب المنحة، لكن هذا لا يعتبر طلب قبول جامعي. يجب عليك أيضًا التقديم بشكل منفصل إلى الجامعات نفسها والحصول على القبول المطلوب منها.
@@ -1977,24 +1977,24 @@ export function CourseStudyRoomView({
               </div>
 
               {/* Card 3: الترشيح للمنحة لا يعني أنك مقبول جامعيًا */}
-              <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3.5 shadow-2xs space-y-2 text-right transition-colors hover:border-[#D6A43B]/50">
-                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#D6A43B] dark:via-[#F2CD78] to-[#705518] dark:from-[#D6A43B] dark:via-[#F2CD78] dark:to-[#A37B24]" />
+              <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3.5 shadow-2xs space-y-2 text-right transition-colors hover:border-[#DFC276]/50">
+                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#DFC276] dark:via-[#DFC276] to-[#705518] dark:from-[#C6A44E] dark:via-[#DFC276] dark:to-[#A37B24]" />
                 <div className="pr-2 space-y-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-5.5 h-5.5 rounded-full bg-[#D6A43B]/15 text-[#D6A43B] dark:text-[#F2CD78] border border-[#D6A43B]/30 flex items-center justify-center shrink-0 font-bold text-[11px]">
+                    <div className="w-5.5 h-5.5 rounded-full bg-[#DFC276]/15 text-[#DFC276] dark:text-[#DFC276] border border-[#DFC276]/30 flex items-center justify-center shrink-0 font-bold text-[11px]">
                       ٣
                     </div>
-                    <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       الترشيح للمنحة لا يعني أنك مقبول جامعيًا
                     </h4>
                   </div>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify pr-0.5">
                     يعني أن بعض المنح قد ترشحك أولًا للحصول على التمويل، لكن الجامعة ما زالت تحتاج إلى تقييم ملفك الأكاديمي واتخاذ قرار مستقل بشأن قبولك في البرنامج.
                   </p>
-                  <div className="mt-1 flex items-baseline gap-1.5 text-[10.5px] leading-[1.75] bg-[var(--mn-surface-muted)]/50 dark:bg-white/[0.03] border border-[var(--mn-border)]/60 rounded-md px-2.5 py-1.5">
-                    <div className="flex items-center gap-1 shrink-0 text-[#D6A43B] dark:text-[#F2CD78]">
+                  <div className="mt-1 flex items-baseline gap-1.5 text-[10.5px] leading-[1.75] bg-[var(--mn-surface-muted)]/50 dark:bg-[#0B1529]/70 border border-[var(--mn-border)]/60 rounded-md px-2.5 py-1.5">
+                    <div className="flex items-center gap-1 shrink-0 text-[#DFC276] dark:text-[#DFC276]">
                       <Lightbulb className="w-3.5 h-3.5" />
-                      <span className="mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">مثال توضيحي:</span>
+                      <span className="mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">مثال توضيحي:</span>
                     </div>
                     <span className="font-bold text-[var(--mn-text)] text-justify">
                       في منحة الحكومة المجرية «ستيبنديوم هنغاريكوم»، قد يتم ترشيح الطالب اليمني عبر جهة التبادل الثقافي في اليمن، ثم ينتقل ملفه إلى الجامعة التي اختارها لإجراء التقييم الأكاديمي، وقد تشمل هذه المرحلة مقابلة أو اختبارًا. لذلك الترشيح للمنحة لا يعني أن القبول الجامعي قد صدر بالفعل.
@@ -2011,17 +2011,17 @@ export function CourseStudyRoomView({
                     <div className="w-5.5 h-5.5 rounded-full bg-[#142B5F]/10 text-[#142B5F] dark:bg-[#142B5F]/25 dark:text-[#7EB6FF] border border-[#142B5F]/20 flex items-center justify-center shrink-0 font-bold text-[11px]">
                       ٤
                     </div>
-                    <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       التقديم على المنحة أولًا ثم الحصول على القبول الجامعي
                     </h4>
                   </div>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify pr-0.5">
                     يعني أن بعض المنح تسمح لك بالتقديم عليها أولًا دون أن يكون لديك قبول جامعي، وبعد اجتياز مرحلة معينة من المنحة تبدأ إجراءات الحصول على القبول من الجامعة.
                   </p>
-                  <div className="mt-1 flex items-baseline gap-1.5 text-[10.5px] leading-[1.75] bg-[var(--mn-surface-muted)]/50 dark:bg-white/[0.03] border border-[var(--mn-border)]/60 rounded-md px-2.5 py-1.5">
-                    <div className="flex items-center gap-1 shrink-0 text-[#D6A43B] dark:text-[#F2CD78]">
+                  <div className="mt-1 flex items-baseline gap-1.5 text-[10.5px] leading-[1.75] bg-[var(--mn-surface-muted)]/50 dark:bg-[#0B1529]/70 border border-[var(--mn-border)]/60 rounded-md px-2.5 py-1.5">
+                    <div className="flex items-center gap-1 shrink-0 text-[#DFC276] dark:text-[#DFC276]">
                       <Lightbulb className="w-3.5 h-3.5" />
-                      <span className="mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">مثال توضيحي:</span>
+                      <span className="mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">مثال توضيحي:</span>
                     </div>
                     <span className="font-bold text-[var(--mn-text)] text-justify">
                       في منحة الحكومة اليابانية «MEXT» لطلاب الدراسات العليا والبحث عبر مسار السفارة، يتقدم الطالب أولًا للمنحة، وإذا اجتاز مرحلة الفرز الأول يبدأ بعدها بالتواصل مع الجامعات اليابانية للحصول على خطاب قبول مبدئي، ثم تستمر بقية إجراءات المنحة.
@@ -2038,17 +2038,17 @@ export function CourseStudyRoomView({
                     <div className="w-5.5 h-5.5 rounded-full bg-[#0E7C86]/10 text-[#0E7C86] dark:bg-[#0E7C86]/25 dark:text-[#2DD4BF] border border-[#0E7C86]/25 flex items-center justify-center shrink-0 font-bold text-[11px]">
                       ٥
                     </div>
-                    <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       ليس كل قبول جامعي صالحًا للمنحة
                     </h4>
                   </div>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify pr-0.5">
                     يعني أن حصولك على قبول من جامعة لا يعني تلقائيًا أن هذا القبول يمكن استخدامه للحصول على المنحة، لأن بعض المنح تضع شروطًا محددة للجامعة أو البرنامج الدراسي.
                   </p>
-                  <div className="mt-1 flex items-baseline gap-1.5 text-[10.5px] leading-[1.75] bg-[var(--mn-surface-muted)]/50 dark:bg-white/[0.03] border border-[var(--mn-border)]/60 rounded-md px-2.5 py-1.5">
-                    <div className="flex items-center gap-1 shrink-0 text-[#D6A43B] dark:text-[#F2CD78]">
+                  <div className="mt-1 flex items-baseline gap-1.5 text-[10.5px] leading-[1.75] bg-[var(--mn-surface-muted)]/50 dark:bg-[#0B1529]/70 border border-[var(--mn-border)]/60 rounded-md px-2.5 py-1.5">
+                    <div className="flex items-center gap-1 shrink-0 text-[#DFC276] dark:text-[#DFC276]">
                       <Lightbulb className="w-3.5 h-3.5" />
-                      <span className="mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">مثال توضيحي:</span>
+                      <span className="mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">مثال توضيحي:</span>
                     </div>
                     <span className="font-bold text-[var(--mn-text)] text-justify">
                       في منحة تشيفنينغ البريطانية، يجب أن يكون القبول في برنامج ماجستير مؤهل وفق شروط المنحة. فإذا حصل الطالب على قبول في برنامج غير مؤهل، مثل برنامج دراسة عن بُعد أو برنامج لا يطابق مدة وشروط تشيفنينغ، فلن يكون هذا القبول صالحًا لاستكمال المنحة، حتى لو كانت الجامعة قد قبلته بالفعل.
@@ -2075,14 +2075,14 @@ export function CourseStudyRoomView({
                 </h3>
               </div>
               {/* Centered Gold Underline directly under the title text */}
-              <div className="h-[2px] w-40 sm:w-56 bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent rounded-full mt-2" />
+              <div className="h-[2px] w-40 sm:w-56 bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent rounded-full mt-2" />
             </div>
 
             {/* Introductory Warning Box */}
-            <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3.5 shadow-2xs space-y-2 text-right transition-colors hover:border-[#D6A43B]/50">
-              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#D6A43B] dark:via-[#F2CD78] to-[#705518] dark:from-[#D6A43B] dark:via-[#F2CD78] dark:to-[#A37B24]" />
+            <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3.5 shadow-2xs space-y-2 text-right transition-colors hover:border-[#DFC276]/50">
+              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#DFC276] dark:via-[#DFC276] to-[#705518] dark:from-[#C6A44E] dark:via-[#DFC276] dark:to-[#A37B24]" />
               <div className="pr-2 space-y-1.5">
-                <div className="flex items-center gap-2 text-[#D6A43B] dark:text-[#F2CD78] font-bold text-[12px]">
+                <div className="flex items-center gap-2 text-[#DFC276] dark:text-[#DFC276] font-bold text-[12px]">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>تنبيه جوهري قبل قراءة النتائج:</span>
                 </div>
@@ -2099,7 +2099,7 @@ export function CourseStudyRoomView({
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#2A4B8D] dark:from-[#3B82F6] dark:to-[#60A5FA]" />
                 <div className="pr-2 space-y-2">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       القائمة المختصرة
                     </h4>
                     <span className="text-[10px] text-[var(--mn-text-muted)]">—</span>
@@ -2118,7 +2118,7 @@ export function CourseStudyRoomView({
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
                 <div className="pr-2 space-y-2">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       تم الترشيح
                     </h4>
                     <span className="text-[10px] text-[var(--mn-text-muted)]">—</span>
@@ -2133,15 +2133,15 @@ export function CourseStudyRoomView({
               </div>
 
               {/* Term 3: Conditionally Selected */}
-              <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3.5 shadow-2xs space-y-2 text-right transition-colors hover:border-[#D6A43B]/50">
-                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] to-[#D6A43B] dark:from-[#D6A43B] dark:via-[#F2CD78] dark:to-[#A37B24]" />
+              <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3.5 shadow-2xs space-y-2 text-right transition-colors hover:border-[#DFC276]/50">
+                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] to-[#DFC276] dark:from-[#C6A44E] dark:via-[#DFC276] dark:to-[#A37B24]" />
                 <div className="pr-2 space-y-2">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       اختيار مشروط
                     </h4>
                     <span className="text-[10px] text-[var(--mn-text-muted)]">—</span>
-                    <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#D6A43B]/15 text-[#D6A43B] dark:text-[#F2CD78] border border-[#D6A43B]/25">
+                    <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#DFC276]/15 text-[#DFC276] dark:text-[#DFC276] border border-[#DFC276]/25">
                       Conditionally Selected
                     </span>
                   </div>
@@ -2156,7 +2156,7 @@ export function CourseStudyRoomView({
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#2A4B8D] dark:from-[#3B82F6] dark:to-[#60A5FA]" />
                 <div className="pr-2 space-y-2">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       قبول مبدئي
                     </h4>
                     <span className="text-[10px] text-[var(--mn-text-muted)]">—</span>
@@ -2175,7 +2175,7 @@ export function CourseStudyRoomView({
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
                 <div className="pr-2 space-y-2">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       عرض قبول جامعي
                     </h4>
                     <span className="text-[10px] text-[var(--mn-text-muted)]">—</span>
@@ -2190,15 +2190,15 @@ export function CourseStudyRoomView({
               </div>
 
               {/* Term 6: Final Award */}
-              <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3.5 shadow-2xs space-y-2 text-right transition-colors hover:border-[#D6A43B]/50">
-                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] to-[#D6A43B] dark:from-[#D6A43B] dark:via-[#F2CD78] dark:to-[#A37B24]" />
+              <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3.5 shadow-2xs space-y-2 text-right transition-colors hover:border-[#DFC276]/50">
+                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] to-[#DFC276] dark:from-[#C6A44E] dark:via-[#DFC276] dark:to-[#A37B24]" />
                 <div className="pr-2 space-y-2">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       قرار المنحة النهائي
                     </h4>
                     <span className="text-[10px] text-[var(--mn-text-muted)]">—</span>
-                    <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#D6A43B]/15 text-[#D6A43B] dark:text-[#F2CD78] border border-[#D6A43B]/25">
+                    <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#DFC276]/15 text-[#DFC276] dark:text-[#DFC276] border border-[#DFC276]/25">
                       Final Award
                     </span>
                   </div>
@@ -2233,14 +2233,14 @@ export function CourseStudyRoomView({
             </div>
 
             {/* Golden Summary Card: الخلاصة */}
-            <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[#D6A43B]/35 p-3.5 sm:p-4 text-right space-y-2 shadow-2xs">
-              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#D6A43B] dark:via-[#F2CD78] to-[#705518] dark:from-[#D6A43B] dark:via-[#F2CD78] dark:to-[#A37B24]" />
+            <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[#DFC276]/35 p-3.5 sm:p-4 text-right space-y-2 shadow-2xs">
+              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#DFC276] dark:via-[#DFC276] to-[#705518] dark:from-[#C6A44E] dark:via-[#DFC276] dark:to-[#A37B24]" />
               <div className="pr-2 space-y-1.5">
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-lg bg-[#D6A43B]/15 border border-[#D6A43B]/30 flex items-center justify-center shrink-0">
-                    <Sparkles className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78]" />
+                  <div className="w-6 h-6 rounded-lg bg-[#DFC276]/15 border border-[#DFC276]/30 flex items-center justify-center shrink-0">
+                    <Sparkles className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276]" />
                   </div>
-                  <h4 className="text-[13px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[13px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     الخلاصة الجوهرية
                   </h4>
                 </div>
@@ -2267,7 +2267,7 @@ export function CourseStudyRoomView({
                 </h3>
               </div>
               {/* Centered Gold Underline directly under the title text */}
-              <div className="h-[2px] w-32 sm:w-40 bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent rounded-full mt-2" />
+              <div className="h-[2px] w-32 sm:w-40 bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent rounded-full mt-2" />
             </div>
 
             {/* Introduction paragraph */}
@@ -2294,7 +2294,7 @@ export function CourseStudyRoomView({
                     <div className="w-5.5 h-5.5 rounded-full bg-[#142B5F]/10 dark:bg-[#7EB6FF]/15 border border-[#142B5F]/25 text-[#142B5F] dark:text-[#7EB6FF] flex items-center justify-center shrink-0 font-bold text-[11px]">
                       ١
                     </div>
-                    <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       المنح الممولة بالكامل
                     </h4>
                   </div>
@@ -2307,28 +2307,28 @@ export function CourseStudyRoomView({
 
                   {/* Examples */}
                   <div className="grid grid-cols-1 gap-1.5 pt-1">
-                    <div className="p-2 rounded-md bg-[var(--mn-surface-muted)]/50 dark:bg-white/[0.03] border border-[var(--mn-border)]/60 text-right flex items-start gap-2 text-[10.5px] leading-[1.75]">
+                    <div className="p-2 rounded-md bg-[var(--mn-surface-muted)]/50 dark:bg-[#0B1529]/70 border border-[var(--mn-border)]/60 text-right flex items-start gap-2 text-[10.5px] leading-[1.75]">
                       <CheckCircle2 className="w-3.5 h-3.5 text-[#0E7C86] mt-0.5 shrink-0" />
                       <p className="text-justify font-bold text-[var(--mn-text)]">
-                        <strong className="mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] ml-1">منحة الحكومة التركية:</strong>الرسوم الدراسية + السكن + راتب شهري + التأمين الصحي + تذكرة طيران + سنة لغة تركية.
+                        <strong className="mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] ml-1">منحة الحكومة التركية:</strong>الرسوم الدراسية + السكن + راتب شهري + التأمين الصحي + تذكرة طيران + سنة لغة تركية.
                       </p>
                     </div>
-                    <div className="p-2 rounded-md bg-[var(--mn-surface-muted)]/50 dark:bg-white/[0.03] border border-[var(--mn-border)]/60 text-right flex items-start gap-2 text-[10.5px] leading-[1.75]">
+                    <div className="p-2 rounded-md bg-[var(--mn-surface-muted)]/50 dark:bg-[#0B1529]/70 border border-[var(--mn-border)]/60 text-right flex items-start gap-2 text-[10.5px] leading-[1.75]">
                       <CheckCircle2 className="w-3.5 h-3.5 text-[#0E7C86] mt-0.5 shrink-0" />
                       <p className="text-justify font-bold text-[var(--mn-text)]">
-                        <strong className="mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] ml-1">منحة الحكومة الكورية GKS:</strong>الرسوم الدراسية + راتب ومخصصات شهرية + تذاكر الطيران + دراسة اللغة الكورية + مزايا أخرى بحسب البرنامج.
+                        <strong className="mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] ml-1">منحة الحكومة الكورية GKS:</strong>الرسوم الدراسية + راتب ومخصصات شهرية + تذاكر الطيران + دراسة اللغة الكورية + مزايا أخرى بحسب البرنامج.
                       </p>
                     </div>
-                    <div className="p-2 rounded-md bg-[var(--mn-surface-muted)]/50 dark:bg-white/[0.03] border border-[var(--mn-border)]/60 text-right flex items-start gap-2 text-[10.5px] leading-[1.75]">
+                    <div className="p-2 rounded-md bg-[var(--mn-surface-muted)]/50 dark:bg-[#0B1529]/70 border border-[var(--mn-border)]/60 text-right flex items-start gap-2 text-[10.5px] leading-[1.75]">
                       <CheckCircle2 className="w-3.5 h-3.5 text-[#0E7C86] mt-0.5 shrink-0" />
                       <p className="text-justify font-bold text-[var(--mn-text)]">
-                        <strong className="mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] ml-1">منحة الحكومة اليابانية MEXT:</strong>الرسوم الدراسية + راتب شهري + تذاكر السفر، ولا توفر سكنًا مجانيًا مضمونًا؛ لذلك يدفع الطالب تكاليف السكن من المخصص الشهري أو من موارده الأخرى.
+                        <strong className="mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] ml-1">منحة الحكومة اليابانية MEXT:</strong>الرسوم الدراسية + راتب شهري + تذاكر السفر، ولا توفر سكنًا مجانيًا مضمونًا؛ لذلك يدفع الطالب تكاليف السكن من المخصص الشهري أو من موارده الأخرى.
                       </p>
                     </div>
-                    <div className="p-2 rounded-md bg-[var(--mn-surface-muted)]/50 dark:bg-white/[0.03] border border-[var(--mn-border)]/60 text-right flex items-start gap-2 text-[10.5px] leading-[1.75]">
+                    <div className="p-2 rounded-md bg-[var(--mn-surface-muted)]/50 dark:bg-[#0B1529]/70 border border-[var(--mn-border)]/60 text-right flex items-start gap-2 text-[10.5px] leading-[1.75]">
                       <CheckCircle2 className="w-3.5 h-3.5 text-[#0E7C86] mt-0.5 shrink-0" />
                       <p className="text-justify font-bold text-[var(--mn-text)]">
-                        <strong className="mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] ml-1">منحة الحكومة الإندونيسية KNB:</strong>الرسوم الدراسية + مخصصات شهرية للمعيشة + بدل وصول + التأمين الصحي + تذاكر السفر ومزايا أخرى بحسب البرنامج، لكنها لا توفر سكنًا مجانيًا مضمونًا، ويغطي الطالب السكن من مخصصاته.
+                        <strong className="mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] ml-1">منحة الحكومة الإندونيسية KNB:</strong>الرسوم الدراسية + مخصصات شهرية للمعيشة + بدل وصول + التأمين الصحي + تذاكر السفر ومزايا أخرى بحسب البرنامج، لكنها لا توفر سكنًا مجانيًا مضمونًا، ويغطي الطالب السكن من مخصصاته.
                       </p>
                     </div>
                   </div>
@@ -2347,7 +2347,7 @@ export function CourseStudyRoomView({
                     <div className="w-5.5 h-5.5 rounded-full bg-[#0E7C86]/10 text-[#0E7C86] dark:bg-[#0E7C86]/25 dark:text-[#2DD4BF] border border-[#0E7C86]/25 flex items-center justify-center shrink-0 font-bold text-[11px]">
                       ٢
                     </div>
-                    <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       المنح الممولة جزئيًا
                     </h4>
                   </div>
@@ -2360,16 +2360,16 @@ export function CourseStudyRoomView({
 
                   {/* Examples */}
                   <div className="grid grid-cols-1 gap-1.5 pt-1">
-                    <div className="p-2 rounded-md bg-[var(--mn-surface-muted)]/50 dark:bg-white/[0.03] border border-[var(--mn-border)]/60 text-right flex items-start gap-2 text-[10.5px] leading-[1.75]">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#D6A43B] mt-0.5 shrink-0" />
+                    <div className="p-2 rounded-md bg-[var(--mn-surface-muted)]/50 dark:bg-[#0B1529]/70 border border-[var(--mn-border)]/60 text-right flex items-start gap-2 text-[10.5px] leading-[1.75]">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#DFC276] mt-0.5 shrink-0" />
                       <p className="text-justify font-bold text-[var(--mn-text)]">
-                        <strong className="mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] ml-1">منحة الحكومة الروسية:</strong>تغطي الرسوم الدراسية، ويُضمن للطالب مكان في السكن الجامعي، كما يحصل على راتب شهري. لكن السكن قد يكون مدفوعًا حسب الجامعة، والراتب الشهري الأساسي منخفض ولا يكفي عادةً لتغطية تكاليف المعيشة كاملة، لذلك يبقى على الطالب تحمل جزء من مصاريفه.
+                        <strong className="mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] ml-1">منحة الحكومة الروسية:</strong>تغطي الرسوم الدراسية، ويُضمن للطالب مكان في السكن الجامعي، كما يحصل على راتب شهري. لكن السكن قد يكون مدفوعًا حسب الجامعة، والراتب الشهري الأساسي منخفض ولا يكفي عادةً لتغطية تكاليف المعيشة كاملة، لذلك يبقى على الطالب تحمل جزء من مصاريفه.
                       </p>
                     </div>
-                    <div className="p-2 rounded-md bg-[var(--mn-surface-muted)]/50 dark:bg-white/[0.03] border border-[var(--mn-border)]/60 text-right flex items-start gap-2 text-[10.5px] leading-[1.75]">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#D6A43B] mt-0.5 shrink-0" />
+                    <div className="p-2 rounded-md bg-[var(--mn-surface-muted)]/50 dark:bg-[#0B1529]/70 border border-[var(--mn-border)]/60 text-right flex items-start gap-2 text-[10.5px] leading-[1.75]">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#DFC276] mt-0.5 shrink-0" />
                       <p className="text-justify font-bold text-[var(--mn-text)]">
-                        <strong className="mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] ml-1">برنامج «ادرس في العراق»:</strong>المنحة المجانية تغطي المقعد الدراسي والسكن، لكنها لا تتضمن راتبًا شهريًا موحدًا لجميع الطلاب. لذلك يتحمل الطالب مصاريف معيشته اليومية بنفسه، إلا إذا كانت الجامعة التي قُبل فيها تقدم له دعمًا إضافيًا.
+                        <strong className="mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] ml-1">برنامج «ادرس في العراق»:</strong>المنحة المجانية تغطي المقعد الدراسي والسكن، لكنها لا تتضمن راتبًا شهريًا موحدًا لجميع الطلاب. لذلك يتحمل الطالب مصاريف معيشته اليومية بنفسه، إلا إذا كانت الجامعة التي قُبل فيها تقدم له دعمًا إضافيًا.
                       </p>
                     </div>
                   </div>
@@ -2381,14 +2381,14 @@ export function CourseStudyRoomView({
               </div>
 
               {/* Sub-Section 3: الإعفاء الكامل من الرسوم الدراسية */}
-              <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3.5 shadow-2xs space-y-2 text-right transition-colors hover:border-[#D6A43B]/50">
-                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#D6A43B] dark:via-[#F2CD78] to-[#705518] dark:from-[#D6A43B] dark:via-[#F2CD78] dark:to-[#A37B24]" />
+              <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3.5 shadow-2xs space-y-2 text-right transition-colors hover:border-[#DFC276]/50">
+                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#DFC276] dark:via-[#DFC276] to-[#705518] dark:from-[#C6A44E] dark:via-[#DFC276] dark:to-[#A37B24]" />
                 <div className="pr-2 space-y-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-5.5 h-5.5 rounded-full bg-[#D6A43B]/15 text-[#D6A43B] dark:text-[#F2CD78] border border-[#D6A43B]/30 flex items-center justify-center shrink-0 font-bold text-[11px]">
+                    <div className="w-5.5 h-5.5 rounded-full bg-[#DFC276]/15 text-[#DFC276] dark:text-[#DFC276] border border-[#DFC276]/30 flex items-center justify-center shrink-0 font-bold text-[11px]">
                       ٣
                     </div>
-                    <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       الإعفاء الكامل من الرسوم الدراسية
                     </h4>
                   </div>
@@ -2400,10 +2400,10 @@ export function CourseStudyRoomView({
                   </p>
 
                   {/* Example */}
-                  <div className="mt-1 flex items-baseline gap-1.5 text-[10.5px] leading-[1.75] bg-[var(--mn-surface-muted)]/50 dark:bg-white/[0.03] border border-[var(--mn-border)]/60 rounded-md px-2.5 py-1.5">
-                    <div className="flex items-center gap-1 shrink-0 text-[#D6A43B] dark:text-[#F2CD78]">
+                  <div className="mt-1 flex items-baseline gap-1.5 text-[10.5px] leading-[1.75] bg-[var(--mn-surface-muted)]/50 dark:bg-[#0B1529]/70 border border-[var(--mn-border)]/60 rounded-md px-2.5 py-1.5">
+                    <div className="flex items-center gap-1 shrink-0 text-[#DFC276] dark:text-[#DFC276]">
                       <Lightbulb className="w-3.5 h-3.5" />
-                      <span className="mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">مثال توضيحي:</span>
+                      <span className="mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">مثال توضيحي:</span>
                     </div>
                     <span className="font-bold text-[var(--mn-text)] text-justify">
                       إذا كانت الرسوم الدراسية 10,000 دولار سنويًا وحصل الطالب على إعفاء كامل من الرسوم، فلن يدفع هذه الـ10,000 دولار، لكن إذا لم توفر المنحة سكنًا أو راتبًا شهريًا أو دعمًا للمعيشة، فسيتحمل هذه التكاليف بنفسه.
@@ -2415,7 +2415,7 @@ export function CourseStudyRoomView({
 
             {/* Crucial Question Summary */}
             <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[#142B5F]/20 dark:border-[#7EB6FF]/25 p-3 text-center space-y-1.5 shadow-2xs">
-              <h5 className="text-[12px] font-bold text-[#142B5F] dark:text-[#F2CD78]">
+              <h5 className="text-[12px] font-bold text-[#142B5F] dark:text-[#DFC276]">
                 أسئلة جوهرية عند قراءة تفاصيل أي منحة:
               </h5>
               <p className="text-[11.5px] font-medium text-[var(--mn-text-muted)] leading-[1.8]">
@@ -2439,7 +2439,7 @@ export function CourseStudyRoomView({
                   أمثلة عملية واقعية
                 </h3>
               </div>
-              <div className="h-[2px] w-32 sm:w-40 bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent rounded-full mt-2" />
+              <div className="h-[2px] w-32 sm:w-40 bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent rounded-full mt-2" />
             </div>
 
             {/* Slider 1: Fully Funded */}
@@ -2447,12 +2447,12 @@ export function CourseStudyRoomView({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="w-2 h-2 rounded-full bg-[#142B5F] dark:bg-[#7EB6FF]" />
-                  <h4 className="text-[13px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[13px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     أمثلة على منح ممولة بالكامل
                   </h4>
                 </div>
                 <div className="flex items-center gap-1.5 animate-pulse">
-                  <div className="w-6 h-6 rounded-lg bg-gradient-to-r from-[#D6A43B] to-[#b5882c] text-white flex items-center justify-center shadow-2xs">
+                  <div className="w-6 h-6 rounded-lg bg-gradient-to-r from-[#C6A44E] to-[#b5882c] text-white flex items-center justify-center shadow-2xs">
                     <ChevronLeft className="w-3.5 h-3.5" />
                   </div>
                 </div>
@@ -2475,7 +2475,7 @@ export function CourseStudyRoomView({
                         <div className="w-6 h-6 shrink-0 rounded-lg bg-[#142B5F]/10 text-[#142B5F] dark:bg-[#142B5F]/25 dark:text-[#7EB6FF] flex items-center justify-center font-bold text-[11px] border border-[#142B5F]/15">
                           {i + 1}
                         </div>
-                        <h5 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] leading-snug">
+                        <h5 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] leading-snug">
                           {item.name}
                         </h5>
                       </div>
@@ -2493,12 +2493,12 @@ export function CourseStudyRoomView({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="w-2 h-2 rounded-full bg-[#0E7C86] dark:bg-[#2DD4BF]" />
-                  <h4 className="text-[13px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[13px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     أمثلة على منح ممولة جزئيًا
                   </h4>
                 </div>
                 <div className="flex items-center gap-1.5 animate-pulse">
-                  <div className="w-6 h-6 rounded-lg bg-gradient-to-r from-[#D6A43B] to-[#b5882c] text-white flex items-center justify-center shadow-2xs">
+                  <div className="w-6 h-6 rounded-lg bg-gradient-to-r from-[#C6A44E] to-[#b5882c] text-white flex items-center justify-center shadow-2xs">
                     <ChevronLeft className="w-3.5 h-3.5" />
                   </div>
                 </div>
@@ -2521,7 +2521,7 @@ export function CourseStudyRoomView({
                         <div className="w-6 h-6 shrink-0 rounded-lg bg-[#0E7C86]/10 text-[#0E7C86] dark:bg-[#0E7C86]/25 dark:text-[#2DD4BF] flex items-center justify-center font-bold text-[11px] border border-[#0E7C86]/20">
                           {i + 1}
                         </div>
-                        <h5 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] leading-snug">
+                        <h5 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] leading-snug">
                           {item.name}
                         </h5>
                       </div>
@@ -2555,16 +2555,16 @@ export function CourseStudyRoomView({
           {/* Quick 2-Column Grid Navigation Index (فهرس التنقل السريع التفاعلي) */}
           <div className="relative w-full bg-[var(--mn-surface)] rounded-none sm:rounded-2xl p-3.5 sm:p-5 border-y sm:border border-[var(--mn-border-brand)] shadow-md shadow-[var(--mn-shadow-ink)]/60 overflow-hidden space-y-3.5 text-right font-['Cairo',sans-serif]">
             {/* Top Gold Accent Bar */}
-            <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent" />
+            <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent" />
 
             {/* Header */}
             <div className="flex items-center justify-between pb-3 border-b border-[var(--mn-border)]">
               <div className="flex items-center gap-2.5">
-                <div className="w-7.5 h-7.5 rounded-xl bg-gradient-to-br from-[#142B5F] to-[#0A1633] text-[#F2CD78] flex items-center justify-center shrink-0 shadow-2xs border border-[#D6A43B]/40">
+                <div className="w-7.5 h-7.5 rounded-xl bg-gradient-to-br from-[#142B5F] to-[#0A1633] text-[#DFC276] flex items-center justify-center shrink-0 shadow-2xs border border-[#DFC276]/40">
                   <Compass className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-[13.5px] sm:text-[15px] font-bold text-[#142B5F] dark:text-[#F2CD78] leading-tight">
+                  <h4 className="text-[13.5px] sm:text-[15px] font-bold text-[#142B5F] dark:text-[#DFC276] leading-tight">
                     فهرس التنقل السريع بين الأقسام
                   </h4>
                   <p className="text-[10.5px] font-bold text-[var(--mn-text-muted)] mt-0.5">
@@ -2605,19 +2605,19 @@ export function CourseStudyRoomView({
                         el.scrollIntoView({ behavior: 'smooth', block: 'start' });
                       }
                     }}
-                    className="group relative flex items-center justify-between p-2.5 sm:p-3 rounded-xl bg-white/60 dark:bg-slate-900/40 hover:bg-white dark:hover:bg-slate-800/80 border border-[var(--mn-border)] hover:border-[#0E7C86] dark:hover:border-[#7EB6FF] transition-all duration-200 shadow-2xs hover:shadow-xs hover:-translate-y-0.5 text-right font-['Cairo',sans-serif] cursor-pointer"
+                    className="group relative flex items-center justify-between p-2.5 sm:p-3 rounded-xl bg-white/60 dark:bg-[#0B1529]/70 hover:bg-white dark:hover:bg-[#152E56] border border-[var(--mn-border)] hover:border-[#0E7C86] dark:hover:border-[#7EB6FF] transition-all duration-200 shadow-2xs hover:shadow-xs hover:-translate-y-0.5 text-right font-['Cairo',sans-serif] cursor-pointer"
                   >
                     {/* Right-edge vertical accent bar on hover */}
-                    <div className="absolute top-2 right-0 bottom-2 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] via-[#0E7C86] to-[#D6A43B] dark:from-[#7EB6FF] dark:via-[#2DD4BF] dark:to-[#F2CD78] opacity-0 group-hover:opacity-100 transition-opacity" />
+                    <div className="absolute top-2 right-0 bottom-2 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] via-[#0E7C86] to-[#DFC276] dark:from-[#7EB6FF] dark:via-[#2DD4BF] dark:to-[#DFC276] opacity-0 group-hover:opacity-100 transition-opacity" />
 
                     <div className="flex items-center gap-2 sm:gap-2.5 pr-0.5 min-w-0 flex-1">
                       {/* Icon Badge Only (No Numbers) */}
-                      <div className="w-7 h-7 sm:w-7.5 sm:h-7.5 rounded-lg bg-[#0E7C86]/10 dark:bg-[#0E7C86]/25 text-[#0E7C86] dark:text-[#2DD4BF] group-hover:bg-[#142B5F] group-hover:text-[#F2CD78] dark:group-hover:bg-[#7EB6FF] dark:group-hover:text-[#0a1630] transition-colors flex items-center justify-center shrink-0 border border-[#0E7C86]/20 shadow-2xs">
+                      <div className="w-7 h-7 sm:w-7.5 sm:h-7.5 rounded-lg bg-[#0E7C86]/10 dark:bg-[#0E7C86]/25 text-[#0E7C86] dark:text-[#2DD4BF] group-hover:bg-[#142B5F] group-hover:text-[#DFC276] dark:group-hover:bg-[#7EB6FF] dark:group-hover:text-[#0a1630] transition-colors flex items-center justify-center shrink-0 border border-[#0E7C86]/20 shadow-2xs">
                         <ItemIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       </div>
 
                       {/* Title wrapped vertically with Cairo 11.5 font */}
-                      <span className="text-[11.5px] font-bold font-['Cairo',sans-serif] text-[#142B5F] dark:text-[#F0F4F8] group-hover:text-[#0E7C86] dark:group-hover:text-[#F2CD78] transition-colors leading-[1.4] text-right break-words flex-1">
+                      <span className="text-[11.5px] font-bold font-['Cairo',sans-serif] text-[#142B5F] dark:text-[#F0F4F8] group-hover:text-[#0E7C86] dark:group-hover:text-[#DFC276] transition-colors leading-[1.4] text-right break-words flex-1">
                         {item.title}
                       </span>
                     </div>
@@ -2628,11 +2628,11 @@ export function CourseStudyRoomView({
               })}
             </div>
           </div>
-
+          
           {/* Distinct Indigo-Turquoise Glowing Gradient Divider */}
           <div className="relative py-2 flex items-center justify-center">
             <div className="w-full h-[2px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#7EB6FF] to-transparent opacity-30" />
-            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
+            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
             <div className="absolute w-2 h-2 rounded-full bg-[#0E7C86] dark:bg-[#21A7B4] shadow-[0_0_6px_rgba(14,124,134,0.8)]" />
           </div>
 
@@ -2649,22 +2649,22 @@ export function CourseStudyRoomView({
                 </h3>
               </div>
               {/* Centered Gold Underline directly under the title text */}
-              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent rounded-full mt-2" />
+              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent rounded-full mt-2" />
             </div>
 
             {/* Definition Strips with clear right accent */}
             <div className="space-y-2.5">
-              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
+              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]" />
                 <div className="pr-1">
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
-                    <strong className="text-[#142B5F] dark:text-[#F2CD78] mn-font-emphasis text-[12px] ml-1.5">منح التبادل الثقافي:</strong>
+                    <strong className="text-[#142B5F] dark:text-[#DFC276] mn-font-emphasis text-[12px] ml-1.5">منح التبادل الثقافي:</strong>
                     هي بعض المنح أو المقاعد الدراسية التي تحصل عليها اليمن من دول أخرى ضمن اتفاقيات التعاون والتبادل الثقافي بين الحكومات. ثم تقوم وزارة التعليم العالي اليمنية بالإعلان عن هذه المنح واستقبال طلبات الطلاب وإجراء اختبار للمفاضلة بينهم.
                   </p>
                 </div>
               </div>
 
-              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
+              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]" />
                 <div className="pr-1">
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -2675,16 +2675,16 @@ export function CourseStudyRoomView({
             </div>
 
             {/* Who can enter the test Card */}
-            <div id="who-section" className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-3.5 text-right font-['Cairo',sans-serif]">
-              <div className="absolute top-3 right-0 bottom-3 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#D6A43B] to-[#E5B54F]" />
-
+            <div id="who-section" className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-3.5 text-right font-['Cairo',sans-serif]">
+              <div className="absolute top-3 right-0 bottom-3 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#C6A44E] to-[#DFC276]" />
+              
               <div className="pr-1 space-y-3">
                 {/* Heading with circular gold badge */}
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-full bg-[#D6A43B]/10 dark:bg-[#F2CD78]/15 text-[#D6A43B] dark:text-[#F2CD78] border border-[#D6A43B]/25 flex items-center justify-center shrink-0">
+                  <div className="w-6 h-6 rounded-full bg-[#DFC276]/10 dark:bg-[#DFC276]/15 text-[#DFC276] dark:text-[#DFC276] border border-[#DFC276]/25 flex items-center justify-center shrink-0">
                     <Users className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     من يستطيع دخول اختبار التبادل الثقافي؟
                   </h4>
                 </div>
@@ -2694,9 +2694,9 @@ export function CourseStudyRoomView({
                 </p>
 
                 {/* Example of eligible batches */}
-                <div className="rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/5 p-3 sm:p-3.5 space-y-2">
-                  <div className="flex items-center gap-1.5 text-[#142B5F] dark:text-[#F2CD78]">
-                    <Calendar className="w-3.5 h-3.5 text-[#D6A43B] shrink-0" />
+                <div className="rounded-xl bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/70 dark:border-white/5 p-3 sm:p-3.5 space-y-2">
+                  <div className="flex items-center gap-1.5 text-[#142B5F] dark:text-[#DFC276]">
+                    <Calendar className="w-3.5 h-3.5 text-[#DFC276] shrink-0" />
                     <span className="text-[11.5px] font-bold">
                       مثال توضيحي (إذا أُقيم الاختبار في بداية عام 2027):
                     </span>
@@ -2706,26 +2706,26 @@ export function CourseStudyRoomView({
                   </p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
-                    <div className="flex items-center gap-2 bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-lg p-2.5 shadow-2xs">
+                    <div className="flex items-center gap-2 bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/28 rounded-lg p-2.5 shadow-2xs">
                       <div className="w-2 h-2 rounded-full bg-[#0E7C86] dark:bg-[#21A7B4] shrink-0" />
                       <span className="text-[11.5px] font-bold text-[var(--mn-text)]">
-                        خريجو الثانوية لعام <strong className="text-[#142B5F] dark:text-[#F2CD78]">2026</strong>
+                        خريجو الثانوية لعام <strong className="text-[#142B5F] dark:text-[#DFC276]">2026</strong>
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-lg p-2.5 shadow-2xs">
+                    <div className="flex items-center gap-2 bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/28 rounded-lg p-2.5 shadow-2xs">
                       <div className="w-2 h-2 rounded-full bg-[#0E7C86] dark:bg-[#21A7B4] shrink-0" />
                       <span className="text-[11.5px] font-bold text-[var(--mn-text)]">
-                        خريجو الثانوية لعام <strong className="text-[#142B5F] dark:text-[#F2CD78]">2025</strong>
+                        خريجو الثانوية لعام <strong className="text-[#142B5F] dark:text-[#DFC276]">2025</strong>
                       </span>
                     </div>
                   </div>
                 </div>
 
                 {/* Interactive Eligibility Tool */}
-                <div className="rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/5 p-3 sm:p-3.5 space-y-2.5 font-['Cairo',sans-serif]">
+                <div className="rounded-xl bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/70 dark:border-white/5 p-3 sm:p-3.5 space-y-2.5 font-['Cairo',sans-serif]">
                   <div className="flex items-center gap-1.5 font-['Cairo',sans-serif]">
-                    <Sparkles className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78] shrink-0" />
-                    <span className="text-[11.5px] font-bold text-[#142B5F] dark:text-[#F2CD78]">
+                    <Sparkles className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276] shrink-0" />
+                    <span className="text-[11.5px] font-bold text-[#142B5F] dark:text-[#DFC276]">
                       فاحص أهليتك بحسب سنة التخرج (دورة 2027 كمثال):
                     </span>
                   </div>
@@ -2741,8 +2741,8 @@ export function CourseStudyRoomView({
                           onClick={() => setCheckGradYear(yr)}
                           className={"px-2.5 py-1 rounded-md text-[10.5px] font-bold font-['Cairo',sans-serif] transition-all border cursor-pointer leading-tight " + (
                             isSelected
-                              ? "bg-[#142B5F] text-white dark:bg-[#F2CD78] dark:text-[#142B5F] border-[#142B5F] dark:border-[#F2CD78] shadow-xs"
-                              : "bg-white dark:bg-slate-800 text-[var(--mn-text)] border-slate-200 dark:border-slate-700 hover:border-[#142B5F]/40"
+                              ? "bg-[#142B5F] text-white dark:bg-[#DFC276] dark:text-[#142B5F] border-[#142B5F] dark:border-[#DFC276] shadow-xs"
+                              : "bg-white dark:bg-[#0B1529]/70 text-[var(--mn-text)] border-slate-200 dark:border-[#7EAEE5]/28 hover:border-[#142B5F]/40"
                           )}
                         >
                           عام {yr}
@@ -2755,7 +2755,7 @@ export function CourseStudyRoomView({
                   <div className={"p-2.5 rounded-lg text-[10.5px] font-bold flex items-center gap-2 border transition-all font-['Cairo',sans-serif] " + (
                     checkGradYear === "2026" || checkGradYear === "2025"
                       ? "bg-[#0E7C86]/10 text-[#0E7C86] dark:text-[#2DD4BF] border-[#0E7C86]/25"
-                      : "bg-[#D6A43B]/10 text-[#8C6D23] dark:text-[#F2CD78] border-[#D6A43B]/25"
+                      : "bg-[#DFC276]/10 text-[#8C6D23] dark:text-[#DFC276] border-[#DFC276]/25"
                   )}>
                     {checkGradYear === "2026" || checkGradYear === "2025" ? (
                       <>
@@ -2764,7 +2764,7 @@ export function CourseStudyRoomView({
                       </>
                     ) : (
                       <>
-                        <AlertCircle className="w-3.5 h-3.5 shrink-0 text-[#D6A43B] dark:text-[#F2CD78]" />
+                        <AlertCircle className="w-3.5 h-3.5 shrink-0 text-[#DFC276] dark:text-[#DFC276]" />
                         <span>غير مشمول بالمفاضلة لحديثي التخرج لعام {checkGradYear}؛ فالشرط يقتصر على آخر دفعتين، ويُنصح بالتقديم على المنح الخارجية المباشرة.</span>
                       </>
                     )}
@@ -2777,7 +2777,7 @@ export function CourseStudyRoomView({
                     <Lightbulb className="w-3.5 h-3.5" />
                   </div>
                   <div className="space-y-0.5 flex-1 text-right">
-                    <span className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                    <span className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                       بمعنى أبسط:
                     </span>
                     <p className="text-[11px] font-bold text-[var(--mn-text)] leading-[1.8] text-justify">
@@ -2792,7 +2792,7 @@ export function CourseStudyRoomView({
           {/* Distinct Indigo-Turquoise Glowing Gradient Divider */}
           <div className="relative py-2 flex items-center justify-center">
             <div className="w-full h-[2px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#7EB6FF] to-transparent opacity-30" />
-            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
+            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
             <div className="absolute w-2 h-2 rounded-full bg-[#0E7C86] dark:bg-[#21A7B4] shadow-[0_0_6px_rgba(14,124,134,0.8)]" />
           </div>
 
@@ -2809,11 +2809,11 @@ export function CourseStudyRoomView({
                 </h3>
               </div>
               {/* Centered Gold Underline directly under the title text */}
-              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent rounded-full mt-2" />
+              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent rounded-full mt-2" />
             </div>
 
             {/* Definition Strip 1 */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]" />
               <div className="pr-1">
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -2823,7 +2823,7 @@ export function CourseStudyRoomView({
             </div>
 
             {/* Definition Strip 2 */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]" />
               <div className="pr-1">
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -2835,15 +2835,15 @@ export function CourseStudyRoomView({
             {/* Sub-Cards: هل أستطيع التقديم بشكل مستقل؟ */}
             <div className="space-y-3.5 font-['Cairo',sans-serif]">
               {/* Main Heading & Intro */}
-              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right">
-                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#D6A43B] to-[#E5B54F]" />
+              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right">
+                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#C6A44E] to-[#DFC276]" />
                 <div className="pr-1 space-y-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#D6A43B]/10 text-[#D6A43B] dark:text-[#F2CD78] border border-[#D6A43B]/25 flex items-center justify-center shrink-0">
+                    <div className="w-6 h-6 rounded-full bg-[#DFC276]/10 text-[#DFC276] dark:text-[#DFC276] border border-[#DFC276]/25 flex items-center justify-center shrink-0">
                       <HelpCircle className="w-3.5 h-3.5" />
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <h4 className="text-[13px] sm:text-[14px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h4 className="text-[13px] sm:text-[14px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         هل أستطيع التقديم بشكل مستقل؟
                       </h4>
                       <span className="text-[10.5px] font-bold px-2 py-0.5 rounded-md bg-[#142B5F]/8 text-[#142B5F] dark:bg-[#7EB6FF]/15 dark:text-[#7EB6FF] border border-[#142B5F]/15">
@@ -2864,36 +2864,36 @@ export function CourseStudyRoomView({
               </div>
 
               {/* Examples: Hungary, Jordan, Cuba etc. */}
-              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 space-y-3 shadow-2xs">
+              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 space-y-3 shadow-2xs">
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]" />
-
+                
                 <div className="pr-1 space-y-3">
                   <div className="flex items-center gap-2">
                     <div className="w-6 h-6 rounded-full bg-[#0E7C86]/10 text-[#0E7C86] dark:text-[#2DD4BF] border border-[#0E7C86]/25 flex items-center justify-center shrink-0">
                       <BookOpen className="w-3.5 h-3.5" />
                     </div>
-                    <span className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <span className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       فمثلًا:
                     </span>
                   </div>
 
                   <div className="space-y-2.5">
-                    <div className="flex items-start gap-2.5 bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/5 rounded-xl p-3 sm:p-3.5">
+                    <div className="flex items-start gap-2.5 bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/70 dark:border-white/5 rounded-xl p-3 sm:p-3.5">
                       <div className="w-1.5 h-1.5 rounded-full bg-[#0E7C86] dark:bg-[#21A7B4] mt-2 shrink-0" />
                       <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
-                        <strong className="text-[#142B5F] dark:text-[#F2CD78]">منحة الحكومة المجرية:</strong> ضمن مسار التبادل الثقافي تتطلب الدخول في إجراءات المفاضلة والاختبار والترشيح عن طريق الوزارة، ولا يستطيع الطالب تجاوز هذا المسار والتقديم على المقعد الحكومي المخصص للتبادل الثقافي بشكل مستقل.
+                        <strong className="text-[#142B5F] dark:text-[#DFC276]">منحة الحكومة المجرية:</strong> ضمن مسار التبادل الثقافي تتطلب الدخول في إجراءات المفاضلة والاختبار والترشيح عن طريق الوزارة، ولا يستطيع الطالب تجاوز هذا المسار والتقديم على المقعد الحكومي المخصص للتبادل الثقافي بشكل مستقل.
                       </p>
                     </div>
 
-                    <div className="flex items-start gap-2.5 bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/5 rounded-xl p-3 sm:p-3.5">
+                    <div className="flex items-start gap-2.5 bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/70 dark:border-white/5 rounded-xl p-3 sm:p-3.5">
                       <div className="w-1.5 h-1.5 rounded-full bg-[#142B5F] dark:bg-[#7EB6FF] mt-2 shrink-0" />
                       <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
-                        والأمر نفسه ينطبق على المنح الحكومية المدرجة ضمن التبادل الثقافي في دول مثل <strong className="text-[#142B5F] dark:text-[#F2CD78]">الأردن وكوبا وغيرها</strong>، بحسب الاتفاقيات والإعلانات المعتمدة في كل عام.
+                        والأمر نفسه ينطبق على المنح الحكومية المدرجة ضمن التبادل الثقافي في دول مثل <strong className="text-[#142B5F] dark:text-[#DFC276]">الأردن وكوبا وغيرها</strong>، بحسب الاتفاقيات والإعلانات المعتمدة في كل عام.
                       </p>
                     </div>
                   </div>
 
-                  <div className="rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/5 p-3 sm:p-3.5 space-y-2">
+                  <div className="rounded-xl bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/70 dark:border-white/5 p-3 sm:p-3.5 space-y-2">
                     <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
                       لكن هذا لا يعني أن الطالب ممنوع من التقديم على منح أخرى في المجر أو الأردن أو كوبا أو غيرها.
                     </p>
@@ -2905,15 +2905,15 @@ export function CourseStudyRoomView({
               </div>
 
               {/* China Specific Detail */}
-              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 space-y-3 shadow-2xs">
-                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] via-[#0E7C86] to-[#D6A43B]" />
-
+              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 space-y-3 shadow-2xs">
+                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] via-[#0E7C86] to-[#DFC276]" />
+                
                 <div className="pr-1 space-y-3">
                   <div className="flex items-center gap-2 pb-1 border-b border-slate-200/80 dark:border-slate-700/60">
                     <div className="w-6 h-6 rounded-full bg-[#142B5F]/10 dark:bg-[#7EB6FF]/15 text-[#142B5F] dark:text-[#7EB6FF] border border-[#142B5F]/20 flex items-center justify-center shrink-0">
                       <Compass className="w-3.5 h-3.5" />
                     </div>
-                    <h5 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       الصين حالة مختلفة قليلًا:
                     </h5>
                   </div>
@@ -2922,10 +2922,10 @@ export function CourseStudyRoomView({
                   </p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <div className="p-3.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 space-y-1.5">
+                    <div className="p-3.5 rounded-xl bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/28 space-y-1.5">
                       <div className="flex items-center gap-1.5">
                         <div className="w-2 h-2 rounded-full bg-[#142B5F] dark:bg-[#7EB6FF] shrink-0" />
-                        <span className="text-[#142B5F] dark:text-[#F2CD78] mn-font-emphasis text-[12px] block">
+                        <span className="text-[#142B5F] dark:text-[#DFC276] mn-font-emphasis text-[12px] block">
                           الفئة A – Type A
                         </span>
                       </div>
@@ -2933,7 +2933,7 @@ export function CourseStudyRoomView({
                         وهي المسار المرتبط عادةً بالتعاون الحكومي والجهات المرسلة، وبالنسبة للمقاعد التي تأتي لليمن عن طريق التبادل الثقافي ووزارة التعليم العالي فإن الطالب يدخل اختبار المفاضلة، ثم يتم الترشيح من الوزارة وفق الإجراءات المعلنة.
                       </p>
                     </div>
-                    <div className="p-3.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 space-y-1.5">
+                    <div className="p-3.5 rounded-xl bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/28 space-y-1.5">
                       <div className="flex items-center gap-1.5">
                         <div className="w-2 h-2 rounded-full bg-[#0E7C86] dark:bg-[#21A7B4] shrink-0" />
                         <span className="text-[#0E7C86] dark:text-[#21A7B4] mn-font-emphasis text-[12px] block">
@@ -2945,7 +2945,7 @@ export function CourseStudyRoomView({
                       </p>
                     </div>
                   </div>
-
+                  
                   <div className="space-y-2 pt-1">
                     <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
                       لكن يجب الانتباه إلى أن فرص البكالوريوس في مسار Type B محدودة جدًا مقارنة بفرص الماجستير والدكتوراه، ولذلك نجد أن هذا المسار أكثر انتشارًا بين طلاب الدراسات العليا.
@@ -2958,19 +2958,19 @@ export function CourseStudyRoomView({
               </div>
 
               {/* Two Students Comparison */}
-              <div className="rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 space-y-2.5 shadow-2xs font-['Cairo',sans-serif]">
+              <div className="rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 space-y-2.5 shadow-2xs font-['Cairo',sans-serif]">
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
                   لذلك يمكن أن نجد طالبين يريدان الدراسة في الدولة نفسها، لكن طريقة التقديم مختلفة تمامًا:
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div className="p-3 rounded-lg bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700 space-y-1">
-                    <strong className="text-[#142B5F] dark:text-[#F2CD78] text-[11.5px] block">الطالب الأول:</strong>
+                  <div className="p-3 rounded-lg bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/70 dark:border-[#7EAEE5]/28 space-y-1">
+                    <strong className="text-[#142B5F] dark:text-[#DFC276] text-[11.5px] block">الطالب الأول:</strong>
                     <p className="text-[11px] font-bold text-[var(--mn-text)] leading-[1.8] text-justify">
                       يتقدم على المنحة الحكومية المخصصة ضمن التبادل الثقافي، فيدخل اختبار المفاضلة وإجراءات الترشيح عن طريق الوزارة.
                     </p>
                   </div>
-                  <div className="p-3 rounded-lg bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700 space-y-1">
+                  <div className="p-3 rounded-lg bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/70 dark:border-[#7EAEE5]/28 space-y-1">
                     <strong className="text-[#0E7C86] dark:text-[#21A7B4] text-[11.5px] block">الطالب الثاني:</strong>
                     <p className="text-[11px] font-bold text-[var(--mn-text)] leading-[1.8] text-justify">
                       يتقدم مباشرة على منحة جامعة أو مقاطعة أو برنامج مستقل داخل الدولة نفسها، ولا يدخل في مفاضلة التبادل الثقافي؛ لأن المنحة التي يتقدم عليها ليست هي المنحة الحكومية المخصصة للوزارة.
@@ -2985,7 +2985,7 @@ export function CourseStudyRoomView({
                   <Lightbulb className="w-3.5 h-3.5" />
                 </div>
                 <div className="space-y-1.5 flex-1 text-right">
-                  <strong className="text-[#142B5F] dark:text-[#F2CD78] block mn-font-emphasis text-[12px]">
+                  <strong className="text-[#142B5F] dark:text-[#DFC276] block mn-font-emphasis text-[12px]">
                     الخلاصة:
                   </strong>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -2998,14 +2998,14 @@ export function CourseStudyRoomView({
               </div>
 
               {/* Financial Perks Sub-Card */}
-              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2 font-['Cairo',sans-serif]">
-                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#D6A43B] to-[#E5B54F]" />
+              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2 font-['Cairo',sans-serif]">
+                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#C6A44E] to-[#DFC276]" />
                 <div className="pr-1 space-y-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#D6A43B]/10 text-[#D6A43B] dark:text-[#F2CD78] border border-[#D6A43B]/25 flex items-center justify-center shrink-0">
+                    <div className="w-6 h-6 rounded-full bg-[#DFC276]/10 text-[#DFC276] dark:text-[#DFC276] border border-[#DFC276]/25 flex items-center justify-center shrink-0">
                       <Coins className="w-3.5 h-3.5" />
                     </div>
-                    <h5 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       المزايا المالية الإضافية في التبادل الثقافي:
                     </h5>
                   </div>
@@ -3018,7 +3018,7 @@ export function CourseStudyRoomView({
           </div>
 
           {/* Section 2 (ثانيًا: المنح الخارجية) */}
-          <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-3 text-right font-['Cairo',sans-serif]">
+          <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-3 text-right font-['Cairo',sans-serif]">
             <div className="absolute top-3 right-0 bottom-3 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]" />
             <div className="pr-1 space-y-2.5">
               {/* Heading */}
@@ -3026,15 +3026,15 @@ export function CourseStudyRoomView({
                 <div className="w-6 h-6 rounded-full bg-[#0E7C86]/10 text-[#0E7C86] dark:text-[#2DD4BF] border border-[#0E7C86]/25 flex items-center justify-center shrink-0">
                   <Globe className="w-3.5 h-3.5" />
                 </div>
-                <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                   ثانيًا: المنح الخارجية
                 </h4>
               </div>
 
               {/* Definition Box */}
-              <div className="rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/5 p-3 sm:p-3.5 space-y-1.5">
+              <div className="rounded-xl bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/70 dark:border-white/5 p-3 sm:p-3.5 space-y-1.5">
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
-                  <strong className="text-[#142B5F] dark:text-[#F2CD78] mn-font-emphasis text-[12px] ml-1">الالتحاق بالمنح الخارجية:</strong>
+                  <strong className="text-[#142B5F] dark:text-[#DFC276] mn-font-emphasis text-[12px] ml-1">الالتحاق بالمنح الخارجية:</strong>
                   يقصد بالمنح الخارجية بقية المنح الدراسية التي لا تدخل ضمن مسار التبادل الثقافي اليمني، ولا تعتمد على ترشيح وزارة التعليم العالي اليمنية. ويكون التقديم فيها مباشرة عبر الجهة المانحة، مثل الحكومة أو الجامعة أو المؤسسة.
                 </p>
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -3044,26 +3044,26 @@ export function CourseStudyRoomView({
 
               {/* Examples and Key Features Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
-                <div className="flex items-center gap-2.5 bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-xl p-2.5 sm:p-3 shadow-2xs">
-                  <div className="w-2 h-2 rounded-full bg-[#D6A43B] dark:bg-[#F2CD78] shrink-0" />
+                <div className="flex items-center gap-2.5 bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/28 rounded-xl p-2.5 sm:p-3 shadow-2xs">
+                  <div className="w-2 h-2 rounded-full bg-[#DFC276] dark:bg-[#DFC276] shrink-0" />
                   <span className="text-[11.5px] font-bold text-[var(--mn-text)]">
                     تقديم مباشر عبر بوابة الجهة المانحة الرسمية
                   </span>
                 </div>
-                <div className="flex items-center gap-2.5 bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-xl p-2.5 sm:p-3 shadow-2xs">
+                <div className="flex items-center gap-2.5 bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/28 rounded-xl p-2.5 sm:p-3 shadow-2xs">
                   <div className="w-2 h-2 rounded-full bg-[#0E7C86] dark:bg-[#21A7B4] shrink-0" />
                   <span className="text-[11.5px] font-bold text-[var(--mn-text)]">
                     لا تشترط امتحان مفاضلة وزارة التعليم العالي
                   </span>
                 </div>
-                <div className="flex items-center gap-2.5 bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-xl p-2.5 sm:p-3 shadow-2xs">
+                <div className="flex items-center gap-2.5 bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/28 rounded-xl p-2.5 sm:p-3 shadow-2xs">
                   <div className="w-2 h-2 rounded-full bg-[#142B5F] dark:text-[#7EB6FF] shrink-0" />
                   <span className="text-[11.5px] font-bold text-[var(--mn-text)]">
                     تخضع لمعايير ومفاضلة الجهة المانحة الدولية
                   </span>
                 </div>
-                <div className="flex items-center gap-2.5 bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-xl p-2.5 sm:p-3 shadow-2xs">
-                  <div className="w-2 h-2 rounded-full bg-[#D6A43B] dark:bg-[#F2CD78] shrink-0" />
+                <div className="flex items-center gap-2.5 bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/28 rounded-xl p-2.5 sm:p-3 shadow-2xs">
+                  <div className="w-2 h-2 rounded-full bg-[#DFC276] dark:bg-[#DFC276] shrink-0" />
                   <span className="text-[11.5px] font-bold text-[var(--mn-text)]">
                     تشمل منح حكومية، منح جامعية، ومنح مؤسسات
                   </span>
@@ -3075,7 +3075,7 @@ export function CourseStudyRoomView({
           {/* Distinct Indigo-Turquoise Glowing Gradient Divider */}
           <div className="relative py-3 flex items-center justify-center">
             <div className="w-full h-[2px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#7EB6FF] to-transparent opacity-30" />
-            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
+            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
             <div className="absolute w-2 h-2 rounded-full bg-[#0E7C86] dark:bg-[#21A7B4] shadow-[0_0_6px_rgba(14,124,134,0.8)]" />
           </div>
 
@@ -3092,15 +3092,15 @@ export function CourseStudyRoomView({
                 </h3>
               </div>
               {/* Centered Gold Underline directly under the title text */}
-              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent rounded-full mt-2" />
+              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent rounded-full mt-2" />
             </div>
 
             {/* Intro Strip */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]" />
               <div className="pr-1">
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
-                  <strong className="text-[#142B5F] dark:text-[#F2CD78] mn-font-emphasis text-[12px] ml-1">لفهم نظام امتحان المفاضلة:</strong>
+                  <strong className="text-[#142B5F] dark:text-[#DFC276] mn-font-emphasis text-[12px] ml-1">لفهم نظام امتحان المفاضلة:</strong>
                   نأخذ عام 2025/2026 كنموذج يوضح الطريقة التي كانت تُستخدم للمنافسة على منح التبادل الثقافي عبر أربعة أركان أساسية:
                 </p>
               </div>
@@ -3109,14 +3109,14 @@ export function CourseStudyRoomView({
             {/* The 4 Test Parameters Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {/* Step 1 */}
-              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3 sm:p-3.5 pr-4 sm:pr-4.5 shadow-2xs text-right font-['Cairo',sans-serif]">
+              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3 sm:p-3.5 pr-4 sm:pr-4.5 shadow-2xs text-right font-['Cairo',sans-serif]">
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]" />
                 <div className="pr-1 space-y-1">
                   <div className="flex items-center gap-2">
                     <div className="w-6 h-6 rounded-full bg-[#142B5F]/10 dark:bg-[#7EB6FF]/15 text-[#142B5F] dark:text-[#7EB6FF] border border-[#142B5F]/20 flex items-center justify-center shrink-0 font-bold text-[11px]">
                       ١
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       المعدل المطلوب للتسجيل
                     </h5>
                   </div>
@@ -3127,32 +3127,32 @@ export function CourseStudyRoomView({
               </div>
 
               {/* Step 2 */}
-              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3 sm:p-3.5 pr-4 sm:pr-4.5 shadow-2xs text-right font-['Cairo',sans-serif]">
-                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#D6A43B] to-[#E5B54F]" />
+              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3 sm:p-3.5 pr-4 sm:pr-4.5 shadow-2xs text-right font-['Cairo',sans-serif]">
+                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#C6A44E] to-[#DFC276]" />
                 <div className="pr-1 space-y-1">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#D6A43B]/10 dark:bg-[#F2CD78]/15 text-[#D6A43B] dark:text-[#F2CD78] border border-[#D6A43B]/25 flex items-center justify-center shrink-0 font-bold text-[11px]">
+                    <div className="w-6 h-6 rounded-full bg-[#DFC276]/10 dark:bg-[#DFC276]/15 text-[#DFC276] dark:text-[#DFC276] border border-[#DFC276]/25 flex items-center justify-center shrink-0 font-bold text-[11px]">
                       ٢
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       مواد امتحان المفاضلة
                     </h5>
                   </div>
                   <p className="text-[11px] font-bold text-[var(--mn-text)] leading-[1.8] text-justify pr-0.5">
-                    يُجرى الامتحان في ثلاث مواد علمية رئيسية: <strong className="text-[#142B5F] dark:text-[#F2CD78]">الرياضيات + الكيمياء + اللغة الإنجليزية</strong>.
+                    يُجرى الامتحان في ثلاث مواد علمية رئيسية: <strong className="text-[#142B5F] dark:text-[#DFC276]">الرياضيات + الكيمياء + اللغة الإنجليزية</strong>.
                   </p>
                 </div>
               </div>
 
               {/* Step 3 */}
-              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3 sm:p-3.5 pr-4 sm:pr-4.5 shadow-2xs text-right font-['Cairo',sans-serif]">
+              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3 sm:p-3.5 pr-4 sm:pr-4.5 shadow-2xs text-right font-['Cairo',sans-serif]">
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#0E7C86] to-[#21A7B4]" />
                 <div className="pr-1 space-y-1">
                   <div className="flex items-center gap-2">
                     <div className="w-6 h-6 rounded-full bg-[#0E7C86]/10 text-[#0E7C86] dark:text-[#2DD4BF] border border-[#0E7C86]/25 flex items-center justify-center shrink-0 font-bold text-[11px]">
                       ٣
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       طريقة ونظام الامتحان
                     </h5>
                   </div>
@@ -3163,14 +3163,14 @@ export function CourseStudyRoomView({
               </div>
 
               {/* Step 4 */}
-              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-3.5 pr-4 sm:pr-4.5 shadow-2xs text-right font-['Cairo',sans-serif]">
+              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-3.5 pr-4 sm:pr-4.5 shadow-2xs text-right font-['Cairo',sans-serif]">
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]" />
                 <div className="pr-1 space-y-1">
                   <div className="flex items-center gap-2">
                     <div className="w-6 h-6 rounded-full bg-[#142B5F]/10 dark:bg-[#7EB6FF]/15 text-[#142B5F] dark:text-[#7EB6FF] border border-[#142B5F]/20 flex items-center justify-center shrink-0 font-bold text-[11px]">
                       ٤
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       مراكز الامتحان المعتمدة
                     </h5>
                   </div>
@@ -3182,16 +3182,16 @@ export function CourseStudyRoomView({
             </div>
 
             {/* Formula & Calculator Card */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-3.5 text-right font-['Cairo',sans-serif]">
-              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#D6A43B] to-[#E5B54F]" />
-
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-3.5 text-right font-['Cairo',sans-serif]">
+              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#C6A44E] to-[#DFC276]" />
+              
               <div className="pr-1 space-y-3">
                 {/* Header for Step 5 */}
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-full bg-[#D6A43B]/10 text-[#D6A43B] dark:text-[#F2CD78] border border-[#D6A43B]/25 flex items-center justify-center shrink-0 font-bold text-[11px]">
+                  <div className="w-6 h-6 rounded-full bg-[#DFC276]/10 text-[#DFC276] dark:text-[#DFC276] border border-[#DFC276]/25 flex items-center justify-center shrink-0 font-bold text-[11px]">
                     ٥
                   </div>
-                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     كيف تُحسب نتيجة المفاضلة؟ (معادلة الوزن النسبي)
                   </h4>
                 </div>
@@ -3202,22 +3202,22 @@ export function CourseStudyRoomView({
 
                 {/* The Formula Badges */}
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 py-1 text-[11.5px] font-bold font-['Cairo',sans-serif]">
-                  <div className="bg-slate-50/80 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 px-3.5 py-1.5 rounded-lg text-[#142B5F] dark:text-[#F2CD78] shadow-2xs flex items-center gap-1.5">
+                  <div className="bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/28 px-3.5 py-1.5 rounded-lg text-[#142B5F] dark:text-[#DFC276] shadow-2xs flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-[#142B5F] dark:bg-[#7EB6FF]" />
                     <span>30% من معدل الثانوية العامة</span>
                   </div>
-                  <span className="text-[#D6A43B] dark:text-[#F2CD78] mn-font-title text-base font-bold">+</span>
-                  <div className="bg-slate-50/80 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 px-3.5 py-1.5 rounded-lg text-[#0E7C86] dark:text-[#2DD4BF] shadow-2xs flex items-center gap-1.5">
+                  <span className="text-[#DFC276] dark:text-[#DFC276] mn-font-title text-base font-bold">+</span>
+                  <div className="bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/28 px-3.5 py-1.5 rounded-lg text-[#0E7C86] dark:text-[#2DD4BF] shadow-2xs flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-[#0E7C86] dark:bg-[#2DD4BF]" />
                     <span>70% من امتحان المفاضلة</span>
                   </div>
                 </div>
 
                 {/* Interactive Calculator Box */}
-                <div className="rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/5 p-3 sm:p-3.5 space-y-3 shadow-2xs">
+                <div className="rounded-xl bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/70 dark:border-white/5 p-3 sm:p-3.5 space-y-3 shadow-2xs">
                   <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-700/60 pb-2">
-                    <span className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78]" />
+                    <span className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276]" />
                       حاسبة نتيجة المفاضلة التفاعلية (احسب درجاتك الموزونة):
                     </span>
                     <span className="text-[9.5px] font-bold bg-[#0E7C86]/10 text-[#0E7C86] dark:bg-[#21A7B4]/15 dark:text-[#2DD4BF] px-2 py-0.5 rounded-full border border-[#0E7C86]/20">
@@ -3227,7 +3227,7 @@ export function CourseStudyRoomView({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {/* High School Input */}
-                    <div className="space-y-1.5 bg-white dark:bg-slate-800 p-2.5 rounded-lg border border-slate-200/80 dark:border-slate-700 shadow-2xs">
+                    <div className="space-y-1.5 bg-white dark:bg-[#0B1529]/70 p-2.5 rounded-lg border border-slate-200/80 dark:border-[#7EAEE5]/28 shadow-2xs">
                       <div className="flex items-center justify-between text-[11px] font-bold font-['Cairo',sans-serif]">
                         <span className="text-[var(--mn-text)]">معدل الثانوية العامة (30%):</span>
                         <div className="flex items-center gap-1">
@@ -3241,9 +3241,9 @@ export function CourseStudyRoomView({
                               const val = Math.min(100, Math.max(0, Number(e.target.value)));
                               setCalcHsGrade(val);
                             }}
-                            className="w-14 px-1 py-0.5 text-center text-[11.5px] font-bold bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded text-[#142B5F] dark:text-[#F2CD78] font-['Cairo',sans-serif]"
+                            className="w-14 px-1 py-0.5 text-center text-[11.5px] font-bold bg-[#F6F8FA] dark:bg-[#10264A] border border-slate-200 dark:border-[#7EAEE5]/28 rounded text-[#142B5F] dark:text-[#DFC276] font-['Cairo',sans-serif]"
                           />
-                          <span className="text-[#142B5F] dark:text-[#F2CD78] text-[11px]">%</span>
+                          <span className="text-[#142B5F] dark:text-[#DFC276] text-[11px]">%</span>
                         </div>
                       </div>
                       <input
@@ -3257,12 +3257,12 @@ export function CourseStudyRoomView({
                       />
                       <div className="text-[10px] text-[var(--mn-text-muted)] font-bold font-['Cairo',sans-serif] flex justify-between">
                         <span>المساهمة الفعلية:</span>
-                        <strong className="text-[#142B5F] dark:text-[#F2CD78]">{(calcHsGrade * 0.3).toFixed(1)} درجة</strong>
+                        <strong className="text-[#142B5F] dark:text-[#DFC276]">{(calcHsGrade * 0.3).toFixed(1)} درجة</strong>
                       </div>
                     </div>
 
                     {/* Exam Score Input */}
-                    <div className="space-y-1.5 bg-white dark:bg-slate-800 p-2.5 rounded-lg border border-slate-200/80 dark:border-slate-700 shadow-2xs">
+                    <div className="space-y-1.5 bg-white dark:bg-[#0B1529]/70 p-2.5 rounded-lg border border-slate-200/80 dark:border-[#7EAEE5]/28 shadow-2xs">
                       <div className="flex items-center justify-between text-[11px] font-bold font-['Cairo',sans-serif]">
                         <span className="text-[var(--mn-text)]">درجة اختبار المفاضلة (70%):</span>
                         <div className="flex items-center gap-1">
@@ -3276,7 +3276,7 @@ export function CourseStudyRoomView({
                               const val = Math.min(100, Math.max(0, Number(e.target.value)));
                               setCalcExamGrade(val);
                             }}
-                            className="w-14 px-1 py-0.5 text-center text-[11.5px] font-bold bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded text-[#0E7C86] dark:text-[#2DD4BF] font-['Cairo',sans-serif]"
+                            className="w-14 px-1 py-0.5 text-center text-[11.5px] font-bold bg-[#F6F8FA] dark:bg-[#10264A] border border-slate-200 dark:border-[#7EAEE5]/28 rounded text-[#0E7C86] dark:text-[#2DD4BF] font-['Cairo',sans-serif]"
                           />
                           <span className="text-[#0E7C86] dark:text-[#2DD4BF] text-[11px]">%</span>
                         </div>
@@ -3302,12 +3302,12 @@ export function CourseStudyRoomView({
                     <div className="text-right flex items-center gap-3">
                       <div>
                         <span className="text-[10px] font-bold text-[var(--mn-text-muted)] block font-['Cairo',sans-serif]">النتيجة النهائية المركبة:</span>
-                        <div className="text-[18px] mn-font-title text-[#142B5F] dark:text-[#F2CD78] font-['Cairo',sans-serif] leading-tight">
+                        <div className="text-[18px] mn-font-title text-[#142B5F] dark:text-[#DFC276] font-['Cairo',sans-serif] leading-tight">
                           {(calcHsGrade * 0.3 + calcExamGrade * 0.7).toFixed(1)}%
                         </div>
                       </div>
                     </div>
-
+                    
                     {/* Visual Progress Ratio */}
                     <div className="w-full sm:w-48 space-y-0.5">
                       <div className="h-2 w-full bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden flex shadow-inner">
@@ -3330,7 +3330,7 @@ export function CourseStudyRoomView({
                     <Lightbulb className="w-3.5 h-3.5" />
                   </div>
                   <div className="space-y-0.5 flex-1 text-right">
-                    <span className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                    <span className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                       الخلاصة والقاعدة الذهبية:
                     </span>
                     <p className="text-[11px] font-bold text-[var(--mn-text)] leading-[1.8] text-justify">
@@ -3345,7 +3345,7 @@ export function CourseStudyRoomView({
           {/* Distinct Indigo-Turquoise Glowing Gradient Divider */}
           <div className="relative py-3 flex items-center justify-center">
             <div className="w-full h-[2px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#7EB6FF] to-transparent opacity-30" />
-            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
+            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
             <div className="absolute w-2 h-2 rounded-full bg-[#0E7C86] dark:bg-[#21A7B4] shadow-[0_0_6px_rgba(14,124,134,0.8)]" />
           </div>
 
@@ -3362,42 +3362,42 @@ export function CourseStudyRoomView({
                 </h3>
               </div>
               {/* Centered Gold Underline directly under the title text */}
-              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent rounded-full mt-2" />
+              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent rounded-full mt-2" />
             </div>
 
             {/* Intro Strip */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]" />
               <div className="pr-1">
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
-                  الطلاب اليمنيون الحاصلون على الثانوية من خارج اليمن لا يظهرون ضمن حصة محافظة يمنية مثل عدن أو تعز، وإنما ظهرت لهم في نتائج دورة 2026/2027 فئة مستقلة باسم <strong className="text-[#142B5F] dark:text-[#F2CD78] bg-[#142B5F]/10 dark:bg-[#F2CD78]/15 px-2 py-0.5 rounded-md font-bold">«الخارج»</strong>، ويتم التنافس على المقاعد المخصصة لهذه الفئة.
+                  الطلاب اليمنيون الحاصلون على الثانوية من خارج اليمن لا يظهرون ضمن حصة محافظة يمنية مثل عدن أو تعز، وإنما ظهرت لهم في نتائج دورة 2026/2027 فئة مستقلة باسم <strong className="text-[#142B5F] dark:text-[#DFC276] bg-[#142B5F]/10 dark:bg-[#DFC276]/15 px-2 py-0.5 rounded-md font-bold">«الخارج»</strong>، ويتم التنافس على المقاعد المخصصة لهذه الفئة.
                 </p>
               </div>
             </div>
 
             {/* Criteria in 2026/2027 Card */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-3 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-3 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]" />
               <div className="pr-1 space-y-2.5">
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
-                  في دورة 2026/2027 لم يُجرَ اختبار المفاضلة، ولذلك كانت المفاضلة على أساس <strong className="text-[#142B5F] dark:text-[#F2CD78]">معدل الثانوية العامة</strong>. وعند تساوي المعدلات يُنظر إلى مجموع درجات المواد العلمية في الثانوية، وهي:
+                  في دورة 2026/2027 لم يُجرَ اختبار المفاضلة، ولذلك كانت المفاضلة على أساس <strong className="text-[#142B5F] dark:text-[#DFC276]">معدل الثانوية العامة</strong>. وعند تساوي المعدلات يُنظر إلى مجموع درجات المواد العلمية في الثانوية، وهي:
                 </p>
 
                 {/* Scientific Subjects Pill/Badge List */}
                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 py-1">
-                  <span className="text-[11.5px] font-bold px-3 py-1 rounded-lg bg-slate-50/80 dark:bg-slate-800 text-[#142B5F] dark:text-[#F2CD78] border border-slate-200/80 dark:border-slate-700 shadow-2xs">
+                  <span className="text-[11.5px] font-bold px-3 py-1 rounded-lg bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 text-[#142B5F] dark:text-[#DFC276] border border-slate-200/80 dark:border-[#7EAEE5]/28 shadow-2xs">
                     الرياضيات
                   </span>
-                  <span className="text-[#D6A43B] dark:text-[#F2CD78] font-bold text-sm">+</span>
-                  <span className="text-[11.5px] font-bold px-3 py-1 rounded-lg bg-slate-50/80 dark:bg-slate-800 text-[#142B5F] dark:text-[#F2CD78] border border-slate-200/80 dark:border-slate-700 shadow-2xs">
+                  <span className="text-[#DFC276] dark:text-[#DFC276] font-bold text-sm">+</span>
+                  <span className="text-[11.5px] font-bold px-3 py-1 rounded-lg bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 text-[#142B5F] dark:text-[#DFC276] border border-slate-200/80 dark:border-[#7EAEE5]/28 shadow-2xs">
                     الفيزياء
                   </span>
-                  <span className="text-[#D6A43B] dark:text-[#F2CD78] font-bold text-sm">+</span>
-                  <span className="text-[11.5px] font-bold px-3 py-1 rounded-lg bg-slate-50/80 dark:bg-slate-800 text-[#142B5F] dark:text-[#F2CD78] border border-slate-200/80 dark:border-slate-700 shadow-2xs">
+                  <span className="text-[#DFC276] dark:text-[#DFC276] font-bold text-sm">+</span>
+                  <span className="text-[11.5px] font-bold px-3 py-1 rounded-lg bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 text-[#142B5F] dark:text-[#DFC276] border border-slate-200/80 dark:border-[#7EAEE5]/28 shadow-2xs">
                     الكيمياء
                   </span>
-                  <span className="text-[#D6A43B] dark:text-[#F2CD78] font-bold text-sm">+</span>
-                  <span className="text-[11.5px] font-bold px-3 py-1 rounded-lg bg-slate-50/80 dark:bg-slate-800 text-[#142B5F] dark:text-[#F2CD78] border border-slate-200/80 dark:border-slate-700 shadow-2xs">
+                  <span className="text-[#DFC276] dark:text-[#DFC276] font-bold text-sm">+</span>
+                  <span className="text-[11.5px] font-bold px-3 py-1 rounded-lg bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 text-[#142B5F] dark:text-[#DFC276] border border-slate-200/80 dark:border-[#7EAEE5]/28 shadow-2xs">
                     الأحياء
                   </span>
                 </div>
@@ -3409,24 +3409,24 @@ export function CourseStudyRoomView({
             </div>
 
             {/* Results of 2026/2027 seats */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
-              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#D6A43B] to-[#E5B54F]" />
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
+              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#C6A44E] to-[#DFC276]" />
               <div className="pr-1">
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
-                  وفي نتائج دورة 2026/2027 ظهرت لفئة الخارج <strong className="text-[#142B5F] dark:text-[#F2CD78]">5 مقاعد بكالوريوس</strong> موزعة بين عدد من الدول، ما يعني أن طالب الخارج كان ينافس ضمن المقاعد المخصصة لفئة الخارج، وليس ضمن ترتيب طلاب أي محافظة داخل اليمن.
+                  وفي نتائج دورة 2026/2027 ظهرت لفئة الخارج <strong className="text-[#142B5F] dark:text-[#DFC276]">5 مقاعد بكالوريوس</strong> موزعة بين عدد من الدول، ما يعني أن طالب الخارج كان ينافس ضمن المقاعد المخصصة لفئة الخارج، وليس ضمن ترتيب طلاب أي محافظة داخل اليمن.
                 </p>
               </div>
             </div>
 
             {/* What about years with exam? */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#0E7C86] to-[#21A7B4]" />
               <div className="pr-1 space-y-2">
                 <div className="flex items-center gap-2">
                   <div className="w-6 h-6 rounded-full bg-[#0E7C86]/10 text-[#0E7C86] dark:text-[#2DD4BF] border border-[#0E7C86]/25 flex items-center justify-center shrink-0">
                     <HelpCircle className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     ماذا عن السنوات التي يوجد فيها اختبار مفاضلة؟
                   </h4>
                 </div>
@@ -3434,7 +3434,7 @@ export function CourseStudyRoomView({
                   إذا عادت الوزارة إلى نظام اختبار المفاضلة، فإن خريجي الثانوية من خارج اليمن لا تتم مفاضلتهم بالمعدل فقط لمجرد أن شهادتهم صادرة من خارج اليمن، بل يدخلون في نظام المفاضلة والاختبار المعتمد لذلك العام مثل بقية المتقدمين، ما لم تعلن الوزارة استثناءً خاصًا.
                 </p>
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
-                  وفي السنوات السابقة التي كان فيها الاختبار، كانت المفاضلة تعتمد على <strong className="text-[#142B5F] dark:text-[#F2CD78]">معدل الثانوية + نتيجة اختبار المفاضلة</strong> وفق النسبة التي تحددها الوزارة لكل دورة.
+                  وفي السنوات السابقة التي كان فيها الاختبار، كانت المفاضلة تعتمد على <strong className="text-[#142B5F] dark:text-[#DFC276]">معدل الثانوية + نتيجة اختبار المفاضلة</strong> وفق النسبة التي تحددها الوزارة لكل دورة.
                 </p>
               </div>
             </div>
@@ -3445,7 +3445,7 @@ export function CourseStudyRoomView({
                 <Lightbulb className="w-3.5 h-3.5" />
               </div>
               <div className="space-y-0.5 flex-1 text-right">
-                <span className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                <span className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                   الخلاصة:
                 </span>
                 <p className="text-[11px] font-bold text-[var(--mn-text)] leading-[1.8] text-justify">
@@ -3455,7 +3455,7 @@ export function CourseStudyRoomView({
             </div>
 
             {/* Note */}
-            <div className="relative overflow-hidden p-3 sm:p-3.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/5 flex items-start gap-2.5 font-['Cairo',sans-serif] shadow-2xs">
+            <div className="relative overflow-hidden p-3 sm:p-3.5 rounded-xl bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/70 dark:border-white/5 flex items-start gap-2.5 font-['Cairo',sans-serif] shadow-2xs">
               <div className="w-6 h-6 rounded-lg bg-[#142B5F]/10 dark:bg-[#7EB6FF]/15 text-[#142B5F] dark:text-[#7EB6FF] flex items-center justify-center shrink-0 mt-0.5">
                 <Info className="w-3.5 h-3.5" />
               </div>
@@ -3473,7 +3473,7 @@ export function CourseStudyRoomView({
           {/* Distinct Indigo-Turquoise Glowing Gradient Divider */}
           <div className="relative py-3 flex items-center justify-center">
             <div className="w-full h-[2px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#7EB6FF] to-transparent opacity-30" />
-            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
+            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
             <div className="absolute w-2 h-2 rounded-full bg-[#0E7C86] dark:bg-[#21A7B4] shadow-[0_0_6px_rgba(14,124,134,0.8)]" />
           </div>
 
@@ -3490,11 +3490,11 @@ export function CourseStudyRoomView({
                 </h3>
               </div>
               {/* Centered Gold Underline directly under the title text */}
-              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent rounded-full mt-2" />
+              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent rounded-full mt-2" />
             </div>
 
             {/* Intro Strip */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]" />
               <div className="pr-1">
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -3506,36 +3506,36 @@ export function CourseStudyRoomView({
             {/* Master and PhD Comparison Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
               {/* Master's Ranking Card */}
-              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]" />
                 <div className="pr-1 space-y-2">
                   <div className="flex items-center gap-2">
                     <div className="w-6 h-6 rounded-full bg-[#142B5F]/10 dark:bg-[#7EB6FF]/15 text-[#142B5F] dark:text-[#7EB6FF] border border-[#142B5F]/20 flex items-center justify-center shrink-0 font-bold text-[11px]">
                       ١
                     </div>
-                    <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       مفاضلة الماجستير
                     </h4>
                   </div>
                   <p className="text-[11px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
-                    عندما تكون المنح متاحة للمنافسة العامة على مستوى المحافظات، تتم مقارنة المتقدمين للماجستير داخل كل محافظة على حدة، ويكون الأساس هو <strong className="text-[#142B5F] dark:text-[#F2CD78]">معدل البكالوريوس</strong> في نفس التخصص أو التخصص المقبول للمنحة.
+                    عندما تكون المنح متاحة للمنافسة العامة على مستوى المحافظات، تتم مقارنة المتقدمين للماجستير داخل كل محافظة على حدة، ويكون الأساس هو <strong className="text-[#142B5F] dark:text-[#DFC276]">معدل البكالوريوس</strong> في نفس التخصص أو التخصص المقبول للمنحة.
                   </p>
-                  <div className="p-2.5 rounded-lg bg-slate-50/80 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-[10.5px] font-bold text-[var(--mn-text-muted)] leading-[1.8] shadow-2xs">
-                    <span className="text-[#142B5F] dark:text-[#F2CD78] font-bold ml-1">مثال توضيحي:</span>
+                  <div className="p-2.5 rounded-lg bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/28 text-[10.5px] font-bold text-[var(--mn-text-muted)] leading-[1.8] shadow-2xs">
+                    <span className="text-[#142B5F] dark:text-[#DFC276] font-bold ml-1">مثال توضيحي:</span>
                     إذا كان هناك مقعد ماجستير مخصص لمحافظة تعز، يتنافس عليه المتقدمون المؤهلون من تعز، ثم يتم ترتيبهم بحسب المعدل والشروط التي تحددها الوزارة.
                   </div>
                 </div>
               </div>
 
               {/* Doctorate Ranking Card */}
-              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
-                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#D6A43B] to-[#E5B54F]" />
+              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#C6A44E] to-[#DFC276]" />
                 <div className="pr-1 space-y-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#D6A43B]/10 dark:bg-[#F2CD78]/15 text-[#D6A43B] dark:text-[#F2CD78] border border-[#D6A43B]/25 flex items-center justify-center shrink-0 font-bold text-[11px]">
+                    <div className="w-6 h-6 rounded-full bg-[#DFC276]/10 dark:bg-[#DFC276]/15 text-[#DFC276] dark:text-[#DFC276] border border-[#DFC276]/25 flex items-center justify-center shrink-0 font-bold text-[11px]">
                       ٢
                     </div>
-                    <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       مفاضلة الدكتوراه
                     </h4>
                   </div>
@@ -3543,11 +3543,11 @@ export function CourseStudyRoomView({
                     في الدكتوراه لا يوجد اختبار مفاضلة أيضًا، وإنما تعتمد الوزارة على المؤهلات الأكاديمية السابقة. ومن الأمثلة على ذلك إعلان منح مصر لدورة 2026/2027، حيث كانت المفاضلة للدكتوراه وفق:
                   </p>
                   <div className="flex items-center justify-center gap-2 py-1 text-[11px] font-bold">
-                    <div className="bg-slate-50/80 dark:bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-200/80 dark:border-slate-700 text-[#142B5F] dark:text-[#F2CD78] shadow-2xs">
+                    <div className="bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 px-2.5 py-1 rounded-lg border border-slate-200/80 dark:border-[#7EAEE5]/28 text-[#142B5F] dark:text-[#DFC276] shadow-2xs">
                       70% معدل البكالوريوس
                     </div>
-                    <span className="text-[#D6A43B] dark:text-[#F2CD78] font-bold">+</span>
-                    <div className="bg-slate-50/80 dark:bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-200/80 dark:border-slate-700 text-[#0E7C86] dark:text-[#2DD4BF] shadow-2xs">
+                    <span className="text-[#DFC276] dark:text-[#DFC276] font-bold">+</span>
+                    <div className="bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 px-2.5 py-1 rounded-lg border border-slate-200/80 dark:border-[#7EAEE5]/28 text-[#0E7C86] dark:text-[#2DD4BF] shadow-2xs">
                       30% معدل الماجستير
                     </div>
                   </div>
@@ -3559,19 +3559,19 @@ export function CourseStudyRoomView({
             </div>
 
             {/* Are all postgrad open to public? Card */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#0E7C86] to-[#21A7B4]" />
               <div className="pr-1 space-y-1.5">
                 <div className="flex items-center gap-2">
                   <div className="w-6 h-6 rounded-full bg-[#0E7C86]/10 text-[#0E7C86] dark:text-[#2DD4BF] border border-[#0E7C86]/25 flex items-center justify-center shrink-0">
                     <HelpCircle className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     هل جميع منح الدراسات العليا مفتوحة للمنافسة العامة؟
                   </h4>
                 </div>
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
-                  <strong className="text-[#142B5F] dark:text-[#F2CD78]">لا.</strong> يجب الانتباه إلى أن طريقة الترشيح قد تختلف من دورة إلى أخرى؛ ففي بعض الإعلانات تكون المقاعد متاحة للمنافسة العامة وفق المحافظة والمعدل، بينما قد تخصص الوزارة في دورات أخرى بعض أو جميع مقاعد الدراسات العليا لأعضاء هيئة التدريس في الجامعات الحكومية، ويتم الترشيح حينها عبر الجامعات وفق الآلية المعتمدة.
+                  <strong className="text-[#142B5F] dark:text-[#DFC276]">لا.</strong> يجب الانتباه إلى أن طريقة الترشيح قد تختلف من دورة إلى أخرى؛ ففي بعض الإعلانات تكون المقاعد متاحة للمنافسة العامة وفق المحافظة والمعدل، بينما قد تخصص الوزارة في دورات أخرى بعض أو جميع مقاعد الدراسات العليا لأعضاء هيئة التدريس في الجامعات الحكومية، ويتم الترشيح حينها عبر الجامعات وفق الآلية المعتمدة.
                 </p>
               </div>
             </div>
@@ -3582,28 +3582,28 @@ export function CourseStudyRoomView({
                 <Lightbulb className="w-3.5 h-3.5" />
               </div>
               <div className="space-y-1 flex-1 text-right">
-                <span className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                <span className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                   الخلاصة الميسرة:
                 </span>
                 <ul className="space-y-1 text-[11px] font-bold text-[var(--mn-text)] leading-[1.8]">
                   <li className="flex items-start gap-1.5">
                     <span className="text-[#0E7C86] dark:text-[#2DD4BF] font-bold">•</span>
-                    <span><strong className="text-[#142B5F] dark:text-[#F2CD78]">البكالوريوس:</strong> قد توجد مفاضلة واختبار بحسب نظام الدورة المعلنة.</span>
+                    <span><strong className="text-[#142B5F] dark:text-[#DFC276]">البكالوريوس:</strong> قد توجد مفاضلة واختبار بحسب نظام الدورة المعلنة.</span>
                   </li>
                   <li className="flex items-start gap-1.5">
                     <span className="text-[#0E7C86] dark:text-[#21A7B4] font-bold">•</span>
-                    <span><strong className="text-[#142B5F] dark:text-[#F2CD78]">الماجستير:</strong> لا يوجد اختبار؛ والمفاضلة أكاديمية تعتمد أساساً على معدل البكالوريوس عند فتح المنافسة العامة.</span>
+                    <span><strong className="text-[#142B5F] dark:text-[#DFC276]">الماجستير:</strong> لا يوجد اختبار؛ والمفاضلة أكاديمية تعتمد أساساً على معدل البكالوريوس عند فتح المنافسة العامة.</span>
                   </li>
                   <li className="flex items-start gap-1.5">
                     <span className="text-[#0E7C86] dark:text-[#21A7B4] font-bold">•</span>
-                    <span><strong className="text-[#142B5F] dark:text-[#F2CD78]">الدكتوراه:</strong> لا يوجد اختبار؛ وتعتمد المفاضلة على البكالوريوس والماجستير وفق المعادلة التي تعلنها الوزارة.</span>
+                    <span><strong className="text-[#142B5F] dark:text-[#DFC276]">الدكتوراه:</strong> لا يوجد اختبار؛ وتعتمد المفاضلة على البكالوريوس والماجستير وفق المعادلة التي تعلنها الوزارة.</span>
                   </li>
                 </ul>
               </div>
             </div>
 
             {/* Note Box */}
-            <div className="relative overflow-hidden p-3 sm:p-3.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/5 flex items-start gap-2.5 font-['Cairo',sans-serif] shadow-2xs">
+            <div className="relative overflow-hidden p-3 sm:p-3.5 rounded-xl bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/70 dark:border-white/5 flex items-start gap-2.5 font-['Cairo',sans-serif] shadow-2xs">
               <div className="w-6 h-6 rounded-lg bg-[#142B5F]/10 dark:bg-[#7EB6FF]/15 text-[#142B5F] dark:text-[#7EB6FF] flex items-center justify-center shrink-0 mt-0.5">
                 <Info className="w-3.5 h-3.5" />
               </div>
@@ -3621,7 +3621,7 @@ export function CourseStudyRoomView({
           {/* Distinct Indigo-Turquoise Glowing Gradient Divider */}
           <div className="relative py-3 flex items-center justify-center">
             <div className="w-full h-[2px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#7EB6FF] to-transparent opacity-30" />
-            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
+            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
             <div className="absolute w-2 h-2 rounded-full bg-[#0E7C86] dark:bg-[#21A7B4] shadow-[0_0_6px_rgba(14,124,134,0.8)]" />
           </div>
 
@@ -3638,29 +3638,29 @@ export function CourseStudyRoomView({
                 </h3>
               </div>
               {/* Centered Gold Underline directly under the title text */}
-              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent rounded-full mt-2" />
+              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent rounded-full mt-2" />
             </div>
 
             {/* Intro Strip */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]" />
               <div className="pr-1">
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
-                  <strong className="text-[#142B5F] dark:text-[#F2CD78] ml-1">إجراءات التسجيل:</strong>
+                  <strong className="text-[#142B5F] dark:text-[#DFC276] ml-1">إجراءات التسجيل:</strong>
                   عندما تعلن وزارة التعليم العالي فتح التسجيل لاختبار المفاضلة، تنشر رابطًا إلكترونيًا مخصصًا للتسجيل، ويدخل الطالب إلى الرابط ويعبئ بياناته ويرفع الوثائق المطلوبة.
                 </p>
               </div>
             </div>
 
             {/* Required Documents Card */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-3 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-3 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]" />
               <div className="pr-1 space-y-2.5">
                 <div className="flex items-center gap-2">
                   <div className="w-6 h-6 rounded-full bg-[#142B5F]/10 dark:bg-[#7EB6FF]/15 text-[#142B5F] dark:text-[#7EB6FF] border border-[#142B5F]/20 flex items-center justify-center shrink-0 font-bold text-[11px]">
                     <ListChecks className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     الوثائق والبيانات المطلوبة للتسجيل:
                   </h4>
                 </div>
@@ -3675,7 +3675,7 @@ export function CourseStudyRoomView({
                     'اختيار مركز الامتحان من المراكز المتاحة.',
                     'إثبات دفع رسوم التسجيل أو الرسوم المقررة.'
                   ].map((doc, idx) => (
-                    <div key={idx} className="p-2.5 rounded-lg bg-slate-50/80 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center gap-2.5 shadow-2xs">
+                    <div key={idx} className="p-2.5 rounded-lg bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/28 flex items-center gap-2.5 shadow-2xs">
                       <div className="w-4 h-4 rounded-md bg-[#0E7C86]/10 text-[#0E7C86] dark:bg-[#0E7C86]/20 dark:text-[#2DD4BF] flex items-center justify-center shrink-0 border border-[#0E7C86]/25">
                         <Check className="w-2.5 h-2.5" />
                       </div>
@@ -3687,8 +3687,8 @@ export function CourseStudyRoomView({
             </div>
 
             {/* Follow up paragraph */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
-              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#D6A43B] to-[#E5B54F]" />
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
+              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#C6A44E] to-[#DFC276]" />
               <div className="pr-1">
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
                   وأثناء التسجيل نفسه يعرف الطالب موعد الامتحان ويختار مركز الامتحان من الخيارات التي تتيحها الوزارة. بعد تعبئة البيانات ورفع الوثائق وسداد الرسوم، يعتمد الطالب طلبه ويحتفظ ببيانات التسجيل، ثم يتابع أي تعليمات إضافية تصدرها الوزارة قبل موعد الاختبار.
@@ -3697,10 +3697,10 @@ export function CourseStudyRoomView({
             </div>
 
             {/* Registration Track / Steps */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-3 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-3 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#0E7C86] to-[#21A7B4]" />
               <div className="pr-1 space-y-2.5">
-                <span className="text-[#142B5F] dark:text-[#F2CD78] font-bold text-[12px] block">
+                <span className="text-[#142B5F] dark:text-[#DFC276] font-bold text-[12px] block">
                   مسار وخطوات التسجيل:
                 </span>
                 <div className="flex flex-wrap items-center justify-start gap-2">
@@ -3714,8 +3714,8 @@ export function CourseStudyRoomView({
                     'صدور النتائج والترشيح'
                   ].map((step, idx, arr) => (
                     <React.Fragment key={idx}>
-                      <div className="bg-slate-50/80 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 px-2.5 py-1 rounded-lg text-[#142B5F] dark:text-[#F2CD78] text-[11px] font-bold shadow-2xs">
-                        <span className="text-[#D6A43B] dark:text-[#F2CD78] ml-1.5 font-bold">{idx + 1}.</span>
+                      <div className="bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/28 px-2.5 py-1 rounded-lg text-[#142B5F] dark:text-[#DFC276] text-[11px] font-bold shadow-2xs">
+                        <span className="text-[#DFC276] dark:text-[#DFC276] ml-1.5 font-bold">{idx + 1}.</span>
                         {step}
                       </div>
                       {idx < arr.length - 1 && (
@@ -3728,7 +3728,7 @@ export function CourseStudyRoomView({
             </div>
 
             {/* Note Box */}
-            <div className="relative overflow-hidden p-3 sm:p-3.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/5 flex items-start gap-2.5 font-['Cairo',sans-serif] shadow-2xs">
+            <div className="relative overflow-hidden p-3 sm:p-3.5 rounded-xl bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/70 dark:border-white/5 flex items-start gap-2.5 font-['Cairo',sans-serif] shadow-2xs">
               <div className="w-6 h-6 rounded-lg bg-[#0E7C86]/10 dark:bg-[#0E7C86]/20 text-[#0E7C86] dark:text-[#2DD4BF] flex items-center justify-center shrink-0 mt-0.5">
                 <AlertCircle className="w-3.5 h-3.5" />
               </div>
@@ -3746,7 +3746,7 @@ export function CourseStudyRoomView({
           {/* Distinct Indigo-Turquoise Glowing Gradient Divider */}
           <div className="relative py-3 flex items-center justify-center">
             <div className="w-full h-[2px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#7EB6FF] to-transparent opacity-30" />
-            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
+            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
             <div className="absolute w-2 h-2 rounded-full bg-[#0E7C86] dark:bg-[#21A7B4] shadow-[0_0_6px_rgba(14,124,134,0.8)]" />
           </div>
 
@@ -3763,16 +3763,16 @@ export function CourseStudyRoomView({
                 </h3>
               </div>
               {/* Centered Gold Underline directly under the title text */}
-              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent rounded-full mt-2" />
+              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent rounded-full mt-2" />
             </div>
 
             {/* Sub-header info bar */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]" />
               <div className="pr-1 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
-                  <strong className="text-[#142B5F] dark:text-[#F2CD78] ml-1">المواد والوحدات المقررة لاختبار المفاضلة:</strong>
-                  تفصيل الوحدات والأجزاء المحذوفة لكل مادة بحسب نظام دورة <strong className="text-[#142B5F] dark:text-[#F2CD78]">2025–2026م</strong>
+                  <strong className="text-[#142B5F] dark:text-[#DFC276] ml-1">المواد والوحدات المقررة لاختبار المفاضلة:</strong>
+                  تفصيل الوحدات والأجزاء المحذوفة لكل مادة بحسب نظام دورة <strong className="text-[#142B5F] dark:text-[#DFC276]">2025–2026م</strong>
                 </p>
                 <span className="text-[11px] font-bold bg-[#0E7C86]/10 text-[#0E7C86] dark:text-[#2DD4BF] px-2.5 py-1 rounded-lg border border-[#0E7C86]/20 shrink-0">
                   ⏱️ موعد الاختبار: يُحدد في إعلان الوزارة
@@ -3781,22 +3781,22 @@ export function CourseStudyRoomView({
             </div>
 
             {/* Note Box for Syllabus Determination */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
-              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#D6A43B] to-[#E5B54F]" />
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
+              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#C6A44E] to-[#DFC276]" />
               <div className="pr-1 flex items-start gap-2.5">
-                <div className="w-6 h-6 rounded-lg bg-[#D6A43B]/15 dark:bg-[#F2CD78]/20 text-[#D6A43B] dark:text-[#F2CD78] flex items-center justify-center shrink-0 mt-0.5 border border-[#D6A43B]/30">
+                <div className="w-6 h-6 rounded-lg bg-[#DFC276]/15 dark:bg-[#DFC276]/20 text-[#DFC276] dark:text-[#DFC276] flex items-center justify-center shrink-0 mt-0.5 border border-[#DFC276]/30">
                   <AlertCircle className="w-3.5 h-3.5" />
                 </div>
                 <div className="space-y-1.5 text-right flex-1">
-                  <span className="text-[12px] font-bold text-[#142B5F] dark:text-[#F2CD78] block">
+                  <span className="text-[12px] font-bold text-[#142B5F] dark:text-[#DFC276] block">
                     ملاحظة هامة حول اعتماد المقررات والمحذوفات:
                   </span>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
                     المواد والوحدات المقررة، وكذلك الأجزاء المحذوفة في اختبار المفاضلة، تكون بحسب مقررات آخر دفعة تخرجت من الثانوية العامة قبل موعد الاختبار.
                   </p>
-                  <div className="p-2.5 rounded-lg bg-slate-50/80 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700">
-                    <p className="text-[11px] font-bold text-[#142B5F] dark:text-[#F2CD78] leading-[1.8] text-justify">
-                      <strong className="text-[#D6A43B] dark:text-[#F2CD78]">فمثلًا:</strong> إذا أُجري اختبار المفاضلة في يناير 2027، فيُعتمد مقرر ومحذوفات العام الدراسي 2025–2026م باعتباره آخر عام تخرجت فيه دفعة من الثانوية قبل الاختبار.
+                  <div className="p-2.5 rounded-lg bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/28">
+                    <p className="text-[11px] font-bold text-[#142B5F] dark:text-[#DFC276] leading-[1.8] text-justify">
+                      <strong className="text-[#DFC276] dark:text-[#DFC276]">فمثلًا:</strong> إذا أُجري اختبار المفاضلة في يناير 2027، فيُعتمد مقرر ومحذوفات العام الدراسي 2025–2026م باعتباره آخر عام تخرجت فيه دفعة من الثانوية قبل الاختبار.
                     </p>
                   </div>
                 </div>
@@ -3805,22 +3805,22 @@ export function CourseStudyRoomView({
 
             {/* Subject Cards - Redesigned, Calm, Elegant Layout */}
             <div className="grid grid-cols-1 gap-3.5 font-['Cairo',sans-serif]">
-
+              
               {/* Mathematics Card */}
-              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-3 text-right">
+              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-3 text-right">
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]" />
-
+                
                 {/* Header of Math */}
-                <div className="pr-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200/80 dark:border-slate-800">
+                <div className="pr-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200/80 dark:border-[#7EAEE5]/25">
                   <div className="flex items-center gap-2">
                     <div className="w-6 h-6 rounded-full bg-[#142B5F]/10 dark:bg-[#7EB6FF]/15 text-[#142B5F] dark:text-[#7EB6FF] border border-[#142B5F]/20 flex items-center justify-center shrink-0">
                       <Calculator className="w-3.5 h-3.5" />
                     </div>
-                    <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       مادة الرياضيات
                     </h4>
                   </div>
-                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-slate-50/80 dark:bg-slate-800 text-[#142B5F] dark:text-[#F2CD78] border border-slate-200/80 dark:border-slate-700 self-start sm:self-auto">
+                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 text-[#142B5F] dark:text-[#DFC276] border border-slate-200/80 dark:border-[#7EAEE5]/28 self-start sm:self-auto">
                     المقرر: 6 وحدات مع دروس محددة
                   </span>
                 </div>
@@ -3828,54 +3828,54 @@ export function CourseStudyRoomView({
                 {/* Math Units Details */}
                 <div className="pr-1 space-y-2 text-[11px] font-bold">
                   {/* Unit 1 */}
-                  <div className="p-2.5 bg-slate-50/80 dark:bg-slate-800 rounded-lg border border-slate-200/80 dark:border-slate-700 space-y-1">
-                    <div className="flex items-center justify-between pb-1 border-b border-slate-200/80 dark:border-slate-700">
-                      <span className="text-[#142B5F] dark:text-[#F2CD78]">الوحدة الأولى: الأعداد المركبة (1-1 إلى 6-1)</span>
-                      <span className="text-[9.5px] text-[#D6A43B] dark:text-[#F2CD78] bg-[#D6A43B]/10 px-1.5 py-0.5 rounded border border-[#D6A43B]/20">يتضمن محذوفات</span>
+                  <div className="p-2.5 bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 rounded-lg border border-slate-200/80 dark:border-[#7EAEE5]/28 space-y-1">
+                    <div className="flex items-center justify-between pb-1 border-b border-slate-200/80 dark:border-[#7EAEE5]/28">
+                      <span className="text-[#142B5F] dark:text-[#DFC276]">الوحدة الأولى: الأعداد المركبة (1-1 إلى 6-1)</span>
+                      <span className="text-[9.5px] text-[#DFC276] dark:text-[#DFC276] bg-[#DFC276]/10 px-1.5 py-0.5 rounded border border-[#DFC276]/20">يتضمن محذوفات</span>
                     </div>
                     <p className="text-[10.5px] text-[var(--mn-text-muted)] leading-[1.7] pt-0.5">
-                      <strong className="text-[#142B5F] dark:text-[#F2CD78]">المحذوفات:</strong> التمثيل الهندسي لجمع وطرح الأعداد المركبة، إثبات خواص الجمع والمرافق والصورة القطبية، وإيجاد الجذر التربيعي بالصيغة الجبرية.
+                      <strong className="text-[#142B5F] dark:text-[#DFC276]">المحذوفات:</strong> التمثيل الهندسي لجمع وطرح الأعداد المركبة، إثبات خواص الجمع والمرافق والصورة القطبية، وإيجاد الجذر التربيعي بالصيغة الجبرية.
                     </p>
                   </div>
 
                   {/* Units 2, 4, 7 */}
-                  <div className="p-2.5 bg-slate-50/80 dark:bg-slate-800 rounded-lg border border-slate-200/80 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
+                  <div className="p-2.5 bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 rounded-lg border border-slate-200/80 dark:border-[#7EAEE5]/28 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-[#142B5F] dark:bg-[#F2CD78]"></span>
-                      <span className="text-[#142B5F] dark:text-[#F2CD78]">الوحدة الثانية:</span>
+                      <span className="w-2 h-2 rounded-full bg-[#142B5F] dark:bg-[#DFC276]"></span>
+                      <span className="text-[#142B5F] dark:text-[#DFC276]">الوحدة الثانية:</span>
                       <span className="text-[var(--mn-text)]">(1-2 حتى 4-2)</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-[#142B5F] dark:bg-[#F2CD78]"></span>
-                      <span className="text-[#142B5F] dark:text-[#F2CD78]">الوحدة الرابعة:</span>
+                      <span className="w-2 h-2 rounded-full bg-[#142B5F] dark:bg-[#DFC276]"></span>
+                      <span className="text-[#142B5F] dark:text-[#DFC276]">الوحدة الرابعة:</span>
                       <span className="text-[var(--mn-text)]">(1-4 حتى 4-4)</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-[#142B5F] dark:bg-[#F2CD78]"></span>
-                      <span className="text-[#142B5F] dark:text-[#F2CD78]">الوحدة السابعة:</span>
+                      <span className="w-2 h-2 rounded-full bg-[#142B5F] dark:bg-[#DFC276]"></span>
+                      <span className="text-[#142B5F] dark:text-[#DFC276]">الوحدة السابعة:</span>
                       <span className="text-[var(--mn-text)]">(1-7 حتى 4-7)</span>
                     </div>
                   </div>
 
                   {/* Units 3 & 6 Side by side */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <div className="p-2.5 bg-slate-50/80 dark:bg-slate-800 rounded-lg border border-slate-200/80 dark:border-slate-700 space-y-1">
-                      <div className="flex items-center justify-between pb-1 border-b border-slate-200/80 dark:border-slate-700">
-                        <span className="text-[#142B5F] dark:text-[#F2CD78]">الوحدة الثالثة: (1-3 إلى 3-3)</span>
-                        <span className="text-[9.5px] text-[#D6A43B] dark:text-[#F2CD78] bg-[#D6A43B]/10 px-1.5 py-0.5 rounded border border-[#D6A43B]/20">محذوف</span>
+                    <div className="p-2.5 bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 rounded-lg border border-slate-200/80 dark:border-[#7EAEE5]/28 space-y-1">
+                      <div className="flex items-center justify-between pb-1 border-b border-slate-200/80 dark:border-[#7EAEE5]/28">
+                        <span className="text-[#142B5F] dark:text-[#DFC276]">الوحدة الثالثة: (1-3 إلى 3-3)</span>
+                        <span className="text-[9.5px] text-[#DFC276] dark:text-[#DFC276] bg-[#DFC276]/10 px-1.5 py-0.5 rounded border border-[#DFC276]/20">محذوف</span>
                       </div>
                       <p className="text-[10.5px] text-[var(--mn-text-muted)] leading-[1.7] pt-0.5">
-                        <strong className="text-[#142B5F] dark:text-[#F2CD78]">المحذوف:</strong> إثبات المبرهنات الأساسية في الاحتمال.
+                        <strong className="text-[#142B5F] dark:text-[#DFC276]">المحذوف:</strong> إثبات المبرهنات الأساسية في الاحتمال.
                       </p>
                     </div>
 
-                    <div className="p-2.5 bg-slate-50/80 dark:bg-slate-800 rounded-lg border border-slate-200/80 dark:border-slate-700 space-y-1">
-                      <div className="flex items-center justify-between pb-1 border-b border-slate-200/80 dark:border-slate-700">
-                        <span className="text-[#142B5F] dark:text-[#F2CD78]">الوحدة السادسة: (1-6 إلى 9-6)</span>
-                        <span className="text-[9.5px] text-[#D6A43B] dark:text-[#F2CD78] bg-[#D6A43B]/10 px-1.5 py-0.5 rounded border border-[#D6A43B]/20">محذوف</span>
+                    <div className="p-2.5 bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 rounded-lg border border-slate-200/80 dark:border-[#7EAEE5]/28 space-y-1">
+                      <div className="flex items-center justify-between pb-1 border-b border-slate-200/80 dark:border-[#7EAEE5]/28">
+                        <span className="text-[#142B5F] dark:text-[#DFC276]">الوحدة السادسة: (1-6 إلى 9-6)</span>
+                        <span className="text-[9.5px] text-[#DFC276] dark:text-[#DFC276] bg-[#DFC276]/10 px-1.5 py-0.5 rounded border border-[#DFC276]/20">محذوف</span>
                       </div>
                       <p className="text-[10.5px] text-[var(--mn-text-muted)] leading-[1.7] pt-0.5">
-                        <strong className="text-[#142B5F] dark:text-[#F2CD78]">المحذوف:</strong> المسائل التطبيقية على القيم القصوى، ودراسة تغير الدالة ورسمها.
+                        <strong className="text-[#142B5F] dark:text-[#DFC276]">المحذوف:</strong> المسائل التطبيقية على القيم القصوى، ودراسة تغير الدالة ورسمها.
                       </p>
                     </div>
                   </div>
@@ -3884,17 +3884,17 @@ export function CourseStudyRoomView({
 
               {/* Chemistry & English Side by Side Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-
+                
                 {/* Chemistry Card */}
-                <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-3 text-right">
+                <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-3 text-right">
                   <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#0E7C86] to-[#21A7B4]" />
-
-                  <div className="pr-1 flex items-center justify-between pb-2 border-b border-slate-200/80 dark:border-slate-800">
+                  
+                  <div className="pr-1 flex items-center justify-between pb-2 border-b border-slate-200/80 dark:border-[#7EAEE5]/25">
                     <div className="flex items-center gap-2">
                       <div className="w-6 h-6 rounded-full bg-[#0E7C86]/10 text-[#0E7C86] dark:text-[#2DD4BF] border border-[#0E7C86]/25 flex items-center justify-center shrink-0">
                         <Beaker className="w-3.5 h-3.5" />
                       </div>
-                      <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         مادة الكيمياء
                       </h4>
                     </div>
@@ -3904,7 +3904,7 @@ export function CourseStudyRoomView({
                   </div>
 
                   <div className="pr-1 space-y-2 text-[11px] font-bold">
-                    <div className="p-3 bg-slate-50/80 dark:bg-slate-800 rounded-lg border border-slate-200/80 dark:border-slate-700 space-y-1.5">
+                    <div className="p-3 bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 rounded-lg border border-slate-200/80 dark:border-[#7EAEE5]/28 space-y-1.5">
                       <div className="flex items-center gap-1.5 text-[#0E7C86] dark:text-[#2DD4BF]">
                         <CheckCircle2 className="w-4 h-4 shrink-0" />
                         <span className="text-[11.5px]">جميع الوحدات داخلة في الامتحان (1 إلى 6)</span>
@@ -3917,35 +3917,35 @@ export function CourseStudyRoomView({
                 </div>
 
                 {/* English Card */}
-                <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-3 text-right">
-                  <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#D6A43B] to-[#E5B54F]" />
-
-                  <div className="pr-1 flex items-center justify-between pb-2 border-b border-slate-200/80 dark:border-slate-800">
+                <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-3 text-right">
+                  <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#C6A44E] to-[#DFC276]" />
+                  
+                  <div className="pr-1 flex items-center justify-between pb-2 border-b border-slate-200/80 dark:border-[#7EAEE5]/25">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-[#D6A43B]/10 dark:bg-[#F2CD78]/15 text-[#D6A43B] dark:text-[#F2CD78] border border-[#D6A43B]/25 flex items-center justify-center shrink-0">
+                      <div className="w-6 h-6 rounded-full bg-[#DFC276]/10 dark:bg-[#DFC276]/15 text-[#DFC276] dark:text-[#DFC276] border border-[#DFC276]/25 flex items-center justify-center shrink-0">
                         <Languages className="w-3.5 h-3.5" />
                       </div>
-                      <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         مادة اللغة الإنجليزية
                       </h4>
                     </div>
-                    <span className="text-[10.5px] font-bold px-2 py-0.5 rounded-md bg-slate-50/80 dark:bg-slate-800 text-[#D6A43B] dark:text-[#F2CD78] border border-slate-200/80 dark:border-slate-700">
+                    <span className="text-[10.5px] font-bold px-2 py-0.5 rounded-md bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 text-[#DFC276] dark:text-[#DFC276] border border-slate-200/80 dark:border-[#7EAEE5]/28">
                       ثلاثة كتب مقررة
                     </span>
                   </div>
 
                   <div className="pr-1 space-y-1.5 text-[11px] font-bold">
-                    <div className="p-2 bg-slate-50/80 dark:bg-slate-800 rounded-lg border border-slate-200/80 dark:border-slate-700 flex items-center justify-between">
-                      <span className="text-[#142B5F] dark:text-[#F2CD78]">المنهج الأساسي (Coursebook):</span>
-                      <span className="px-2 py-0.5 bg-[#D6A43B]/15 text-[#D6A43B] dark:text-[#F2CD78] rounded">Units: 1–5</span>
+                    <div className="p-2 bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 rounded-lg border border-slate-200/80 dark:border-[#7EAEE5]/28 flex items-center justify-between">
+                      <span className="text-[#142B5F] dark:text-[#DFC276]">المنهج الأساسي (Coursebook):</span>
+                      <span className="px-2 py-0.5 bg-[#DFC276]/15 text-[#DFC276] dark:text-[#DFC276] rounded">Units: 1–5</span>
                     </div>
-                    <div className="p-2 bg-slate-50/80 dark:bg-slate-800 rounded-lg border border-slate-200/80 dark:border-slate-700 flex items-center justify-between">
-                      <span className="text-[#142B5F] dark:text-[#F2CD78]">Science Reader:</span>
-                      <span className="px-2 py-0.5 bg-[#D6A43B]/15 text-[#D6A43B] dark:text-[#F2CD78] rounded">1–4 & 6</span>
+                    <div className="p-2 bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 rounded-lg border border-slate-200/80 dark:border-[#7EAEE5]/28 flex items-center justify-between">
+                      <span className="text-[#142B5F] dark:text-[#DFC276]">Science Reader:</span>
+                      <span className="px-2 py-0.5 bg-[#DFC276]/15 text-[#DFC276] dark:text-[#DFC276] rounded">1–4 & 6</span>
                     </div>
-                    <div className="p-2 bg-slate-50/80 dark:bg-slate-800 rounded-lg border border-slate-200/80 dark:border-slate-700 flex items-center justify-between">
-                      <span className="text-[#142B5F] dark:text-[#F2CD78]">Art Reader:</span>
-                      <span className="px-2 py-0.5 bg-[#D6A43B]/15 text-[#D6A43B] dark:text-[#F2CD78] rounded">2، 4، 6، 10</span>
+                    <div className="p-2 bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 rounded-lg border border-slate-200/80 dark:border-[#7EAEE5]/28 flex items-center justify-between">
+                      <span className="text-[#142B5F] dark:text-[#DFC276]">Art Reader:</span>
+                      <span className="px-2 py-0.5 bg-[#DFC276]/15 text-[#DFC276] dark:text-[#DFC276] rounded">2، 4، 6، 10</span>
                     </div>
                   </div>
                 </div>
@@ -3968,22 +3968,22 @@ export function CourseStudyRoomView({
                 </h3>
               </div>
               {/* Centered Gold Underline directly under the title text */}
-              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent rounded-full mt-2" />
+              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent rounded-full mt-2" />
             </div>
-
+            
             {/* Context/Reasoning Intro Box */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]" />
               <div className="pr-1">
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
-                  <strong className="text-[#142B5F] dark:text-[#F2CD78] ml-1">استثناء عام 2026/2027:</strong>
-                  في العام الجامعي <strong className="text-[#142B5F] dark:text-[#F2CD78] font-bold ml-1">2026/2027</strong> ألغت وزارة التعليم العالي اختبار المفاضلة <strong className="text-[#142B5F] dark:text-[#F2CD78] font-bold">بصورة استثنائية</strong> بسبب الحرب والأوضاع التي تمر بها اليمن، وما نتج عنها من صعوبة تنقل آلاف الطلاب بين المحافظات للوصول إلى مراكز الاختبار في عدن وتعز وحضرموت ومأرب.
+                  <strong className="text-[#142B5F] dark:text-[#DFC276] ml-1">استثناء عام 2026/2027:</strong>
+                  في العام الجامعي <strong className="text-[#142B5F] dark:text-[#DFC276] font-bold ml-1">2026/2027</strong> ألغت وزارة التعليم العالي اختبار المفاضلة <strong className="text-[#142B5F] dark:text-[#DFC276] font-bold">بصورة استثنائية</strong> بسبب الحرب والأوضاع التي تمر بها اليمن، وما نتج عنها من صعوبة تنقل آلاف الطلاب بين المحافظات للوصول إلى مراكز الاختبار في عدن وتعز وحضرموت ومأرب.
                 </p>
               </div>
             </div>
-
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-1 text-right font-['Cairo',sans-serif]">
-              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#D6A43B] to-[#E5B54F]" />
+            
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-1 text-right font-['Cairo',sans-serif]">
+              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#C6A44E] to-[#DFC276]" />
               <div className="pr-1">
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
                   وكان هذا الإلغاء خاصًا بذلك العام فقط، ولم يكن قرارًا بإلغاء نظام اختبار المفاضلة نهائيًا.
@@ -3992,35 +3992,35 @@ export function CourseStudyRoomView({
             </div>
 
             {/* How they evaluated Card */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-3 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-3 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#0E7C86] to-[#21A7B4]" />
               <div className="pr-1 space-y-2.5">
                 <div className="flex items-center gap-2">
                   <div className="w-6 h-6 rounded-full bg-[#142B5F]/10 dark:bg-[#7EB6FF]/15 text-[#142B5F] dark:text-[#7EB6FF] border border-[#142B5F]/20 flex items-center justify-center shrink-0 font-bold text-[11px]">
                     <ListChecks className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     آلية المفاضلة البديلة المعتمدة لعام 2026/2027:
                   </h4>
                 </div>
-
+                
                 <ul className="space-y-2 text-[11px] font-bold text-[var(--mn-text)] leading-[1.8]">
-                  <li className="flex items-start gap-2 p-2.5 rounded-lg bg-slate-50/80 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700">
+                  <li className="flex items-start gap-2 p-2.5 rounded-lg bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/28">
                     <span className="text-[#0E7C86] dark:text-[#2DD4BF] font-bold">•</span>
                     <span>
-                      اعتمدت الوزارة في منح البكالوريوس على <strong className="text-[#142B5F] dark:text-[#F2CD78]">معدل الثانوية العامة</strong> في ترتيب الطلاب.
+                      اعتمدت الوزارة في منح البكالوريوس على <strong className="text-[#142B5F] dark:text-[#DFC276]">معدل الثانوية العامة</strong> في ترتيب الطلاب.
                     </span>
                   </li>
-                  <li className="flex items-start gap-2 p-2.5 rounded-lg bg-slate-50/80 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700">
+                  <li className="flex items-start gap-2 p-2.5 rounded-lg bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/28">
                     <span className="text-[#0E7C86] dark:text-[#2DD4BF] font-bold">•</span>
                     <span>
-                      إذا تساوى طالبان في المعدل، يتم الرجوع إلى <strong className="text-[#142B5F] dark:text-[#F2CD78]">المجموع العلمي</strong> في مواد (الرياضيات، الفيزياء، الكيمياء، والأحياء) لتحديد الأفضل بينهما.
+                      إذا تساوى طالبان في المعدل، يتم الرجوع إلى <strong className="text-[#142B5F] dark:text-[#DFC276]">المجموع العلمي</strong> في مواد (الرياضيات، الفيزياء، الكيمياء، والأحياء) لتحديد الأفضل بينهما.
                     </span>
                   </li>
-                  <li className="flex items-start gap-2 p-2.5 rounded-lg bg-slate-50/80 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700">
+                  <li className="flex items-start gap-2 p-2.5 rounded-lg bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/28">
                     <span className="text-[#0E7C86] dark:text-[#2DD4BF] font-bold">•</span>
                     <span>
-                      كانت المفاضلة تتم <strong className="text-[#142B5F] dark:text-[#F2CD78]">داخل كل محافظة على حدة</strong>، وليس بين جميع طلاب اليمن في قائمة واحدة، أي أن الطالب ينافس المتقدمين من محافظته بحسب المقاعد المخصصة لها.
+                      كانت المفاضلة تتم <strong className="text-[#142B5F] dark:text-[#DFC276]">داخل كل محافظة على حدة</strong>، وليس بين جميع طلاب اليمن في قائمة واحدة، أي أن الطالب ينافس المتقدمين من محافظته بحسب المقاعد المخصصة لها.
                     </span>
                   </li>
                 </ul>
@@ -4033,7 +4033,7 @@ export function CourseStudyRoomView({
                 <Lightbulb className="w-3.5 h-3.5" />
               </div>
               <div className="space-y-0.5 flex-1 text-right">
-                <span className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                <span className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                   الخلاصة:
                 </span>
                 <p className="text-[11px] font-bold text-[var(--mn-text)] leading-[1.8] text-justify">
@@ -4047,7 +4047,7 @@ export function CourseStudyRoomView({
           {/* Distinct Indigo-Turquoise Glowing Gradient Divider */}
           <div className="relative py-3 flex items-center justify-center">
             <div className="w-full h-[2px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#7EB6FF] to-transparent opacity-30" />
-            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
+            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
             <div className="absolute w-2 h-2 rounded-full bg-[#0E7C86] dark:bg-[#21A7B4] shadow-[0_0_6px_rgba(14,124,134,0.8)]" />
           </div>
 
@@ -4064,18 +4064,18 @@ export function CourseStudyRoomView({
                 </h3>
               </div>
               {/* Centered Gold Underline directly under the title text */}
-              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent rounded-full mt-2" />
+              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent rounded-full mt-2" />
             </div>
-
+            
             {/* The Common Mistake Box */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
-              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#D6A43B] to-[#E5B54F]" />
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
+              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#C6A44E] to-[#DFC276]" />
               <div className="pr-1 space-y-1.5">
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-full bg-[#D6A43B]/10 dark:bg-[#F2CD78]/15 text-[#D6A43B] dark:text-[#F2CD78] border border-[#D6A43B]/25 flex items-center justify-center shrink-0">
+                  <div className="w-6 h-6 rounded-full bg-[#DFC276]/10 dark:bg-[#DFC276]/15 text-[#DFC276] dark:text-[#DFC276] border border-[#DFC276]/25 flex items-center justify-center shrink-0">
                     <AlertCircle className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     الخطأ الشائع الذي يضيع الفرص!
                   </h4>
                 </div>
@@ -4086,11 +4086,11 @@ export function CourseStudyRoomView({
             </div>
 
             {/* The Solution */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]" />
               <div className="pr-1">
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
-                  <strong className="text-[#142B5F] dark:text-[#F2CD78] ml-1">المبادرة المبكرة:</strong>
+                  <strong className="text-[#142B5F] dark:text-[#DFC276] ml-1">المبادرة المبكرة:</strong>
                   لذلك من لحظة إعلان الوزارة عن منح التبادل الثقافي، يجب أن تتابع صفحة وزارة التعليم العالي وإعلانات كل دولة، وتعرف هل توجد دولة تشترط منك أن تقدم في موقعها أو في موقع المنحة قبل موعد الاختبار.
                 </p>
               </div>
@@ -4098,14 +4098,14 @@ export function CourseStudyRoomView({
 
             {/* Examples Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-
+              
               {/* Hungary Example */}
-              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
+              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]" />
                 <div className="pr-1 space-y-1.5">
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-50/80 dark:bg-slate-800 text-[#142B5F] dark:text-[#F2CD78] border border-slate-200/80 dark:border-slate-700">مثال توضيحي</span>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">منحة المجر</h5>
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 text-[#142B5F] dark:text-[#DFC276] border border-slate-200/80 dark:border-[#7EAEE5]/28">مثال توضيحي</span>
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">منحة المجر</h5>
                   </div>
                   <p className="text-[11px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
                     إذا كان آخر موعد للتقديم على المنحة المجرية هو 15 يناير، واختبار المفاضلة يوم 20 يناير، فلا تنتظر! سجل في المنحة المجرية قبل 15 يناير، ثم ادخل الاختبار، وإذا فزت ستقوم الوزارة بترشيحك.
@@ -4114,12 +4114,12 @@ export function CourseStudyRoomView({
               </div>
 
               {/* China Example */}
-              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
+              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#0E7C86] to-[#21A7B4]" />
                 <div className="pr-1 space-y-1.5">
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-50/80 dark:bg-slate-800 text-[#142B5F] dark:text-[#F2CD78] border border-slate-200/80 dark:border-slate-700">مثال توضيحي</span>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">الصين (اختبار CSCA)</h5>
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 text-[#142B5F] dark:text-[#DFC276] border border-slate-200/80 dark:border-[#7EAEE5]/28">مثال توضيحي</span>
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">الصين (اختبار CSCA)</h5>
                   </div>
                   <p className="text-[11px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
                     إذا كان الترشيح يشترط اختبار CSCA والتقديم ينتهي في مارس، فيجب إنهاء اختبار CSCA في إحدى الدورات المبكرة (ديسمبر أو يناير) لتكون النتيجة جاهزة قبل انتهاء موعد المنحة.
@@ -4130,7 +4130,7 @@ export function CourseStudyRoomView({
             </div>
 
             {/* Golden Rule / Note */}
-            <div className="relative overflow-hidden p-3 sm:p-3.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/5 flex items-start gap-2.5 font-['Cairo',sans-serif] shadow-2xs">
+            <div className="relative overflow-hidden p-3 sm:p-3.5 rounded-xl bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/70 dark:border-white/5 flex items-start gap-2.5 font-['Cairo',sans-serif] shadow-2xs">
               <div className="w-6 h-6 rounded-lg bg-[#142B5F]/10 dark:bg-[#7EB6FF]/15 text-[#142B5F] dark:text-[#7EB6FF] flex items-center justify-center shrink-0 mt-0.5">
                 <CheckCircle2 className="w-3.5 h-3.5" />
               </div>
@@ -4159,15 +4159,15 @@ export function CourseStudyRoomView({
                 </h3>
               </div>
               {/* Centered Gold Underline directly under the title text */}
-              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent rounded-full mt-2" />
+              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent rounded-full mt-2" />
             </div>
 
             {/* Sub-header info bar */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]" />
               <div className="pr-1">
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
-                  <strong className="text-[#142B5F] dark:text-[#F2CD78] ml-1">مرحلة ما بعد الاختبار:</strong>
+                  <strong className="text-[#142B5F] dark:text-[#DFC276] ml-1">مرحلة ما بعد الاختبار:</strong>
                   بعد أداء اختبار المفاضلة، لا تنتظر النتيجة فقط، بل استمر في متابعة صفحات وزارة التعليم العالي وإعلاناتها أولًا بأول؛ لأن طريقة استكمال التقديم تختلف من دولة إلى أخرى.
                 </p>
               </div>
@@ -4176,58 +4176,58 @@ export function CourseStudyRoomView({
             {/* Paths Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               {/* Path 1: China & Hungary */}
-              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
+              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]" />
                 <div className="pr-1 space-y-1.5">
-                  <div className="flex items-center gap-2 pb-1 border-b border-slate-200/80 dark:border-slate-800">
+                  <div className="flex items-center gap-2 pb-1 border-b border-slate-200/80 dark:border-[#7EAEE5]/25">
                     <div className="w-6 h-6 rounded-full bg-[#142B5F]/10 dark:bg-[#7EB6FF]/15 text-[#142B5F] dark:text-[#7EB6FF] border border-[#142B5F]/20 flex items-center justify-center shrink-0">
                       <ExternalLink className="w-3.5 h-3.5" />
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">المجر والصين</h5>
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">المجر والصين</h5>
                   </div>
                   <p className="text-[11px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
-                    لا يكفي التسجيل لدى الوزارة فقط، بل يجب أن تكون قد قدمت في <strong className="text-[#142B5F] dark:text-[#F2CD78]">الموقع الرسمي للمنحة</strong> حسب تعليمات كل دولة، ثم تأتي مرحلة ترشيحك من الوزارة إذا كنت من الفائزين ومستوفيًا للشروط.
+                    لا يكفي التسجيل لدى الوزارة فقط، بل يجب أن تكون قد قدمت في <strong className="text-[#142B5F] dark:text-[#DFC276]">الموقع الرسمي للمنحة</strong> حسب تعليمات كل دولة، ثم تأتي مرحلة ترشيحك من الوزارة إذا كنت من الفائزين ومستوفيًا للشروط.
                   </p>
                 </div>
               </div>
 
               {/* Path 2: Other Countries */}
-              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
+              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#0E7C86] to-[#21A7B4]" />
                 <div className="pr-1 space-y-1.5">
-                  <div className="flex items-center gap-2 pb-1 border-b border-slate-200/80 dark:border-slate-800">
+                  <div className="flex items-center gap-2 pb-1 border-b border-slate-200/80 dark:border-[#7EAEE5]/25">
                     <div className="w-6 h-6 rounded-full bg-[#0E7C86]/10 text-[#0E7C86] dark:text-[#2DD4BF] border border-[#0E7C86]/25 flex items-center justify-center shrink-0">
                       <MousePointerClick className="w-3.5 h-3.5" />
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">بقية دول التبادل الثقافي</h5>
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">بقية دول التبادل الثقافي</h5>
                   </div>
                   <p className="text-[11px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
-                    مثل (الأردن، الجزائر، المغرب، كوبا، باكستان). عادةً تعلن الوزارة لاحقًا عن <strong className="text-[#142B5F] dark:text-[#F2CD78]">رابط التسجيل الخاص بكل دولة</strong>، ويتقدم الطالب من خلال الرابط ويستكمل إجراءاته المطلوبة.
+                    مثل (الأردن، الجزائر، المغرب، كوبا، باكستان). عادةً تعلن الوزارة لاحقًا عن <strong className="text-[#142B5F] dark:text-[#DFC276]">رابط التسجيل الخاص بكل دولة</strong>، ويتقدم الطالب من خلال الرابط ويستكمل إجراءاته المطلوبة.
                   </p>
                 </div>
               </div>
             </div>
 
             {/* Essential Action Checklist */}
-            <div className="relative overflow-hidden p-3.5 sm:p-4 rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 space-y-2.5 font-['Cairo',sans-serif] shadow-2xs">
-              <div className="flex items-center gap-2 pb-1 border-b border-slate-200/80 dark:border-slate-800">
+            <div className="relative overflow-hidden p-3.5 sm:p-4 rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 space-y-2.5 font-['Cairo',sans-serif] shadow-2xs">
+              <div className="flex items-center gap-2 pb-1 border-b border-slate-200/80 dark:border-[#7EAEE5]/25">
                 <div className="w-6 h-6 rounded-full bg-[#142B5F]/10 dark:bg-[#7EB6FF]/15 text-[#142B5F] dark:text-[#7EB6FF] border border-[#142B5F]/20 flex items-center justify-center shrink-0">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                 </div>
-                <span className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                <span className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                   مهمتك الأساسية بعد الاختبار:
                 </span>
               </div>
 
-              <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-bold text-[#142B5F] dark:text-[#F2CD78]">
-                <span className="bg-slate-50/80 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 px-3 py-1.5 rounded-lg shadow-2xs">متابعة النتائج</span>
-                <span className="bg-slate-50/80 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 px-3 py-1.5 rounded-lg shadow-2xs">أسماء المرشحين</span>
-                <span className="bg-slate-50/80 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 px-3 py-1.5 rounded-lg shadow-2xs">روابط التسجيل</span>
-                <span className="bg-slate-50/80 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 px-3 py-1.5 rounded-lg shadow-2xs">تعليمات كل دولة</span>
-                <span className="bg-slate-50/80 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 px-3 py-1.5 rounded-lg shadow-2xs">المواعيد النهائية</span>
+              <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-bold text-[#142B5F] dark:text-[#DFC276]">
+                <span className="bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/28 px-3 py-1.5 rounded-lg shadow-2xs">متابعة النتائج</span>
+                <span className="bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/28 px-3 py-1.5 rounded-lg shadow-2xs">أسماء المرشحين</span>
+                <span className="bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/28 px-3 py-1.5 rounded-lg shadow-2xs">روابط التسجيل</span>
+                <span className="bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/28 px-3 py-1.5 rounded-lg shadow-2xs">تعليمات كل دولة</span>
+                <span className="bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/28 px-3 py-1.5 rounded-lg shadow-2xs">المواعيد النهائية</span>
               </div>
 
-              <p className="text-[11px] font-bold text-center text-[var(--mn-text)] border-t border-slate-200/80 dark:border-slate-800 pt-2">
+              <p className="text-[11px] font-bold text-center text-[var(--mn-text)] border-t border-slate-200/80 dark:border-[#7EAEE5]/25 pt-2">
                 وعدم التأخر عن أي خطوة أو إعلان رسمي تنشره وزارة التعليم العالي.
               </p>
             </div>
@@ -4237,7 +4237,7 @@ export function CourseStudyRoomView({
           {/* Distinct Indigo-Turquoise Glowing Gradient Divider */}
           <div className="relative py-3 flex items-center justify-center">
             <div className="w-full h-[2px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#7EB6FF] to-transparent opacity-30" />
-            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
+            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
             <div className="absolute w-2 h-2 rounded-full bg-[#0E7C86] dark:bg-[#21A7B4] shadow-[0_0_6px_rgba(14,124,134,0.8)]" />
           </div>
 
@@ -4254,15 +4254,15 @@ export function CourseStudyRoomView({
                 </h3>
               </div>
               {/* Centered Gold Underline directly under the title text */}
-              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent rounded-full mt-2" />
+              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent rounded-full mt-2" />
             </div>
 
             {/* Intro text */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif] space-y-2">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif] space-y-2">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]" />
               <div className="pr-1 space-y-2">
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.9] text-justify">
-                  <strong className="text-[#142B5F] dark:text-[#F2CD78] ml-1">منحة الحكومة المجرية</strong>
+                  <strong className="text-[#142B5F] dark:text-[#DFC276] ml-1">منحة الحكومة المجرية</strong>
                   من أهم منح التبادل الثقافي لليمنيين، ويختلف مسارها قليلًا عن بقية الدول؛ لأن الطالب لا يكتفي بالتسجيل لدى وزارة التعليم العالي اليمنية، بل يجب عليه أيضًا التقديم في موقع المنحة المجرية نفسه.
                 </p>
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.9] text-justify">
@@ -4272,7 +4272,7 @@ export function CourseStudyRoomView({
             </div>
 
             {/* Crucial Decisive Warning Card */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-1 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-1 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#0E7C86] to-[#21A7B4]" />
               <div className="pr-1 flex items-start gap-2.5">
                 <AlertCircle className="w-4 h-4 text-[#0E7C86] dark:text-[#2DD4BF] shrink-0 mt-0.5" />
@@ -4285,21 +4285,21 @@ export function CourseStudyRoomView({
 
             {/* Key Facts Grid: Seats & Timeline */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-
+              
               {/* Card 1: Seats Allocation */}
-              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]" />
                 <div className="pr-1 space-y-2">
-                  <div className="flex items-center justify-between pb-1.5 border-b border-slate-200/80 dark:border-slate-800">
+                  <div className="flex items-center justify-between pb-1.5 border-b border-slate-200/80 dark:border-[#7EAEE5]/25">
                     <div className="flex items-center gap-2">
                       <div className="w-6 h-6 rounded-full bg-[#142B5F]/10 dark:bg-[#7EB6FF]/15 text-[#142B5F] dark:text-[#7EB6FF] border border-[#142B5F]/20 flex items-center justify-center shrink-0">
                         <Users className="w-3.5 h-3.5" />
                       </div>
-                      <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         كم عدد منح المجر لليمن؟
                       </h4>
                     </div>
-                    <span className="text-[10.5px] font-bold px-2 py-0.5 rounded bg-slate-50/80 dark:bg-slate-800 text-[#142B5F] dark:text-[#F2CD78] border border-slate-200/80 dark:border-slate-700">
+                    <span className="text-[10.5px] font-bold px-2 py-0.5 rounded bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 text-[#142B5F] dark:text-[#DFC276] border border-slate-200/80 dark:border-[#7EAEE5]/28">
                       62 مقعداً
                     </span>
                   </div>
@@ -4309,11 +4309,11 @@ export function CourseStudyRoomView({
                   </p>
 
                   <div className="grid grid-cols-2 gap-2 text-center text-[11px] font-bold">
-                    <div className="p-2 rounded-lg bg-slate-50/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-[#142B5F] dark:text-[#F2CD78]">
+                    <div className="p-2 rounded-lg bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/28 text-[#142B5F] dark:text-[#DFC276]">
                       <span className="block text-[13px] font-bold">47</span>
                       <span>مقعد بكالوريوس</span>
                     </div>
-                    <div className="p-2 rounded-lg bg-slate-50/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-[#0E7C86] dark:text-[#2DD4BF]">
+                    <div className="p-2 rounded-lg bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/28 text-[#0E7C86] dark:text-[#2DD4BF]">
                       <span className="block text-[13px] font-bold">15</span>
                       <span>مقعد ماجستير</span>
                     </div>
@@ -4326,19 +4326,19 @@ export function CourseStudyRoomView({
               </div>
 
               {/* Card 2: Application Timeline */}
-              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#0E7C86] to-[#21A7B4]" />
                 <div className="pr-1 space-y-2">
-                  <div className="flex items-center justify-between pb-1.5 border-b border-slate-200/80 dark:border-slate-800">
+                  <div className="flex items-center justify-between pb-1.5 border-b border-slate-200/80 dark:border-[#7EAEE5]/25">
                     <div className="flex items-center gap-2">
                       <div className="w-6 h-6 rounded-full bg-[#0E7C86]/10 text-[#0E7C86] dark:text-[#2DD4BF] border border-[#0E7C86]/25 flex items-center justify-center shrink-0">
                         <Calendar className="w-3.5 h-3.5" />
                       </div>
-                      <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         متى يبدأ التقديم؟
                       </h4>
                     </div>
-                    <span className="text-[10.5px] font-bold px-2 py-0.5 rounded bg-slate-50/80 dark:bg-slate-800 text-[#142B5F] dark:text-[#F2CD78] border border-slate-200/80 dark:border-slate-700">
+                    <span className="text-[10.5px] font-bold px-2 py-0.5 rounded bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 text-[#142B5F] dark:text-[#DFC276] border border-slate-200/80 dark:border-[#7EAEE5]/28">
                       قبل المفاضلة
                     </span>
                   </div>
@@ -4347,13 +4347,13 @@ export function CourseStudyRoomView({
                     يبدأ التقديم على منحة الحكومة المجرية عادة قبل موعد اختبار المفاضلة اليمني، ولهذا يجب على الطالب الانتباه إلى موعد إغلاق المنصة المجرية وعدم انتظار الاختبار.
                   </p>
 
-                  <div className="p-2 rounded-lg bg-slate-50/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 space-y-1 text-[10.5px]">
+                  <div className="p-2 rounded-lg bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/28 space-y-1 text-[10.5px]">
                     <div className="flex justify-between">
-                      <span className="text-[#142B5F] dark:text-[#F2CD78]">إعلان وزارة التعليم العالي:</span>
+                      <span className="text-[#142B5F] dark:text-[#DFC276]">إعلان وزارة التعليم العالي:</span>
                       <strong className="text-[var(--mn-text)]">20 نوفمبر 2025</strong>
                     </div>
-                    <div className="flex justify-between border-t border-slate-200/80 dark:border-slate-700 pt-1">
-                      <span className="text-[#142B5F] dark:text-[#F2CD78]">آخر موعد في منصة المنحة:</span>
+                    <div className="flex justify-between border-t border-slate-200/80 dark:border-[#7EAEE5]/28 pt-1">
+                      <span className="text-[#142B5F] dark:text-[#DFC276]">آخر موعد في منصة المنحة:</span>
                       <strong className="text-[var(--mn-text)]">15 يناير 2026</strong>
                     </div>
                   </div>
@@ -4367,14 +4367,14 @@ export function CourseStudyRoomView({
             </div>
 
             {/* How to Apply Card */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]" />
               <div className="pr-1 space-y-2">
-                <div className="flex items-center gap-2 pb-1 border-b border-slate-200/80 dark:border-slate-800">
+                <div className="flex items-center gap-2 pb-1 border-b border-slate-200/80 dark:border-[#7EAEE5]/25">
                   <div className="w-6 h-6 rounded-full bg-[#142B5F]/10 dark:bg-[#7EB6FF]/15 text-[#142B5F] dark:text-[#7EB6FF] border border-[#142B5F]/20 flex items-center justify-center shrink-0">
                     <MousePointerClick className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     كيف يتم التقديم؟
                   </h4>
                 </div>
@@ -4388,21 +4388,21 @@ export function CourseStudyRoomView({
                   </p>
                 </div>
 
-                <div className="p-2 rounded-lg bg-slate-50/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-center text-[11px] font-bold text-[#142B5F] dark:text-[#F2CD78]">
+                <div className="p-2 rounded-lg bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/28 text-center text-[11px] font-bold text-[#142B5F] dark:text-[#DFC276]">
                   إذن التسجيل في الموقع المجري وحده لا يكفي، وكذلك التسجيل لدى الوزارة وحده لا يكفي؛ يجب استكمال المسارين.
                 </div>
               </div>
             </div>
 
             {/* Required Documents Card */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#0E7C86] to-[#21A7B4]" />
               <div className="pr-1 space-y-2.5">
-                <div className="flex items-center gap-2 pb-1 border-b border-slate-200/80 dark:border-slate-800">
+                <div className="flex items-center gap-2 pb-1 border-b border-slate-200/80 dark:border-[#7EAEE5]/25">
                   <div className="w-6 h-6 rounded-full bg-[#0E7C86]/10 text-[#0E7C86] dark:text-[#2DD4BF] border border-[#0E7C86]/25 flex items-center justify-center shrink-0">
                     <FileBadge className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     ما الوثائق المطلوبة؟
                   </h4>
                 </div>
@@ -4411,8 +4411,8 @@ export function CourseStudyRoomView({
                   <p className="text-[var(--mn-text)] leading-[1.85] text-justify">
                     عند التقديم في منصة المنحة المجرية يرفع الطالب الوثائق المطلوبة بحسب الدرجة العلمية والتخصص والجامعة، وتشمل عادة: جواز السفر أو البطاقة الشخصية + شهادة المؤهل الدراسي + كشف الدرجات + إثبات اللغة + خطاب الدافع + الصورة الشخصية، مع ترجمة الوثائق إلى اللغة المطلوبة عند الحاجة.
                   </p>
-
-                  <div className="p-3 bg-slate-50/80 dark:bg-slate-800/60 rounded-lg border border-slate-200/80 dark:border-slate-700 space-y-1.5">
+                  
+                  <div className="p-3 bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 rounded-lg border border-slate-200/80 dark:border-[#7EAEE5]/28 space-y-1.5">
                     <p className="text-[10.5px] text-[var(--mn-text-muted)] leading-[1.75] text-justify">
                       وإذا لم يكن جواز السفر جاهزًا وقت التقديم، يمكن للطالب التقديم باستخدام البطاقة الشخصية السارية مع رفع تعهد باستكمال جواز السفر لاحقًا، وكان آخر موعد لاستكمال الجواز في دورة 2026/2027 هو 1 أغسطس 2026.
                     </p>
@@ -4432,14 +4432,14 @@ export function CourseStudyRoomView({
             </div>
 
             {/* Stages After Application & Nomination */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]" />
               <div className="pr-1 space-y-2.5">
-                <div className="flex items-center gap-2 pb-1 border-b border-slate-200/80 dark:border-slate-800">
+                <div className="flex items-center gap-2 pb-1 border-b border-slate-200/80 dark:border-[#7EAEE5]/25">
                   <div className="w-6 h-6 rounded-full bg-[#142B5F]/10 dark:bg-[#7EB6FF]/15 text-[#142B5F] dark:text-[#7EB6FF] border border-[#142B5F]/20 flex items-center justify-center shrink-0">
                     <GradCap className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     ماذا يحدث بعد التقديم والترشيح؟
                   </h4>
                 </div>
@@ -4454,7 +4454,7 @@ export function CourseStudyRoomView({
                   <p className="text-[var(--mn-text)] leading-[1.85] text-justify">
                     وقد تطلب منك الجامعة مقابلة شخصية، أو اختبار قبول، أو اختبار لغة، أو مستندات إضافية بحسب الجامعة والتخصص.
                   </p>
-                  <p className="text-[var(--mn-text)] leading-[1.85] text-justify text-[#142B5F] dark:text-[#F2CD78]">
+                  <p className="text-[var(--mn-text)] leading-[1.85] text-justify text-[#142B5F] dark:text-[#DFC276]">
                     لذلك ترشيحك من وزارة التعليم العالي لا يعني أنك حصلت على المنحة النهائية؛ بل يجب أيضًا أن تقبلك الجامعة المجرية.
                   </p>
                   <p className="text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -4469,16 +4469,16 @@ export function CourseStudyRoomView({
 
             {/* Financial Coverage & After Acceptance Side-by-Side */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-
+              
               {/* Financials */}
-              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
+              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]" />
                 <div className="pr-1 space-y-1.5">
-                  <div className="flex items-center gap-2 pb-1 border-b border-slate-200/80 dark:border-slate-800">
+                  <div className="flex items-center gap-2 pb-1 border-b border-slate-200/80 dark:border-[#7EAEE5]/25">
                     <div className="w-6 h-6 rounded-full bg-[#142B5F]/10 dark:bg-[#7EB6FF]/15 text-[#142B5F] dark:text-[#7EB6FF] border border-[#142B5F]/20 flex items-center justify-center shrink-0">
                       <Coins className="w-3.5 h-3.5" />
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       ما تمويل ومزايا المنحة؟
                     </h5>
                   </div>
@@ -4491,21 +4491,21 @@ export function CourseStudyRoomView({
                   <p className="text-[10.5px] font-bold text-[var(--mn-text-muted)] leading-[1.75] text-justify">
                     لكن الراتب وبدل السكن لا يعنيان بالضرورة أن جميع تكاليف المعيشة ستكون مغطاة بالكامل، وقد يحتاج الطالب إلى مبلغ إضافي بحسب المدينة ونمط معيشته.
                   </p>
-                  <p className="text-[10.5px] font-bold text-[#142B5F] dark:text-[#F2CD78] leading-[1.75] text-justify">
+                  <p className="text-[10.5px] font-bold text-[#142B5F] dark:text-[#DFC276] leading-[1.75] text-justify">
                     وبالنسبة للطلاب اليمنيين الموفدين عبر وزارة التعليم العالي، توجد أيضًا مخصصات مالية من الوزارة اليمنية إلى جانب مزايا المنحة المجرية، وفق نظام الإيفاد والاعتمادات المالية المعمول بها.
                   </p>
                 </div>
               </div>
 
               {/* After Final Acceptance */}
-              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
+              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#0E7C86] to-[#21A7B4]" />
                 <div className="pr-1 space-y-1.5">
-                  <div className="flex items-center gap-2 pb-1 border-b border-slate-200/80 dark:border-slate-800">
+                  <div className="flex items-center gap-2 pb-1 border-b border-slate-200/80 dark:border-[#7EAEE5]/25">
                     <div className="w-6 h-6 rounded-full bg-[#0E7C86]/10 text-[#0E7C86] dark:text-[#2DD4BF] border border-[#0E7C86]/25 flex items-center justify-center shrink-0">
                       <PlaneTakeoff className="w-3.5 h-3.5" />
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       ماذا بعد القبول النهائي؟
                     </h5>
                   </div>
@@ -4518,12 +4518,12 @@ export function CourseStudyRoomView({
             </div>
 
             {/* Golden Rule Summary Banner */}
-            <div className="relative overflow-hidden p-3 sm:p-3.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/5 flex items-start gap-2.5 font-['Cairo',sans-serif] shadow-2xs">
+            <div className="relative overflow-hidden p-3 sm:p-3.5 rounded-xl bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/70 dark:border-white/5 flex items-start gap-2.5 font-['Cairo',sans-serif] shadow-2xs">
               <div className="w-6 h-6 rounded-lg bg-[#142B5F]/10 dark:bg-[#7EB6FF]/15 text-[#142B5F] dark:text-[#7EB6FF] flex items-center justify-center shrink-0 mt-0.5">
                 <CheckCircle2 className="w-3.5 h-3.5" />
               </div>
               <div className="space-y-0.5 flex-1 text-right">
-                <span className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                <span className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                   القاعدة الأهم في منحة المجر:
                 </span>
                 <p className="text-[11px] font-bold text-[var(--mn-text)] leading-[1.8] text-justify">
@@ -4537,7 +4537,7 @@ export function CourseStudyRoomView({
           {/* Distinct Indigo-Turquoise Glowing Gradient Divider */}
           <div className="relative py-3 flex items-center justify-center">
             <div className="w-full h-[2px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#7EB6FF] to-transparent opacity-30" />
-            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
+            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
             <div className="absolute w-2 h-2 rounded-full bg-[#0E7C86] dark:bg-[#21A7B4] shadow-[0_0_6px_rgba(14,124,134,0.8)]" />
           </div>
 
@@ -4556,7 +4556,7 @@ export function CourseStudyRoomView({
                 </h3>
               </div>
               {/* Centered Gold Underline directly under the title text */}
-              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent rounded-full mt-2" />
+              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent rounded-full mt-2" />
             </div>
 
             {/* Main Concept: The Dual Track - 100% full verbatim text */}
@@ -4569,21 +4569,21 @@ export function CourseStudyRoomView({
 
             {/* Key Facts Grid: Timeline & Seats - 100% full verbatim text */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-
+              
               {/* Card 1: Seats Allocation & Critical Reason */}
-              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]" />
                 <div className="pr-1 space-y-2">
-                  <div className="flex items-center justify-between pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                  <div className="flex items-center justify-between pb-1.5 border-b border-slate-100 dark:border-[#7EAEE5]/25">
                     <div className="flex items-center gap-2">
                       <div className="w-6 h-6 rounded-full bg-[#142B5F]/10 dark:bg-[#7EB6FF]/15 text-[#142B5F] dark:text-[#7EB6FF] border border-[#142B5F]/20 flex items-center justify-center shrink-0">
                         <Users className="w-3.5 h-3.5" />
                       </div>
-                      <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         عدد المقاعد المتاحة لعام 2026
                       </h4>
                     </div>
-                    <span className="text-[10.5px] font-bold px-2 py-0.5 rounded bg-[#142B5F]/10 dark:bg-[#7EB6FF]/15 text-[#142B5F] dark:text-[#7EB6FF] border border-[#142B5F]/20 dark:border-slate-800">
+                    <span className="text-[10.5px] font-bold px-2 py-0.5 rounded bg-[#142B5F]/10 dark:bg-[#7EB6FF]/15 text-[#142B5F] dark:text-[#7EB6FF] border border-[#142B5F]/20 dark:border-[#7EAEE5]/25">
                       عام 2026
                     </span>
                   </div>
@@ -4595,19 +4595,19 @@ export function CourseStudyRoomView({
               </div>
 
               {/* Card 2: Application Timeline */}
-              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
-                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#D6A43B] to-[#E5B54F]" />
+              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#C6A44E] to-[#DFC276]" />
                 <div className="pr-1 space-y-2">
-                  <div className="flex items-center justify-between pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                  <div className="flex items-center justify-between pb-1.5 border-b border-slate-100 dark:border-[#7EAEE5]/25">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-[#D6A43B]/10 dark:bg-[#F2CD78]/15 border border-[#D6A43B]/25 text-[#D6A43B] dark:text-[#F2CD78] flex items-center justify-center shrink-0">
+                      <div className="w-6 h-6 rounded-full bg-[#DFC276]/10 dark:bg-[#DFC276]/15 border border-[#DFC276]/25 text-[#DFC276] dark:text-[#DFC276] flex items-center justify-center shrink-0">
                         <Calendar className="w-3.5 h-3.5" />
                       </div>
-                      <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         مواعيد التقديم
                       </h4>
                     </div>
-                    <span className="text-[10.5px] font-bold px-2 py-0.5 rounded bg-[#D6A43B]/10 text-[#D6A43B] dark:text-[#F2CD78] border border-[#D6A43B]/20">
+                    <span className="text-[10.5px] font-bold px-2 py-0.5 rounded bg-[#DFC276]/10 text-[#DFC276] dark:text-[#DFC276] border border-[#DFC276]/20">
                       فبراير إلى مارس
                     </span>
                   </div>
@@ -4621,14 +4621,14 @@ export function CourseStudyRoomView({
             </div>
 
             {/* How to Register Card - 100% full verbatim text */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#0E7C86] to-[#21A7B4]" />
               <div className="pr-1 space-y-2">
-                <div className="flex items-center gap-2 pb-1 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2 pb-1 border-b border-slate-100 dark:border-[#7EAEE5]/25">
                   <div className="w-6 h-6 rounded-full bg-[#0E7C86]/10 dark:bg-[#21A7B4]/15 border border-[#0E7C86]/25 text-[#0E7C86] dark:text-[#21A7B4] flex items-center justify-center shrink-0">
                     <MousePointerClick className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     طريقة التسجيل
                   </h4>
                 </div>
@@ -4645,15 +4645,15 @@ export function CourseStudyRoomView({
             </div>
 
             {/* CSCA Exam Card - 100% full verbatim text */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-[#0E7C86]/30 dark:border-[#21A7B4]/30 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-[#0E7C86]/30 dark:border-[#21A7B4]/30 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#0E7C86] to-[#21A7B4]" />
               <div className="pr-1 space-y-2.5">
-                <div className="flex items-center justify-between pb-1 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center justify-between pb-1 border-b border-slate-100 dark:border-[#7EAEE5]/25">
                   <div className="flex items-center gap-2">
                     <div className="w-6 h-6 rounded-full bg-[#0E7C86]/10 dark:bg-[#21A7B4]/15 border border-[#0E7C86]/25 text-[#0E7C86] dark:text-[#21A7B4] flex items-center justify-center shrink-0">
                       <FileBadge className="w-3.5 h-3.5" />
                     </div>
-                    <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       اختبار CSCA لطلاب البكالوريوس
                     </h4>
                   </div>
@@ -4680,14 +4680,14 @@ export function CourseStudyRoomView({
             </div>
 
             {/* Required Documents Card - 100% full verbatim text */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]" />
               <div className="pr-1 space-y-2.5">
-                <div className="flex items-center gap-2 pb-1 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2 pb-1 border-b border-slate-100 dark:border-[#7EAEE5]/25">
                   <div className="w-6 h-6 rounded-full bg-[#142B5F]/10 dark:bg-[#7EB6FF]/15 border border-[#142B5F]/20 text-[#142B5F] dark:text-[#7EB6FF] flex items-center justify-center shrink-0">
                     <FileBadge className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     الوثائق المطلوبة
                   </h4>
                 </div>
@@ -4707,14 +4707,14 @@ export function CourseStudyRoomView({
             </div>
 
             {/* Stages After Nomination - 100% full verbatim text */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
-              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#D6A43B] to-[#E5B54F]" />
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4.5 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#C6A44E] to-[#DFC276]" />
               <div className="pr-1 space-y-2.5">
-                <div className="flex items-center gap-2 pb-1 border-b border-slate-100 dark:border-slate-800">
-                  <div className="w-6 h-6 rounded-full bg-[#D6A43B]/10 dark:bg-[#F2CD78]/15 border border-[#D6A43B]/25 text-[#D6A43B] dark:text-[#F2CD78] flex items-center justify-center shrink-0">
+                <div className="flex items-center gap-2 pb-1 border-b border-slate-100 dark:border-[#7EAEE5]/25">
+                  <div className="w-6 h-6 rounded-full bg-[#DFC276]/10 dark:bg-[#DFC276]/15 border border-[#DFC276]/25 text-[#DFC276] dark:text-[#DFC276] flex items-center justify-center shrink-0">
                     <GradCap className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     ماذا يحدث بعد الترشيح؟
                   </h4>
                 </div>
@@ -4732,23 +4732,23 @@ export function CourseStudyRoomView({
 
             {/* Financials & After Acceptance Side-by-Side - 100% full verbatim text */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-
+              
               {/* Financials */}
-              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
+              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]" />
                 <div className="pr-1 space-y-1.5">
-                  <div className="flex items-center gap-2 pb-1 border-b border-slate-100 dark:border-slate-800">
+                  <div className="flex items-center gap-2 pb-1 border-b border-slate-100 dark:border-[#7EAEE5]/25">
                     <div className="w-6 h-6 rounded-full bg-[#142B5F]/10 dark:bg-[#7EB6FF]/15 border border-[#142B5F]/20 text-[#142B5F] dark:text-[#7EB6FF] flex items-center justify-center shrink-0">
                       <Coins className="w-3.5 h-3.5" />
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       تغطية المنحة
                     </h5>
                   </div>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
                     تغطي منحة الحكومة الصينية الرسوم الدراسية كاملة + السكن الجامعي أو بدل السكن + التأمين الطبي + راتب شهري للمعيشة.
                   </p>
-                  <div className="bg-slate-50/80 dark:bg-slate-800 p-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700 space-y-1">
+                  <div className="bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 p-2.5 rounded-xl border border-slate-200/80 dark:border-[#7EAEE5]/28 space-y-1">
                     <p className="text-[11px] font-bold text-[var(--mn-text)]">ويبلغ الراتب عادة:</p>
                     <ul className="list-disc list-inside space-y-1 text-[11px] font-bold text-[var(--mn-text)] pr-1">
                       <li><strong className="text-[#142B5F] dark:text-[#7EB6FF]">البكالوريوس:</strong> 2,500 يوان شهريًا، أي حوالي 373 دولارًا.</li>
@@ -4763,14 +4763,14 @@ export function CourseStudyRoomView({
               </div>
 
               {/* After Final Acceptance */}
-              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
-                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#D6A43B] to-[#E5B54F]" />
+              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
+                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#C6A44E] to-[#DFC276]" />
                 <div className="pr-1 space-y-1.5">
-                  <div className="flex items-center gap-2 pb-1 border-b border-slate-100 dark:border-slate-800">
-                    <div className="w-6 h-6 rounded-full bg-[#D6A43B]/10 dark:bg-[#F2CD78]/15 border border-[#D6A43B]/25 text-[#D6A43B] dark:text-[#F2CD78] flex items-center justify-center shrink-0">
+                  <div className="flex items-center gap-2 pb-1 border-b border-slate-100 dark:border-[#7EAEE5]/25">
+                    <div className="w-6 h-6 rounded-full bg-[#DFC276]/10 dark:bg-[#DFC276]/15 border border-[#DFC276]/25 text-[#DFC276] dark:text-[#DFC276] flex items-center justify-center shrink-0">
                       <PlaneTakeoff className="w-3.5 h-3.5" />
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       ماذا بعد القبول النهائي؟
                     </h5>
                   </div>
@@ -4790,7 +4790,7 @@ export function CourseStudyRoomView({
           {/* Distinct Indigo-Turquoise Glowing Gradient Divider */}
           <div className="relative py-3 flex items-center justify-center">
             <div className="w-full h-[2px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#7EB6FF] to-transparent opacity-30" />
-            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
+            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
             <div className="absolute w-2 h-2 rounded-full bg-[#0E7C86] dark:bg-[#21A7B4] shadow-[0_0_6px_rgba(14,124,134,0.8)]" />
           </div>
 
@@ -4807,34 +4807,34 @@ export function CourseStudyRoomView({
                 </h3>
               </div>
               {/* Centered Gold Underline directly under the title text */}
-              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent rounded-full mt-2" />
+              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent rounded-full mt-2" />
             </div>
 
             {/* Intro text */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
               <div className="pr-1">
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
-                  في دورة 2026/2027 أعلنت وزارة التعليم العالي اليمنية عن منحتين دراسيتين ممولتين بالكامل في <strong className="text-[#142B5F] dark:text-[#F2CD78] font-bold">جامعة الأمير محمد بن فهد</strong> بالسعودية ضمن برنامج المنح العالمية، بالتعاون مع اتحاد الجامعات العربية. ويختلف هذا المسار عن المجر والصين؛ لأنه يبدأ بالتقديم في جامعة الأمير محمد بن فهد نفسها، ثم يكمل الطالب المرحلة الثانية لدى وزارة التعليم العالي اليمنية.
+                  في دورة 2026/2027 أعلنت وزارة التعليم العالي اليمنية عن منحتين دراسيتين ممولتين بالكامل في <strong className="text-[#142B5F] dark:text-[#DFC276] font-bold">جامعة الأمير محمد بن فهد</strong> بالسعودية ضمن برنامج المنح العالمية، بالتعاون مع اتحاد الجامعات العربية. ويختلف هذا المسار عن المجر والصين؛ لأنه يبدأ بالتقديم في جامعة الأمير محمد بن فهد نفسها، ثم يكمل الطالب المرحلة الثانية لدى وزارة التعليم العالي اليمنية.
                 </p>
               </div>
             </div>
 
             {/* Registration Method & Timeline */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
               <div className="pr-1 space-y-2">
-                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-[#7EAEE5]/25">
                   <div className="w-6 h-6 rounded-xl bg-[#0E7C86]/10 dark:bg-[#0E7C86]/25 border border-[#0E7C86]/20 text-[#0E7C86] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
                     <MousePointerClick className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     طريقة وموعد التسجيل
                   </h4>
                 </div>
                 <div className="space-y-2 text-[11.5px] font-bold">
                   <p className="text-[var(--mn-text)] leading-[1.85] text-justify">
-                    التقديم هنا <strong className="text-[#142B5F] dark:text-[#F2CD78]">يبدأ من الجامعة نفسها أولًا</strong>. يدخل الطالب إلى موقع جامعة الأمير محمد بن فهد، ويملأ طلب القبول والمنحة ويرفع المستندات المطلوبة، وبعد إتمام التسجيل في الجامعة ينتقل إلى المرحلة الثانية ويسجل في رابط وزارة التعليم العالي اليمنية.
+                    التقديم هنا <strong className="text-[#142B5F] dark:text-[#DFC276]">يبدأ من الجامعة نفسها أولًا</strong>. يدخل الطالب إلى موقع جامعة الأمير محمد بن فهد، ويملأ طلب القبول والمنحة ويرفع المستندات المطلوبة، وبعد إتمام التسجيل في الجامعة ينتقل إلى المرحلة الثانية ويسجل في رابط وزارة التعليم العالي اليمنية.
                   </p>
                   <p className="text-[var(--mn-text)] leading-[1.85] text-justify">
                     في دورة 2026/2027 فتحت الوزارة المرحلة الثانية يوم 4 فبراير 2026، وكان آخر موعد لاستقبال الطلبات عبر روابط الوزارة 12 فبراير 2026. أما بوابة الجامعة نفسها فلم أجد في الإعلان الرسمي لهذه الدورة تاريخ إغلاق مستقلًا منشورًا، لذلك يجب دائمًا متابعة موقع الجامعة والوزارة معًا وعدم انتظار رابط الوزارة حتى تبدأ التقديم في الجامعة.
@@ -4844,14 +4844,14 @@ export function CourseStudyRoomView({
             </div>
 
             {/* Requirements and Documents */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
               <div className="pr-1 space-y-2">
-                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-[#7EAEE5]/25">
                   <div className="w-6 h-6 rounded-xl bg-[#0E7C86]/10 dark:bg-[#0E7C86]/25 border border-[#0E7C86]/20 text-[#0E7C86] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
                     <FileBadge className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     شروط ووثائق التقديم
                   </h4>
                 </div>
@@ -4867,14 +4867,14 @@ export function CourseStudyRoomView({
             </div>
 
             {/* What Happens Next */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
               <div className="pr-1 space-y-2">
-                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-[#7EAEE5]/25">
                   <div className="w-6 h-6 rounded-xl bg-[#0E7C86]/10 dark:bg-[#0E7C86]/25 border border-[#0E7C86]/20 text-[#0E7C86] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
                     <GradCap className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     ماذا يحدث بعد التقديم؟
                   </h4>
                 </div>
@@ -4892,21 +4892,21 @@ export function CourseStudyRoomView({
             {/* Financials & After Acceptance Side-by-Side */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               {/* Financials */}
-              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
-                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#D6A43B] to-[#E5B54F]" />
+              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
+                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#C6A44E] to-[#DFC276]" />
                 <div className="pr-1 space-y-2">
-                  <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
-                    <div className="w-6 h-6 rounded-xl bg-[#D6A43B]/10 dark:bg-[#F2CD78]/15 border border-[#D6A43B]/25 text-[#D6A43B] dark:text-[#F2CD78] flex items-center justify-center shrink-0">
+                  <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-[#7EAEE5]/25">
+                    <div className="w-6 h-6 rounded-xl bg-[#DFC276]/10 dark:bg-[#DFC276]/15 border border-[#DFC276]/25 text-[#DFC276] dark:text-[#DFC276] flex items-center justify-center shrink-0">
                       <Coins className="w-3.5 h-3.5" />
                     </div>
-                    <h5 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       تغطية المنحة
                     </h5>
                   </div>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
                     وزارة التعليم العالي اليمنية وصفت المقعدين بأنهما منحتان ممولتان بالكامل. وبحسب دليل برنامج المنح العالمية الذي أحالت إليه الوزارة، فإن فئة التغطية الكاملة للطلاب الدوليين المتميزين تشمل:
                   </p>
-                  <div className="bg-slate-50/80 dark:bg-white/[0.02] p-2.5 rounded-xl border border-slate-200/70 dark:border-white/5 text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85]">
+                  <div className="bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 p-2.5 rounded-xl border border-slate-200/70 dark:border-white/5 text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85]">
                     إعفاء كامل من الرسوم الدراسية والكتب <strong className="text-[#0E7C86] dark:text-[#2DD4BF] font-bold px-1">+</strong>
                     سكن جامعي مجاني <strong className="text-[#0E7C86] dark:text-[#2DD4BF] font-bold px-1">+</strong>
                     مواصلات <strong className="text-[#0E7C86] dark:text-[#2DD4BF] font-bold px-1">+</strong>
@@ -4921,14 +4921,14 @@ export function CourseStudyRoomView({
               </div>
 
               {/* After Acceptance */}
-              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
+              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#0E7C86] to-[#21A7B4]" />
                 <div className="pr-1 space-y-2">
-                  <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                  <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-[#7EAEE5]/25">
                     <div className="w-6 h-6 rounded-xl bg-[#0E7C86]/10 dark:bg-[#0E7C86]/25 border border-[#0E7C86]/20 text-[#0E7C86] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
                       <PlaneTakeoff className="w-3.5 h-3.5" />
                     </div>
-                    <h5 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       ماذا بعد القبول النهائي؟
                     </h5>
                   </div>
@@ -4943,14 +4943,14 @@ export function CourseStudyRoomView({
             </div>
 
             {/* Golden Rule Summary Banner: ملخص منحة جامعة الأمير محمد بن فهد */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
-              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#D6A43B] to-[#E5B54F]" />
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
+              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#C6A44E] to-[#DFC276]" />
               <div className="pr-1 flex items-start gap-2.5">
-                <div className="w-6 h-6 rounded-xl bg-[#D6A43B]/10 dark:bg-[#F2CD78]/15 border border-[#D6A43B]/25 text-[#D6A43B] dark:text-[#F2CD78] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-6 h-6 rounded-xl bg-[#DFC276]/10 dark:bg-[#DFC276]/15 border border-[#DFC276]/25 text-[#DFC276] dark:text-[#DFC276] flex items-center justify-center shrink-0 mt-0.5">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                 </div>
                 <div className="space-y-1 flex-1 text-right">
-                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                     ملخص وقاعدة منحة جامعة الأمير محمد بن فهد:
                   </span>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -4963,7 +4963,7 @@ export function CourseStudyRoomView({
           {/* Distinct Indigo-Turquoise Glowing Gradient Divider */}
           <div className="relative py-3 flex items-center justify-center">
             <div className="w-full h-[2px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#7EB6FF] to-transparent opacity-30" />
-            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
+            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
             <div className="absolute w-2 h-2 rounded-full bg-[#0E7C86] dark:bg-[#21A7B4] shadow-[0_0_6px_rgba(14,124,134,0.8)]" />
           </div>
           {/* Twelfth Header - Egypt Scholarships Deep Dive */}
@@ -4979,51 +4979,51 @@ export function CourseStudyRoomView({
                 </h3>
               </div>
               {/* Centered Gold Underline directly under the title text */}
-              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent rounded-full mt-2" />
+              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent rounded-full mt-2" />
             </div>
 
             {/* Intro text */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
               <div className="pr-1">
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
-                  في دورة 2026/2027 أعلنت وزارة التعليم العالي اليمنية عن مسارين مختلفين للدراسة في <strong className="text-[#142B5F] dark:text-[#F2CD78] font-bold">مصر</strong>، ويجب على الطالب التفريق بينهما لأن التمويل والتخصصات ليست واحدة.
+                  في دورة 2026/2027 أعلنت وزارة التعليم العالي اليمنية عن مسارين مختلفين للدراسة في <strong className="text-[#142B5F] dark:text-[#DFC276] font-bold">مصر</strong>، ويجب على الطالب التفريق بينهما لأن التمويل والتخصصات ليست واحدة.
                 </p>
               </div>
             </div>
 
             {/* Types of Scholarships */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
               <div className="pr-1 space-y-2">
-                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-[#7EAEE5]/25">
                   <div className="w-6 h-6 rounded-xl bg-[#0E7C86]/10 dark:bg-[#0E7C86]/25 border border-[#0E7C86]/20 text-[#0E7C86] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
                     <Users className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     نوع المنح المتاحة
                   </h4>
                 </div>
                 <div className="space-y-2 text-[11.5px] font-bold">
                   <p className="text-[var(--mn-text)] leading-[1.85] text-justify">
-                    <strong className="text-[#142B5F] dark:text-[#F2CD78] font-bold">المسار الأول هو منح التبادل الثقافي الشاملة:</strong> وكانت مخصصة للتخصصات النوعية مثل الطب البشري وطب الأسنان وبقية العلوم الصحية باستثناء التمريض والعلاج الطبيعي، والهندسة، وعلوم الحاسوب والذكاء الاصطناعي، والعلوم الأساسية. وقد وصفت الوزارة هذه المنح رسميًا بأنها منح شاملة، لكن الإعلان نفسه لم يفصل جميع بنود التمويل بندًا بندًا.
+                    <strong className="text-[#142B5F] dark:text-[#DFC276] font-bold">المسار الأول هو منح التبادل الثقافي الشاملة:</strong> وكانت مخصصة للتخصصات النوعية مثل الطب البشري وطب الأسنان وبقية العلوم الصحية باستثناء التمريض والعلاج الطبيعي، والهندسة، وعلوم الحاسوب والذكاء الاصطناعي، والعلوم الأساسية. وقد وصفت الوزارة هذه المنح رسميًا بأنها منح شاملة، لكن الإعلان نفسه لم يفصل جميع بنود التمويل بندًا بندًا.
                   </p>
                   <p className="text-[var(--mn-text)] leading-[1.85] text-justify">
-                    <strong className="text-[#142B5F] dark:text-[#F2CD78] font-bold">أما المسار الثاني فهو المقاعد الدراسية المجانية:</strong> وكانت مخصصة للتخصصات الأدبية والإنسانية والاجتماعية والاقتصادية والإدارية. والمقعد المجاني هنا يعني إعفاءً من الرسوم الدراسية فقط، ولا تتحمل الوزارة بقية تكاليف الطالب المالية.
+                    <strong className="text-[#142B5F] dark:text-[#DFC276] font-bold">أما المسار الثاني فهو المقاعد الدراسية المجانية:</strong> وكانت مخصصة للتخصصات الأدبية والإنسانية والاجتماعية والاقتصادية والإدارية. والمقعد المجاني هنا يعني إعفاءً من الرسوم الدراسية فقط، ولا تتحمل الوزارة بقية تكاليف الطالب المالية.
                   </p>
                 </div>
               </div>
             </div>
 
             {/* Registration Method & Timeline */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
               <div className="pr-1 space-y-2">
-                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-[#7EAEE5]/25">
                   <div className="w-6 h-6 rounded-xl bg-[#0E7C86]/10 dark:bg-[#0E7C86]/25 border border-[#0E7C86]/20 text-[#0E7C86] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
                     <MousePointerClick className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     طريقة وموعد التسجيل
                   </h4>
                 </div>
@@ -5039,40 +5039,40 @@ export function CourseStudyRoomView({
             </div>
 
             {/* Requirements and Selection Criteria */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
               <div className="pr-1 space-y-2">
-                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-[#7EAEE5]/25">
                   <div className="w-6 h-6 rounded-xl bg-[#0E7C86]/10 dark:bg-[#0E7C86]/25 border border-[#0E7C86]/20 text-[#0E7C86] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
                     <FileBadge className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     شروط التقديم والمفاضلة
                   </h4>
                 </div>
                 <div className="space-y-2 text-[11.5px] font-bold">
                   <p className="text-[var(--mn-text)] leading-[1.85] text-justify">
-                    <strong className="text-[#142B5F] dark:text-[#F2CD78] font-bold">للبكالوريوس:</strong> كان يشترط أن يكون الطالب من خريجي العام الدراسي 2024/2025، وألا يتجاوز عمره 22 عامًا بحسب شروط بلد الابتعاث. وكانت المفاضلة تعتمد على معدل الثانوية العامة، وعند تساوي الطلاب يتم الرجوع إلى مجموع درجات الرياضيات والفيزياء والكيمياء والأحياء.
+                    <strong className="text-[#142B5F] dark:text-[#DFC276] font-bold">للبكالوريوس:</strong> كان يشترط أن يكون الطالب من خريجي العام الدراسي 2024/2025، وألا يتجاوز عمره 22 عامًا بحسب شروط بلد الابتعاث. وكانت المفاضلة تعتمد على معدل الثانوية العامة، وعند تساوي الطلاب يتم الرجوع إلى مجموع درجات الرياضيات والفيزياء والكيمياء والأحياء.
                   </p>
                   <p className="text-[var(--mn-text)] leading-[1.85] text-justify">
-                    <strong className="text-[#142B5F] dark:text-[#F2CD78] font-bold">أما الماجستير:</strong> فكان الحد العمري 30 عامًا، وتتم المفاضلة بحسب معدل البكالوريوس في نفس التخصص العلمي.
+                    <strong className="text-[#142B5F] dark:text-[#DFC276] font-bold">أما الماجستير:</strong> فكان الحد العمري 30 عامًا، وتتم المفاضلة بحسب معدل البكالوريوس في نفس التخصص العلمي.
                   </p>
                   <p className="text-[var(--mn-text)] leading-[1.85] text-justify">
-                    <strong className="text-[#142B5F] dark:text-[#F2CD78] font-bold">وبالنسبة للدكتوراه:</strong> كان الحد العمري 32 عامًا، وتحسب المفاضلة بنسبة 70% من معدل البكالوريوس + 30% من معدل الماجستير في نفس التخصص. كما كان على المتقدمين للدراسات العليا استكمال تصديق الشهادات أو معادلتها لدى الوزارة قبل التقديم.
+                    <strong className="text-[#142B5F] dark:text-[#DFC276] font-bold">وبالنسبة للدكتوراه:</strong> كان الحد العمري 32 عامًا، وتحسب المفاضلة بنسبة 70% من معدل البكالوريوس + 30% من معدل الماجستير في نفس التخصص. كما كان على المتقدمين للدراسات العليا استكمال تصديق الشهادات أو معادلتها لدى الوزارة قبل التقديم.
                   </p>
                 </div>
               </div>
             </div>
 
             {/* What Happens Next */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
               <div className="pr-1 space-y-2">
-                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-[#7EAEE5]/25">
                   <div className="w-6 h-6 rounded-xl bg-[#0E7C86]/10 dark:bg-[#0E7C86]/25 border border-[#0E7C86]/20 text-[#0E7C86] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
                     <GradCap className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     ماذا يحدث بعد التقديم؟
                   </h4>
                 </div>
@@ -5080,11 +5080,11 @@ export function CourseStudyRoomView({
                   <p className="text-[var(--mn-text)] leading-[1.85] text-justify">
                     بعد إغلاق التسجيل تقوم الوزارة بالمفاضلة بين المتقدمين بحسب الرغبات والمقاعد المتاحة من الجانب المصري. وفي دورة 2026/2027 أعلنت الوزارة النتائج النهائية يوم 18 مايو 2026 لمنح التبادل الثقافي والمقاعد المجانية.
                   </p>
-                  <div className="relative overflow-hidden mt-3 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/5 p-3 sm:p-3.5 pr-4 flex items-start gap-2.5 shadow-2xs w-full">
+                  <div className="relative overflow-hidden mt-3 rounded-xl bg-[#F6F8FA]/80 dark:bg-[#0B1529]/70 border border-slate-200/70 dark:border-white/5 p-3 sm:p-3.5 pr-4 flex items-start gap-2.5 shadow-2xs w-full">
                     <div className="absolute top-0 right-0 w-[3px] h-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
                     <AlertCircle className="w-4 h-4 text-[#0E7C86] dark:text-[#2DD4BF] shrink-0 mt-0.5" />
                     <p className="text-[11.5px] font-bold font-['Cairo',sans-serif] text-[var(--mn-text)] leading-[1.85] text-justify">
-                      <strong className="font-bold text-[#142B5F] dark:text-[#F2CD78]">وأهم نقطة للطالب هنا:</strong> منحة التبادل الثقافي الشاملة ليست هي المقعد المجاني؛ الأولى منحة شاملة بحسب وصف الوزارة، أما الثانية فهي إعفاء من الرسوم الدراسية فقط وتبقى بقية تكاليف الطالب عليه.
+                      <strong className="font-bold text-[#142B5F] dark:text-[#DFC276]">وأهم نقطة للطالب هنا:</strong> منحة التبادل الثقافي الشاملة ليست هي المقعد المجاني؛ الأولى منحة شاملة بحسب وصف الوزارة، أما الثانية فهي إعفاء من الرسوم الدراسية فقط وتبقى بقية تكاليف الطالب عليه.
                     </p>
                   </div>
                 </div>
@@ -5095,7 +5095,7 @@ export function CourseStudyRoomView({
           {/* Distinct Indigo-Turquoise Glowing Gradient Divider */}
           <div className="relative py-3 flex items-center justify-center">
             <div className="w-full h-[2px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#7EB6FF] to-transparent opacity-30" />
-            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
+            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
             <div className="absolute w-2 h-2 rounded-full bg-[#0E7C86] dark:bg-[#21A7B4] shadow-[0_0_6px_rgba(14,124,134,0.8)]" />
           </div>
 
@@ -5112,28 +5112,28 @@ export function CourseStudyRoomView({
                 </h3>
               </div>
               {/* Centered Gold Underline directly under the title text */}
-              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent rounded-full mt-2" />
+              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent rounded-full mt-2" />
             </div>
 
             {/* Intro text */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
               <div className="pr-1">
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
-                  في دورة 2026/2027 ظهر للجزائر <strong className="text-[#142B5F] dark:text-[#F2CD78] font-bold">38 مقعد بكالوريوس</strong> ضمن البيانات المدققة، منها <strong className="text-[#142B5F] dark:text-[#F2CD78] font-bold">10 مقاعد للطب البشري</strong>. وهذه الأرقام تخص تلك الدورة فقط، وقد يتغير عدد المقاعد والتخصصات من سنة إلى أخرى.
+                  في دورة 2026/2027 ظهر للجزائر <strong className="text-[#142B5F] dark:text-[#DFC276] font-bold">38 مقعد بكالوريوس</strong> ضمن البيانات المدققة، منها <strong className="text-[#142B5F] dark:text-[#DFC276] font-bold">10 مقاعد للطب البشري</strong>. وهذه الأرقام تخص تلك الدورة فقط، وقد يتغير عدد المقاعد والتخصصات من سنة إلى أخرى.
                 </p>
               </div>
             </div>
 
             {/* Registration Method & Timeline */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
               <div className="pr-1 space-y-2">
-                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-[#7EAEE5]/25">
                   <div className="w-6 h-6 rounded-xl bg-[#0E7C86]/10 dark:bg-[#0E7C86]/25 border border-[#0E7C86]/20 text-[#0E7C86] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
                     <MousePointerClick className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     موعد وطريقة التسجيل
                   </h4>
                 </div>
@@ -5149,20 +5149,20 @@ export function CourseStudyRoomView({
             </div>
 
             {/* Study in Algeria Platform Note */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
               <div className="pr-1 space-y-2">
-                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-[#7EAEE5]/25">
                   <div className="w-6 h-6 rounded-xl bg-[#0E7C86]/10 dark:bg-[#0E7C86]/25 border border-[#0E7C86]/20 text-[#0E7C86] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
                     <FileBadge className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     ماذا عن منصة Study in Algeria؟
                   </h4>
                 </div>
                 <div className="space-y-2 text-[11.5px] font-bold">
                   <p className="text-[var(--mn-text)] leading-[1.85] text-justify">
-                    توجد فعلًا منصة رسمية باسم <strong className="text-[#142B5F] dark:text-[#F2CD78] font-semibold">Study in Algeria</strong>، وتُستخدم كذلك للطلاب الدوليين الذين يتقدمون مباشرة إلى الجامعات الجزائرية، لكن هذا مسار مختلف عن مقعد التبادل الثقافي اليمني.
+                    توجد فعلًا منصة رسمية باسم <strong className="text-[#142B5F] dark:text-[#DFC276] font-semibold">Study in Algeria</strong>، وتُستخدم كذلك للطلاب الدوليين الذين يتقدمون مباشرة إلى الجامعات الجزائرية، لكن هذا مسار مختلف عن مقعد التبادل الثقافي اليمني.
                   </p>
                   <p className="text-[var(--mn-text)] leading-[1.85] text-justify">
                     إذا أعلنت وزارة التعليم العالي اليمنية المنحة وطلبت منك في البداية التسجيل في بوابتها فقط، نفذ ما ورد في الإعلان ولا تفتح تسجيلًا آخر من نفسك. وإذا طلب الجانب الجزائري بعد ترشيحك استكمال تسجيل إلكتروني أو رفع مستندات في منصة معينة، تقوم بذلك حينها حسب التعليمات الرسمية.
@@ -5172,14 +5172,14 @@ export function CourseStudyRoomView({
             </div>
 
             {/* Nomination and Acceptance Procedures */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
               <div className="pr-1 space-y-2">
-                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-[#7EAEE5]/25">
                   <div className="w-6 h-6 rounded-xl bg-[#0E7C86]/10 dark:bg-[#0E7C86]/25 border border-[#0E7C86]/20 text-[#0E7C86] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
                     <GradCap className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     إجراءات الاستكمال والقبول
                   </h4>
                 </div>
@@ -5195,7 +5195,7 @@ export function CourseStudyRoomView({
           {/* Distinct Indigo-Turquoise Glowing Gradient Divider */}
           <div className="relative py-3 flex items-center justify-center">
             <div className="w-full h-[2px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#7EB6FF] to-transparent opacity-30" />
-            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
+            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
             <div className="absolute w-2 h-2 rounded-full bg-[#0E7C86] dark:bg-[#21A7B4] shadow-[0_0_6px_rgba(14,124,134,0.8)]" />
           </div>
 
@@ -5212,28 +5212,28 @@ export function CourseStudyRoomView({
                 </h3>
               </div>
               {/* Centered Gold Underline directly under the title text */}
-              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent rounded-full mt-2" />
+              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent rounded-full mt-2" />
             </div>
 
             {/* Intro text */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
               <div className="pr-1">
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
-                  في دورة 2026/2027 ظهر لكوبا <strong className="text-[#142B5F] dark:text-[#F2CD78] font-bold">10 مقاعد بكالوريوس</strong>، وجميعها في <strong className="text-[#142B5F] dark:text-[#F2CD78] font-bold">الطب البشري</strong>. وهذه الأرقام تخص تلك الدورة فقط، وقد يتغير عدد المقاعد من سنة إلى أخرى.
+                  في دورة 2026/2027 ظهر لكوبا <strong className="text-[#142B5F] dark:text-[#DFC276] font-bold">10 مقاعد بكالوريوس</strong>، وجميعها في <strong className="text-[#142B5F] dark:text-[#DFC276] font-bold">الطب البشري</strong>. وهذه الأرقام تخص تلك الدورة فقط، وقد يتغير عدد المقاعد من سنة إلى أخرى.
                 </p>
               </div>
             </div>
 
             {/* Registration Method & Timeline */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
               <div className="pr-1 space-y-2">
-                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-[#7EAEE5]/25">
                   <div className="w-6 h-6 rounded-xl bg-[#0E7C86]/10 dark:bg-[#0E7C86]/25 border border-[#0E7C86]/20 text-[#0E7C86] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
                     <MousePointerClick className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     موعد وطريقة التسجيل
                   </h4>
                 </div>
@@ -5249,14 +5249,14 @@ export function CourseStudyRoomView({
             </div>
 
             {/* Specialization & Study Language */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
               <div className="pr-1 space-y-2">
-                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-[#7EAEE5]/25">
                   <div className="w-6 h-6 rounded-xl bg-[#0E7C86]/10 dark:bg-[#0E7C86]/25 border border-[#0E7C86]/20 text-[#0E7C86] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
                     <FileBadge className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     التخصص ولغة الدراسة
                   </h4>
                 </div>
@@ -5275,7 +5275,7 @@ export function CourseStudyRoomView({
           {/* Distinct Indigo-Turquoise Glowing Gradient Divider */}
           <div className="relative py-3 flex items-center justify-center">
             <div className="w-full h-[2px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#7EB6FF] to-transparent opacity-30" />
-            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
+            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
             <div className="absolute w-2 h-2 rounded-full bg-[#0E7C86] dark:bg-[#21A7B4] shadow-[0_0_6px_rgba(14,124,134,0.8)]" />
           </div>
 
@@ -5292,11 +5292,11 @@ export function CourseStudyRoomView({
                 </h3>
               </div>
               {/* Centered Gold Underline directly under the title text */}
-              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent rounded-full mt-2" />
+              <div className="h-[2px] w-36 sm:w-48 bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent rounded-full mt-2" />
             </div>
 
             {/* Intro text */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
               <div className="pr-1">
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -5306,14 +5306,14 @@ export function CourseStudyRoomView({
             </div>
 
             {/* Registration Method & Timeline */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
               <div className="pr-1 space-y-2">
-                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-[#7EAEE5]/25">
                   <div className="w-6 h-6 rounded-xl bg-[#0E7C86]/10 dark:bg-[#0E7C86]/25 border border-[#0E7C86]/20 text-[#0E7C86] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
                     <MousePointerClick className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     موعد وطريقة التسجيل
                   </h4>
                 </div>
@@ -5332,14 +5332,14 @@ export function CourseStudyRoomView({
             </div>
 
             {/* Important Note */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
               <div className="pr-1 space-y-2">
-                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-[#7EAEE5]/25">
                   <div className="w-6 h-6 rounded-xl bg-[#0E7C86]/10 dark:bg-[#0E7C86]/25 border border-[#0E7C86]/20 text-[#0E7C86] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
                     <AlertCircle className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     ملاحظة مهمة
                   </h4>
                 </div>
@@ -5352,14 +5352,14 @@ export function CourseStudyRoomView({
             </div>
 
             {/* General Summary for Cuba & Pakistan */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
-              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#D6A43B] to-[#E5B54F]" />
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
+              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#C6A44E] to-[#DFC276]" />
               <div className="pr-1 flex items-start gap-2.5">
-                <div className="w-6 h-6 rounded-xl bg-[#D6A43B]/10 dark:bg-[#F2CD78]/15 border border-[#D6A43B]/25 text-[#D6A43B] dark:text-[#F2CD78] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-6 h-6 rounded-xl bg-[#DFC276]/10 dark:bg-[#DFC276]/15 border border-[#DFC276]/25 text-[#DFC276] dark:text-[#DFC276] flex items-center justify-center shrink-0 mt-0.5">
                   <Sparkles className="w-3.5 h-3.5" />
                 </div>
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify flex-1">
-                  <strong className="font-bold text-[#142B5F] dark:text-[#F2CD78] ml-1">الخلاصة في كوبا وباكستان:</strong> لا تبحث عن منصة خارجية وتسجل فيها من نفسك قبل المفاضلة؛ ابدأ من رابط الوزارة اليمنية، وبعد الفوز اتبع تعليمات الدولة والجامعة لاستكمال القبول.
+                  <strong className="font-bold text-[#142B5F] dark:text-[#DFC276] ml-1">الخلاصة في كوبا وباكستان:</strong> لا تبحث عن منصة خارجية وتسجل فيها من نفسك قبل المفاضلة؛ ابدأ من رابط الوزارة اليمنية، وبعد الفوز اتبع تعليمات الدولة والجامعة لاستكمال القبول.
                 </p>
               </div>
             </div>
@@ -5367,7 +5367,7 @@ export function CourseStudyRoomView({
           {/* Distinct Indigo-Turquoise Glowing Gradient Divider */}
           <div className="relative py-3 flex items-center justify-center">
             <div className="w-full h-[2px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#7EB6FF] to-transparent opacity-30" />
-            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
+            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
             <div className="absolute w-2 h-2 rounded-full bg-[#0E7C86] dark:bg-[#21A7B4] shadow-[0_0_6px_rgba(14,124,134,0.8)]" />
           </div>
           {/* Sixteenth Header - Governorate Quotas Distribution Deep Dive */}
@@ -5383,11 +5383,11 @@ export function CourseStudyRoomView({
                 </h3>
               </div>
               {/* Centered Gold Underline directly under the title text */}
-              <div className="h-[2px] w-40 sm:w-52 bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent rounded-full mt-2" />
+              <div className="h-[2px] w-40 sm:w-52 bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent rounded-full mt-2" />
             </div>
 
             {/* 1. Intro Overview Text */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
               <div className="pr-1">
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -5397,14 +5397,14 @@ export function CourseStudyRoomView({
             </div>
 
             {/* 2. Balance Application Card: 2026/2027 */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
               <div className="pr-1 space-y-2.5">
-                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-[#7EAEE5]/25">
                   <div className="w-6 h-6 rounded-xl bg-[#0E7C86]/10 dark:bg-[#0E7C86]/25 border border-[#0E7C86]/20 text-[#0E7C86] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
                     <PieChart className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     تطبيق التوازن العام في دورة 2026/2027
                   </h4>
                 </div>
@@ -5417,7 +5417,7 @@ export function CourseStudyRoomView({
                 <div className="grid grid-cols-2 gap-2 pt-1">
                   <div className="bg-[#142B5F]/5 dark:bg-[#142B5F]/15 border border-[#142B5F]/15 dark:border-[#7EB6FF]/20 rounded-lg p-2.5 text-center">
                     <div className="text-[11px] font-bold text-[var(--mn-text-muted)]">المحافظات الجنوبية والشرقية</div>
-                    <div className="text-sm font-bold text-[#142B5F] dark:text-[#F2CD78] mt-0.5">101 مقعدًا (50.5%)</div>
+                    <div className="text-sm font-bold text-[#142B5F] dark:text-[#DFC276] mt-0.5">101 مقعدًا (50.5%)</div>
                   </div>
                   <div className="bg-[#0E7C86]/5 dark:bg-[#21A7B4]/10 border border-[#0E7C86]/15 dark:border-[#21A7B4]/20 rounded-lg p-2.5 text-center">
                     <div className="text-[11px] font-bold text-[var(--mn-text-muted)]">بقية المحافظات داخل اليمن</div>
@@ -5428,14 +5428,14 @@ export function CourseStudyRoomView({
             </div>
 
             {/* 3. Season-wide Distribution vs Single Country */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
               <div className="pr-1 space-y-2">
-                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-[#7EAEE5]/25">
                   <div className="w-6 h-6 rounded-xl bg-[#0E7C86]/10 dark:bg-[#0E7C86]/25 border border-[#0E7C86]/20 text-[#0E7C86] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
                     <ArrowRightLeft className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     توزيع الموسم ككل وليس كل دولة بمفردها
                   </h4>
                 </div>
@@ -5449,14 +5449,14 @@ export function CourseStudyRoomView({
             </div>
 
             {/* 4. Competition dynamics inside governorate */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-3 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-3 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
               <div className="pr-1 space-y-3">
-                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-[#7EAEE5]/25">
                   <div className="w-6 h-6 rounded-xl bg-[#0E7C86]/10 dark:bg-[#0E7C86]/25 border border-[#0E7C86]/20 text-[#0E7C86] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
                     <Users className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     كيف تتم المنافسة داخل المحافظة نفسها؟
                   </h4>
                 </div>
@@ -5466,7 +5466,7 @@ export function CourseStudyRoomView({
                 </p>
 
                 {/* Factors Equation Strip */}
-                <div className="bg-[#142B5F]/5 dark:bg-[#142B5F]/15 p-3 rounded-xl border border-[#142B5F]/15 dark:border-[#7EB6FF]/20 text-[11.5px] font-bold text-[#142B5F] dark:text-[#F2CD78] leading-[1.85]">
+                <div className="bg-[#142B5F]/5 dark:bg-[#142B5F]/15 p-3 rounded-xl border border-[#142B5F]/15 dark:border-[#7EB6FF]/20 text-[11.5px] font-bold text-[#142B5F] dark:text-[#DFC276] leading-[1.85]">
                   ترتيب الطالب داخل محافظته <span className="text-[#0E7C86] dark:text-[#2DD4BF] px-1">+</span> رغباته المسجلة <span className="text-[#0E7C86] dark:text-[#2DD4BF] px-1">+</span> الدولة التي اختارها <span className="text-[#0E7C86] dark:text-[#2DD4BF] px-1">+</span> التخصص المطلوب <span className="text-[#0E7C86] dark:text-[#2DD4BF] px-1">+</span> عدد المقاعد المتاحة في الدولة والتخصص.
                 </div>
 
@@ -5475,7 +5475,7 @@ export function CourseStudyRoomView({
                   <div className="flex items-center justify-center">
                     <div className="inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-[#142B5F]/10 dark:bg-[#7EB6FF]/15 border border-[#142B5F]/20 dark:border-[#7EB6FF]/30 shadow-2xs">
                       <Lightbulb className="w-3.5 h-3.5 text-[#142B5F] dark:text-[#7EB6FF]" />
-                      <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         مثال توضيحي
                       </span>
                     </div>
@@ -5483,7 +5483,7 @@ export function CourseStudyRoomView({
 
                   <div className="space-y-2">
                     {/* Example Item 1 */}
-                    <div className="relative overflow-hidden rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 p-3 space-y-2">
+                    <div className="relative overflow-hidden rounded-lg bg-[#F6F8FA] dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3 space-y-2">
                       <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
                         إذا كان لمحافظة تعز مقعدان للطب، وكان الطالب الأول والثاني في الترتيب قد اختارا الطب، فقد يمتلئ المقعدان قبل الوصول إلى الطالب الثالث.
                       </p>
@@ -5493,14 +5493,14 @@ export function CourseStudyRoomView({
                     </div>
 
                     {/* Example Item 2 */}
-                    <div className="relative overflow-hidden rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 p-3 space-y-2">
+                    <div className="relative overflow-hidden rounded-lg bg-[#F6F8FA] dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3 space-y-2">
                       <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
                         <strong className="text-[#142B5F] dark:text-[#7EB6FF] font-bold ml-1">ومثال آخر:</strong> قد يكون ترتيبك الرابع في محافظتك ومع ذلك تحصل على التخصص الذي تريده؛ لأن الطلاب الثلاثة الذين قبلك اختاروا دولًا أو تخصصات مختلفة. وفي المقابل قد يكون ترتيبك الثاني ولا تحصل على الطب إذا لم يكن هناك إلا مقعد واحد متاح وتم منحه للطالب الذي قبلك.
                       </p>
                     </div>
                   </div>
 
-                  <p className="text-[11.5px] font-bold text-[#142B5F] dark:text-[#F2CD78] leading-[1.85] text-justify pt-1">
+                  <p className="text-[11.5px] font-bold text-[#142B5F] dark:text-[#DFC276] leading-[1.85] text-justify pt-1">
                     لذلك ترتيب الطالب مهم، لكنه ليس العامل الوحيد الذي يحدد الدولة والتخصص الذي سيُرشح إليه.
                   </p>
                 </div>
@@ -5508,14 +5508,14 @@ export function CourseStudyRoomView({
             </div>
 
             {/* 5. Concluding Summary Box */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
-              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#D6A43B] to-[#E5B54F]" />
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
+              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#C6A44E] to-[#DFC276]" />
               <div className="pr-1 flex items-start gap-2.5">
-                <div className="w-6 h-6 rounded-xl bg-[#D6A43B]/10 dark:bg-[#F2CD78]/15 border border-[#D6A43B]/25 text-[#D6A43B] dark:text-[#F2CD78] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-6 h-6 rounded-xl bg-[#DFC276]/10 dark:bg-[#DFC276]/15 border border-[#DFC276]/25 text-[#DFC276] dark:text-[#DFC276] flex items-center justify-center shrink-0 mt-0.5">
                   <Sparkles className="w-3.5 h-3.5" />
                 </div>
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify flex-1">
-                  <strong className="font-bold text-[#142B5F] dark:text-[#F2CD78] ml-1">الخلاصة:</strong> توزيع المقاعد يمر أولًا بتحديد حصة المحافظة ضمن التوزيع العام 50/50، ثم تُوزع هذه الحصة بين طلاب المحافظة وفق الترتيب والرغبات والدول والتخصصات والمقاعد المتاحة. كما أن عدد المقاعد وحصص المحافظات يتغير من سنة إلى أخرى، لذلك نستخدم نتائج 2026/2027 لفهم طريقة التوزيع والمنافسة، وليس باعتبار أعدادها ثابتة للسنة التالية.
+                  <strong className="font-bold text-[#142B5F] dark:text-[#DFC276] ml-1">الخلاصة:</strong> توزيع المقاعد يمر أولًا بتحديد حصة المحافظة ضمن التوزيع العام 50/50، ثم تُوزع هذه الحصة بين طلاب المحافظة وفق الترتيب والرغبات والدول والتخصصات والمقاعد المتاحة. كما أن عدد المقاعد وحصص المحافظات يتغير من سنة إلى أخرى، لذلك نستخدم نتائج 2026/2027 لفهم طريقة التوزيع والمنافسة، وليس باعتبار أعدادها ثابتة للسنة التالية.
                 </p>
               </div>
             </div>
@@ -5524,7 +5524,7 @@ export function CourseStudyRoomView({
           {/* Distinct Indigo-Turquoise Glowing Gradient Divider */}
           <div className="relative py-3 flex items-center justify-center">
             <div className="w-full h-[2px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#7EB6FF] to-transparent opacity-30" />
-            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
+            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
             <div className="absolute w-2 h-2 rounded-full bg-[#0E7C86] dark:bg-[#21A7B4] shadow-[0_0_6px_rgba(14,124,134,0.8)]" />
           </div>
 
@@ -5541,18 +5541,18 @@ export function CourseStudyRoomView({
                 </h3>
               </div>
               {/* Centered Gold Underline directly under the title text */}
-              <div className="h-[2px] w-48 sm:w-64 bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent rounded-full mt-2" />
+              <div className="h-[2px] w-48 sm:w-64 bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent rounded-full mt-2" />
             </div>
 
             {/* Important Note Box about seats variation */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
-              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#D6A43B] to-[#0E7C86]" />
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2 text-right font-['Cairo',sans-serif]">
+              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#C6A44E] to-[#0E7C86]" />
               <div className="pr-1 flex items-start gap-2.5">
-                <div className="w-6 h-6 rounded-xl bg-[#D6A43B]/10 dark:bg-[#F2CD78]/15 border border-[#D6A43B]/25 text-[#D6A43B] dark:text-[#F2CD78] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-6 h-6 rounded-xl bg-[#DFC276]/10 dark:bg-[#DFC276]/15 border border-[#DFC276]/25 text-[#DFC276] dark:text-[#DFC276] flex items-center justify-center shrink-0 mt-0.5">
                   <AlertCircle className="w-3.5 h-3.5" />
                 </div>
                 <div className="space-y-1 text-right flex-1">
-                  <span className="text-[12.5px] font-bold text-[#142B5F] dark:text-[#F2CD78] block">
+                  <span className="text-[12.5px] font-bold text-[#142B5F] dark:text-[#DFC276] block">
                     ملاحظة مهمة:
                   </span>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -5568,7 +5568,7 @@ export function CourseStudyRoomView({
           {/* Distinct Indigo-Turquoise Glowing Gradient Divider */}
           <div className="relative py-3 flex items-center justify-center">
             <div className="w-full h-[2px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#7EB6FF] to-transparent opacity-30" />
-            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
+            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
             <div className="absolute w-2 h-2 rounded-full bg-[#0E7C86] dark:bg-[#21A7B4] shadow-[0_0_6px_rgba(14,124,134,0.8)]" />
           </div>
 
@@ -5585,11 +5585,11 @@ export function CourseStudyRoomView({
                 </h3>
               </div>
               {/* Centered Gold Underline directly under the title text */}
-              <div className="h-[2px] w-48 sm:w-64 bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent rounded-full mt-2" />
+              <div className="h-[2px] w-48 sm:w-64 bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent rounded-full mt-2" />
             </div>
 
             {/* Top Overview Notice */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
               <div className="pr-1">
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -5599,34 +5599,34 @@ export function CourseStudyRoomView({
             </div>
 
             {/* Three Stages Card */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
               <div className="pr-1 space-y-2">
-                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-[#7EAEE5]/25">
                   <div className="w-6 h-6 rounded-xl bg-[#0E7C86]/10 dark:bg-[#0E7C86]/25 border border-[#0E7C86]/20 text-[#0E7C86] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
                     <ListChecks className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     المراحل الثلاث للعملية
                   </h4>
                 </div>
 
                 <div className="space-y-2 pt-0.5">
-                  <div className="relative overflow-hidden rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 p-2.5 sm:p-3 border-r-2 border-r-[#142B5F] dark:border-r-[#7EB6FF]">
+                  <div className="relative overflow-hidden rounded-lg bg-[#F6F8FA] dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-2.5 sm:p-3 border-r-2 border-r-[#142B5F] dark:border-r-[#7EB6FF]">
                     <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
                       <strong className="text-[#142B5F] dark:text-[#7EB6FF] font-bold ml-1">1. فائز في مفاضلة الوزارة = مرشح:</strong>
                       تم اختيارك ضمن المقاعد المتاحة وإرسال اسمك للجهة المانحة.
                     </p>
                   </div>
 
-                  <div className="relative overflow-hidden rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 p-2.5 sm:p-3 border-r-2 border-r-[#142B5F] dark:border-r-[#7EB6FF]">
+                  <div className="relative overflow-hidden rounded-lg bg-[#F6F8FA] dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-2.5 sm:p-3 border-r-2 border-r-[#142B5F] dark:border-r-[#7EB6FF]">
                     <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
                       <strong className="text-[#142B5F] dark:text-[#7EB6FF] font-bold ml-1">2. قبول من الجامعة أو الدولة = مقبول نهائيًا:</strong>
                       وافقت الجهة المانحة أو الجامعة على ملفك وأصدرت القبول المطلوب.
                     </p>
                   </div>
 
-                  <div className="relative overflow-hidden rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 p-2.5 sm:p-3 border-r-2 border-r-[#0E7C86] dark:border-r-[#2DD4BF]">
+                  <div className="relative overflow-hidden rounded-lg bg-[#F6F8FA] dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-2.5 sm:p-3 border-r-2 border-r-[#0E7C86] dark:border-r-[#2DD4BF]">
                     <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
                       <strong className="text-[#0E7C86] dark:text-[#2DD4BF] font-bold ml-1">3. اكتمال الإيفاد والسفر:</strong>
                       استكملت إجراءات الوزارة والتأشيرة والوثائق وأصبحت جاهزًا للسفر.
@@ -5641,14 +5641,14 @@ export function CourseStudyRoomView({
             </div>
 
             {/* Appeals Card */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
               <div className="pr-1 space-y-2">
-                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-[#7EAEE5]/25">
                   <div className="w-6 h-6 rounded-xl bg-[#0E7C86]/10 dark:bg-[#0E7C86]/25 border border-[#0E7C86]/20 text-[#0E7C86] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
                     <AlertCircle className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     التظلمات
                   </h4>
                 </div>
@@ -5666,8 +5666,8 @@ export function CourseStudyRoomView({
                 </p>
 
                 {/* Note Callout */}
-                <div className="relative overflow-hidden rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 border-r-2 border-r-[#142B5F] dark:border-r-[#7EB6FF] p-2.5 sm:p-3 mt-1.5">
-                  <p className="text-[11.5px] font-bold text-[#142B5F] dark:text-[#F2CD78] leading-[1.85] text-justify">
+                <div className="relative overflow-hidden rounded-lg bg-[#F6F8FA] dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 border-r-2 border-r-[#142B5F] dark:border-r-[#7EB6FF] p-2.5 sm:p-3 mt-1.5">
+                  <p className="text-[11.5px] font-bold text-[#142B5F] dark:text-[#DFC276] leading-[1.85] text-justify">
                     <strong className="font-bold">ملاحظة:</strong> وبعد البت في التظلمات يصبح الترشيح نهائيًا من جانب الوزارة، ثم تبدأ إجراءات القبول لدى الدولة أو الجامعة المانحة.
                   </p>
                 </div>
@@ -5678,7 +5678,7 @@ export function CourseStudyRoomView({
           {/* Distinct Indigo-Turquoise Glowing Gradient Divider */}
           <div className="relative py-3 flex items-center justify-center">
             <div className="w-full h-[2px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#7EB6FF] to-transparent opacity-30" />
-            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
+            <div className="absolute w-40 h-[2.5px] bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent shadow-[0_0_8px_rgba(14,124,134,0.6)]" />
             <div className="absolute w-2 h-2 rounded-full bg-[#0E7C86] dark:bg-[#21A7B4] shadow-[0_0_6px_rgba(14,124,134,0.8)]" />
           </div>
 
@@ -5695,11 +5695,11 @@ export function CourseStudyRoomView({
                 </h3>
               </div>
               {/* Centered Gold Underline directly under the title text */}
-              <div className="h-[2px] w-48 sm:w-64 bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent rounded-full mt-2" />
+              <div className="h-[2px] w-48 sm:w-64 bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent rounded-full mt-2" />
             </div>
 
             {/* Intro Banner */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
               <div className="pr-1">
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -5709,14 +5709,14 @@ export function CourseStudyRoomView({
             </div>
 
             {/* Before Traveling Section */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
               <div className="pr-1 space-y-2">
-                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-[#7EAEE5]/25">
                   <div className="w-6 h-6 rounded-xl bg-[#0E7C86]/10 dark:bg-[#0E7C86]/25 border border-[#0E7C86]/20 text-[#0E7C86] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
                     <FileText className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     قبل السفر
                   </h4>
                 </div>
@@ -5725,7 +5725,7 @@ export function CourseStudyRoomView({
                   يبدأ الطالب باستكمال الوثائق المطلوبة من الوزارة والدولة المانحة والجامعة، ثم إجراءات التأشيرة، والفحص الطبي إن طُلب، والتصديقات، وخطاب الإيفاد وأي معاملات مالية أو إدارية مرتبطة بالبعثة.
                 </p>
 
-                <div className="relative overflow-hidden rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 p-2.5 sm:p-3 border-r-2 border-r-[#142B5F] dark:border-r-[#7EB6FF]">
+                <div className="relative overflow-hidden rounded-lg bg-[#F6F8FA] dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-2.5 sm:p-3 border-r-2 border-r-[#142B5F] dark:border-r-[#7EB6FF]">
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
                     وفي منح التبادل الثقافي يتحمل الطالب غالبًا في البداية تكاليف استخراج التأشيرة وتذكرة السفر والمصاريف الشخصية الأولية، ولا ينبغي شراء التذكرة أو تحمل التزامات مالية كبيرة قبل صدور القبول النهائي ومعرفة تعليمات التأشيرة والسفر بشكل واضح.
                   </p>
@@ -5742,14 +5742,14 @@ export function CourseStudyRoomView({
             </div>
 
             {/* After Arrival Section */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs space-y-2.5 text-right font-['Cairo',sans-serif]">
               <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#21A7B4] dark:to-[#0E7C86]" />
               <div className="pr-1 space-y-2">
-                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100 dark:border-[#7EAEE5]/25">
                   <div className="w-6 h-6 rounded-xl bg-[#0E7C86]/10 dark:bg-[#0E7C86]/25 border border-[#0E7C86]/20 text-[#0E7C86] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
                     <MapPin className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     بعد الوصول
                   </h4>
                 </div>
@@ -5758,7 +5758,7 @@ export function CourseStudyRoomView({
                   بعد وصول الطالب إلى بلد الدراسة يبدأ في:
                 </p>
 
-                <ul className="list-disc list-inside space-y-1.5 text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify marker:text-[#D6A43B] pr-1">
+                <ul className="list-disc list-inside space-y-1.5 text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify marker:text-[#DFC276] pr-1">
                   <li>استكمال التسجيل الجامعي والإقامة والتأمين.</li>
                   <li>الالتحاق بسنة لغة أو برنامج تحضيري إذا كان جزءًا من المنحة أو القبول، مثل اللغة الإسبانية في مسار كوبا.</li>
                   <li>اجتياز أي اختبارات قبول أو تحديد مستوى تبقى مطلوبة بعد الوصول بحسب الجامعة والبرنامج.</li>
@@ -5769,30 +5769,30 @@ export function CourseStudyRoomView({
             </div>
 
             {/* General Conclusion Box */}
-            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
-              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#D6A43B] to-[#E5B54F]" />
+            <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1529]/70 border border-slate-200/80 dark:border-[#7EAEE5]/25 p-3.5 sm:p-4 pr-4.5 sm:pr-5 shadow-2xs font-['Cairo',sans-serif]">
+              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#C6A44E] to-[#DFC276]" />
               <div className="pr-1 space-y-2">
-                <div className="flex items-center gap-2 pb-1 border-b border-slate-100 dark:border-slate-800">
-                  <div className="w-6 h-6 rounded-xl bg-[#D6A43B]/10 dark:bg-[#F2CD78]/15 border border-[#D6A43B]/25 text-[#D6A43B] dark:text-[#F2CD78] flex items-center justify-center shrink-0">
+                <div className="flex items-center gap-2 pb-1 border-b border-slate-100 dark:border-[#7EAEE5]/25">
+                  <div className="w-6 h-6 rounded-xl bg-[#DFC276]/10 dark:bg-[#DFC276]/15 border border-[#DFC276]/25 text-[#DFC276] dark:text-[#DFC276] flex items-center justify-center shrink-0">
                     <Sparkles className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h4 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     الخلاصة للعملية بالكامل
                   </h4>
                 </div>
 
-                <div className="bg-slate-50 dark:bg-slate-800/50 rounded-lg p-2.5 sm:p-3 border border-slate-200/80 dark:border-slate-800 font-bold shadow-2xs inline-flex flex-wrap items-center justify-center sm:justify-start gap-y-2 gap-x-1.5 w-full text-center">
-                  <span className="text-[11.5px] font-bold text-[#142B5F] dark:text-[#F2CD78]">الفوز في المفاضلة</span>
-                  <ArrowLeft className="text-[#D6A43B] w-3.5 h-3.5 mx-0.5 shrink-0" aria-hidden="true" />
-                  <span className="text-[11.5px] font-bold text-[#142B5F] dark:text-[#F2CD78]">الترشيح</span>
-                  <ArrowLeft className="text-[#D6A43B] w-3.5 h-3.5 mx-0.5 shrink-0" aria-hidden="true" />
-                  <span className="text-[11.5px] font-bold text-[#142B5F] dark:text-[#F2CD78]">قبول الجامعة أو الدولة</span>
-                  <ArrowLeft className="text-[#D6A43B] w-3.5 h-3.5 mx-0.5 shrink-0" aria-hidden="true" />
-                  <span className="text-[11.5px] font-bold text-[#142B5F] dark:text-[#F2CD78]">استكمال الإيفاد والتأشيرة</span>
-                  <ArrowLeft className="text-[#D6A43B] w-3.5 h-3.5 mx-0.5 shrink-0" aria-hidden="true" />
-                  <span className="text-[11.5px] font-bold text-[#142B5F] dark:text-[#F2CD78]">السفر</span>
-                  <ArrowLeft className="text-[#D6A43B] w-3.5 h-3.5 mx-0.5 shrink-0" aria-hidden="true" />
-                  <span className="text-[11.5px] font-bold text-[#142B5F] dark:text-[#F2CD78]">التسجيل والدراسة</span>
+                <div className="bg-[#F6F8FA] dark:bg-[#0B1529]/70 rounded-lg p-2.5 sm:p-3 border border-slate-200/80 dark:border-[#7EAEE5]/25 font-bold shadow-2xs inline-flex flex-wrap items-center justify-center sm:justify-start gap-y-2 gap-x-1.5 w-full text-center">
+                  <span className="text-[11.5px] font-bold text-[#142B5F] dark:text-[#DFC276]">الفوز في المفاضلة</span>
+                  <ArrowLeft className="text-[#DFC276] w-3.5 h-3.5 mx-0.5 shrink-0" aria-hidden="true" />
+                  <span className="text-[11.5px] font-bold text-[#142B5F] dark:text-[#DFC276]">الترشيح</span>
+                  <ArrowLeft className="text-[#DFC276] w-3.5 h-3.5 mx-0.5 shrink-0" aria-hidden="true" />
+                  <span className="text-[11.5px] font-bold text-[#142B5F] dark:text-[#DFC276]">قبول الجامعة أو الدولة</span>
+                  <ArrowLeft className="text-[#DFC276] w-3.5 h-3.5 mx-0.5 shrink-0" aria-hidden="true" />
+                  <span className="text-[11.5px] font-bold text-[#142B5F] dark:text-[#DFC276]">استكمال الإيفاد والتأشيرة</span>
+                  <ArrowLeft className="text-[#DFC276] w-3.5 h-3.5 mx-0.5 shrink-0" aria-hidden="true" />
+                  <span className="text-[11.5px] font-bold text-[#142B5F] dark:text-[#DFC276]">السفر</span>
+                  <ArrowLeft className="text-[#DFC276] w-3.5 h-3.5 mx-0.5 shrink-0" aria-hidden="true" />
+                  <span className="text-[11.5px] font-bold text-[#142B5F] dark:text-[#DFC276]">التسجيل والدراسة</span>
                 </div>
               </div>
             </div>
@@ -5815,11 +5815,11 @@ export function CourseStudyRoomView({
           {/* Introduction Content directly in the surface container */}
           <div className="space-y-3.5">
             <div className="flex items-center gap-2.5 pb-2 border-b border-[var(--mn-border)]">
-              <div className="w-8 h-8 rounded-lg bg-[#142B5F]/10 dark:bg-white/[0.02] text-[#142B5F] dark:text-[#F2CD78] flex items-center justify-center shrink-0">
-                <BookOpen className="w-4 h-4 text-[#D6A43B]" />
+              <div className="w-8 h-8 rounded-lg bg-[#142B5F]/10 dark:bg-[#0B1529]/70 text-[#142B5F] dark:text-[#DFC276] flex items-center justify-center shrink-0">
+                <BookOpen className="w-4 h-4 text-[#DFC276]" />
               </div>
               <div>
-                <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] font-['Cairo',sans-serif]">
+                <h4 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] font-['Cairo',sans-serif]">
                   مقدمة القسم
                 </h4>
                 <p className="text-[11.5px] font-bold text-[var(--mn-text-muted)]">
@@ -5835,13 +5835,13 @@ export function CourseStudyRoomView({
                 </p>
               </div>
 
-              <div className="border-r-2 border-[#D6A43B] dark:border-[#F2CD78] pr-3.5 py-1 bg-[#D6A43B]/5 dark:bg-white/[0.02] rounded-l-lg">
+              <div className="border-r-2 border-[#DFC276] dark:border-[#DFC276] pr-3.5 py-1 bg-[#DFC276]/5 dark:bg-[#0B1529]/70 rounded-l-lg">
                 <p>
                   فبعض الوثائق يجب تجهيزها من البداية، وبعضها لا يصبح مطلوبًا إلا عند اختيار منحة أو جامعة أو تخصص معين، وبعض المستندات يمكن استكمالها لاحقًا بعد الترشيح أو القبول.
                 </p>
               </div>
 
-              <div className="border-r-2 border-[#D6A43B] dark:border-[#F2CD78] pr-3.5 py-1 bg-[#D6A43B]/5 dark:bg-white/[0.02] rounded-l-lg">
+              <div className="border-r-2 border-[#DFC276] dark:border-[#DFC276] pr-3.5 py-1 bg-[#DFC276]/5 dark:bg-[#0B1529]/70 rounded-l-lg">
                 <p>
                   ولهذا فإن الهدف من هذا القسم ليس أن نحفظ قائمة ثابتة من الأوراق، بل أن نتعلم كيف نقرأ متطلبات أي منحة أو قبول جامعي، وكيف نعرف ما هو مطلوب الآن، وما الذي يمكن تأجيله، وما الذي يخص درجة أو تخصصًا معينًا، وما الذي يُعد ملفًا داعمًا فقط.
                 </p>
@@ -5871,22 +5871,22 @@ export function CourseStudyRoomView({
                 className="mb-2"
               />
 
-              <div className="border-r-2 border-[#142B5F] dark:border-[#D6A43B] pr-3 py-1 bg-[#142B5F]/5 dark:bg-[#D6A43B]/10 rounded-l-lg">
+              <div className="border-r-2 border-[#142B5F] dark:border-[#DFC276] pr-3 py-1 bg-[#142B5F]/5 dark:bg-[#DFC276]/10 rounded-l-lg">
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
                   قبل أن تبدأ بتجهيز أي وثيقة، يجب أن تعرف أن متطلبات المنح ليست كلها في مستوى واحد. بعضها أساسي ويُفضل أن يكون جاهزًا من البداية، وبعضها لا يصبح إلزاميًا إلا إذا طلبته المنحة أو الجامعة، وبعضها مرتبط بدرجة علمية أو تخصص معين، وهناك مستندات لا تكون إلزامية لكنها تقوي ملف الطالب.
                 </p>
               </div>
 
               <div className="inline-flex flex-col gap-1">
-                <div className="flex items-center gap-2 text-[#142B5F] dark:text-[#F2CD78]">
-                  <div className="w-5 h-5 rounded-md bg-[#D6A43B]/15 dark:bg-[#F2CD78]/15 text-[#D6A43B] dark:text-[#F2CD78] flex items-center justify-center shrink-0">
+                <div className="flex items-center gap-2 text-[#142B5F] dark:text-[#DFC276]">
+                  <div className="w-5 h-5 rounded-md bg-[#DFC276]/15 dark:bg-[#DFC276]/15 text-[#DFC276] dark:text-[#DFC276] flex items-center justify-center shrink-0">
                     <Sparkles className="w-3.5 h-3.5" />
                   </div>
                   <span className="text-[12px] mn-font-emphasis font-['Cairo',sans-serif]">
                     لذلك سنقسم المتطلبات إلى ثلاث فئات:
                   </span>
                 </div>
-                <div className="h-[2px] w-28 bg-gradient-to-l from-[#D6A43B] via-[#F2CD78] to-transparent rounded-full mr-7" />
+                <div className="h-[2px] w-28 bg-gradient-to-l from-[#C6A44E] via-[#DFC276] to-transparent rounded-full mr-7" />
               </div>
 
               {/* 3 Categories: Unified in ONE elegant parent container with subtle inner sections */}
@@ -5906,7 +5906,7 @@ export function CourseStudyRoomView({
                     desc: 'وثائق لا تُطلب في كل المنح، لكنها تصبح إلزامية وإجبارية إذا نصت عليها شروط المنحة أو الجامعة.',
                     exampleLabel: 'يشمل:',
                     exampleItems: 'خطاب القبول، شهادة اللغة، خطاب الدافع، خطة الدراسة، التوصيات، الفحص الطبي، السجل الجنائي، شهادة القيد، المقترح البحثي، واختبارات المعايير.',
-                    arcGradient: 'bg-gradient-to-b from-[#8C6D23] via-[#D6A43B] dark:via-[#F2CD78] to-[#705518] dark:from-[#D6A43B] dark:via-[#F2CD78] dark:to-[#A37B24]'
+                    arcGradient: 'bg-gradient-to-b from-[#8C6D23] via-[#DFC276] dark:via-[#DFC276] to-[#705518] dark:from-[#C6A44E] dark:via-[#DFC276] dark:to-[#A37B24]'
                   },
                   {
                     icon: Award,
@@ -5931,10 +5931,10 @@ export function CourseStudyRoomView({
                       <div className="pr-2 space-y-1.5">
                         {/* Header with Circular Golden Icon */}
                         <div className="flex items-center gap-2">
-                          <div className="w-5.5 h-5.5 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
-                            <IconComp className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78]" />
+                          <div className="w-5.5 h-5.5 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
+                            <IconComp className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276]" />
                           </div>
-                          <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                          <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                             {cat.title}
                           </h5>
                         </div>
@@ -5945,8 +5945,8 @@ export function CourseStudyRoomView({
                         </p>
 
                         {/* Examples Box / Row with clean separation */}
-                        <div className="mt-1 flex items-baseline gap-1.5 text-[10.5px] leading-[1.75] bg-[var(--mn-surface-muted)]/50 dark:bg-white/[0.03] border border-[var(--mn-border)]/60 rounded-md px-2.5 py-1">
-                          <span className="mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] shrink-0">
+                        <div className="mt-1 flex items-baseline gap-1.5 text-[10.5px] leading-[1.75] bg-[var(--mn-surface-muted)]/50 dark:bg-[#0B1529]/70 border border-[var(--mn-border)]/60 rounded-md px-2.5 py-1">
+                          <span className="mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] shrink-0">
                             {cat.exampleLabel}
                           </span>
                           <span className="font-bold text-[var(--mn-text)] text-justify">
@@ -5961,11 +5961,11 @@ export function CourseStudyRoomView({
 
               {/* The Core Rule Box */}
               <div className="relative overflow-hidden p-2.5 sm:p-3 rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] flex items-start gap-2.5 mt-2 font-['Cairo',sans-serif]">
-                <div className="w-6 h-6 rounded-lg bg-[#D6A43B]/15 text-[#D6A43B] dark:text-[#F2CD78] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-6 h-6 rounded-lg bg-[#DFC276]/15 text-[#DFC276] dark:text-[#DFC276] flex items-center justify-center shrink-0 mt-0.5">
                   <Lightbulb className="w-3.5 h-3.5" />
                 </div>
                 <div className="space-y-0.5 flex-1 text-right">
-                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                     القاعدة التي يجب أن تتذكرها:
                   </span>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -5977,19 +5977,19 @@ export function CourseStudyRoomView({
               {/* 15. RELATED CAREERS / JOBS TABLE STYLE: Comprehensive Summary Table */}
               <div className="mt-4 font-['Cairo',sans-serif] space-y-2">
                 {/* Top Animated Moving Swipe Line (خط علوي يتحرك ويسحب لليسار تلقائياً) */}
-                <div className="w-full relative h-[3px] rounded-full overflow-hidden bg-[#142B5F]/10 dark:bg-white/[0.02]">
-                  <div className="absolute inset-y-0 w-1/3 rounded-full bg-gradient-to-l from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-[#142B5F] dark:to-[#F2CD78] animate-swipe-line shadow-[0_0_8px_rgba(214,164,59,0.7)]" />
+                <div className="w-full relative h-[3px] rounded-full overflow-hidden bg-[#142B5F]/10 dark:bg-[#0B1529]/70">
+                  <div className="absolute inset-y-0 w-1/3 rounded-full bg-gradient-to-l from-transparent via-[#DFC276] dark:via-[#DFC276] to-[#142B5F] dark:to-[#DFC276] animate-swipe-line shadow-[0_0_8px_rgba(223,194,118,0.7)]" />
                 </div>
 
                 {/* Table Container with Indigo Header */}
                 <div className="w-full overflow-x-auto no-scrollbar rounded-xl border border-[var(--mn-border)] shadow-2xs bg-[var(--mn-surface)]">
                   <table className="w-full text-right border-collapse min-w-[580px] font-['Cairo',sans-serif]">
                     <thead>
-                      <tr className="bg-gradient-to-r from-[#10224D] via-[#142B5F] to-[#10224D] text-white border-b border-[#D6A43B]/40 font-['Cairo',sans-serif]">
+                      <tr className="bg-gradient-to-r from-[#10224D] via-[#142B5F] to-[#10224D] text-white border-b border-[#DFC276]/40 font-['Cairo',sans-serif]">
                         <th className="py-2.5 px-3.5 text-[11px] font-bold text-white w-[30%] whitespace-nowrap font-['Cairo',sans-serif]">
                           اسم المتطلب
                         </th>
-                        <th className="py-2.5 px-3.5 text-[10px] font-bold text-[#F2CD78] w-[25%] whitespace-nowrap font-['Cairo',sans-serif] border-r border-white/10">
+                        <th className="py-2.5 px-3.5 text-[10px] font-bold text-[#DFC276] w-[25%] whitespace-nowrap font-['Cairo',sans-serif] border-r border-white/10">
                           التصنيف
                         </th>
                         <th className="py-2.5 px-3.5 text-[10px] font-bold text-white w-[45%] font-['Cairo',sans-serif] border-r border-white/10">
@@ -6135,7 +6135,7 @@ export function CourseStudyRoomView({
                         <tr key={index} className="relative hover:bg-[var(--mn-surface-muted)]/50 transition-colors group font-['Cairo',sans-serif]">
                           <td className="relative py-2.5 pr-4 pl-3.5 text-[11px] font-bold text-[var(--mn-heading)] border-l border-[var(--mn-border)] align-middle font-['Cairo',sans-serif]">
                             {/* Curved arc on the right edge with clear indigo in light mode and gold in dark mode */}
-                            <div className="absolute top-1.5 right-0 bottom-1.5 w-[3.5px] rounded-l-full bg-[#142B5F] dark:bg-[#D6A43B]" />
+                            <div className="absolute top-1.5 right-0 bottom-1.5 w-[3.5px] rounded-l-full bg-[#142B5F] dark:bg-[#DFC276]" />
                             <span className="leading-snug font-['Cairo',sans-serif]">{row.name}</span>
                           </td>
                           <td className="py-2 px-3 text-[10px] font-bold text-[var(--mn-heading)] border-l border-[var(--mn-border)] align-middle whitespace-nowrap font-['Cairo',sans-serif]">
@@ -6151,8 +6151,8 @@ export function CourseStudyRoomView({
                 </div>
 
                 {/* Bottom Animated Moving Swipe Line (خط سفلي يتحرك ويسحب لليسار تلقائياً) */}
-                <div className="w-full relative h-[3px] rounded-full overflow-hidden bg-[#142B5F]/10 dark:bg-white/[0.02]">
-                  <div className="absolute inset-y-0 w-1/3 rounded-full bg-gradient-to-l from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-[#142B5F] dark:to-[#F2CD78] animate-swipe-line shadow-[0_0_8px_rgba(214,164,59,0.7)]" />
+                <div className="w-full relative h-[3px] rounded-full overflow-hidden bg-[#142B5F]/10 dark:bg-[#0B1529]/70">
+                  <div className="absolute inset-y-0 w-1/3 rounded-full bg-gradient-to-l from-transparent via-[#DFC276] dark:via-[#DFC276] to-[#142B5F] dark:to-[#DFC276] animate-swipe-line shadow-[0_0_8px_rgba(223,194,118,0.7)]" />
                 </div>
               </div>
             </div>
@@ -6181,13 +6181,13 @@ export function CourseStudyRoomView({
               {/* Important Note (Exceptions) - Full Width Box with Curved Arc & Icon */}
               <div className="w-full relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)]/70 p-3 shadow-2xs space-y-1.5">
                 {/* Curved Right Arc Accent */}
-                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#D6A43B] dark:via-[#F2CD78] dark:to-[#A37B24]" />
+                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#C6A44E] dark:via-[#DFC276] dark:to-[#A37B24]" />
                 <div className="pr-2 space-y-1">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
-                      <Info className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78]" />
+                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
+                      <Info className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276]" />
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       ملاحظة مهمة:
                     </h5>
                   </div>
@@ -6219,13 +6219,13 @@ export function CourseStudyRoomView({
               {/* Note for Yemeni Students - Full Width Box with Curved Arc & Icon */}
               <div className="w-full relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)]/70 p-3 shadow-2xs space-y-1.5">
                 {/* Curved Right Arc Accent */}
-                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#D6A43B] dark:via-[#F2CD78] dark:to-[#A37B24]" />
+                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#C6A44E] dark:via-[#DFC276] dark:to-[#A37B24]" />
                 <div className="pr-2 space-y-1">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
-                      <Award className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78]" />
+                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
+                      <Award className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276]" />
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       ملاحظة للطلاب اليمنيين:
                     </h5>
                   </div>
@@ -6263,7 +6263,7 @@ export function CourseStudyRoomView({
 
               <div className="border-r-2 border-[#0E7C86] dark:border-[#21A7B4] pr-3 py-1 bg-[#0E7C86]/5 dark:bg-[#0E7C86]/10 rounded-l-lg">
                 <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
-                  <strong className="text-[#142B5F] dark:text-[#F2CD78] font-bold">المظهر المطلوب:</strong> يفضل أن تكون الصورة رسمية، بوجه واضح، وخلفية بسيطة ومناسبة، مع تجنب صور السيلفي، والصور القديمة، والصور المعدلة بالفلاتر أو المؤثرات.
+                  <strong className="text-[#142B5F] dark:text-[#DFC276] font-bold">المظهر المطلوب:</strong> يفضل أن تكون الصورة رسمية، بوجه واضح، وخلفية بسيطة ومناسبة، مع تجنب صور السيلفي، والصور القديمة، والصور المعدلة بالفلاتر أو المؤثرات.
                 </p>
               </div>
 
@@ -6271,13 +6271,13 @@ export function CourseStudyRoomView({
               <div className="space-y-2.5">
                 {/* Important Studio Note */}
                 <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3 shadow-2xs space-y-1.5">
-                  <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#D6A43B] dark:via-[#F2CD78] dark:to-[#A37B24]" />
+                  <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#C6A44E] dark:via-[#DFC276] dark:to-[#A37B24]" />
                   <div className="pr-2 space-y-1">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
-                        <Info className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78]" />
+                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
+                        <Info className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276]" />
                       </div>
-                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         ملاحظة مهمة جداً:
                       </h5>
                     </div>
@@ -6292,10 +6292,10 @@ export function CourseStudyRoomView({
                   <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] via-[#0E7C86] to-[#142B5F] dark:from-[#21A7B4] dark:via-[#0E7C86] dark:to-[#21A7B4]" />
                   <div className="pr-2 space-y-1">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
-                        <Award className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78]" />
+                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
+                        <Award className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276]" />
                       </div>
-                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         مثال توضيحي:
                       </h5>
                     </div>
@@ -6312,7 +6312,7 @@ export function CourseStudyRoomView({
                   <Lightbulb className="w-3.5 h-3.5" />
                 </div>
                 <div className="space-y-0.5">
-                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                     القاعدة العملية:
                   </span>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.8] text-justify">
@@ -6349,7 +6349,7 @@ export function CourseStudyRoomView({
                 </div>
                 <div className="border-r-2 border-[#0E7C86] dark:border-[#21A7B4] pr-3 py-1 bg-[#0E7C86]/5 dark:bg-[#0E7C86]/10 rounded-l-lg">
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
-                    <strong className="text-[#142B5F] dark:text-[#F2CD78] font-bold">شهادة الثانوية العامة:</strong> هي الوثيقة التي تثبت إكمال الطالب للمرحلة الثانوية، وقد تُقبل إفادة تخرج مؤقتة في بعض المنح إذا لم تصدر الشهادة النهائية بعد.
+                    <strong className="text-[#142B5F] dark:text-[#DFC276] font-bold">شهادة الثانوية العامة:</strong> هي الوثيقة التي تثبت إكمال الطالب للمرحلة الثانوية، وقد تُقبل إفادة تخرج مؤقتة في بعض المنح إذا لم تصدر الشهادة النهائية بعد.
                   </p>
                 </div>
               </div>
@@ -6361,10 +6361,10 @@ export function CourseStudyRoomView({
                   <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] via-[#0E7C86] to-[#142B5F] dark:from-[#21A7B4] dark:via-[#0E7C86] dark:to-[#21A7B4]" />
                   <div className="pr-2 space-y-1">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
-                        <FileText className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78]" />
+                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
+                        <FileText className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276]" />
                       </div>
-                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         ملاحظة مهمة:
                       </h5>
                     </div>
@@ -6376,13 +6376,13 @@ export function CourseStudyRoomView({
 
                 {/* Note 2: For Yemeni Students */}
                 <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3 shadow-2xs space-y-1.5">
-                  <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#D6A43B] dark:via-[#F2CD78] dark:to-[#A37B24]" />
+                  <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#C6A44E] dark:via-[#DFC276] dark:to-[#A37B24]" />
                   <div className="pr-2 space-y-1">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
-                        <Award className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78]" />
+                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
+                        <Award className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276]" />
                       </div>
-                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         ملاحظة للطلاب اليمنيين:
                       </h5>
                     </div>
@@ -6398,10 +6398,10 @@ export function CourseStudyRoomView({
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] via-[#0E7C86] to-[#142B5F] dark:from-[#21A7B4] dark:via-[#0E7C86] dark:to-[#21A7B4]" />
                 <div className="pr-2 space-y-1">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
-                      <AlertCircle className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78]" />
+                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
+                      <AlertCircle className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276]" />
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       ملاحظة مهمة حول مطابقة البيانات:
                     </h5>
                   </div>
@@ -6416,18 +6416,18 @@ export function CourseStudyRoomView({
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] via-[#0E7C86] to-[#142B5F] dark:from-[#21A7B4] dark:via-[#0E7C86] dark:to-[#21A7B4]" />
                 <div className="pr-2 space-y-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
-                      <Globe className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78]" />
+                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
+                      <Globe className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276]" />
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       لغة الشهادة:
                     </h5>
                   </div>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.8] text-justify pr-0.5">
                     في أغلب المنح الدولية يمكن التقديم بالشهادة المترجمة إلى اللغة الإنجليزية، وهي اللغة الأكثر استخدامًا في ملفات التقديم. لذلك إذا كانت الشهادة باللغة العربية، فمن الأفضل استخراج شهادة مترجمة إلى اللغة الإنجليزية.
                   </p>
-                  <div className="p-2.5 rounded-lg bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 text-[11px] font-bold text-[var(--mn-text)] leading-[1.8]">
-                    <span className="text-[#142B5F] dark:text-[#F2CD78] mn-font-title ml-1">مثال:</span>
+                  <div className="p-2.5 rounded-lg bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 text-[11px] font-bold text-[var(--mn-text)] leading-[1.8]">
+                    <span className="text-[#142B5F] dark:text-[#DFC276] mn-font-title ml-1">مثال:</span>
                     قد تُستخدم الترجمة الإنجليزية في مرحلة التقديم، ثم بعد القبول في بعض الجامعات الروسية يُطلب تجهيز ترجمة موثقة للوثائق إلى اللغة الروسية لاستكمال إجراءات التسجيل.
                   </div>
                 </div>
@@ -6439,7 +6439,7 @@ export function CourseStudyRoomView({
                   <Lightbulb className="w-3.5 h-3.5" />
                 </div>
                 <div className="space-y-0.5">
-                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                     القاعدة العملية:
                   </span>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.8] text-justify">
@@ -6452,7 +6452,7 @@ export function CourseStudyRoomView({
               <div className="p-2.5 rounded-lg bg-[var(--mn-surface-muted)]/60 border border-[var(--mn-border)] flex items-center gap-2">
                 <Info className="w-4 h-4 text-[#0E7C86] dark:text-[#21A7B4] shrink-0" />
                 <p className="text-[11px] font-bold text-[var(--mn-text-muted)] leading-[1.7]">
-                  <strong className="text-[#142B5F] dark:text-[#F2CD78]">ملاحظة:</strong> الترجمة والتصديقات سيتم شرحها بالتفصيل في قسم مستقل لاحقًا.
+                  <strong className="text-[#142B5F] dark:text-[#DFC276]">ملاحظة:</strong> الترجمة والتصديقات سيتم شرحها بالتفصيل في قسم مستقل لاحقًا.
                 </p>
               </div>
 
@@ -6461,15 +6461,15 @@ export function CourseStudyRoomView({
                 <button
                   type="button"
                   onClick={() => triggerRestriction('ليس لديك صلاحية لمشاهدة هذا النموذج. المحتوى مخصص للمشتركين فقط.')}
-                  className="w-fit inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg sm:rounded-xl bg-gradient-to-r from-[#093547] via-[#0E5670] to-[#0A3F54] hover:from-[#0E5670] hover:to-[#093547] dark:from-[#062430] dark:via-[#0b3b4c] dark:to-[#082a38] text-white dark:text-[#F2CD78] border border-[#187594]/60 hover:border-[#2BB3DB]/80 dark:border-[#D6A43B]/50 dark:hover:border-[#F2CD78] shadow-2xs transition-all cursor-pointer group font-['Cairo',sans-serif] active:scale-[0.98]"
+                  className="w-fit inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg sm:rounded-xl bg-gradient-to-r from-[#093547] via-[#0E5670] to-[#0A3F54] hover:from-[#0E5670] hover:to-[#093547] dark:from-[#062430] dark:via-[#0b3b4c] dark:to-[#082a38] text-white dark:text-[#DFC276] border border-[#187594]/60 hover:border-[#2BB3DB]/80 dark:border-[#DFC276]/50 dark:hover:border-[#DFC276] shadow-2xs transition-all cursor-pointer group font-['Cairo',sans-serif] active:scale-[0.98]"
                 >
-                  <div className="w-5 h-5 rounded-md bg-white/10 dark:bg-[#D6A43B]/20 border border-white/15 dark:border-[#D6A43B]/40 flex items-center justify-center text-[#F2CD78] group-hover:scale-110 transition-transform shrink-0">
-                    <ImageIcon className="w-3 h-3 text-[#F2CD78]" />
+                  <div className="w-5 h-5 rounded-md bg-white/10 dark:bg-[#DFC276]/20 border border-white/15 dark:border-[#DFC276]/40 flex items-center justify-center text-[#DFC276] group-hover:scale-110 transition-transform shrink-0">
+                    <ImageIcon className="w-3 h-3 text-[#DFC276]" />
                   </div>
-                  <span className="font-['Cairo',sans-serif] text-[13px] font-bold text-white dark:text-[#F2CD78] tracking-normal">
+                  <span className="font-['Cairo',sans-serif] text-[13px] font-bold text-white dark:text-[#DFC276] tracking-normal">
                     صورة لشهادة التخرج
                   </span>
-                  <ZoomIn className="w-3.5 h-3.5 text-[#F2CD78]/80 group-hover:text-[#F2CD78] transition-colors" />
+                  <ZoomIn className="w-3.5 h-3.5 text-[#DFC276]/80 group-hover:text-[#DFC276] transition-colors" />
                 </button>
               </div>
 
@@ -6490,7 +6490,7 @@ export function CourseStudyRoomView({
                     {/* Modal Header */}
                     <div className="flex items-center justify-between px-4 py-3 bg-[#142B5F] text-white border-b border-[#142B5F]/40">
                       <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-[#F2CD78]">
+                        <div className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-[#DFC276]">
                           <GraduationCap className="w-4 h-4" />
                         </div>
                         <div>
@@ -6514,12 +6514,12 @@ export function CourseStudyRoomView({
 
                     {/* Modal Body - Realistic Certificate Preview */}
                     <div className="p-4 sm:p-6 space-y-4 max-h-[75vh] overflow-y-auto">
-                      <div className="relative border-4 border-double border-[#D6A43B]/60 p-4 sm:p-6 rounded-xl bg-gradient-to-br from-amber-50/40 via-white to-amber-50/20 dark:from-[#111C38] dark:via-[#0F172A] dark:to-[#111C38] shadow-inner text-center space-y-4">
+                      <div className="relative border-4 border-double border-[#DFC276]/60 p-4 sm:p-6 rounded-xl bg-gradient-to-br from-amber-50/40 via-white to-amber-50/20 dark:from-[#111C38] dark:via-[#0F172A] dark:to-[#111C38] shadow-inner text-center space-y-4">
                         {/* Decorative Corner Ornaments */}
-                        <div className="absolute top-2 right-2 w-3 h-3 border-t-2 border-r-2 border-[#D6A43B]" />
-                        <div className="absolute top-2 left-2 w-3 h-3 border-t-2 border-l-2 border-[#D6A43B]" />
-                        <div className="absolute bottom-2 right-2 w-3 h-3 border-b-2 border-r-2 border-[#D6A43B]" />
-                        <div className="absolute bottom-2 left-2 w-3 h-3 border-b-2 border-l-2 border-[#D6A43B]" />
+                        <div className="absolute top-2 right-2 w-3 h-3 border-t-2 border-r-2 border-[#DFC276]" />
+                        <div className="absolute top-2 left-2 w-3 h-3 border-t-2 border-l-2 border-[#DFC276]" />
+                        <div className="absolute bottom-2 right-2 w-3 h-3 border-b-2 border-r-2 border-[#DFC276]" />
+                        <div className="absolute bottom-2 left-2 w-3 h-3 border-b-2 border-l-2 border-[#DFC276]" />
 
                         {/* Top Official Emblems */}
                         <div className="flex items-center justify-between px-2 text-[10px] font-bold text-[var(--mn-text-muted)]">
@@ -6528,7 +6528,7 @@ export function CourseStudyRoomView({
                             <div>وزارة التربية والتعليم</div>
                             <div>قطاع الامتحانات والكنترول</div>
                           </div>
-                          <div className="w-12 h-12 rounded-full border border-[#D6A43B]/40 bg-[#D6A43B]/10 flex items-center justify-center text-[#D6A43B]">
+                          <div className="w-12 h-12 rounded-full border border-[#DFC276]/40 bg-[#DFC276]/10 flex items-center justify-center text-[#DFC276]">
                             <Award className="w-6 h-6" />
                           </div>
                           <div className="text-left space-y-0.5 font-sans" dir="ltr">
@@ -6540,19 +6540,19 @@ export function CourseStudyRoomView({
 
                         {/* Certificate Title */}
                         <div className="py-2">
-                          <h3 className="text-[16px] sm:text-[18px] mn-font-title text-[#142B5F] dark:text-[#F2CD78] tracking-wide">
+                          <h3 className="text-[16px] sm:text-[18px] mn-font-title text-[#142B5F] dark:text-[#DFC276] tracking-wide">
                             شهادة إتمام المرحلة الثانوية العامة
                           </h3>
                           <p className="text-[11px] font-bold text-[var(--mn-text-muted)] font-sans" dir="ltr">
                             GENERAL SECONDARY EDUCATION CERTIFICATE
                           </p>
-                          <div className="h-0.5 w-24 bg-gradient-to-r from-transparent via-[#D6A43B] dark:via-[#F2CD78] to-transparent mx-auto mt-2" />
+                          <div className="h-0.5 w-24 bg-gradient-to-r from-transparent via-[#DFC276] dark:via-[#DFC276] to-transparent mx-auto mt-2" />
                         </div>
 
                         {/* Certificate Body Text Mockup */}
                         <div className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[2] text-justify bg-[var(--mn-page)]/80 p-3.5 rounded-lg border border-[var(--mn-border)] space-y-2">
                           <p>
-                            تشهد وزارة التربية والتعليم بأن الطالب/ـة: <span className="text-[#142B5F] dark:text-[#F2CD78] mn-font-title underline">...................................................</span>
+                            تشهد وزارة التربية والتعليم بأن الطالب/ـة: <span className="text-[#142B5F] dark:text-[#DFC276] mn-font-title underline">...................................................</span>
                           </p>
                           <p>
                             من مواليد: <span className="font-bold">.... / .... / ........</span> الجنسية: <span className="font-bold">يمني</span> قد أتم بنجاح متطلبات شهادة الثانوية العامة (القسم العلمي / الأدبي) بمعدل عام: <span className="text-[#0E7C86] dark:text-[#21A7B4] mn-font-title text-[12px]">...%</span> بتقدير: <span className="text-[#0E7C86] dark:text-[#21A7B4] mn-font-title">ممتاز</span>.
@@ -6577,7 +6577,7 @@ export function CourseStudyRoomView({
 
                       <div className="p-3 rounded-xl bg-[#142B5F]/8 dark:bg-[#142B5F]/20 border border-[#142B5F]/20 text-[11px] font-bold text-[#142B5F] dark:text-[#E0E7FF] flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <Info className="w-4 h-4 text-[#D6A43B] shrink-0" />
+                          <Info className="w-4 h-4 text-[#DFC276] shrink-0" />
                           <span>هذا نموذج استرشادي، ويمكنك استبداله بالصورة الفعلية لشهادتك عند التقديم.</span>
                         </div>
                         <button
@@ -6617,7 +6617,7 @@ export function CourseStudyRoomView({
                 </div>
                 <div className="border-r-2 border-[#0E7C86] dark:border-[#21A7B4] pr-3 py-1 bg-[#0E7C86]/5 dark:bg-[#0E7C86]/10 rounded-l-lg">
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
-                    <strong className="text-[#142B5F] dark:text-[#F2CD78] font-bold">شهادة الثانوية:</strong> يُستخدم كشف درجات الثانوية أو الاستمارة التي تحتوي على درجات المواد.
+                    <strong className="text-[#142B5F] dark:text-[#DFC276] font-bold">شهادة الثانوية:</strong> يُستخدم كشف درجات الثانوية أو الاستمارة التي تحتوي على درجات المواد.
                   </p>
                 </div>
               </div>
@@ -6626,13 +6626,13 @@ export function CourseStudyRoomView({
               <div className="space-y-2.5">
                 {/* Note 1: For Yemeni Students */}
                 <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3 shadow-2xs space-y-1.5">
-                  <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#D6A43B] dark:via-[#F2CD78] dark:to-[#A37B24]" />
+                  <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#C6A44E] dark:via-[#DFC276] dark:to-[#A37B24]" />
                   <div className="pr-2 space-y-1">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
-                        <Award className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78]" />
+                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
+                        <Award className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276]" />
                       </div>
-                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         ملاحظة للطلاب اليمنيين:
                       </h5>
                     </div>
@@ -6647,10 +6647,10 @@ export function CourseStudyRoomView({
                   <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] via-[#0E7C86] to-[#142B5F] dark:from-[#21A7B4] dark:via-[#0E7C86] dark:to-[#21A7B4]" />
                   <div className="pr-2 space-y-1">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
-                        <AlertCircle className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78]" />
+                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
+                        <AlertCircle className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276]" />
                       </div>
-                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         ملاحظة مهمة:
                       </h5>
                     </div>
@@ -6666,10 +6666,10 @@ export function CourseStudyRoomView({
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] via-[#0E7C86] to-[#142B5F] dark:from-[#21A7B4] dark:via-[#0E7C86] dark:to-[#21A7B4]" />
                 <div className="pr-2 space-y-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
-                      <Globe className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78]" />
+                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
+                      <Globe className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276]" />
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       لغة كشف الدرجات:
                     </h5>
                   </div>
@@ -6685,7 +6685,7 @@ export function CourseStudyRoomView({
                   <Lightbulb className="w-3.5 h-3.5" />
                 </div>
                 <div className="space-y-0.5">
-                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                     القاعدة العملية:
                   </span>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.8] text-justify">
@@ -6699,15 +6699,15 @@ export function CourseStudyRoomView({
                 <button
                   type="button"
                   onClick={() => triggerRestriction('ليس لديك صلاحية لمشاهدة هذا النموذج. المحتوى مخصص للمشتركين فقط.')}
-                  className="w-fit inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg sm:rounded-xl bg-gradient-to-r from-[#093547] via-[#0E5670] to-[#0A3F54] hover:from-[#0E5670] hover:to-[#093547] dark:from-[#062430] dark:via-[#0b3b4c] dark:to-[#082a38] text-white dark:text-[#F2CD78] border border-[#187594]/60 hover:border-[#2BB3DB]/80 dark:border-[#D6A43B]/50 dark:hover:border-[#F2CD78] shadow-2xs transition-all cursor-pointer group font-['Cairo',sans-serif] active:scale-[0.98]"
+                  className="w-fit inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg sm:rounded-xl bg-gradient-to-r from-[#093547] via-[#0E5670] to-[#0A3F54] hover:from-[#0E5670] hover:to-[#093547] dark:from-[#062430] dark:via-[#0b3b4c] dark:to-[#082a38] text-white dark:text-[#DFC276] border border-[#187594]/60 hover:border-[#2BB3DB]/80 dark:border-[#DFC276]/50 dark:hover:border-[#DFC276] shadow-2xs transition-all cursor-pointer group font-['Cairo',sans-serif] active:scale-[0.98]"
                 >
-                  <div className="w-5 h-5 rounded-md bg-white/10 dark:bg-[#D6A43B]/20 border border-white/15 dark:border-[#D6A43B]/40 flex items-center justify-center text-[#F2CD78] group-hover:scale-110 transition-transform shrink-0">
-                    <ImageIcon className="w-3 h-3 text-[#F2CD78]" />
+                  <div className="w-5 h-5 rounded-md bg-white/10 dark:bg-[#DFC276]/20 border border-white/15 dark:border-[#DFC276]/40 flex items-center justify-center text-[#DFC276] group-hover:scale-110 transition-transform shrink-0">
+                    <ImageIcon className="w-3 h-3 text-[#DFC276]" />
                   </div>
-                  <span className="font-['Cairo',sans-serif] text-[13px] font-bold text-white dark:text-[#F2CD78] tracking-normal">
+                  <span className="font-['Cairo',sans-serif] text-[13px] font-bold text-white dark:text-[#DFC276] tracking-normal">
                     صورة لكشف الدرجات
                   </span>
-                  <ZoomIn className="w-3.5 h-3.5 text-[#F2CD78]/80 group-hover:text-[#F2CD78] transition-colors" />
+                  <ZoomIn className="w-3.5 h-3.5 text-[#DFC276]/80 group-hover:text-[#DFC276] transition-colors" />
                 </button>
               </div>
 
@@ -6728,7 +6728,7 @@ export function CourseStudyRoomView({
                     {/* Modal Header */}
                     <div className="flex items-center justify-between px-4 py-3 bg-[#142B5F] text-white border-b border-[#142B5F]/40">
                       <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-[#F2CD78]">
+                        <div className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-[#DFC276]">
                           <FileText className="w-4 h-4" />
                         </div>
                         <div>
@@ -6778,7 +6778,7 @@ export function CourseStudyRoomView({
 
                         {/* Transcript Title */}
                         <div className="py-2">
-                          <h3 className="text-[16px] sm:text-[18px] mn-font-title text-[#142B5F] dark:text-[#F2CD78] tracking-wide">
+                          <h3 className="text-[16px] sm:text-[18px] mn-font-title text-[#142B5F] dark:text-[#DFC276] tracking-wide">
                             كشف درجات إتمام المرحلة الثانوية العامة
                           </h3>
                           <p className="text-[11px] font-bold text-[var(--mn-text-muted)] font-sans" dir="ltr">
@@ -6789,7 +6789,7 @@ export function CourseStudyRoomView({
 
                         {/* Student Details Header */}
                         <div className="grid grid-cols-2 gap-2 text-[11px] font-bold text-[var(--mn-text)] bg-[var(--mn-page)]/90 p-3 rounded-lg border border-[var(--mn-border)] text-right">
-                          <div>اسم الطالب: <span className="text-[#142B5F] dark:text-[#F2CD78] underline">............................................</span></div>
+                          <div>اسم الطالب: <span className="text-[#142B5F] dark:text-[#DFC276] underline">............................................</span></div>
                           <div>رقم الجلوس: <span className="font-sans">2026-89410</span></div>
                           <div>القسم: <span className="text-[#0E7C86] dark:text-[#21A7B4]">علمي</span></div>
                           <div>العام الدراسي: <span className="font-sans">2025 / 2026 م</span></div>
@@ -6826,7 +6826,7 @@ export function CourseStudyRoomView({
                             </tbody>
                             <tfoot className="bg-[#0E7C86]/10 mn-font-title text-[11.5px] border-t-2 border-[#0E7C86]/30">
                               <tr>
-                                <td className="py-2 px-3 text-[#142B5F] dark:text-[#F2CD78]">المجموع والمعدل العام:</td>
+                                <td className="py-2 px-3 text-[#142B5F] dark:text-[#DFC276]">المجموع والمعدل العام:</td>
                                 <td className="py-2 px-3 text-center font-sans">700</td>
                                 <td className="py-2 px-3 text-center font-sans text-[#0E7C86] dark:text-[#21A7B4] text-[13px]">670 (95.71%)</td>
                                 <td className="py-2 px-3 text-center text-[var(--mn-learning-success-600)] dark:text-[var(--mn-learning-success-400)]">ممتاز مع مرتبة الشرف</td>
@@ -6841,7 +6841,7 @@ export function CourseStudyRoomView({
                             <div>رئيس لجنة الرصد والدرجات</div>
                             <div className="text-[10px] text-[var(--mn-text-muted)]/60">.......................</div>
                           </div>
-                          <div className="w-14 h-14 rounded-full border-2 border-dashed border-[#142B5F]/50 flex items-center justify-center text-[#142B5F] dark:text-[#F2CD78] text-[9px] mn-font-title rotate-[-12deg] bg-[#142B5F]/5">
+                          <div className="w-14 h-14 rounded-full border-2 border-dashed border-[#142B5F]/50 flex items-center justify-center text-[#142B5F] dark:text-[#DFC276] text-[9px] mn-font-title rotate-[-12deg] bg-[#142B5F]/5">
                             ختم الكنترول
                           </div>
                           <div className="space-y-1 text-left">
@@ -6853,7 +6853,7 @@ export function CourseStudyRoomView({
 
                       <div className="p-3 rounded-xl bg-[#142B5F]/8 dark:bg-[#142B5F]/20 border border-[#142B5F]/20 text-[11px] font-bold text-[#142B5F] dark:text-[#E0E7FF] flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <Info className="w-4 h-4 text-[#D6A43B] shrink-0" />
+                          <Info className="w-4 h-4 text-[#DFC276] shrink-0" />
                           <span>هذا نموذج استرشادي لكشف الدرجات والمواد، ويمكنك إرفاق الاستمارة الرسمية الخاصة بك عند التقديم.</span>
                         </div>
                         <button
@@ -6896,13 +6896,13 @@ export function CourseStudyRoomView({
 
               {/* Note on Independent File vs Application Portal */}
               <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3.5 shadow-2xs space-y-2">
-                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#D6A43B] dark:via-[#F2CD78] dark:to-[#A37B24]" />
+                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#C6A44E] dark:via-[#DFC276] dark:to-[#A37B24]" />
                 <div className="pr-2 space-y-1.5">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
-                      <Info className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78]" />
+                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
+                      <Info className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276]" />
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       ملاحظة مهمة:
                     </h5>
                   </div>
@@ -6924,10 +6924,10 @@ export function CourseStudyRoomView({
                   <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] via-[#0E7C86] to-[#142B5F] dark:from-[#21A7B4] dark:via-[#0E7C86] dark:to-[#21A7B4]" />
                   <div className="pr-2 space-y-1.5">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
+                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
                         <FileText className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#21A7B4]" />
                       </div>
-                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         ماذا تكتب فيه؟
                       </h5>
                     </div>
@@ -6939,13 +6939,13 @@ export function CourseStudyRoomView({
 
                 {/* Differences with Study Plan */}
                 <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3.5 shadow-2xs space-y-1.5">
-                  <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#D6A43B] dark:via-[#F2CD78] dark:to-[#A37B24]" />
+                  <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#C6A44E] dark:via-[#DFC276] dark:to-[#A37B24]" />
                   <div className="pr-2 space-y-1.5">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
-                        <Layers className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78]" />
+                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
+                        <Layers className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276]" />
                       </div>
-                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         ملاحظة مهمة: الفرق بين خطاب النية/الدافع وخطة الدراسة
                       </h5>
                     </div>
@@ -6961,10 +6961,10 @@ export function CourseStudyRoomView({
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] via-[#0E7C86] to-[#142B5F] dark:from-[#21A7B4] dark:via-[#0E7C86] dark:to-[#21A7B4]" />
                 <div className="pr-2 space-y-1">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
-                      <AlertCircle className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78]" />
+                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
+                      <AlertCircle className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276]" />
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       ملاحظة:
                     </h5>
                   </div>
@@ -6980,7 +6980,7 @@ export function CourseStudyRoomView({
                   <Lightbulb className="w-3.5 h-3.5" />
                 </div>
                 <div className="space-y-0.5 flex-1">
-                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                     القاعدة العملية:
                   </span>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -7037,10 +7037,10 @@ export function CourseStudyRoomView({
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] via-[#0E7C86] to-[#142B5F] dark:from-[#21A7B4] dark:via-[#0E7C86] dark:to-[#21A7B4]" />
                 <div className="pr-2 space-y-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
+                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
                       <HelpCircle className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#21A7B4]" />
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       الفرق بين خطة الدراسة وخطاب الدافع:
                     </h5>
                   </div>
@@ -7053,16 +7053,16 @@ export function CourseStudyRoomView({
               {/* Elements of Strong Study Plan */}
               <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3.5 shadow-2xs space-y-2">
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
+                  <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
                     <CheckCircle2 className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#21A7B4]" />
                   </div>
-                  <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     العناصر الأساسية في خطة الدراسة الناجحة:
                   </h5>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
                   <div className="p-2.5 rounded-xl bg-[var(--mn-surface-muted)]/70 border border-[var(--mn-border)] space-y-1">
-                    <span className="text-[11px] mn-font-title text-[#142B5F] dark:text-[#F2CD78] block">
+                    <span className="text-[11px] mn-font-title text-[#142B5F] dark:text-[#DFC276] block">
                       1. الأهداف الأكاديمية:
                     </span>
                     <p className="text-[10.5px] font-bold text-[var(--mn-text)] leading-[1.75] text-justify">
@@ -7070,7 +7070,7 @@ export function CourseStudyRoomView({
                     </p>
                   </div>
                   <div className="p-2.5 rounded-xl bg-[var(--mn-surface-muted)]/70 border border-[var(--mn-border)] space-y-1">
-                    <span className="text-[11px] mn-font-title text-[#142B5F] dark:text-[#F2CD78] block">
+                    <span className="text-[11px] mn-font-title text-[#142B5F] dark:text-[#DFC276] block">
                       2. الخطة الزمنية:
                     </span>
                     <p className="text-[10.5px] font-bold text-[var(--mn-text)] leading-[1.75] text-justify">
@@ -7078,7 +7078,7 @@ export function CourseStudyRoomView({
                     </p>
                   </div>
                   <div className="p-2.5 rounded-xl bg-[var(--mn-surface-muted)]/70 border border-[var(--mn-border)] space-y-1">
-                    <span className="text-[11px] mn-font-title text-[#142B5F] dark:text-[#F2CD78] block">
+                    <span className="text-[11px] mn-font-title text-[#142B5F] dark:text-[#DFC276] block">
                       3. الخطة بعد التخرج:
                     </span>
                     <p className="text-[10.5px] font-bold text-[var(--mn-text)] leading-[1.75] text-justify">
@@ -7094,7 +7094,7 @@ export function CourseStudyRoomView({
                   <Lightbulb className="w-3.5 h-3.5" />
                 </div>
                 <div className="space-y-0.5 flex-1">
-                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                     القاعدة:
                   </span>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -7136,17 +7136,17 @@ export function CourseStudyRoomView({
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] via-[#0E7C86] to-[#142B5F] dark:from-[#21A7B4] dark:via-[#0E7C86] dark:to-[#21A7B4]" />
                 <div className="pr-2 space-y-1.5">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
+                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
                       <GraduationCap className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#21A7B4]" />
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       أمثلة على منح تتطلب السيرة الذاتية ضمن ملف التقديم:
                     </h5>
                   </div>
                   <ul className="text-[11.5px] font-bold text-[var(--mn-text)] space-y-1 pr-2 list-disc list-inside leading-[1.85]">
-                    <li><strong className="text-[#142B5F] dark:text-[#F2CD78]">منحة الحكومة الرومانية:</strong> السيرة الذاتية من الوثائق المطلوبة لجميع المتقدمين.</li>
-                    <li><strong className="text-[#142B5F] dark:text-[#F2CD78]">منح DAAD الألمانية للماجستير:</strong> تطلب سيرة ذاتية كاملة ومنظمة ضمن مستندات الطلب.</li>
-                    <li><strong className="text-[#142B5F] dark:text-[#F2CD78]">منحة DAAD الإقليمية لليمنيين للدراسات العليا في الأردن:</strong> تطلب سيرة ذاتية باللغة الإنجليزية ضمن الوثائق الإلزامية.</li>
+                    <li><strong className="text-[#142B5F] dark:text-[#DFC276]">منحة الحكومة الرومانية:</strong> السيرة الذاتية من الوثائق المطلوبة لجميع المتقدمين.</li>
+                    <li><strong className="text-[#142B5F] dark:text-[#DFC276]">منح DAAD الألمانية للماجستير:</strong> تطلب سيرة ذاتية كاملة ومنظمة ضمن مستندات الطلب.</li>
+                    <li><strong className="text-[#142B5F] dark:text-[#DFC276]">منحة DAAD الإقليمية لليمنيين للدراسات العليا في الأردن:</strong> تطلب سيرة ذاتية باللغة الإنجليزية ضمن الوثائق الإلزامية.</li>
                   </ul>
                 </div>
               </div>
@@ -7155,13 +7155,13 @@ export function CourseStudyRoomView({
               <div className="space-y-2.5">
                 {/* CV Type (Europass vs Regular) */}
                 <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3.5 shadow-2xs space-y-1.5">
-                  <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#D6A43B] dark:via-[#F2CD78] dark:to-[#A37B24]" />
+                  <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#C6A44E] dark:via-[#DFC276] dark:to-[#A37B24]" />
                   <div className="pr-2 space-y-1.5">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
-                        <FileText className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78]" />
+                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
+                        <FileText className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276]" />
                       </div>
-                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         نوع السيرة الذاتية:
                       </h5>
                     </div>
@@ -7179,7 +7179,7 @@ export function CourseStudyRoomView({
                       <div className="w-6 h-6 rounded-full bg-[#0E7C86]/10 border border-[#0E7C86]/20 flex items-center justify-center shrink-0">
                         <Languages className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#21A7B4]" />
                       </div>
-                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         لغة السيرة الذاتية:
                       </h5>
                     </div>
@@ -7196,10 +7196,10 @@ export function CourseStudyRoomView({
                 <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3.5 shadow-2xs space-y-1.5">
                   <div className="pr-2 space-y-1">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
+                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
                         <GradCap className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#21A7B4]" />
                       </div>
-                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         لطلاب البكالوريوس:
                       </h5>
                     </div>
@@ -7216,7 +7216,7 @@ export function CourseStudyRoomView({
                       <div className="w-6 h-6 rounded-full bg-[#0E7C86]/10 border border-[#0E7C86]/20 flex items-center justify-center shrink-0">
                         <Award className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#21A7B4]" />
                       </div>
-                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         للدراسات العليا:
                       </h5>
                     </div>
@@ -7248,7 +7248,7 @@ export function CourseStudyRoomView({
                   <Lightbulb className="w-3.5 h-3.5" />
                 </div>
                 <div className="space-y-0.5 flex-1">
-                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                     القاعدة العملية:
                   </span>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -7310,10 +7310,10 @@ export function CourseStudyRoomView({
                   <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] via-[#0E7C86] to-[#142B5F] dark:from-[#21A7B4] dark:via-[#0E7C86] dark:to-[#21A7B4]" />
                   <div className="pr-2 space-y-1.5">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
+                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
                         <Users className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#21A7B4]" />
                       </div>
-                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         من يكتب التوصية؟
                       </h5>
                     </div>
@@ -7325,13 +7325,13 @@ export function CourseStudyRoomView({
 
                 {/* Important Note on Quality Recommendation */}
                 <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3.5 shadow-2xs space-y-1.5">
-                  <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#D6A43B] dark:via-[#F2CD78] dark:to-[#A37B24]" />
+                  <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#C6A44E] dark:via-[#DFC276] dark:to-[#A37B24]" />
                   <div className="pr-2 space-y-1.5">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
-                        <Info className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78]" />
+                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
+                        <Info className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276]" />
                       </div>
-                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         ملاحظة مهمة:
                       </h5>
                     </div>
@@ -7365,7 +7365,7 @@ export function CourseStudyRoomView({
                     <div className="w-6 h-6 rounded-full bg-[#0E7C86]/10 border border-[#0E7C86]/20 flex items-center justify-center shrink-0">
                       <Send className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#21A7B4]" />
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       طريقة التقديم تختلف:
                     </h5>
                   </div>
@@ -7381,7 +7381,7 @@ export function CourseStudyRoomView({
                   <Lightbulb className="w-3.5 h-3.5" />
                 </div>
                 <div className="space-y-0.5 flex-1">
-                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                     القاعدة العملية:
                   </span>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -7443,10 +7443,10 @@ export function CourseStudyRoomView({
                   <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] via-[#0E7C86] to-[#142B5F] dark:from-[#21A7B4] dark:via-[#0E7C86] dark:to-[#21A7B4]" />
                   <div className="pr-2 space-y-1.5">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
+                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
                         <GradCap className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#21A7B4]" />
                       </div>
-                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         إثبات أن الدراسة السابقة باللغة الإنجليزية:
                       </h5>
                     </div>
@@ -7458,13 +7458,13 @@ export function CourseStudyRoomView({
 
                 {/* Examples for English & Other Languages (HSK, etc.) */}
                 <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3.5 shadow-2xs space-y-1.5">
-                  <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#D6A43B] dark:via-[#F2CD78] dark:to-[#A37B24]" />
+                  <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#C6A44E] dark:via-[#DFC276] dark:to-[#A37B24]" />
                   <div className="pr-2 space-y-1.5">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
-                        <Globe className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78]" />
+                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
+                        <Globe className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276]" />
                       </div>
-                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         أمثلة وشروط اللغات:
                       </h5>
                     </div>
@@ -7499,7 +7499,7 @@ export function CourseStudyRoomView({
                   <Lightbulb className="w-3.5 h-3.5" />
                 </div>
                 <div className="space-y-0.5 flex-1">
-                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                     القاعدة العملية:
                   </span>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -7542,10 +7542,10 @@ export function CourseStudyRoomView({
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] via-[#0E7C86] to-[#142B5F] dark:from-[#21A7B4] dark:via-[#0E7C86] dark:to-[#21A7B4]" />
                 <div className="pr-2 space-y-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
+                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
                       <FileText className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#21A7B4]" />
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       تعليمات هامة عند تعبئة الاستمارة:
                     </h5>
                   </div>
@@ -7609,10 +7609,10 @@ export function CourseStudyRoomView({
                   <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] via-[#0E7C86] to-[#142B5F] dark:from-[#21A7B4] dark:via-[#0E7C86] dark:to-[#21A7B4]" />
                   <div className="pr-2 space-y-2">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
+                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
                         <FileText className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#21A7B4]" />
                       </div>
-                      <h5 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h5 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         أولًا: منح لديها نماذج طبية خاصة
                       </h5>
                     </div>
@@ -7622,7 +7622,7 @@ export function CourseStudyRoomView({
                     </p>
 
                     <div className="p-2.5 rounded-lg bg-[var(--mn-surface)] border border-[var(--mn-border)] space-y-1.5">
-                      <span className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                      <span className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                         أمثلة على منح لديها نماذج طبية خاصة:
                       </span>
                       <ul className="space-y-1 pr-1 text-[11px] font-bold text-[var(--mn-text)]">
@@ -7657,13 +7657,13 @@ export function CourseStudyRoomView({
 
                 {/* ثانيًا: منح تتطلب فحصًا طبيًا أو شهادة صحية لكن ليس بالضرورة بنموذج خاص */}
                 <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3.5 shadow-2xs space-y-2">
-                  <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#D6A43B] dark:via-[#F2CD78] dark:to-[#A37B24]" />
+                  <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#C6A44E] dark:via-[#DFC276] dark:to-[#A37B24]" />
                   <div className="pr-2 space-y-2">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
-                        <ClipboardList className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78]" />
+                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
+                        <ClipboardList className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276]" />
                       </div>
-                      <h5 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h5 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         ثانيًا: منح تتطلب فحصًا طبيًا أو شهادة صحية لكن ليس بالضرورة بنموذج خاص
                       </h5>
                     </div>
@@ -7673,24 +7673,24 @@ export function CourseStudyRoomView({
                     </p>
 
                     <div className="p-2.5 rounded-lg bg-[var(--mn-surface)] border border-[var(--mn-border)] space-y-1.5">
-                      <span className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                      <span className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                         أمثلة:
                       </span>
                       <ul className="space-y-1 pr-1 text-[11px] font-bold text-[var(--mn-text)]">
                         <li className="flex items-center gap-1.5">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#D6A43B] dark:bg-[#F2CD78] shrink-0" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#DFC276] dark:bg-[#DFC276] shrink-0" />
                           بعض المنح الدراسية في السعودية
                         </li>
                         <li className="flex items-center gap-1.5">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#D6A43B] dark:bg-[#F2CD78] shrink-0" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#DFC276] dark:bg-[#DFC276] shrink-0" />
                           بعض المنح الكازاخستانية
                         </li>
                         <li className="flex items-center gap-1.5">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#D6A43B] dark:bg-[#F2CD78] shrink-0" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#DFC276] dark:bg-[#DFC276] shrink-0" />
                           بعض الجامعات أو المنح الروسية
                         </li>
                         <li className="flex items-center gap-1.5">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#D6A43B] dark:bg-[#F2CD78] shrink-0" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#DFC276] dark:bg-[#DFC276] shrink-0" />
                           وبعض البرامج الدراسية التي يكون فيها الفحص الطبي ضمن متطلبات القبول أو التأشيرة
                         </li>
                       </ul>
@@ -7707,10 +7707,10 @@ export function CourseStudyRoomView({
                   <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] via-[#7EB6FF] to-[#142B5F]" />
                   <div className="pr-2 space-y-2">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#7EB6FF]/30 flex items-center justify-center shrink-0">
+                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#7EB6FF]/30 flex items-center justify-center shrink-0">
                         <Clock className="w-3.5 h-3.5 text-[#142B5F] dark:text-[#7EB6FF]" />
                       </div>
-                      <h5 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h5 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         ثالثًا: متى يُطلب الفحص الطبي؟
                       </h5>
                     </div>
@@ -7721,7 +7721,7 @@ export function CourseStudyRoomView({
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
                       <div className="p-2.5 rounded-lg bg-[var(--mn-surface)] border border-[var(--mn-border)] space-y-1">
-                        <span className="text-[11.5px] font-bold text-[#142B5F] dark:text-[#F2CD78] block">
+                        <span className="text-[11.5px] font-bold text-[#142B5F] dark:text-[#DFC276] block">
                           بعض المنح تطلبه أثناء التقديم:
                         </span>
                         <p className="text-[11px] font-bold text-[var(--mn-text-muted)] leading-[1.75]">
@@ -7730,7 +7730,7 @@ export function CourseStudyRoomView({
                       </div>
 
                       <div className="p-2.5 rounded-lg bg-[var(--mn-surface)] border border-[var(--mn-border)] space-y-1">
-                        <span className="text-[11.5px] font-bold text-[#142B5F] dark:text-[#F2CD78] block">
+                        <span className="text-[11.5px] font-bold text-[#142B5F] dark:text-[#DFC276] block">
                           بعض المنح تطلبه بعد القبول أو بعد الفوز بالمنحة:
                         </span>
                         <p className="text-[11px] font-bold text-[var(--mn-text-muted)] leading-[1.75]">
@@ -7739,7 +7739,7 @@ export function CourseStudyRoomView({
                       </div>
 
                       <div className="p-2.5 rounded-lg bg-[var(--mn-surface)] border border-[var(--mn-border)] space-y-1">
-                        <span className="text-[11.5px] font-bold text-[#142B5F] dark:text-[#F2CD78] block">
+                        <span className="text-[11.5px] font-bold text-[#142B5F] dark:text-[#DFC276] block">
                           بعض الجهات تطلبه وقت التأشيرة أو السفر:
                         </span>
                         <p className="text-[11px] font-bold text-[var(--mn-text-muted)] leading-[1.75]">
@@ -7783,7 +7783,7 @@ export function CourseStudyRoomView({
                     <div className="w-6 h-6 rounded-lg bg-[#0E7C86]/15 dark:bg-[#0E7C86]/30 text-[#0E7C86] dark:text-[#21A7B4] flex items-center justify-center shrink-0">
                       <Lightbulb className="w-3.5 h-3.5" />
                     </div>
-                    <h5 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       ما الطريقة الأفضل؟
                     </h5>
                   </div>
@@ -7793,7 +7793,7 @@ export function CourseStudyRoomView({
                   </p>
 
                   <div className="p-2.5 rounded-lg bg-[var(--mn-page)] border border-[var(--mn-border)] space-y-1.5">
-                    <span className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                    <span className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                       ثم بعد ذلك:
                     </span>
                     <ul className="space-y-1 pr-1 text-[11px] font-bold text-[var(--mn-text)]">
@@ -7836,7 +7836,7 @@ export function CourseStudyRoomView({
                     <div className="w-6 h-6 rounded-lg bg-[#142B5F]/10 dark:bg-[#7EB6FF]/20 text-[#142B5F] dark:text-[#7EB6FF] flex items-center justify-center shrink-0">
                       <Sparkles className="w-3.5 h-3.5" />
                     </div>
-                    <h5 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       الفائدة من هذه الطريقة
                     </h5>
                   </div>
@@ -7882,7 +7882,7 @@ export function CourseStudyRoomView({
                     <p className="text-[11.5px] font-bold text-[var(--mn-text)] dark:text-[#F0F4F8] leading-[1.85] text-justify">
                       قبل أن تقوم بأي فحص طبي، لا تعتمد على التوقع أو التجربة السابقة فقط، بل راجع متطلبات المنحة نفسها؛ لأن بعض النماذج أو الفحوصات لها مدة صلاحية محددة، وقد تضطر إلى إعادة الفحص إذا قمت به مبكرًا جدًا.
                     </p>
-                    <p className="text-[11.5px] font-bold text-[#142B5F] dark:text-[#F2CD78] leading-[1.85] text-justify pt-1 border-t border-[#142B5F]/15 dark:border-[#7EB6FF]/20">
+                    <p className="text-[11.5px] font-bold text-[#142B5F] dark:text-[#DFC276] leading-[1.85] text-justify pt-1 border-t border-[#142B5F]/15 dark:border-[#7EB6FF]/20">
                       لذلك الأفضل دائمًا: خطط أولًا للمنح التي ستتقدم لها، ثم اجمع النماذج، ثم اذهب للفحوصات دفعة واحدة.
                     </p>
                   </div>
@@ -7919,10 +7919,10 @@ export function CourseStudyRoomView({
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] via-[#0E7C86] to-[#142B5F] dark:from-[#21A7B4] dark:via-[#0E7C86] dark:to-[#21A7B4]" />
                 <div className="pr-2 space-y-1">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
+                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
                       <Globe className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#21A7B4]" />
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       من أمثلة الدول والمنح التي قد تطلبها:
                     </h5>
                   </div>
@@ -7936,13 +7936,13 @@ export function CourseStudyRoomView({
               <div className="space-y-2.5">
                 {/* Where to issue in Yemen */}
                 <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3.5 shadow-2xs space-y-1.5">
-                  <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#D6A43B] dark:via-[#F2CD78] dark:to-[#A37B24]" />
+                  <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#C6A44E] dark:via-[#DFC276] dark:to-[#A37B24]" />
                   <div className="pr-2 space-y-1.5">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
-                        <MapPin className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78]" />
+                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
+                        <MapPin className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276]" />
                       </div>
-                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         أين تُستخرج في اليمن؟
                       </h5>
                     </div>
@@ -7950,9 +7950,9 @@ export function CourseStudyRoomView({
                       تُستخرج من إدارة البحث الجنائي في المحافظة، ومن الأماكن المتداولة:
                     </p>
                     <ul className="text-[11.5px] font-bold text-[var(--mn-text)] space-y-1 pr-2 list-disc list-inside">
-                      <li><strong className="text-[#142B5F] dark:text-[#F2CD78]">صنعاء:</strong> جولة عمران.</li>
-                      <li><strong className="text-[#142B5F] dark:text-[#F2CD78]">عدن:</strong> خور مكسر.</li>
-                      <li><strong className="text-[#142B5F] dark:text-[#F2CD78]">تعز:</strong> خلف مبنى الجوازات.</li>
+                      <li><strong className="text-[#142B5F] dark:text-[#DFC276]">صنعاء:</strong> جولة عمران.</li>
+                      <li><strong className="text-[#142B5F] dark:text-[#DFC276]">عدن:</strong> خور مكسر.</li>
+                      <li><strong className="text-[#142B5F] dark:text-[#DFC276]">تعز:</strong> خلف مبنى الجوازات.</li>
                     </ul>
                   </div>
                 </div>
@@ -7965,7 +7965,7 @@ export function CourseStudyRoomView({
                       <div className="w-6 h-6 rounded-full bg-[#0E7C86]/10 border border-[#0E7C86]/20 flex items-center justify-center shrink-0">
                         <FileText className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#21A7B4]" />
                       </div>
-                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         المطلوب عادةً للاستخراج:
                       </h5>
                     </div>
@@ -7984,7 +7984,7 @@ export function CourseStudyRoomView({
                     <div className="w-5 h-5 rounded-full bg-[#0E7C86]/10 border border-[#0E7C86]/20 flex items-center justify-center shrink-0">
                       <Coins className="w-3 h-3 text-[#0E7C86] dark:text-[#21A7B4]" />
                     </div>
-                    <h5 className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       التكلفة التقريبية:
                     </h5>
                   </div>
@@ -7996,10 +7996,10 @@ export function CourseStudyRoomView({
                 {/* Processing Time */}
                 <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3 shadow-2xs space-y-1">
                   <div className="flex items-center gap-2">
-                    <div className="w-5 h-5 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
+                    <div className="w-5 h-5 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
                       <Clock className="w-3 h-3 text-[#0E7C86] dark:text-[#21A7B4]" />
                     </div>
-                    <h5 className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       مدة الاستخراج:
                     </h5>
                   </div>
@@ -8012,9 +8012,9 @@ export function CourseStudyRoomView({
                 <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3 shadow-2xs space-y-1">
                   <div className="flex items-center gap-2">
                     <div className="w-5 h-5 rounded-full bg-[#8C6D23]/10 border border-[#8C6D23]/20 flex items-center justify-center shrink-0">
-                      <Calendar className="w-3 h-3 text-[#D6A43B] dark:text-[#F2CD78]" />
+                      <Calendar className="w-3 h-3 text-[#DFC276] dark:text-[#DFC276]" />
                     </div>
-                    <h5 className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       مدة الصلاحية:
                     </h5>
                   </div>
@@ -8070,10 +8070,10 @@ export function CourseStudyRoomView({
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] via-[#0E7C86] to-[#142B5F] dark:from-[#21A7B4] dark:via-[#0E7C86] dark:to-[#21A7B4]" />
                 <div className="pr-2 space-y-1">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
+                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
                       <Globe className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#21A7B4]" />
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       مثال:
                     </h5>
                   </div>
@@ -8087,13 +8087,13 @@ export function CourseStudyRoomView({
               <div className="space-y-2.5">
                 {/* Note for Yemeni Students */}
                 <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3.5 shadow-2xs space-y-1.5">
-                  <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#D6A43B] dark:via-[#F2CD78] dark:to-[#A37B24]" />
+                  <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#C6A44E] dark:via-[#DFC276] dark:to-[#A37B24]" />
                   <div className="pr-2 space-y-1.5">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
-                        <Info className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78]" />
+                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
+                        <Info className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276]" />
                       </div>
-                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         ملاحظة للطلاب اليمنيين:
                       </h5>
                     </div>
@@ -8111,7 +8111,7 @@ export function CourseStudyRoomView({
                       <div className="w-6 h-6 rounded-full bg-[#0E7C86]/10 border border-[#0E7C86]/20 flex items-center justify-center shrink-0">
                         <Languages className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#21A7B4]" />
                       </div>
-                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         لغة الشهادة:
                       </h5>
                     </div>
@@ -8143,7 +8143,7 @@ export function CourseStudyRoomView({
                   <Lightbulb className="w-3.5 h-3.5" />
                 </div>
                 <div className="space-y-0.5 flex-1">
-                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                     القاعدة العملية:
                   </span>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -8186,10 +8186,10 @@ export function CourseStudyRoomView({
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] via-[#0E7C86] to-[#142B5F] dark:from-[#21A7B4] dark:via-[#0E7C86] dark:to-[#21A7B4]" />
                 <div className="pr-2 space-y-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
+                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
                       <GraduationCap className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#21A7B4]" />
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       أمثلة:
                     </h5>
                   </div>
@@ -8197,7 +8197,7 @@ export function CourseStudyRoomView({
                   <div className="space-y-2">
                     {/* SAT */}
                     <div className="p-2.5 rounded-lg bg-[#142B5F]/5 dark:bg-[#142B5F]/20 border border-[#142B5F]/10 dark:border-[#7EB6FF]/20 space-y-0.5">
-                      <span className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                      <span className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                         • SAT:
                       </span>
                       <p className="text-[11px] font-bold text-[var(--mn-text)] leading-[1.8] text-justify">
@@ -8207,7 +8207,7 @@ export function CourseStudyRoomView({
 
                     {/* GRE */}
                     <div className="p-2.5 rounded-lg bg-[#142B5F]/5 dark:bg-[#142B5F]/20 border border-[#142B5F]/10 dark:border-[#7EB6FF]/20 space-y-0.5">
-                      <span className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                      <span className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                         • GRE:
                       </span>
                       <p className="text-[11px] font-bold text-[var(--mn-text)] leading-[1.8] text-justify">
@@ -8217,7 +8217,7 @@ export function CourseStudyRoomView({
 
                     {/* GMAT */}
                     <div className="p-2.5 rounded-lg bg-[#142B5F]/5 dark:bg-[#142B5F]/20 border border-[#142B5F]/10 dark:border-[#7EB6FF]/20 space-y-0.5">
-                      <span className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                      <span className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                         • GMAT:
                       </span>
                       <p className="text-[11px] font-bold text-[var(--mn-text)] leading-[1.8] text-justify">
@@ -8227,7 +8227,7 @@ export function CourseStudyRoomView({
 
                     {/* CSCA */}
                     <div className="p-2.5 rounded-lg bg-[#142B5F]/5 dark:bg-[#142B5F]/20 border border-[#142B5F]/10 dark:border-[#7EB6FF]/20 space-y-0.5 md:col-span-2">
-                      <span className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                      <span className="text-[11.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                         • CSCA:
                       </span>
                       <p className="text-[11px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -8259,7 +8259,7 @@ export function CourseStudyRoomView({
                   <Lightbulb className="w-3.5 h-3.5" />
                 </div>
                 <div className="space-y-0.5 flex-1">
-                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                     القاعدة العملية:
                   </span>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -8297,16 +8297,16 @@ export function CourseStudyRoomView({
               {/* Structure of Research Proposal */}
               <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3.5 shadow-2xs space-y-2">
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
+                  <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
                     <FileText className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#21A7B4]" />
                   </div>
-                  <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     الهيكل الأساسي لمقترح البحث:
                   </h5>
                 </div>
                 <div className="space-y-2 pt-1">
                   <div className="p-2.5 rounded-xl bg-[var(--mn-surface-muted)]/70 border border-[var(--mn-border)] space-y-1">
-                    <span className="text-[11px] mn-font-title text-[#142B5F] dark:text-[#F2CD78] block">
+                    <span className="text-[11px] mn-font-title text-[#142B5F] dark:text-[#DFC276] block">
                       1. العنوان والمقدمة ومشكلة البحث:
                     </span>
                     <p className="text-[10.5px] font-bold text-[var(--mn-text)] leading-[1.75] text-justify">
@@ -8314,7 +8314,7 @@ export function CourseStudyRoomView({
                     </p>
                   </div>
                   <div className="p-2.5 rounded-xl bg-[var(--mn-surface-muted)]/70 border border-[var(--mn-border)] space-y-1">
-                    <span className="text-[11px] mn-font-title text-[#142B5F] dark:text-[#F2CD78] block">
+                    <span className="text-[11px] mn-font-title text-[#142B5F] dark:text-[#DFC276] block">
                       2. الأهداف وأسئلة البحث:
                     </span>
                     <p className="text-[10.5px] font-bold text-[var(--mn-text)] leading-[1.75] text-justify">
@@ -8322,7 +8322,7 @@ export function CourseStudyRoomView({
                     </p>
                   </div>
                   <div className="p-2.5 rounded-xl bg-[var(--mn-surface-muted)]/70 border border-[var(--mn-border)] space-y-1">
-                    <span className="text-[11px] mn-font-title text-[#142B5F] dark:text-[#F2CD78] block">
+                    <span className="text-[11px] mn-font-title text-[#142B5F] dark:text-[#DFC276] block">
                       3. منهجية البحث (Methodology):
                     </span>
                     <p className="text-[10.5px] font-bold text-[var(--mn-text)] leading-[1.75] text-justify">
@@ -8330,7 +8330,7 @@ export function CourseStudyRoomView({
                     </p>
                   </div>
                   <div className="p-2.5 rounded-xl bg-[var(--mn-surface-muted)]/70 border border-[var(--mn-border)] space-y-1">
-                    <span className="text-[11px] mn-font-title text-[#142B5F] dark:text-[#F2CD78] block">
+                    <span className="text-[11px] mn-font-title text-[#142B5F] dark:text-[#DFC276] block">
                       4. المراجع العلمية (References):
                     </span>
                     <p className="text-[10.5px] font-bold text-[var(--mn-text)] leading-[1.75] text-justify">
@@ -8346,7 +8346,7 @@ export function CourseStudyRoomView({
                   <Lightbulb className="w-3.5 h-3.5" />
                 </div>
                 <div className="space-y-0.5 flex-1">
-                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                     القاعدة:
                   </span>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -8385,10 +8385,10 @@ export function CourseStudyRoomView({
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] via-[#0E7C86] to-[#142B5F] dark:from-[#21A7B4] dark:via-[#0E7C86] dark:to-[#21A7B4]" />
                 <div className="pr-2 space-y-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
+                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
                       <HelpCircle className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#21A7B4]" />
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       متى يكون خطاب القبول مطلوبًا؟
                     </h5>
                   </div>
@@ -8408,10 +8408,10 @@ export function CourseStudyRoomView({
                   <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] via-[#0E7C86] to-[#142B5F] dark:from-[#21A7B4] dark:via-[#0E7C86] dark:to-[#21A7B4]" />
                   <div className="pr-2 space-y-1.5">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
+                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
                         <Globe className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#21A7B4]" />
                       </div>
-                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         مثال: منحة Chevening البريطانية
                       </h5>
                     </div>
@@ -8423,13 +8423,13 @@ export function CourseStudyRoomView({
 
                 {/* University Scholarships Example */}
                 <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3.5 shadow-2xs space-y-1.5">
-                  <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#D6A43B] dark:via-[#F2CD78] dark:to-[#A37B24]" />
+                  <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#C6A44E] dark:via-[#DFC276] dark:to-[#A37B24]" />
                   <div className="pr-2 space-y-1.5">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
-                        <Landmark className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78]" />
+                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
+                        <Landmark className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276]" />
                       </div>
-                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         مثال: المنح الجامعية المباشرة
                       </h5>
                     </div>
@@ -8458,10 +8458,10 @@ export function CourseStudyRoomView({
               {/* Conditional vs Unconditional Offer */}
               <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3.5 shadow-2xs space-y-2.5">
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
+                  <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
                     <CheckCircle2 className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#21A7B4]" />
                   </div>
-                  <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                  <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                     القبول المشروط والقبول النهائي:
                   </h5>
                 </div>
@@ -8499,7 +8499,7 @@ export function CourseStudyRoomView({
                   <Lightbulb className="w-3.5 h-3.5" />
                 </div>
                 <div className="space-y-0.5 flex-1">
-                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                     القاعدة:
                   </span>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -8539,10 +8539,10 @@ export function CourseStudyRoomView({
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] via-[#0E7C86] to-[#142B5F] dark:from-[#21A7B4] dark:via-[#0E7C86] dark:to-[#21A7B4]" />
                 <div className="pr-2 space-y-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
+                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
                       <HelpCircle className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#21A7B4]" />
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       ماذا تثبت؟
                     </h5>
                   </div>
@@ -8568,13 +8568,13 @@ export function CourseStudyRoomView({
 
               {/* Examples Section */}
               <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3.5 shadow-2xs space-y-2.5">
-                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#D6A43B] dark:via-[#F2CD78] dark:to-[#A37B24]" />
+                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#C6A44E] dark:via-[#DFC276] dark:to-[#A37B24]" />
                 <div className="pr-2 space-y-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
-                      <Globe className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78]" />
+                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
+                      <Globe className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276]" />
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       أمثلة عملية لتطبيق شهادة القيد والتخرج المتوقع
                     </h5>
                   </div>
@@ -8585,7 +8585,7 @@ export function CourseStudyRoomView({
 
                   <div className="space-y-2.5 pt-1">
                     <div className="p-3 rounded-xl bg-[var(--mn-surface-muted)]/70 border border-[var(--mn-border)] space-y-1">
-                      <span className="text-[11px] mn-font-title text-[#142B5F] dark:text-[#F2CD78] block">
+                      <span className="text-[11px] mn-font-title text-[#142B5F] dark:text-[#DFC276] block">
                         طالب الثانوية العامة (بكالوريوس):
                       </span>
                       <p className="text-[11px] font-bold text-[var(--mn-text)] leading-[1.8] text-justify">
@@ -8594,7 +8594,7 @@ export function CourseStudyRoomView({
                     </div>
 
                     <div className="p-3 rounded-xl bg-[var(--mn-surface-muted)]/70 border border-[var(--mn-border)] space-y-1">
-                      <span className="text-[11px] mn-font-title text-[#142B5F] dark:text-[#F2CD78] block">
+                      <span className="text-[11px] mn-font-title text-[#142B5F] dark:text-[#DFC276] block">
                         خريج البكالوريوس (ماجستير):
                       </span>
                       <p className="text-[11px] font-bold text-[var(--mn-text)] leading-[1.8] text-justify">
@@ -8626,7 +8626,7 @@ export function CourseStudyRoomView({
                   <Lightbulb className="w-3.5 h-3.5" />
                 </div>
                 <div className="space-y-0.5 flex-1">
-                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                     القاعدة:
                   </span>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -8669,10 +8669,10 @@ export function CourseStudyRoomView({
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] via-[#0E7C86] to-[#142B5F] dark:from-[#21A7B4] dark:via-[#0E7C86] dark:to-[#21A7B4]" />
                 <div className="pr-2 space-y-1">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
+                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
                       <GraduationCap className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#21A7B4]" />
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       أمثلة على منح قد تطلب إثبات الدخل أو الوضع المالي:
                     </h5>
                   </div>
@@ -8686,13 +8686,13 @@ export function CourseStudyRoomView({
               <div className="space-y-2.5">
                 {/* Important Note: Variations */}
                 <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3.5 shadow-2xs space-y-1.5">
-                  <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#D6A43B] dark:via-[#F2CD78] dark:to-[#A37B24]" />
+                  <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#C6A44E] dark:via-[#DFC276] dark:to-[#A37B24]" />
                   <div className="pr-2 space-y-1.5">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
-                        <Info className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78]" />
+                      <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
+                        <Info className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276]" />
                       </div>
-                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         ملاحظة مهمة:
                       </h5>
                     </div>
@@ -8710,7 +8710,7 @@ export function CourseStudyRoomView({
                       <div className="w-6 h-6 rounded-full bg-[#0E7C86]/10 border border-[#0E7C86]/20 flex items-center justify-center shrink-0">
                         <Users className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#21A7B4]" />
                       </div>
-                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                      <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                         وثائق الوالدين:
                       </h5>
                     </div>
@@ -8727,7 +8727,7 @@ export function CourseStudyRoomView({
                   <Lightbulb className="w-3.5 h-3.5" />
                 </div>
                 <div className="space-y-0.5 flex-1">
-                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                     القاعدة العملية:
                   </span>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -8785,10 +8785,10 @@ export function CourseStudyRoomView({
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] via-[#0E7C86] to-[#142B5F] dark:from-[#21A7B4] dark:via-[#0E7C86] dark:to-[#21A7B4]" />
                 <div className="pr-2 space-y-1">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
+                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
                       <GraduationCap className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#21A7B4]" />
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       أمثلة:
                     </h5>
                   </div>
@@ -8800,13 +8800,13 @@ export function CourseStudyRoomView({
 
               {/* Variations among Universities */}
               <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3.5 shadow-2xs space-y-1.5">
-                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#D6A43B] dark:via-[#F2CD78] dark:to-[#A37B24]" />
+                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#C6A44E] dark:via-[#DFC276] dark:to-[#A37B24]" />
                 <div className="pr-2 space-y-1">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
-                      <FileText className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78]" />
+                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
+                      <FileText className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276]" />
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       تنوّع المتطلبات بين الجامعات:
                     </h5>
                   </div>
@@ -8837,7 +8837,7 @@ export function CourseStudyRoomView({
                   <Lightbulb className="w-3.5 h-3.5" />
                 </div>
                 <div className="space-y-0.5 flex-1">
-                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                     القاعدة العملية:
                   </span>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -8899,7 +8899,7 @@ export function CourseStudyRoomView({
                   <Lightbulb className="w-3.5 h-3.5" />
                 </div>
                 <div className="space-y-0.5 flex-1">
-                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                     القاعدة العملية:
                   </span>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -8942,10 +8942,10 @@ export function CourseStudyRoomView({
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] via-[#0E7C86] to-[#142B5F] dark:from-[#21A7B4] dark:via-[#0E7C86] dark:to-[#21A7B4]" />
                 <div className="pr-2 space-y-1">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
+                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
                       <GraduationCap className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#21A7B4]" />
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       أين توجد رسوم التقديم؟
                     </h5>
                   </div>
@@ -8957,13 +8957,13 @@ export function CourseStudyRoomView({
 
               {/* Payment Methods */}
               <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3.5 shadow-2xs space-y-2.5">
-                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#D6A43B] dark:via-[#F2CD78] dark:to-[#A37B24]" />
+                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#C6A44E] dark:via-[#DFC276] dark:to-[#A37B24]" />
                 <div className="pr-2 space-y-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
-                      <CreditCard className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78]" />
+                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
+                      <CreditCard className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276]" />
                     </div>
-                    <h5 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12.5px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       كيف يتم دفع رسوم التقديم؟
                     </h5>
                   </div>
@@ -8971,7 +8971,7 @@ export function CourseStudyRoomView({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
                     {/* Bank Transfer */}
                     <div className="p-3 rounded-lg bg-[var(--mn-surface)] border border-[var(--mn-border)] space-y-1">
-                      <div className="flex items-center gap-1.5 text-[11.5px] font-bold text-[#142B5F] dark:text-[#F2CD78]">
+                      <div className="flex items-center gap-1.5 text-[11.5px] font-bold text-[#142B5F] dark:text-[#DFC276]">
                         <Building2 className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#21A7B4]" />
                         <span>التحويل البنكي الرسمي:</span>
                       </div>
@@ -8982,8 +8982,8 @@ export function CourseStudyRoomView({
 
                     {/* Online Portal Payment */}
                     <div className="p-3 rounded-lg bg-[var(--mn-surface)] border border-[var(--mn-border)] space-y-1">
-                      <div className="flex items-center gap-1.5 text-[11.5px] font-bold text-[#142B5F] dark:text-[#F2CD78]">
-                        <CreditCard className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78]" />
+                      <div className="flex items-center gap-1.5 text-[11.5px] font-bold text-[#142B5F] dark:text-[#DFC276]">
+                        <CreditCard className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276]" />
                         <span>البوابة الإلكترونية المباشرة:</span>
                       </div>
                       <p className="text-[11px] font-bold text-[var(--mn-text)] leading-[1.8] text-justify">
@@ -9028,7 +9028,7 @@ export function CourseStudyRoomView({
                   <Lightbulb className="w-3.5 h-3.5" />
                 </div>
                 <div className="space-y-0.5 flex-1">
-                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                     القاعدة:
                   </span>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -9068,16 +9068,16 @@ export function CourseStudyRoomView({
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] via-[#0E7C86] to-[#142B5F] dark:from-[#21A7B4] dark:via-[#0E7C86] dark:to-[#21A7B4]" />
                 <div className="pr-2 space-y-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
+                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
                       <Award className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#21A7B4]" />
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       ومن أمثلتها:
                     </h5>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
                     <div className="p-2.5 rounded-lg bg-[var(--mn-surface)] border border-[var(--mn-border)] flex items-center gap-2">
-                      <Star className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78] shrink-0" />
+                      <Star className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276] shrink-0" />
                       <span className="text-[11px] font-bold text-[var(--mn-heading)]">شهادات التفوق والشكر والتقدير.</span>
                     </div>
                     <div className="p-2.5 rounded-lg bg-[var(--mn-surface)] border border-[var(--mn-border)] flex items-center gap-2">
@@ -9089,11 +9089,11 @@ export function CourseStudyRoomView({
                       <span className="text-[11px] font-bold text-[var(--mn-heading)]">شهادات الدورات التدريبية.</span>
                     </div>
                     <div className="p-2.5 rounded-lg bg-[var(--mn-surface)] border border-[var(--mn-border)] flex items-center gap-2">
-                      <Award className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78] shrink-0" />
+                      <Award className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276] shrink-0" />
                       <span className="text-[11px] font-bold text-[var(--mn-heading)]">شهادات المسابقات والأنشطة.</span>
                     </div>
                     <div className="p-2.5 rounded-lg bg-[var(--mn-surface)] border border-[var(--mn-border)] flex items-center gap-2">
-                      <Users className="w-3.5 h-3.5 text-[#142B5F] dark:text-[#F2CD78] shrink-0" />
+                      <Users className="w-3.5 h-3.5 text-[#142B5F] dark:text-[#DFC276] shrink-0" />
                       <span className="text-[11px] font-bold text-[var(--mn-heading)]">شهادات القيادة والمشاركة الطلابية.</span>
                     </div>
                     <div className="p-2.5 rounded-lg bg-[var(--mn-surface)] border border-[var(--mn-border)] flex items-center gap-2">
@@ -9106,13 +9106,13 @@ export function CourseStudyRoomView({
 
               {/* Major Relevance */}
               <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] p-3.5 shadow-2xs space-y-1.5">
-                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#D6A43B] dark:via-[#F2CD78] dark:to-[#A37B24]" />
+                <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#8C6D23] via-[#B8860B] to-[#705518] dark:from-[#C6A44E] dark:via-[#DFC276] dark:to-[#A37B24]" />
                 <div className="pr-2 space-y-1.5">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-white/[0.02] border border-[#142B5F]/15 dark:border-[#F2CD78]/20 flex items-center justify-center shrink-0">
-                      <GraduationCap className="w-3.5 h-3.5 text-[#D6A43B] dark:text-[#F2CD78]" />
+                    <div className="w-6 h-6 rounded-full bg-[#142B5F]/5 dark:bg-[#0B1529]/70 border border-[#142B5F]/15 dark:border-[#DFC276]/20 flex items-center justify-center shrink-0">
+                      <GraduationCap className="w-3.5 h-3.5 text-[#DFC276] dark:text-[#DFC276]" />
                     </div>
-                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78]">
+                    <h5 className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276]">
                       ارتباط الشهادات بالتخصص المستهدف:
                     </h5>
                   </div>
@@ -9148,7 +9148,7 @@ export function CourseStudyRoomView({
                   <Lightbulb className="w-3.5 h-3.5" />
                 </div>
                 <div className="space-y-0.5 flex-1">
-                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#F2CD78] block">
+                  <span className="text-[12px] mn-font-emphasis text-[#142B5F] dark:text-[#DFC276] block">
                     القاعدة:
                   </span>
                   <p className="text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.85] text-justify">
@@ -9195,10 +9195,10 @@ export function CourseStudyRoomView({
                       triggerRestriction('ليس لديك صلاحية الوصول إلى هذا القسم. المحتوى مخصص للمشتركين فقط.');
                     }
                   }}
-                  className="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg bg-gradient-to-r from-[#142B5F] to-[#1E3B7D] hover:from-[#1E3B7D] hover:to-[#2A4E9E] text-[#F2CD78] text-[11px] font-bold border border-[#D6A43B]/30 shadow-2xs transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5 font-['Cairo',sans-serif]"
+                  className="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg bg-gradient-to-r from-[#142B5F] to-[#1E3B7D] hover:from-[#1E3B7D] hover:to-[#2A4E9E] text-[#DFC276] text-[11px] font-bold border border-[#DFC276]/30 shadow-2xs transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5 font-['Cairo',sans-serif]"
                 >
                   <span>{publicT('public_course_go_to_next_lesson_1125')}</span>
-                  <ArrowLeft className="w-3.5 h-3.5 rotate-180 text-[#D6A43B]" />
+                  <ArrowLeft className="w-3.5 h-3.5 rotate-180 text-[#DFC276]" />
                 </button>
               )}
             </div>
@@ -9249,7 +9249,7 @@ export function CourseStudyRoomView({
             <h1 className="text-base sm:text-lg md:text-xl font-bold text-white font-['Cairo',sans-serif] leading-snug">
               {publicT('public_course_scholarship_and_university_admission_training_course_1127')}{' '}
             </h1>
-            <span className="text-[12.5px] sm:text-[13.5px] font-bold text-[#F2CD78] font-['Cairo',sans-serif] tracking-normal block">
+            <span className="text-[12.5px] sm:text-[13.5px] font-bold text-[#DFC276] font-['Cairo',sans-serif] tracking-normal block">
               {publicT('public_course_manaratak_learning_platform_1126')}{' '}
             </span>
           </div>
@@ -9257,7 +9257,7 @@ export function CourseStudyRoomView({
           {/* Horizon Petrol & Gold Line Underneath */}
           <div className="flex items-center justify-center gap-2 w-full pt-0.5">
             <div className="w-16 h-0.5 bg-gradient-to-r from-transparent to-[#38C6D4]" />
-            <div className="w-1.5 h-1.5 rotate-45 bg-[#F2CD78] shadow-xs" />
+            <div className="w-1.5 h-1.5 rotate-45 bg-[#DFC276] shadow-xs" />
             <div className="w-16 h-0.5 bg-gradient-to-l from-transparent to-[#38C6D4]" />
           </div>
 
@@ -9304,7 +9304,7 @@ export function CourseStudyRoomView({
       {/* 2. LECTURES & SYLLABUS LIST (ممتد بالكامل لليمين واليسار ومرتب بأناقة) */}
       <div className="w-full max-w-xl mx-auto px-0 py-3 space-y-3">
         <section className="relative w-full bg-[var(--mn-surface)] rounded-none px-2.5 sm:px-3.5 py-3.5 border-y border-[var(--mn-border)] shadow-md shadow-[var(--mn-shadow-ink)]/60 mn-panel space-y-3 overflow-hidden">
-          <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#D6A43B] to-transparent" />
+          <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#DFC276] to-transparent" />
 
           {/* Section Header */}
           <div className="flex items-center justify-between border-b border-[var(--mn-border)] pb-2.5">
@@ -9386,7 +9386,7 @@ export function CourseStudyRoomView({
                               {publicT('public_course_available_to_read_1134')}
                             </span>
                           ) : (
-                            <span className="text-[9.5px] font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-700 shrink-0 inline-flex items-center gap-1">
+                            <span className="text-[9.5px] font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-[#0B1529]/70 px-2 py-0.5 rounded-md border border-slate-200 dark:border-[#7EAEE5]/28 shrink-0 inline-flex items-center gap-1">
                               <Lock className="w-2.5 h-2.5 text-slate-500 dark:text-slate-400" />
                               <span>{publicT('public_course_locked_1135')}</span>
                             </span>
@@ -9410,7 +9410,7 @@ export function CourseStudyRoomView({
                         />
                       </div>
                     ) : (
-                      <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0 text-slate-400 dark:text-slate-500">
+                      <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-[#0B1529]/70 border border-slate-200 dark:border-[#7EAEE5]/28 flex items-center justify-center shrink-0 text-slate-400 dark:text-slate-500">
                         <Lock className="w-3.5 h-3.5" />
                       </div>
                     )}
@@ -9472,7 +9472,7 @@ export function CourseStudyRoomView({
                                   isActive
                                     ? 'bg-white/15 border-white/30 text-white'
                                     : isLocked
-                                    ? 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+                                    ? 'bg-slate-100 dark:bg-[#0B1529]/70 border-slate-200 dark:border-[#7EAEE5]/28'
                                     : 'bg-[#142B5F]/6 dark:bg-[#0E7C86]/15 border-[#142B5F]/15 dark:border-[#0E7C86]/30'
                                 }`}
                               >
@@ -9505,7 +9505,7 @@ export function CourseStudyRoomView({
                               )}
 
                               {isLocked ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 text-[9.5px] font-bold shrink-0">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#0B1529]/70 border border-slate-200 dark:border-[#7EAEE5]/28 text-slate-500 dark:text-slate-400 text-[9.5px] font-bold shrink-0">
                                   <Lock className="w-2.5 h-2.5 shrink-0" />
                                   <span>{publicT('public_course_locked_1137')}</span>
                                 </span>
@@ -9536,10 +9536,10 @@ export function CourseStudyRoomView({
         <div
           role="alert"
           aria-live="assertive"
-          className="fixed bottom-16 sm:bottom-20 left-1/2 -translate-x-1/2 z-[9999] flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#142B5F] text-white border-2 border-[#D6A43B] shadow-2xl backdrop-blur-md animate-in fade-in slide-in-from-bottom-4 duration-300 max-w-[92vw] sm:max-w-md font-['Cairo',sans-serif]"
+          className="fixed bottom-16 sm:bottom-20 left-1/2 -translate-x-1/2 z-[9999] flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#142B5F] text-white border-2 border-[#DFC276] shadow-2xl backdrop-blur-md animate-in fade-in slide-in-from-bottom-4 duration-300 max-w-[92vw] sm:max-w-md font-['Cairo',sans-serif]"
         >
-          <div className="w-8 h-8 rounded-xl bg-[#D6A43B]/20 border border-[#D6A43B]/50 flex items-center justify-center shrink-0 text-[#E5B54F]">
-            <Lock className="w-4 h-4 text-[#E5B54F]" />
+          <div className="w-8 h-8 rounded-xl bg-[#DFC276]/20 border border-[#DFC276]/50 flex items-center justify-center shrink-0 text-[#DFC276]">
+            <Lock className="w-4 h-4 text-[#DFC276]" />
           </div>
           <div className="flex-1 text-xs sm:text-[13px] font-bold font-['Cairo',sans-serif] leading-tight text-white text-right">
             {accessDeniedToast}
@@ -9547,7 +9547,7 @@ export function CourseStudyRoomView({
           <button
             type="button"
             onClick={() => setAccessDeniedToast(null)}
-            className="w-6 h-6 rounded-lg hover:bg-white/10 flex items-center justify-center text-[#E5B54F] transition-colors cursor-pointer"
+            className="w-6 h-6 rounded-lg hover:bg-white/10 flex items-center justify-center text-[#DFC276] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>

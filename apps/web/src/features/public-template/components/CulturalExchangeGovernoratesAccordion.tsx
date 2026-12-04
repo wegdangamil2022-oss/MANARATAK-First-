@@ -543,34 +543,36 @@ export function CulturalExchangeGovernoratesAccordion() {
   return (
     <div className="rounded-xl border border-[var(--mn-border)] bg-[var(--mn-surface)] overflow-hidden flex flex-col shadow-2xs font-['Cairo',sans-serif]">
       {/* Intro & Clarification Banner */}
-      <div className="px-3 sm:px-4 py-3 bg-[var(--mn-page)] border-b border-[var(--mn-border)] space-y-2">
+      <div className="px-3 sm:px-4 py-3 bg-[#F6F8FA] dark:bg-[#0B1529]/70 border-b border-[#142B5F]/10 dark:border-[#7EAEE5]/24 space-y-2">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <span
               aria-hidden="true"
-              className="inline-block w-2.5 h-2.5 rotate-45 rounded-[2px] bg-[#142B5F] dark:bg-[#F2CD78] shrink-0"
+              className="inline-block w-2 h-2 rotate-45 rounded-[1.5px] bg-[#0E7C86] dark:bg-[#38C6D4] shrink-0"
             />
-            <span className="text-[12px] sm:text-[12.5px] font-bold font-['Cairo',sans-serif] text-[var(--mn-heading)]">
+            <span className="text-[11.5px] sm:text-[12px] font-extrabold font-['Cairo',sans-serif] text-[#142B5F] dark:text-[#F1F5F9]">
               بيانات جميع المحافظات (22 محافظة) + فئة الخارج لدورة 2026/2027 المدققة
             </span>
           </div>
-          <span className="text-[11px] font-bold font-['Cairo',sans-serif] text-[#0E7C86] dark:text-[#21A7B4] shrink-0">
-            23 بطاقة تفاعلية — انقر للتفاصيل
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#DDEFF2]/85 dark:bg-[#0E7C86]/25 border border-[#0E7C86]/25 text-[10px] font-bold font-['Cairo',sans-serif] text-[#0E7C86] dark:text-[#38C6D4] shrink-0">
+            23 بطاقة — انقر للتفاصيل
           </span>
         </div>
 
-        <p className="text-[11.5px] sm:text-[12px] font-bold font-['Cairo',sans-serif] text-[var(--mn-text)] leading-[1.85] text-justify">
+        <p className="text-[10.5px] sm:text-[11.5px] font-bold font-['Cairo',sans-serif] text-[#142B5F]/90 dark:text-[#DCE8F2] leading-[1.85] text-justify">
           <span
             aria-hidden="true"
-            className="inline-block w-2 h-2 rounded-full bg-[#142B5F] dark:bg-[#F2CD78] align-middle ml-2 shrink-0"
-          />
-          لكل محافظة نعرض في الشريط الخارجي إجمالي المقاعد والبكالوريوس والماجستير في خط مستقيم موحد، وعند فتح تفاصيل المحافظة يظهر توزيع الدول ومقاعد الطب البشري.{' '}
-          <strong className="text-[var(--mn-heading)] font-bold">تنبيه جوهري:</strong> مقاعد الطب البشري محسوبة أصلًا ضمن إجمالي مقاعد البكالوريوس وليست مقاعد إضافية منفصلة.
+            className="inline-flex w-3 h-3 rounded-full bg-[#0E7C86]/12 dark:bg-[#38C6D4]/15 border-[1.5px] border-[#0E7C86] dark:border-[#38C6D4] items-center justify-center align-middle ml-1.5 shrink-0"
+          >
+            <span className="w-1 h-1 rounded-full bg-[#0E7C86] dark:bg-[#38C6D4]" />
+          </span>
+          لكل محافظة يظهر إجمالي المقاعد والبكالوريوس والماجستير بشكل مرتب دون سحب أفقي، وعند فتح تفاصيل المحافظة يظهر توزيع الدول ومقاعد الطب البشري.{' '}
+          <strong className="text-[#142B5F] dark:text-[#F1F5F9] font-extrabold">تنبيه جوهري:</strong> مقاعد الطب البشري محسوبة أصلًا ضمن إجمالي مقاعد البكالوريوس وليست مقاعد إضافية منفصلة.
         </p>
       </div>
 
       {/* Interactive Controls Bar: Search & Sort */}
-      <div className="px-3 sm:px-4 py-2.5 bg-[var(--mn-surface)] border-b border-[var(--mn-border)] flex flex-col md:flex-row md:items-center justify-between gap-2 font-['Cairo',sans-serif]">
+      <div className="px-3 sm:px-4 py-2.5 bg-white dark:bg-[#10264A] border-b border-[#142B5F]/10 dark:border-[#7EAEE5]/24 flex flex-col md:flex-row md:items-center justify-between gap-2 font-['Cairo',sans-serif]">
         {/* Search Input */}
         <div className="relative w-full md:max-w-sm">
           <input
@@ -578,21 +580,21 @@ export function CulturalExchangeGovernoratesAccordion() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="ابحث عن محافظة (مثال: عدن، تعز، حضرموت...)"
-            className="w-full pr-8 pl-3 py-1.5 text-[11.5px] font-bold font-['Cairo',sans-serif] rounded-lg border border-[var(--mn-border)] bg-[var(--mn-page)] text-[var(--mn-text)] placeholder:text-[var(--mn-text-muted)] focus:outline-none focus:border-[#0E7C86] transition-colors"
+            className="w-full pr-8 pl-3 py-1.5 text-[11px] font-bold font-['Cairo',sans-serif] rounded-lg border border-[#142B5F]/14 dark:border-[#7EAEE5]/28 bg-[#F6F8FA] dark:bg-[#0B1529]/70 text-[#142B5F] dark:text-[#F1F5F9] placeholder:text-[#5C707C] dark:placeholder:text-[#9BB4C7] focus:outline-none focus:border-[#0E7C86] transition-colors"
           />
-          <Search className="w-3.5 h-3.5 text-[var(--mn-text-muted)] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#38C6D4] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
         </div>
 
         {/* Sort and expand/collapse controls */}
         <div className="flex items-center flex-wrap gap-1.5 justify-between md:justify-end font-['Cairo',sans-serif]">
-          <div className="flex items-center gap-1 bg-[var(--mn-page)] p-1 rounded-lg border border-[var(--mn-border)] text-[11px] font-bold font-['Cairo',sans-serif]">
+          <div className="flex items-center gap-1 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-1 rounded-lg border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 text-[10.5px] font-bold font-['Cairo',sans-serif]">
             <button
               type="button"
               onClick={() => setSortMode('desc_seats')}
-              className={`px-2 py-1 rounded font-bold transition-colors flex items-center gap-1 cursor-pointer text-[11px] font-['Cairo',sans-serif] ${
+              className={`px-2 py-1 rounded font-bold transition-colors flex items-center gap-1 cursor-pointer text-[10.5px] font-['Cairo',sans-serif] ${
                 sortMode === 'desc_seats'
-                  ? 'bg-[#142B5F] text-white'
-                  : 'text-[var(--mn-text-muted)] hover:text-[var(--mn-heading)]'
+                  ? 'bg-gradient-to-l from-[#142B5F] to-[#0E7C86] text-white'
+                  : 'text-[#5C707C] dark:text-[#9BB4C7] hover:text-[#142B5F] dark:hover:text-white'
               }`}
             >
               <ArrowDownNarrowWide className="w-3 h-3" />
@@ -601,10 +603,10 @@ export function CulturalExchangeGovernoratesAccordion() {
             <button
               type="button"
               onClick={() => setSortMode('official')}
-              className={`px-2 py-1 rounded font-bold transition-colors cursor-pointer text-[11px] font-['Cairo',sans-serif] ${
+              className={`px-2 py-1 rounded font-bold transition-colors cursor-pointer text-[10.5px] font-['Cairo',sans-serif] ${
                 sortMode === 'official'
-                  ? 'bg-[#142B5F] text-white'
-                  : 'text-[var(--mn-text-muted)] hover:text-[var(--mn-heading)]'
+                  ? 'bg-gradient-to-l from-[#142B5F] to-[#0E7C86] text-white'
+                  : 'text-[#5C707C] dark:text-[#9BB4C7] hover:text-[#142B5F] dark:hover:text-white'
               }`}
             >
               <span>الترتيب الرسمي</span>
@@ -615,14 +617,14 @@ export function CulturalExchangeGovernoratesAccordion() {
             <button
               type="button"
               onClick={expandAll}
-              className="px-2.5 py-1 rounded-md border border-[var(--mn-border)] hover:bg-[var(--mn-surface-muted)] text-[11px] font-bold font-['Cairo',sans-serif] text-[var(--mn-heading)] transition-colors cursor-pointer"
+              className="px-2.5 py-1 rounded-md border border-[#142B5F]/15 dark:border-[#7EAEE5]/28 hover:border-[#0E7C86]/50 text-[10.5px] font-bold font-['Cairo',sans-serif] text-[#142B5F] dark:text-[#F1F5F9] transition-colors cursor-pointer"
             >
               فتح الكل
             </button>
             <button
               type="button"
               onClick={collapseAll}
-              className="px-2.5 py-1 rounded-md border border-[var(--mn-border)] hover:bg-[var(--mn-surface-muted)] text-[11px] font-bold font-['Cairo',sans-serif] text-[var(--mn-text-muted)] hover:text-[var(--mn-heading)] transition-colors cursor-pointer"
+              className="px-2.5 py-1 rounded-md border border-[#142B5F]/15 dark:border-[#7EAEE5]/28 hover:border-[#0E7C86]/50 text-[10.5px] font-bold font-['Cairo',sans-serif] text-[#5C707C] dark:text-[#9BB4C7] hover:text-[#142B5F] dark:hover:text-white transition-colors cursor-pointer"
             >
               طي الكل
             </button>
@@ -630,10 +632,10 @@ export function CulturalExchangeGovernoratesAccordion() {
         </div>
       </div>
 
-      {/* Governorates List — aligned in a single straight line */}
-      <div className="divide-y divide-[var(--mn-border)]">
+      {/* Governorates List — 100% responsive zero-overflow mobile grid (no horizontal scroll/drag) */}
+      <div className="divide-y divide-[#142B5F]/10 dark:divide-[#7EAEE5]/20">
         {filtered.length === 0 ? (
-          <div className="p-5 text-center text-[11.5px] sm:text-[12px] font-bold font-['Cairo',sans-serif] text-[var(--mn-text-muted)]">
+          <div className="p-5 text-center text-[11px] sm:text-[12px] font-bold font-['Cairo',sans-serif] text-[#5C707C] dark:text-[#9BB4C7]">
             لا توجد محافظة تطابق بحثك
           </div>
         ) : (
@@ -644,73 +646,92 @@ export function CulturalExchangeGovernoratesAccordion() {
             const shortDisplayName = gov.isSpecialCategory ? 'فئة الخارج' : gov.name;
 
             return (
-              <div key={gov.id} className="transition-colors">
+              <div key={gov.id} className="transition-colors bg-white dark:bg-[#10264A]">
                 <button
                   type="button"
                   onClick={() => toggleGov(gov.id)}
-                  className={`w-full px-2.5 sm:px-4 py-2.5 flex items-center justify-between gap-2 text-right transition-colors cursor-pointer select-none font-['Cairo',sans-serif] ${
-                    isOpen ? 'bg-[var(--mn-page)]' : 'hover:bg-[var(--mn-page)]/60'
+                  className={`w-full px-3 sm:px-4 py-2.5 text-right transition-colors cursor-pointer select-none font-['Cairo',sans-serif] ${
+                    isOpen ? 'bg-[#F6F8FA] dark:bg-[#0B1529]/70' : 'hover:bg-[#F6F8FA]/70 dark:hover:bg-[#152E56]/60'
                   }`}
                 >
-                  <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1 overflow-x-auto no-scrollbar">
-                    {/* Governorate Name Badge with uniform width so columns align in a straight line */}
-                    <div className="w-[106px] sm:w-[132px] px-2 sm:px-2.5 py-1 rounded-lg bg-[#142B5F] text-white border border-[#142B5F] shadow-2xs flex items-center gap-1.5 shrink-0">
-                      <span className="font-mono text-[10.5px] sm:text-[11px] font-bold opacity-85 shrink-0">
-                        {gov.isSpecialCategory ? (
-                          <PlaneTakeoff className="w-3 h-3 inline-block" />
-                        ) : (
-                          `${rankOrId}.`
-                        )}
-                      </span>
-                      <span className="text-[11px] sm:text-[12px] font-bold font-['Cairo',sans-serif] truncate">
-                        {shortDisplayName}
-                      </span>
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 w-full">
+                    {/* Top Row on Mobile: Governorate Badge + Toggle Chevron */}
+                    <div className="flex items-center justify-between sm:justify-start gap-2 min-w-0">
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gradient-to-l from-[#142B5F] to-[#0E7C86] text-white shadow-2xs shrink-0 max-w-full">
+                        <span className="font-mono text-[10.5px] font-extrabold text-[#DFC276] shrink-0">
+                          {gov.isSpecialCategory ? (
+                            <PlaneTakeoff className="w-3 h-3 inline-block" />
+                          ) : (
+                            `${rankOrId}.`
+                          )}
+                        </span>
+                        <span className="text-[11px] sm:text-[12px] font-bold font-['Cairo',sans-serif] truncate">
+                          {shortDisplayName}
+                        </span>
+                      </div>
+
+                      <div className="flex sm:hidden items-center gap-1 shrink-0">
+                        <span className="text-[10px] font-bold text-[#0E7C86] dark:text-[#DFC276]">
+                          {isOpen ? 'إخفاء' : 'التفاصيل'}
+                        </span>
+                        <ChevronDown
+                          className={`w-4 h-4 transition-transform duration-200 ${
+                            isOpen
+                              ? 'rotate-180 text-[#0E7C86] dark:text-[#DFC276]'
+                              : 'text-[#0E7C86] dark:text-[#DFC276]'
+                          }`}
+                        />
+                      </div>
                     </div>
 
-                    {/* 3 Aligned Stat Boxes in a Straight Line (Total, Bachelor, Master) */}
-                    <div className="flex items-center gap-1.5 sm:gap-2 text-[10.5px] sm:text-[11.5px] font-bold font-['Cairo',sans-serif] shrink-0">
-                      <span className="w-[70px] sm:w-[88px] inline-flex items-center justify-center px-1.5 sm:px-2 py-1 rounded-md font-bold bg-[var(--mn-page)] text-[var(--mn-heading)] border border-[var(--mn-border)] shrink-0">
-                        <span className="font-mono ml-1 text-[#0E7C86] dark:text-[#21A7B4]">{totalAll}</span>
-                        <span>الإجمالي</span>
-                      </span>
+                    {/* Responsive 3-Stat Grid (Fits cleanly inside 390px mobile with ZERO horizontal drag) */}
+                    <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
+                      <div className="grid grid-cols-3 gap-1.5 sm:flex sm:items-center sm:gap-2 w-full sm:w-auto text-[10px] sm:text-[11px] font-bold font-['Cairo',sans-serif]">
+                        <span className="inline-flex items-center justify-center gap-1 px-2 py-1 rounded-md font-bold bg-[#F6F8FA] dark:bg-[#0B1529]/70 text-[#142B5F] dark:text-[#F1F5F9] border border-[#0E7C86]/25 dark:border-[#38C6D4]/25">
+                          <span className="font-mono text-[#0E7C86] dark:text-[#38C6D4] font-extrabold">{totalAll}</span>
+                          <span>الإجمالي</span>
+                        </span>
 
-                      <span className="w-[76px] sm:w-[94px] inline-flex items-center justify-center px-1.5 sm:px-2 py-1 rounded-md font-bold bg-[var(--mn-page)] text-[var(--mn-text)] border border-[var(--mn-border)] shrink-0">
-                        <span className="font-mono ml-1 text-[var(--mn-heading)]">{gov.bachelorTotal}</span>
-                        <span>بكالوريوس</span>
-                      </span>
+                        <span className="inline-flex items-center justify-center gap-1 px-2 py-1 rounded-md font-bold bg-[#F6F8FA] dark:bg-[#0B1529]/70 text-[#203442] dark:text-[#DCE8F2] border border-[#142B5F]/10 dark:border-[#7EAEE5]/22">
+                          <span className="font-mono text-[#142B5F] dark:text-[#DFC276] font-extrabold">{gov.bachelorTotal}</span>
+                          <span>بكالوريوس</span>
+                        </span>
 
-                      <span className="w-[68px] sm:w-[86px] inline-flex items-center justify-center px-1.5 sm:px-2 py-1 rounded-md font-bold bg-[var(--mn-page)] text-[var(--mn-text)] border border-[var(--mn-border)] shrink-0">
-                        <span className="font-mono ml-1 text-[var(--mn-heading)]">{gov.masterTotal}</span>
-                        <span>ماجستير</span>
-                      </span>
+                        <span className="inline-flex items-center justify-center gap-1 px-2 py-1 rounded-md font-bold bg-[#F6F8FA] dark:bg-[#0B1529]/70 text-[#203442] dark:text-[#DCE8F2] border border-[#142B5F]/10 dark:border-[#7EAEE5]/22">
+                          <span className="font-mono text-[#142B5F] dark:text-[#DFC276] font-extrabold">{gov.masterTotal}</span>
+                          <span>ماجستير</span>
+                        </span>
+                      </div>
+
+                      <div className="hidden sm:flex items-center gap-1 shrink-0">
+                        <span className="text-[10.5px] font-bold font-['Cairo',sans-serif] text-[#0E7C86] dark:text-[#DFC276]">
+                          {isOpen ? 'إخفاء' : 'التفاصيل'}
+                        </span>
+                        <ChevronDown
+                          className={`w-4 h-4 transition-transform duration-200 text-[#0E7C86] dark:text-[#DFC276] ${
+                            isOpen ? 'rotate-180' : ''
+                          }`}
+                        />
+                      </div>
                     </div>
-                  </div>
-
-                  <div className="flex items-center gap-1 shrink-0">
-                    <span className="text-[11px] font-bold font-['Cairo',sans-serif] text-[var(--mn-text-muted)] hidden sm:inline">
-                      {isOpen ? 'إخفاء' : 'التفاصيل'}
-                    </span>
-                    <ChevronDown
-                      className={`w-4 h-4 transition-transform duration-200 ${
-                        isOpen ? 'rotate-180 text-[#0E7C86]' : 'text-[var(--mn-text-muted)]'
-                      }`}
-                    />
                   </div>
                 </button>
 
                 {isOpen && (
-                  <div className="px-3 sm:px-4 pb-3.5 pt-2.5 bg-[var(--mn-page)] border-t border-[var(--mn-border)]/70 space-y-2.5 font-['Cairo',sans-serif]">
+                  <div className="px-3 sm:px-4 pb-3.5 pt-2.5 bg-[#F6F8FA] dark:bg-[#0B1529]/70 border-t border-[#142B5F]/10 dark:border-[#7EAEE5]/20 space-y-2.5 font-['Cairo',sans-serif]">
                     {gov.isSpecialCategory && (
-                      <div className="text-[11.5px] font-bold text-[var(--mn-heading)]">
-                        <span className="inline-block w-2 h-2 rounded-full bg-[#142B5F] dark:bg-[#F2CD78] ml-1.5 align-middle" />
+                      <div className="text-[11px] font-bold text-[#142B5F] dark:text-[#F1F5F9]">
+                        <span className="inline-block w-2 h-2 rotate-45 rounded-[1.5px] bg-[#0E7C86] dark:bg-[#38C6D4] ml-1.5 align-middle" />
                         {gov.name}
                       </div>
                     )}
 
                     {/* بطاقة توزيع مقاعد البكالوريوس */}
-                    <div className="rounded-xl bg-[var(--mn-surface)] border border-[var(--mn-border)] p-3 shadow-2xs space-y-2">
-                      <h6 className="text-[11.5px] sm:text-[12px] font-bold text-[var(--mn-heading)] flex items-center gap-1.5 pb-1.5 border-b border-[var(--mn-border)] font-['Cairo',sans-serif]">
-                        <GraduationCap className="w-3.5 h-3.5 text-[#142B5F] dark:text-[#F2CD78] shrink-0" />
+                    <div className="rounded-xl bg-white dark:bg-[#10264A] border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 p-3 shadow-2xs space-y-2">
+                      <h6 className="text-[11px] sm:text-[11.5px] font-bold text-[#142B5F] dark:text-[#F1F5F9] flex items-center gap-1.5 pb-1.5 border-b border-[#142B5F]/10 dark:border-[#7EAEE5]/20 font-['Cairo',sans-serif]">
+                        <span className="w-5.5 h-5.5 rounded-md bg-gradient-to-br from-[#142B5F] to-[#0E7C86] text-white inline-flex items-center justify-center shrink-0">
+                          <GraduationCap className="w-3 h-3 text-white" />
+                        </span>
                         <span>توزيع مقاعد البكالوريوس ({gov.bachelorTotal} مقعداً):</span>
                       </h6>
 
@@ -718,18 +739,18 @@ export function CulturalExchangeGovernoratesAccordion() {
                         {gov.bachelorDistribution.map((item, idx) => (
                           <div
                             key={idx}
-                            className={`px-2.5 py-1.5 rounded-lg border border-[var(--mn-border)] bg-[var(--mn-page)] flex items-center justify-between gap-1.5 text-[11px] sm:text-[11.5px] font-bold font-['Cairo',sans-serif] ${
+                            className={`px-2.5 py-1.5 rounded-lg border border-[#142B5F]/10 dark:border-[#7EAEE5]/22 bg-[#F6F8FA] dark:bg-[#0B1529]/70 flex items-center justify-between gap-1.5 text-[10.5px] sm:text-[11px] font-bold font-['Cairo',sans-serif] ${
                               item.count > 0 ? '' : 'opacity-45'
                             }`}
                           >
-                            <span className="font-bold text-[var(--mn-heading)] truncate">
+                            <span className="font-bold text-[#142B5F] dark:text-[#F1F5F9] truncate">
                               {item.country}
                             </span>
                             <span
-                              className={`font-mono text-[11px] font-bold shrink-0 ${
+                              className={`font-mono text-[10.5px] font-bold shrink-0 ${
                                 item.count > 0
-                                  ? 'text-[#0E7C86] dark:text-[#21A7B4]'
-                                  : 'text-[var(--mn-text-muted)]'
+                                  ? 'text-[#0E7C86] dark:text-[#38C6D4]'
+                                  : 'text-[#5C707C] dark:text-[#9BB4C7]'
                               }`}
                             >
                               {item.count} {item.count === 1 ? 'مقعد' : item.count === 2 ? 'مقعدان' : 'مقاعد'}
@@ -741,62 +762,66 @@ export function CulturalExchangeGovernoratesAccordion() {
 
                     {/* بطاقتان متوازنتان للماجستير والطب البشري */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 items-stretch font-['Cairo',sans-serif]">
-                      <div className="rounded-xl bg-[var(--mn-surface)] border border-[var(--mn-border)] p-3 shadow-2xs h-full flex flex-col justify-between space-y-2">
+                      <div className="rounded-xl bg-white dark:bg-[#10264A] border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 p-3 shadow-2xs h-full flex flex-col justify-between space-y-2">
                         <div className="space-y-1.5">
-                          <h6 className="text-[11.5px] sm:text-[12px] font-bold text-[var(--mn-heading)] flex items-center gap-1.5 pb-1.5 border-b border-[var(--mn-border)] font-['Cairo',sans-serif]">
-                            <BriefcaseBusiness className="w-3.5 h-3.5 text-[#142B5F] dark:text-[#F2CD78] shrink-0" />
+                          <h6 className="text-[11px] sm:text-[11.5px] font-bold text-[#142B5F] dark:text-[#F1F5F9] flex items-center gap-1.5 pb-1.5 border-b border-[#142B5F]/10 dark:border-[#7EAEE5]/20 font-['Cairo',sans-serif]">
+                            <span className="w-5.5 h-5.5 rounded-md bg-gradient-to-br from-[#142B5F] to-[#0E7C86] text-white inline-flex items-center justify-center shrink-0">
+                              <BriefcaseBusiness className="w-3 h-3 text-white" />
+                            </span>
                             <span>مقاعد الماجستير ({gov.masterTotal} {gov.masterTotal === 1 ? 'مقعد' : gov.masterTotal === 2 ? 'مقعدان' : 'مقاعد'}):</span>
                           </h6>
                           {gov.masterDistribution.length > 0 ? (
-                            <div className="flex flex-wrap gap-2 pt-0.5 text-[11.5px] font-bold font-['Cairo',sans-serif] text-[var(--mn-heading)]">
+                            <div className="flex flex-wrap gap-2 pt-0.5 text-[11px] font-bold font-['Cairo',sans-serif] text-[#142B5F] dark:text-[#F1F5F9]">
                               {gov.masterDistribution.map((m, idx) => (
                                 <span
                                   key={idx}
-                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--mn-page)] border border-[var(--mn-border)]"
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F6F8FA] dark:bg-[#0B1529]/70 border border-[#142B5F]/10 dark:border-[#7EAEE5]/22"
                                 >
-                                  <span className="w-1.5 h-1.5 rounded-full bg-[#142B5F] dark:bg-[#F2CD78]" />
+                                  <span className="w-1.5 h-1.5 rounded-full bg-[#0E7C86] dark:bg-[#38C6D4]" />
                                   <span>{m.country}:</span>
-                                  <span className="font-mono text-[#0E7C86] dark:text-[#21A7B4]">{m.count}</span>
+                                  <span className="font-mono text-[#0E7C86] dark:text-[#38C6D4]">{m.count}</span>
                                 </span>
                               ))}
                             </div>
                           ) : (
-                            <p className="text-[11.5px] font-bold font-['Cairo',sans-serif] text-[var(--mn-text-muted)] pt-0.5">
+                            <p className="text-[11px] font-bold font-['Cairo',sans-serif] text-[#5C707C] dark:text-[#9BB4C7] pt-0.5">
                               لا توجد مقاعد ماجستير مخصصة في هذه الدورة.
                             </p>
                           )}
                         </div>
-                        <p className="text-[10.5px] font-bold text-[var(--mn-text-muted)] pt-1.5 border-t border-[var(--mn-border)]/70">
+                        <p className="text-[10px] font-bold text-[#5C707C] dark:text-[#9BB4C7] pt-1.5 border-t border-[#142B5F]/10 dark:border-[#7EAEE5]/20">
                           مقاعد الدراسات العليا مستقلة عن حصة البكالوريوس.
                         </p>
                       </div>
 
-                      <div className="rounded-xl bg-[var(--mn-surface)] border border-[var(--mn-border)] p-3 shadow-2xs h-full flex flex-col justify-between space-y-2">
+                      <div className="rounded-xl bg-white dark:bg-[#10264A] border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 p-3 shadow-2xs h-full flex flex-col justify-between space-y-2">
                         <div className="space-y-1.5">
-                          <h6 className="text-[11.5px] sm:text-[12px] font-bold text-[var(--mn-heading)] flex items-center gap-1.5 pb-1.5 border-b border-[var(--mn-border)] font-['Cairo',sans-serif]">
-                            <Stethoscope className="w-3.5 h-3.5 text-[#142B5F] dark:text-[#F2CD78] shrink-0" />
+                          <h6 className="text-[11px] sm:text-[11.5px] font-bold text-[#142B5F] dark:text-[#F1F5F9] flex items-center gap-1.5 pb-1.5 border-b border-[#142B5F]/10 dark:border-[#7EAEE5]/20 font-['Cairo',sans-serif]">
+                            <span className="w-5.5 h-5.5 rounded-md bg-gradient-to-br from-[#142B5F] to-[#0E7C86] text-white inline-flex items-center justify-center shrink-0">
+                              <Stethoscope className="w-3 h-3 text-white" />
+                            </span>
                             <span>توزيع الطب البشري ({gov.medicineTotal} {gov.medicineTotal === 1 ? 'مقعد' : gov.medicineTotal === 2 ? 'مقعدان' : 'مقاعد'}):</span>
                           </h6>
                           {gov.medicineDistribution.length > 0 ? (
-                            <div className="flex flex-wrap gap-2 pt-0.5 text-[11.5px] font-bold font-['Cairo',sans-serif] text-[var(--mn-heading)]">
+                            <div className="flex flex-wrap gap-2 pt-0.5 text-[11px] font-bold font-['Cairo',sans-serif] text-[#142B5F] dark:text-[#F1F5F9]">
                               {gov.medicineDistribution.map((med, idx) => (
                                 <span
                                   key={idx}
-                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--mn-page)] border border-[var(--mn-border)]"
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F6F8FA] dark:bg-[#0B1529]/70 border border-[#142B5F]/10 dark:border-[#7EAEE5]/22"
                                 >
-                                  <span className="w-1.5 h-1.5 rounded-full bg-[#142B5F] dark:bg-[#F2CD78]" />
+                                  <span className="w-1.5 h-1.5 rounded-full bg-[#0E7C86] dark:bg-[#38C6D4]" />
                                   <span>{med.country}:</span>
-                                  <span className="font-mono text-[#0E7C86] dark:text-[#21A7B4]">{med.count}</span>
+                                  <span className="font-mono text-[#0E7C86] dark:text-[#38C6D4]">{med.count}</span>
                                 </span>
                               ))}
                             </div>
                           ) : (
-                            <p className="text-[11.5px] font-bold font-['Cairo',sans-serif] text-[var(--mn-text-muted)] pt-0.5">
+                            <p className="text-[11px] font-bold font-['Cairo',sans-serif] text-[#5C707C] dark:text-[#9BB4C7] pt-0.5">
                               لا توجد مقاعد طب بشري مخصصة في هذه الدورة.
                             </p>
                           )}
                         </div>
-                        <p className="text-[10.5px] font-bold text-[var(--mn-text-muted)] pt-1.5 border-t border-[var(--mn-border)]/70">
+                        <p className="text-[10px] font-bold text-[#5C707C] dark:text-[#9BB4C7] pt-1.5 border-t border-[#142B5F]/10 dark:border-[#7EAEE5]/20">
                           مقاعد الطب البشري ({gov.medicineTotal}) محسوبة ضمن مقاعد البكالوريوس ({gov.bachelorTotal}).
                         </p>
                       </div>

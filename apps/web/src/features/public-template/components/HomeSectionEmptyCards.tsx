@@ -47,13 +47,13 @@ export function HomeSectionEmptyCards({ kind, status, onRetry }: Props) {
           }>
             {kind === 'countries' ? (
               <>
-                <span className="flex h-[66px] w-[66px] sm:h-[78px] sm:w-[78px] items-center justify-center overflow-hidden rounded-full border-2 border-[#142B5F] dark:border-[#D6A43B] bg-[var(--mn-surface-muted)]"><img src={imageUrl} alt="" decoding="async" loading="lazy" className="h-full w-full object-cover" /></span>
+                <span className="flex h-[66px] w-[66px] sm:h-[78px] sm:w-[78px] items-center justify-center overflow-hidden rounded-full border-2 border-[#142B5F] dark:border-[#DFC276] bg-[var(--mn-surface-muted)]"><img src={imageUrl} alt="" decoding="async" loading="lazy" className="h-full w-full object-cover" /></span>
                 <span className={'h-2 w-12 rounded-full ' + bar + ' ' + pulse} />
               </>
             ) : kind === 'scholarships' ? (
               <>
                 <img src={imageUrl} alt="" decoding="async" loading="lazy" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-90" />
-                <span className="relative z-10 flex h-12 w-12 items-center justify-center rounded-xl border border-white/20 bg-[#142B5F]/70"><Icon className={'h-6 w-6 text-[#D6A43B] ' + pulse} /></span>
+                <span className="relative z-10 flex h-12 w-12 items-center justify-center rounded-xl border border-white/20 bg-[#142B5F]/70"><Icon className={'h-6 w-6 text-[#DFC276] ' + pulse} /></span>
                 <span className="relative z-10 space-y-2 w-full"><span className={'block h-3 w-5/6 rounded bg-white/40 ' + pulse} /><span className={'block h-2 w-1/2 rounded bg-white/30 ' + pulse} /></span>
               </>
             ) : kind === 'exams' ? (
@@ -68,7 +68,7 @@ export function HomeSectionEmptyCards({ kind, status, onRetry }: Props) {
               </>
             ) : (
               <>
-                <span className="flex h-11 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#D6A43B]/40 bg-[#142B5F]"><img src={imageUrl} alt="" decoding="async" loading="lazy" className="h-full w-full object-cover" /></span>
+                <span className="flex h-11 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#DFC276]/40 bg-[#142B5F]"><img src={imageUrl} alt="" decoding="async" loading="lazy" className="h-full w-full object-cover" /></span>
                 <span className="min-w-0 flex-1 space-y-2"><span className={'block h-3 w-3/4 rounded ' + bar + ' ' + pulse} /><span className={'block h-2 w-1/2 rounded ' + bar + ' ' + pulse} /></span>
               </>
             )}

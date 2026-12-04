@@ -14,7 +14,7 @@ export const ManaratakLogo: React.FC<ManaratakLogoProps> = ({ className = '', si
   const { t } = useTranslation();
   return (
     <img
-      src="/brand/manaratak-logo.png"
+      src="/brand/manaratak-logo.png?v=20261201b"
       width={size}
       height={size}
       alt={t('public_brand_logo')}

@@ -26,18 +26,23 @@ function buttons(node: React.ReactNode): React.ReactElement<{ children?: React.R
 }
 
 describe('scholarship requirement navigation', () => {
-  it('opens the approved canonical test directly from the required-document item', () => {
+  it('opens the approved canonical test directly from the clean language-evidence exam pill without duplicate inline buttons', () => {
     const open = vi.fn();
     const tree = PublishedScholarshipDetails({ scholarship, onOpenExam: open });
-    const links = buttons(tree).filter(button => button.props.children === 'View linked test');
-    expect(links).toHaveLength(1);
-    links[0].props.onClick?.();
+    const html = renderToStaticMarkup(tree);
+    expect(html).not.toContain('View linked test');
+    expect(html).toContain('TOEFL certificate');
+    expect(html).toContain('IELTS mentioned without an approved link');
+    const examButtons = buttons(tree).filter(button => typeof button.props.onClick === 'function');
+    expect(examButtons).toHaveLength(1);
+    examButtons[0].props.onClick?.();
     expect(open).toHaveBeenCalledExactlyOnceWith('canonical-toefl');
-    expect(renderToStaticMarkup(tree)).toContain('IELTS mentioned without an approved link');
   });
 
-  it('does not render an inline action when no navigation handler is available', () => {
-    expect(renderToStaticMarkup(<PublishedScholarshipDetails scholarship={scholarship} />)).not.toContain('View linked test');
+  it('does not render an exam navigation button when no navigation handler is available', () => {
+    const html = renderToStaticMarkup(<PublishedScholarshipDetails scholarship={scholarship} />);
+    expect(html).not.toContain('View linked test');
+    expect(html).not.toContain('public_language_evidence');
   });
 
   it('shows a partial-requirements notice without rendering a hidden target', () => {

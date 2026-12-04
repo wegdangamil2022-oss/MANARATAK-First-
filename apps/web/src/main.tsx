@@ -45,6 +45,65 @@ import './index.css';
   setupPolyfill('sessionStorage');
 })();
 
+// Self-healing deploy-rollover guard: if a stale cached HTML document references a
+// superseded hashed CSS/JS asset under /assets/, reload once to fetch the latest bundle.
+(() => {
+  const RECOVERY_KEY = 'mn_asset_recover_ts';
+  const RECOVERY_COOLDOWN_MS = 60_000;
+
+  const recoverStaleAssets = () => {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    try {
+      const lastAttempt = Number(window.sessionStorage.getItem(RECOVERY_KEY) || '0');
+      if (Number.isFinite(lastAttempt) && Date.now() - lastAttempt < RECOVERY_COOLDOWN_MS) {
+        return;
+      }
+      window.sessionStorage.setItem(RECOVERY_KEY, String(Date.now()));
+    } catch {
+      return;
+    }
+    window.location.reload();
+  };
+
+  window.addEventListener('vite:preloadError', (event) => {
+    event.preventDefault();
+    recoverStaleAssets();
+  });
+
+  const inspectAssetStylesheets = () => {
+    const assetLinks = Array.from(
+      document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"][href*="/assets/"]'),
+    );
+    if (assetLinks.length === 0) return;
+
+    const hasLoadedStylesheet = assetLinks.some((link) => {
+      if (!link.sheet) return false;
+      try {
+        return link.sheet.cssRules.length > 0;
+      } catch {
+        // Cross-origin CSSOM throws SecurityError when sheet IS loaded
+        return true;
+      }
+    });
+
+    if (!hasLoadedStylesheet) {
+      recoverStaleAssets();
+    }
+  };
+
+  for (const link of Array.from(
+    document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"][href*="/assets/"]'),
+  )) {
+    link.addEventListener('error', recoverStaleAssets, { once: true });
+  }
+
+  if (document.readyState === 'complete') {
+    inspectAssetStylesheets();
+  } else {
+    window.addEventListener('load', inspectAssetStylesheets, { once: true });
+  }
+})();
+
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
     <App />

@@ -61,8 +61,8 @@ export function OwnerCourseDetail({
       iconClassName="mn-icon-mix02"
       iconNode={
         <>
-          <span className="pointer-events-none absolute top-0 right-0 w-2.5 h-2.5 bg-[#D6A43B] rounded-bl-md" />
-          <Icon className="h-4 w-4 relative z-10 text-[#F2CD78]" />
+          <span className="pointer-events-none absolute top-0 right-0 w-2.5 h-2.5 bg-[#DFC276] rounded-bl-md" />
+          <Icon className="h-4 w-4 relative z-10 text-[#DFC276]" />
         </>
       }
     />
@@ -156,10 +156,10 @@ export function OwnerCourseDetail({
           >
             {/* Right Side: Official Logo/Emblem Pairing (Navy + Gold) + Interactive Arrow */}
             <div className="flex items-center gap-2.5 shrink-0">
-              <div className="w-12 h-12 rounded-full border-2 border-[#F2CD78] flex items-center justify-center p-1.5 shadow-[0_0_12px_rgba(214,164,59,0.45)] bg-gradient-to-br from-[#142B5F] to-[#0E7C86] shrink-0">
-                <GraduationCap className="w-5.5 h-5.5 text-[#F2CD78]" />
+              <div className="w-12 h-12 rounded-full border-2 border-[#DFC276] flex items-center justify-center p-1.5 shadow-[0_0_12px_rgba(223,194,118,0.45)] bg-gradient-to-br from-[#142B5F] to-[#0E7C86] shrink-0">
+                <GraduationCap className="w-5.5 h-5.5 text-[#DFC276]" />
               </div>
-              <ArrowLeft className="w-4 h-4 text-[#F2CD78] shrink-0 opacity-95 drop-shadow-[0_0_4px_rgba(214,164,59,0.4)]" />
+              <ArrowLeft className="w-4 h-4 text-[#DFC276] shrink-0 opacity-95 drop-shadow-[0_0_4px_rgba(223,194,118,0.4)]" />
             </div>
 
             {/* Left Side (in RTL): Course Title & English Subtitle */}
@@ -170,7 +170,7 @@ export function OwnerCourseDetail({
               >
                 {course.title}
               </h1>
-              <p className="text-[11px] sm:text-[11.5px] font-bold text-[#F2CD78] font-['Cairo',sans-serif] mt-1 tracking-wider truncate">
+              <p className="text-[11px] sm:text-[11.5px] font-bold text-[#DFC276] font-['Cairo',sans-serif] mt-1 tracking-wider truncate">
                 {course.titleEn ||
                   (course.ownerId ? '' : 'Scholarships and University Admissions Masterclass')}
               </p>
@@ -188,17 +188,17 @@ export function OwnerCourseDetail({
           className="relative w-full bg-[var(--mn-surface)] rounded-none py-3 px-3.5 sm:px-4 border-y border-[var(--mn-border)] shadow-md shadow-[var(--mn-shadow-ink)]/60 flex items-center gap-2.5 overflow-hidden mn-panel"
           dir={publicDir}
         >
-          <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#D6A43B] to-transparent" />
+          <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#DFC276] to-transparent" />
 
           {/* Navy Circle with Gold Sparkles Icon */}
-          <div className="w-9 h-9 rounded-full bg-[#142B5F] flex items-center justify-center shrink-0 shadow-xs border border-[#D6A43B]/75">
-            <Sparkles className="w-4 h-4 text-[#F2CD78]" />
+          <div className="w-9 h-9 rounded-full bg-[#142B5F] flex items-center justify-center shrink-0 shadow-xs border border-[#DFC276]/75">
+            <Sparkles className="w-4 h-4 text-[#DFC276]" />
           </div>
 
           <div className="w-[1.5px] h-6 bg-[var(--mn-border)] shrink-0 rounded-full" />
 
           <div className="flex items-center gap-2 min-w-0 flex-1 text-start">
-            <span className="text-[12px] sm:text-[13px] font-bold text-[#142B5F] dark:text-[#F2CD78] shrink-0 font-['Cairo',sans-serif]">
+            <span className="text-[12px] sm:text-[13px] font-bold text-[#142B5F] dark:text-[#DFC276] shrink-0 font-['Cairo',sans-serif]">
               {publicT('public_provider')} :
             </span>
             <h2 className="text-[12px] sm:text-[13px] font-bold text-[var(--mn-heading)] leading-tight truncate font-['Cairo',sans-serif]">
@@ -213,7 +213,7 @@ export function OwnerCourseDetail({
           <div className="flex items-center gap-2">
             {/* Right Card: المدة الإجمالية */}
             <div className="flex-1 bg-[var(--mn-surface)] rounded-2xl p-2.5 border border-[var(--mn-border)] shadow-sm flex items-center gap-2 min-w-0 mn-panel">
-              <div className="w-8 h-8 rounded-full bg-[#142B5F]/10 border-2 border-[#142B5F] text-[#142B5F] dark:bg-[#F2CD78]/15 dark:border-[#F2CD78] dark:text-[#F2CD78] flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-full bg-[#142B5F]/10 border-2 border-[#142B5F] text-[#142B5F] dark:bg-[#DFC276]/15 dark:border-[#DFC276] dark:text-[#DFC276] flex items-center justify-center shrink-0">
                 <Clock className="w-4 h-4 text-current" />
               </div>
               <div className="flex flex-col min-w-0 text-start">
@@ -228,11 +228,11 @@ export function OwnerCourseDetail({
             </div>
 
             {/* Gold Diamond Connector */}
-            <div className="w-1.5 h-1.5 rotate-45 bg-[#D6A43B] shadow-[0_0_5px_rgba(214,164,59,0.5)] shrink-0" />
+            <div className="w-1.5 h-1.5 rotate-45 bg-[#DFC276] shadow-[0_0_5px_rgba(223,194,118,0.5)] shrink-0" />
 
             {/* Left Card: المحاضرات */}
             <div className="flex-1 bg-[var(--mn-surface)] rounded-2xl p-2.5 border border-[var(--mn-border)] shadow-sm flex items-center gap-2 min-w-0 mn-panel">
-              <div className="w-8 h-8 rounded-full bg-[#142B5F]/10 border-2 border-[#142B5F] text-[#142B5F] dark:bg-[#F2CD78]/15 dark:border-[#F2CD78] dark:text-[#F2CD78] flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-full bg-[#142B5F]/10 border-2 border-[#142B5F] text-[#142B5F] dark:bg-[#DFC276]/15 dark:border-[#DFC276] dark:text-[#DFC276] flex items-center justify-center shrink-0">
                 <BookOpen className="w-4 h-4 text-current" />
               </div>
               <div className="flex flex-col min-w-0 text-start">
@@ -254,7 +254,7 @@ export function OwnerCourseDetail({
           <div className="flex items-center gap-2">
             {/* Right Card: المستوى */}
             <div className="flex-1 bg-[var(--mn-surface)] rounded-2xl p-2.5 border border-[var(--mn-border)] shadow-sm flex items-center gap-2 min-w-0 mn-panel">
-              <div className="w-8 h-8 rounded-full bg-[#142B5F]/10 border-2 border-[#142B5F] text-[#142B5F] dark:bg-[#F2CD78]/15 dark:border-[#F2CD78] dark:text-[#F2CD78] flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-full bg-[#142B5F]/10 border-2 border-[#142B5F] text-[#142B5F] dark:bg-[#DFC276]/15 dark:border-[#DFC276] dark:text-[#DFC276] flex items-center justify-center shrink-0">
                 <GraduationCap className="w-4 h-4 text-current" />
               </div>
               <div className="flex flex-col min-w-0 text-start">
@@ -268,11 +268,11 @@ export function OwnerCourseDetail({
             </div>
 
             {/* Gold Diamond Connector */}
-            <div className="w-1.5 h-1.5 rotate-45 bg-[#D6A43B] shadow-[0_0_5px_rgba(214,164,59,0.5)] shrink-0" />
+            <div className="w-1.5 h-1.5 rotate-45 bg-[#DFC276] shadow-[0_0_5px_rgba(223,194,118,0.5)] shrink-0" />
 
             {/* Left Card: الرسوم */}
             <div className="flex-1 bg-[var(--mn-surface)] rounded-2xl p-2.5 border border-[var(--mn-border)] shadow-sm flex items-center gap-2 min-w-0 mn-panel">
-              <div className="w-8 h-8 rounded-full bg-[#142B5F]/10 border-2 border-[#142B5F] text-[#142B5F] dark:bg-[#F2CD78]/15 dark:border-[#F2CD78] dark:text-[#F2CD78] flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-full bg-[#142B5F]/10 border-2 border-[#142B5F] text-[#142B5F] dark:bg-[#DFC276]/15 dark:border-[#DFC276] dark:text-[#DFC276] flex items-center justify-center shrink-0">
                 <DollarSign className="w-4 h-4 text-current" />
               </div>
               <div className="flex flex-col min-w-0 text-start">
@@ -292,7 +292,7 @@ export function OwnerCourseDetail({
             className="relative w-full bg-[var(--mn-surface)] rounded-none px-2.5 sm:px-3 py-3 border-y border-[var(--mn-border)] shadow-md shadow-[var(--mn-shadow-ink)]/60 overflow-hidden mn-panel"
             dir={publicDir}
           >
-            <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#D6A43B] to-transparent" />
+            <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#DFC276] to-transparent" />
             {renderSectionHeader({
               id: 'course-description-header',
               icon: BookOpen,
@@ -317,7 +317,7 @@ export function OwnerCourseDetail({
               className="relative w-full bg-[var(--mn-surface)] rounded-none px-2.5 sm:px-3 py-3 border-y border-[var(--mn-border)] shadow-md shadow-[var(--mn-shadow-ink)]/60 overflow-hidden mn-panel"
               dir={publicDir}
             >
-              <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#D6A43B] to-transparent" />
+              <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#DFC276] to-transparent" />
               {renderSectionHeader({
                 id: `course-${section.title}`,
                 icon: BookOpen,
@@ -351,7 +351,7 @@ export function OwnerCourseDetail({
             className="relative w-full bg-[var(--mn-surface)] rounded-none px-2.5 sm:px-3 py-3 border-y border-[var(--mn-border)] shadow-md shadow-[var(--mn-shadow-ink)]/60 overflow-hidden mn-panel"
             dir={publicDir}
           >
-            <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#D6A43B] to-transparent" />
+            <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#DFC276] to-transparent" />
             {renderSectionHeader({
               id: 'course-content-header',
               icon: BookOpen,
@@ -359,7 +359,7 @@ export function OwnerCourseDetail({
             })}
 
             <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] pl-3 pr-3.5 py-2.5">
-              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#D6A43B] dark:to-[#E5B54F]" />
+              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#C6A44E] dark:to-[#DFC276]" />
               <p className="text-[11px] sm:text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.9] text-justify pr-1.5 whitespace-pre-wrap font-['Cairo',sans-serif]">
                 <span className="inline-block w-2.5 h-2.5 rounded-[3px] bg-[#142B5F] shadow-[2px_2px_0px_#0E7C86] ml-2 align-middle shrink-0" />
                 {course.courseContent}
@@ -374,7 +374,7 @@ export function OwnerCourseDetail({
             className="relative w-full bg-[var(--mn-surface)] rounded-none px-2.5 sm:px-3 py-3 border-y border-[var(--mn-border)] shadow-md shadow-[var(--mn-shadow-ink)]/60 overflow-hidden mn-panel"
             dir={publicDir}
           >
-            <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#D6A43B] to-transparent" />
+            <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#DFC276] to-transparent" />
             {renderSectionHeader({
               id: 'course-modules-header',
               icon: Layers3,
@@ -413,7 +413,7 @@ export function OwnerCourseDetail({
             className="relative w-full bg-[var(--mn-surface)] rounded-none px-2.5 sm:px-3 py-3 border-y border-[var(--mn-border)] shadow-md shadow-[var(--mn-shadow-ink)]/60 overflow-hidden mn-panel"
             dir={publicDir}
           >
-            <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#D6A43B] to-transparent" />
+            <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#DFC276] to-transparent" />
             {renderSectionHeader({
               id: 'course-outcomes-header',
               icon: GraduationCap,
@@ -421,7 +421,7 @@ export function OwnerCourseDetail({
             })}
 
             <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] pl-3 pr-3.5 py-2.5">
-              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#D6A43B] dark:to-[#E5B54F]" />
+              <div className="absolute top-2.5 right-0 bottom-2.5 w-[3px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#C6A44E] dark:to-[#DFC276]" />
               <p className="text-[11px] sm:text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.9] text-justify pr-1.5 whitespace-pre-wrap font-['Cairo',sans-serif]">
                 <span className="inline-block w-2.5 h-2.5 rounded-[3px] bg-[#142B5F] shadow-[2px_2px_0px_#0E7C86] ml-2 align-middle shrink-0" />
                 {course.learningOutcomes}
@@ -435,7 +435,7 @@ export function OwnerCourseDetail({
             className="relative w-full bg-[var(--mn-surface)] rounded-none px-2.5 sm:px-3 py-3 border-y border-[var(--mn-border)] shadow-md shadow-[var(--mn-shadow-ink)]/60 overflow-hidden mn-panel"
             dir={publicDir}
           >
-            <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#D6A43B] to-transparent" />
+            <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#DFC276] to-transparent" />
             {renderSectionHeader({
               id: 'course-skills-header',
               icon: BookOpen,
@@ -462,7 +462,7 @@ export function OwnerCourseDetail({
               onClick={handleStartStudy}
               className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[var(--mn-primary)] hover:bg-[#1a3777] text-white text-xs font-bold mn-inverse shadow-sm transition-transform active:scale-[0.98] cursor-pointer"
             >
-              <PlayCircle className="w-4 h-4 text-[#E5B54F]" />
+              <PlayCircle className="w-4 h-4 text-[#DFC276]" />
               <span>{publicT('public_study_the_course_now')}</span>
             </button>
           ) : learnerPath ? (
@@ -470,7 +470,7 @@ export function OwnerCourseDetail({
               to={learnerPath}
               className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[var(--mn-primary)] hover:bg-[#1a3777] text-white text-xs font-bold mn-inverse shadow-sm transition-transform active:scale-[0.98]"
             >
-              <PlayCircle className="w-4 h-4 text-[#E5B54F]" />
+              <PlayCircle className="w-4 h-4 text-[#DFC276]" />
               <span>{publicT('public_study_the_course_now')}</span>
             </Link>
           ) : course.originType === 'EXTERNAL_LINKED_COURSE' && course.directCourseUrl ? (
@@ -480,7 +480,7 @@ export function OwnerCourseDetail({
               rel="noreferrer"
               className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[var(--mn-primary)] hover:bg-[#1a3777] text-white text-xs font-bold mn-inverse shadow-sm transition-transform active:scale-[0.98]"
             >
-              <ExternalLink className="w-4 h-4 text-[#E5B54F]" />
+              <ExternalLink className="w-4 h-4 text-[#DFC276]" />
               <span>{publicT('public_study_the_course_now')}</span>
             </a>
           ) : (
@@ -489,7 +489,7 @@ export function OwnerCourseDetail({
               onClick={handleStartStudy}
               className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[var(--mn-primary)] hover:bg-[#1a3777] text-white text-xs font-bold mn-inverse shadow-sm transition-transform active:scale-[0.98] cursor-pointer"
             >
-              <PlayCircle className="w-4 h-4 text-[#E5B54F]" />
+              <PlayCircle className="w-4 h-4 text-[#DFC276]" />
               <span>{publicT('public_study_the_course_now')}</span>
             </button>
           )}

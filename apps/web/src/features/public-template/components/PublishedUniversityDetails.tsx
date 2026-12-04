@@ -165,7 +165,7 @@ export function PublishedUniversityDetails({
       key={id}
       className="relative w-full bg-[var(--mn-surface)] rounded-none md:rounded-2xl p-3.5 sm:p-4 md:p-6 border-y md:border border-[var(--mn-border)] shadow-md shadow-[var(--mn-shadow-ink)]/60 overflow-hidden mn-panel"
     >
-      <div className="absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#D6A43B] to-transparent" />
+      <div className="absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#DFC276] to-transparent" />
       <DetailSectionHeader id={id} title={title} icon={icon} className="mb-3" />
       <div className="space-y-3 text-[11px] sm:text-[11.5px] font-bold leading-[1.9] text-[var(--mn-text)]">
         {children}
@@ -198,7 +198,7 @@ export function PublishedUniversityDetails({
         publicT('public_published_university_overview'),
         BookOpen,
         <div className="relative overflow-hidden rounded-xl bg-[var(--mn-page)] border border-[var(--mn-border)] pl-3.5 pr-4 py-3 text-start">
-          <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#D6A43B] dark:to-[#E5B54F]" />
+          <div className="absolute top-2.5 right-0 bottom-2.5 w-[3.5px] rounded-l-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86] dark:from-[#C6A44E] dark:to-[#DFC276]" />
           <div className="text-[11px] sm:text-[11.5px] font-bold text-[var(--mn-text)] leading-[1.95] text-justify font-['Cairo',sans-serif]">
             <Value value={dto.description || publicT('public_no_overview_has_been_added_to_the_published')} />
           </div>

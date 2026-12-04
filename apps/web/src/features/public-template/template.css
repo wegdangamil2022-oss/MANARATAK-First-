@@ -2,7 +2,7 @@
 @source './';
 @source "../../../../../packages/ui/src";
 
-/* Header & Mobile Balance: ~10% more compact containers & cards on mobile while preserving font sizes. */
+/* Header & Mobile Balance: exact prototype reference sizing (~10% compact containers on mobile while preserving font sizes). */
 @media (max-width: 639px) {
   #manaratak-header > div {
     padding-inline: var(--mn-container-mobile);
@@ -43,17 +43,29 @@
     min-height: 35px !important;
     max-height: 35px !important;
   }
-  .manaratak-public section[id^="featured-"] {
-    padding-block: 6px !important;
+  #manaratak-bottom-nav > div {
+    height: 58px !important;
+    min-height: 58px !important;
   }
-  .manaratak-public section[id^="featured-"] > div.rounded-3xl {
-    padding-block: 11px !important;
-    padding-inline: 9px !important;
-    border-radius: 20px !important;
+  .manaratak-public .mn-search-hero {
+    padding-top: 11px !important;
+    padding-bottom: 14px !important;
+  }
+  .manaratak-public section[id^="featured-"] {
+    padding-block: 2.5px !important;
+  }
+  .manaratak-public section[id^="featured-"] > div {
+    padding-block: 10px !important;
+  }
+  .manaratak-public #categories-section > div {
+    padding-block: 8px !important;
+  }
+  .manaratak-public main section.max-w-4xl {
+    padding-inline: 12px !important;
   }
   .manaratak-public button[id^="btn-view-all-"] {
-    min-height: 36px !important;
-    padding-block: 7px !important;
+    min-height: 33px !important;
+    padding-block: 5px !important;
   }
   .manaratak-public .mn-filter-chip {
     min-height: 30px !important;
@@ -83,7 +95,7 @@
     padding: 0;
     width: 100%;
     min-height: 100%;
-    background-color: #f7f7f5;
+    background-color: #f6f8fa;
     color: #334b57;
     -webkit-tap-highlight-color: transparent;
     transition:
@@ -135,14 +147,14 @@
   height: 5px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(241, 245, 249, 0.8);
+  background: #f6f8fa;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d6a43b;
+  background: #DFC276;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #a87d1a;
+  background: #C99E3D;
 }
 
 
@@ -219,12 +231,18 @@
 }
 
 /* Hide scrollbar for Chrome, Safari and Opera */
-.hide-scrollbar::-webkit-scrollbar {
+.hide-scrollbar::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar,
+.scrollbar-none::-webkit-scrollbar {
   display: none;
+  width: 0;
+  height: 0;
 }
 
 /* Hide scrollbar for IE, Edge and Firefox */
-.hide-scrollbar {
+.hide-scrollbar,
+.no-scrollbar,
+.scrollbar-none {
   -ms-overflow-style: none; /* IE and Edge */
   scrollbar-width: none; /* Firefox */
 }
@@ -259,7 +277,7 @@
   --mn-warning-soft: #fbefcf;
   --mn-warning-text: #785315;
   --mn-warning-solid: #785315;
-  --mn-warning-border: #d6a43b;
+  --mn-warning-border: #DFC276;
   --mn-info-soft: #ddeff2;
   --mn-info-text: #0e6470;
   --mn-info-solid: #0e6470;
@@ -269,13 +287,13 @@
   --mn-hero-secondary: #095661;
   --mn-section-line: #142b5f;
   --mn-gold-surface: #fbefcf;
-  --mn-border-gold: rgb(214 164 59 / 35%);
+  --mn-border-gold: rgb(223 194 118 / 35%);
   --mn-on-dark-muted: #ddeff2;
   --mn-shadow-ink: #142b5f;
-  --mn-page: #f7f7f5;
+  --mn-page: #f6f8fa;
   --mn-surface: #ffffff;
   --mn-surface-elevated: #ffffff;
-  --mn-surface-muted: #f1f3f4;
+  --mn-surface-muted: #f6f8fa;
   --mn-theme-heading: #213746;
   --mn-heading: var(--mn-theme-heading);
   --mn-theme-text: #334b57;
@@ -286,14 +304,14 @@
   --mn-primary-hover: #0e7c86;
   --mn-secondary: #0e7c86;
   --mn-digital: #21a7b4;
-  --mn-accent: #d6a43b;
-  --mn-accent-soft: #f2cd78;
+  --mn-accent: #DFC276;
+  --mn-accent-soft: #DFC276;
   --mn-theme-accent-text: #785315;
   --mn-accent-text: var(--mn-theme-accent-text);
   --mn-border: #e1e5e8;
   --mn-border-strong: var(--mn-border-brand);
   --mn-border-brand: rgb(14 124 134 / 28%);
-  --mn-focus: rgb(214 164 59 / 42%);
+  --mn-focus: rgb(14 124 134 / 28%);
   --mn-on-primary: #ffffff;
   --mn-on-accent: #142b5f;
   --mn-shadow-card: 0 6px 22px rgb(20 43 95 / 6%);
@@ -313,7 +331,7 @@
   --mn-danger-text: #ffc2ca;
   --mn-danger-border: #a46d7c;
   --mn-warning-soft: #343529;
-  --mn-warning-text: #f2cd78;
+  --mn-warning-text: #DFC276;
   --mn-warning-border: #887344;
   --mn-info-soft: #193b61;
   --mn-info-text: #a7dee3;
@@ -323,7 +341,7 @@
   --mn-hero-secondary: #0e6370;
   --mn-section-line: var(--mn-accent);
   --mn-gold-surface: #343529;
-  --mn-border-gold: rgb(242 205 120 / 38%);
+  --mn-border-gold: rgb(223 194 118 / 38%);
   --mn-shadow-ink: #000000;
   --mn-page: #09152f;
   --mn-surface: #10264a;
@@ -339,14 +357,14 @@
   --mn-primary-hover: #0e7c86;
   --mn-secondary: #0e7c86;
   --mn-digital: #21a7b4;
-  --mn-accent: #d6a43b;
-  --mn-accent-soft: #f2cd78;
-  --mn-theme-accent-text: #f2cd78;
+  --mn-accent: #DFC276;
+  --mn-accent-soft: #EBD69C;
+  --mn-theme-accent-text: #DFC276;
   --mn-accent-text: var(--mn-theme-accent-text);
-  --mn-border: rgb(242 205 120 / 42%);
-  --mn-border-brand: rgb(242 205 120 / 62%);
-  --mn-border-gold: rgb(242 205 120 / 68%);
-  --mn-focus: rgb(242 205 120 / 46%);
+  --mn-border: rgb(223 194 118 / 42%);
+  --mn-border-brand: rgb(223 194 118 / 62%);
+  --mn-border-gold: rgb(223 194 118 / 68%);
+  --mn-focus: rgb(56 198 212 / 34%);
   --mn-on-primary: #ffffff;
   --mn-on-accent: #142b5f;
   --mn-shadow-card: 0 6px 22px rgb(0 0 0 / 18%);
@@ -359,13 +377,39 @@
 
 .manaratak-public :where(input, textarea, select):focus-visible,
 .manaratak-public :where(button, a):focus-visible {
-  outline: 2px solid var(--mn-accent);
+  outline: 2px solid #0E7C86;
   outline-offset: 2px;
   box-shadow: 0 0 0 3px var(--mn-focus);
 }
+.dark .manaratak-public :where(input, textarea, select):focus-visible,
+.dark .manaratak-public :where(button, a):focus-visible {
+  outline-color: #38C6D4;
+}
 
 .manaratak-public .mn-search-hero {
-  background: linear-gradient(110deg, #142b5f 0%, #142b5f 42%, var(--mn-hero-secondary) 82%, var(--mn-hero-secondary) 100%);
+  background: linear-gradient(250deg, #142b5f 0%, #142b5f 42%, var(--mn-hero-secondary) 82%, var(--mn-hero-secondary) 100%);
+}
+.manaratak-public .mn-search-hero.mn-section-hero-unified {
+  min-height: 214px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.manaratak-public .mn-search-hero.mn-section-hero-unified > div:not(.absolute) {
+  width: 100%;
+}
+.manaratak-public .mn-search-hero.mn-section-hero-unified p.line-clamp-2 {
+  min-height: 2.85em;
+}
+@media (min-width: 640px) {
+  .manaratak-public .mn-search-hero.mn-section-hero-unified {
+    min-height: 256px;
+  }
+}
+@media (min-width: 768px) {
+  .manaratak-public .mn-search-hero.mn-section-hero-unified {
+    min-height: 292px;
+  }
 }
 
 .manaratak-public .mn-card-shadow {
@@ -389,7 +433,7 @@
   --mn-heading: #ffffff;
   --mn-text: #ffffff;
   --mn-text-muted: #ddeff2;
-  --mn-accent-text: #f2cd78;
+  --mn-accent-text: #DFC276;
   color: var(--mn-on-primary);
 }
 @utility mn-gold {
@@ -410,20 +454,29 @@
    These classes are intentionally semantic and shared across all public domains.
    ======================================================== */
 .manaratak-public {
-  --mn-container-mobile: 9px;
+  --mn-container-mobile: 13px;
   --mn-container-tablet: 18px;
   --mn-container-desktop: 24px;
   --mn-card-radius: 18px;
-  --mn-card-border-dark: rgb(214 164 59 / 70%);
-  --mn-card-border-dark-soft: rgb(214 164 59 / 34%);
+  --mn-card-border-dark: rgb(223 194 118 / 70%);
+  --mn-card-border-dark-soft: rgb(223 194 118 / 34%);
   --mn-interactive-arrow: #142b5f;
   font-family: 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   overflow-x: clip;
 }
+.manaratak-public :where(p, li, td, th, span, div) {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.manaratak-public p:not([class*='line-clamp']) {
+  max-height: 999999px;
+}
 .dark .manaratak-public {
-  --mn-card-border-dark: rgb(242 205 120 / 78%);
-  --mn-card-border-dark-soft: rgb(214 164 59 / 38%);
-  --mn-interactive-arrow: #f2cd78;
+  --mn-card-border-dark: rgb(223 194 118 / 78%);
+  --mn-card-border-dark-soft: rgb(223 194 118 / 38%);
+  --mn-interactive-arrow: #DFC276;
 }
 
 .manaratak-public .mn-page-shell {
@@ -572,11 +625,11 @@
   height: 28px;
 }
 .manaratak-public .mn-major-detail .mn-detail-section-title {
-  font-size: 14px;
+  font-size: 15px;
 }
 @media (min-width: 640px) {
   .manaratak-public .mn-major-detail .mn-detail-section-title {
-    font-size: 15px;
+    font-size: 16px;
   }
 }
 .manaratak-public .mn-detail-section-icon {
@@ -588,14 +641,14 @@
   align-items: center;
   justify-content: center;
   background: #142b5f;
-  border: 1.5px solid rgb(214 164 59 / 70%);
-  color: #f2cd78;
+  border: 1.5px solid rgb(223 194 118 / 70%);
+  color: #DFC276;
   box-shadow: 0 2px 8px rgb(20 43 95 / 16%);
 }
 .dark .manaratak-public .mn-detail-section-icon {
   background: #142b5f;
-  border-color: rgb(242 205 120 / 78%);
-  color: #f2cd78;
+  border-color: rgb(223 194 118 / 78%);
+  color: #DFC276;
   box-shadow: 0 2px 10px rgb(0 0 0 / 35%);
 }
 .manaratak-public .mn-detail-section-icon.mn-icon-mix02 {
@@ -603,14 +656,14 @@
   overflow: hidden;
   border-radius: 9px;
   background: #142b5f;
-  border: 1px solid rgb(214 164 59 / 75%);
-  color: #f2cd78;
+  border: 1px solid rgb(223 194 118 / 75%);
+  color: #DFC276;
   box-shadow: 0 2px 8px rgb(20 43 95 / 16%);
 }
 .dark .manaratak-public .mn-detail-section-icon.mn-icon-mix02 {
   background: #142b5f;
-  border-color: rgb(242 205 120 / 78%);
-  color: #f2cd78;
+  border-color: rgb(223 194 118 / 78%);
+  color: #DFC276;
   box-shadow: 0 2px 10px rgb(0 0 0 / 35%);
 }
 .manaratak-public .mn-quick-info-icon-box {
@@ -619,9 +672,9 @@
   color: #142b5f;
 }
 .dark .manaratak-public .mn-quick-info-icon-box {
-  background: rgb(242 205 120 / 15%);
-  border: 2px solid #f2cd78;
-  color: #f2cd78;
+  background: rgb(223 194 118 / 15%);
+  border: 2px solid #DFC276;
+  color: #DFC276;
 }
 .manaratak-public .mn-sub-item-icon {
   background: #142b5f;
@@ -632,7 +685,7 @@
 .dark .manaratak-public .mn-sub-item-icon {
   background: #142b5f;
   border: 1.5px solid #142b5f;
-  box-shadow: 0 0 0 1px rgb(242 205 120 / 45%), 0 2px 6px rgb(0 0 0 / 35%);
+  box-shadow: 0 0 0 1px rgb(223 194 118 / 45%), 0 2px 6px rgb(0 0 0 / 35%);
   color: #ffffff;
 }
 .manaratak-public .mn-major-chip {
@@ -653,19 +706,19 @@
   pointer-events: none;
 }
 .dark .manaratak-public .mn-major-chip::before {
-  background: linear-gradient(270deg, #f2cd78 0px, #d6a43b 4px, rgb(242 205 120 / 0%) 9px);
+  background: linear-gradient(270deg, #DFC276 0px, #DFC276 4px, rgb(223 194 118 / 0%) 9px);
 }
 .manaratak-public .mn-degree-tab-active {
   background: linear-gradient(135deg, #142b5f 0%, #153b75 58%, #0e7c86 100%);
-  color: #f2cd78;
-  border-color: rgb(214 164 59 / 75%);
+  color: #DFC276;
+  border-color: rgb(223 194 118 / 75%);
   box-shadow: 0 3px 10px rgb(20 43 95 / 18%);
 }
 .dark .manaratak-public .mn-degree-tab-active {
-  background: linear-gradient(135deg, #d6a43b 0%, #f2cd78 100%);
+  background: linear-gradient(135deg, #DFC276 0%, #C6A44E 100%);
   color: #142b5f;
-  border-color: #f2cd78;
-  box-shadow: 0 3px 12px rgb(214 164 59 / 28%);
+  border-color: #DFC276;
+  box-shadow: 0 3px 12px rgb(223 194 118 / 26%);
 }
 .manaratak-public .mn-detail-section-title {
   position: relative;
@@ -688,10 +741,10 @@
   bottom: -5px;
   height: 2px;
   border-radius: 999px;
-  background: linear-gradient(90deg, transparent, #d6a43b 18%, #d6a43b 100%);
+  background: linear-gradient(90deg, transparent, #DFC276 18%, #DFC276 100%);
 }
 .dark .manaratak-public .mn-detail-section-title::after {
-  background: linear-gradient(90deg, transparent, #f2cd78 18%, #f2cd78 100%);
+  background: linear-gradient(90deg, transparent, #DFC276 18%, #DFC276 100%);
 }
 @media (min-width: 640px) {
   .manaratak-public .mn-detail-section-title { font-size: 15px; }
@@ -719,7 +772,7 @@
   height: 28px;
 }
 .manaratak-public .mn-article-detail .mn-detail-section-title {
-  font-size: 13.5px;
+  font-size: 14.5px;
   line-height: 1.35;
   white-space: normal;
   text-align: start;
@@ -728,7 +781,7 @@
 }
 @media (min-width: 640px) {
   .manaratak-public .mn-article-detail .mn-detail-section-title {
-    font-size: 14.5px;
+    font-size: 15.5px;
   }
 }
 
@@ -849,7 +902,7 @@
   color: var(--mn-interactive-arrow);
   transition: transform .18s ease, filter .18s ease;
 }
-.dark .manaratak-public .mn-card-arrow { filter: drop-shadow(0 0 5px rgb(214 164 59 / 28%)); }
+.dark .manaratak-public .mn-card-arrow { filter: drop-shadow(0 0 5px rgb(223 194 118 / 28%)); }
 .manaratak-public a:hover .mn-card-arrow,
 .manaratak-public button:hover .mn-card-arrow { transform: translateX(-2px); }
 
@@ -871,7 +924,7 @@
   border-radius: 8px;
 }
 @keyframes mn-search-highlight {
-  0%, 35% { background: rgb(242 205 120 / 40%); box-shadow: 0 0 0 5px rgb(214 164 59 / 10%); }
+  0%, 35% { background: rgb(223 194 118 / 40%); box-shadow: 0 0 0 5px rgb(223 194 118 / 10%); }
   100% { background: transparent; box-shadow: 0 0 0 0 transparent; }
 }
 
@@ -985,7 +1038,7 @@
     scrollbar-color: #142B5F rgba(20, 43, 95, 0.08);
   }
   .dark .manaratak-public .mn-similar-scroll {
-    scrollbar-color: #D6A43B rgba(255, 255, 255, 0.08);
+    scrollbar-color: #DFC276 rgba(255, 255, 255, 0.08);
   }
 }
 .manaratak-public .mn-similar-scroll::-webkit-scrollbar {
@@ -1004,7 +1057,7 @@
   border-radius: 999px;
 }
 .dark .manaratak-public .mn-similar-scroll::-webkit-scrollbar-thumb {
-  background: linear-gradient(90deg, #D6A43B 0%, #F2CD78 100%);
+  background: linear-gradient(90deg, #DFC276 0%, #DFC276 100%);
   border-radius: 999px;
 }
 
@@ -1051,14 +1104,14 @@
   border-top-right-radius: 16px;
   padding-top: 2.5px;
   padding-right: 3px;
-  background: linear-gradient(180deg, #9E731F 0%, #0E7C86 48%, #142B5F 100%);
+  background: linear-gradient(180deg, #C99E3D 0%, #0E7C86 48%, #142B5F 100%);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
 }
 .dark .manaratak-public .mn-corner-accent-blended {
-  background: linear-gradient(180deg, #D6A43B 0%, #0E7C86 55%, #F2CD78 100%);
+  background: linear-gradient(180deg, #DFC276 0%, #0E7C86 55%, #DFC276 100%);
 }
 
 /* ========================================================
@@ -1236,3 +1289,4 @@
     line-height: 1.55;
   }
 }
+

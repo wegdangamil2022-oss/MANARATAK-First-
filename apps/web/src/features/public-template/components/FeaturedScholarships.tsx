@@ -1,11 +1,14 @@
-import { ChevronLeft } from 'lucide-react';
-import { HomeSectionEmptyCards } from './HomeSectionEmptyCards';
-import { homeCatalogStatus } from '../homeCatalogState';
 import { useTranslation as usePublicTemplateTranslation } from '../../../i18n/I18nProvider';
 import React from 'react';
-import { ArrowUpLeft, GraduationCap, Heart } from 'lucide-react';
-import { Scholarship } from '../types';
+import { ChevronLeft, GraduationCap, Heart, MapPin } from 'lucide-react';
+import { Scholarship, type FavoriteToggleMeta } from '../types';
 import type { PublicLiveDomainStatus } from '../publicLiveDataSource';
+import {
+  HOME_INNER_CARD_CLASS,
+  HomeSectionCta,
+  HomeSectionHeader,
+  HomeSectionShell,
+} from './HomeSectionPrimitives';
 
 interface FeaturedScholarshipsProps {
   selection?: 'featured' | 'published-preview';
@@ -13,137 +16,195 @@ interface FeaturedScholarshipsProps {
   status?: PublicLiveDomainStatus;
   onRetry?: () => void;
   onSelectScholarship?: (scholarship: Scholarship) => void;
-  onToggleFavorite?: (id: string) => void;
+  onToggleFavorite?: (id: string, meta?: FavoriteToggleMeta) => void;
   favoriteIds?: string[];
   onViewAllClick: () => void;
 }
 
+const HOME_SCHOLARSHIP_VISUALS = [
+  '/home-visuals/scholarship-1.jpg',
+  '/home-visuals/scholarship-2.jpg',
+  '/home-visuals/scholarship-3.jpg',
+  '/home-visuals/scholarship-4.jpg',
+  '/home-visuals/scholarship-5.jpg',
+];
+
 export const FeaturedScholarships: React.FC<FeaturedScholarshipsProps> = ({
-  scholarships, selection = 'featured',
-  status,
-  onRetry,
+  scholarships,
+  status = 'ready',
+  selection = 'featured',
   onSelectScholarship,
   onToggleFavorite,
   favoriteIds = [],
   onViewAllClick,
 }) => {
   const { t: publicT } = usePublicTemplateTranslation();
+  const [failedImages, setFailedImages] = React.useState<Record<string, boolean>>({});
+  const scrollContainerRef = React.useRef<HTMLDivElement>(null);
+  const [activeSlideIndex, setActiveSlideIndex] = React.useState(0);
 
-  // Only published owner projections supplied by the live/prototype data source.
-  const cards = (selection === 'featured' ? (scholarships ?? []).filter(scholarship => scholarship.featured) : scholarships ?? []).slice(0, 4);
-  const displayStatus = homeCatalogStatus(status, cards.length);
+  const allOrdered =
+    selection === 'featured'
+      ? [
+          ...(scholarships ?? []).filter((scholarship) => scholarship.featured),
+          ...(scholarships ?? []).filter((scholarship) => !scholarship.featured),
+        ]
+      : (scholarships ?? []);
+  const cards = allOrdered.slice(0, 5);
+  const showSkeleton = status === 'loading' && cards.length === 0;
 
   const handleCardClick = (scholarship: Scholarship) => {
     if (onSelectScholarship) onSelectScholarship(scholarship);
     else onViewAllClick();
   };
 
+  const handleSwipeScroll = () => {
+    const el = scrollContainerRef.current;
+    if (!el || cards.length <= 1) return;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    if (maxScroll <= 0) return;
+    const ratio = Math.min(1, Math.max(0, Math.abs(el.scrollLeft) / maxScroll));
+    setActiveSlideIndex(Math.round(ratio * (cards.length - 1)));
+  };
+
   return (
-    <section id="featured-scholarships-section" className="px-0 py-2.5 w-full">
-      {/* Standard Framed Container with top accent border only */}
-      <div className="relative rounded-3xl px-2.5 py-3.5 sm:px-3.5 sm:py-4 md:px-6 md:py-5 bg-gradient-to-b from-[var(--mn-surface)] to-[var(--mn-page)]/80 border border-[var(--mn-border)] shadow-sm overflow-hidden mn-panel ">
-        {/* Elegant top gradient border line */}
-        <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#D6A43B] to-transparent" />
+    <HomeSectionShell id="featured-scholarships-section">
+      <HomeSectionHeader
+        title={publicT('public_scholarships_3')}
+        subtitle={publicT('public_browse_prominent_funded_scholarships_and_discover_opportunities_to')}
+        icon={<GraduationCap className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2.1]" />}
+      />
 
-        {/* Content Inside the Framed Section */}
-        <div className="relative z-10">
-          {/* Centered Section Title */}
-          <div className="text-center mb-3 md:mb-4">
-            <div className="inline-flex items-center justify-center mb-1">
-              <h3 className="text-[15px] sm:text-base md:text-lg lg:text-xl font-bold text-[#142B5F] dark:text-[#D6A43B] inline-flex items-center justify-center gap-2 leading-tight font-['Cairo',sans-serif]">
-                <span className="mn-detail-section-icon mn-icon-mix02 shrink-0">
-                  <span className="pointer-events-none absolute top-0 right-0 w-2.5 h-2.5 bg-[#D6A43B] rounded-bl-md" />
-                  <GraduationCap className="w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-4.5 md:h-4.5 relative z-10 text-[#F2CD78]" />
-                </span>
-                <span className="inline-flex flex-col items-center">
-                  <span>{publicT('public_scholarships_3')}</span>
-                  <span className="w-full min-w-[115px] md:min-w-[140px] h-[2.5px] mt-1 rounded-full bg-[linear-gradient(90deg,transparent_0%,#D6A43B_18%,#D6A43B_82%,transparent_100%)]" />
-                </span>
-              </h3>
-            </div>
-            <p className="text-[11px] sm:text-xs md:text-sm text-[var(--mn-text)] font-semibold leading-relaxed max-w-lg md:max-w-2xl mx-auto font-['Cairo',sans-serif]">{publicT('public_browse_prominent_funded_scholarships_and_discover_opportunities_to')}</p>
-          </div>
-
-          {/* Mobile: 2 Square Cards | Desktop: 4 Balanced Cards (or 2 sleek 16:9 cards if <4 items) */}
-          <div className={`grid grid-cols-2 ${cards.length >= 4 ? 'md:grid-cols-4' : 'md:grid-cols-2'} gap-2 sm:gap-2.5 md:gap-3.5 w-full items-stretch`}>
-            {cards.length === 0 ? <div className="col-span-full"><HomeSectionEmptyCards kind="scholarships" status={displayStatus === 'ready' ? 'empty' : displayStatus} onRetry={onRetry} /></div> : cards.map((scholarship, idx) => {
-              const isFav = favoriteIds.includes(scholarship.id);
-              return (
-                <div
-                  key={scholarship.id}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={function (event) {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      event.preventDefault();
-                      handleCardClick(scholarship);
-                    }
-                  }}
-                  onClick={() => handleCardClick(scholarship)}
-                  className={`${idx >= 2 ? 'hidden md:flex' : 'flex'} group relative flex-col h-full rounded-2xl overflow-hidden shadow-xs hover:shadow-md border border-[var(--mn-border)] bg-[var(--mn-primary)] cursor-pointer transition-all active:scale-97 hover:border-[var(--mn-accent)] mn-inverse `}
-                >
-                  {/* Image Container: Square (1:1) on Mobile, Balanced 4:3 or 16:9 on Desktop */}
-                  <div className={`relative aspect-square ${cards.length >= 4 ? 'md:aspect-[4/3]' : 'md:aspect-[16/9]'} w-full overflow-hidden bg-[var(--mn-primary)] mn-inverse `}>
-                    {scholarship.imageUrl && (
-                      <img
-                        src={scholarship.imageUrl}
-                        alt={scholarship.title}
-                        loading="lazy"
-                        decoding="async"
-                        className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500 filter brightness-95"
-                        referrerPolicy="no-referrer"
-                      />
-                    )}
-
-                    {/* Favorite Heart Button */}
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (onToggleFavorite) onToggleFavorite(scholarship.id);
-                      }}
-                      className="absolute top-2 left-2 md:top-2.5 md:left-2.5 p-1.5 md:p-2 rounded-full bg-black/50 backdrop-blur-xs text-white hover:text-[#38C6D4] transition-colors z-10 cursor-pointer"
-                      aria-label={publicT('public_add_to_favorites_2')}
-                    >
-                      <Heart
-                        className={`w-3.5 h-3.5 md:w-4 md:h-4 ${isFav ? 'fill-[#0E7C86] text-[#38C6D4]' : 'text-white'}`}
-                      />
-                    </button>
-
-                    {/* Dark Gradient Overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[var(--mn-primary)] via-[var(--mn-primary)]/60 to-transparent pointer-events-none mn-inverse " />
-
-                    {/* Card Title and Country */}
-                    <div className="absolute inset-x-0 bottom-0 p-2 md:p-3 text-center text-white z-10">
-                      <h4 className="font-bold text-[10.5px] sm:text-[11.5px] md:text-[13px] leading-snug text-white line-clamp-2 break-words drop-shadow-xs mb-0.5 md:mb-1 font-['Cairo',sans-serif]">
-                        {scholarship.title}
-                      </h4>
-                      <p className="text-[10px] md:text-xs font-semibold text-[var(--mn-text-muted)] flex items-center justify-center gap-1 font-['Cairo',sans-serif]">
-                        <span>{scholarship.country}</span>
-                      </p>
-                    </div>
-                  </div>
+      {/* Horizontal Swipeable 5-Scholarship Editorial Showcase (Natural Navy-Petrol Photography) */}
+      <div
+        ref={scrollContainerRef}
+        onScroll={handleSwipeScroll}
+        className="flex gap-2 sm:gap-3 md:gap-4 w-full overflow-x-auto snap-x snap-mandatory hide-scrollbar no-scrollbar scroll-smooth pb-0.5 items-stretch"
+      >
+        {showSkeleton
+          ? [0, 1, 2, 3, 4].map((idx) => (
+              <div
+                key={`sch-skeleton-${idx}`}
+                className="flex flex-col h-full w-[calc(50%-4px)] sm:w-[calc(44%-6px)] md:w-[calc(28%-10px)] lg:w-[calc(23.5%-10px)] shrink-0 snap-start rounded-xl sm:rounded-2xl overflow-hidden border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-white dark:bg-[#10264A] animate-pulse"
+              >
+                <div className="aspect-[16/10] w-full bg-gradient-to-br from-[#142B5F]/20 via-[#0E7C86]/15 to-[#142B5F]/25 dark:from-[#142B5F]/60 dark:to-[#0E7C86]/35" />
+                <div className="p-2 sm:p-3 space-y-2">
+                  <div className="h-3.5 w-4/5 rounded bg-[#142B5F]/12 dark:bg-white/15" />
+                  <div className="h-3 w-3/5 rounded bg-[#0E7C86]/15 dark:bg-white/10" />
                 </div>
-              );
-            })}
-          </div>
-
-          {/* Geometric Full-Width View All Button */}
-          <div className="mt-3 md:mt-4 w-full">
-            <button
-              id="btn-view-all-scholarships"
-              onClick={onViewAllClick}
-              className="group relative w-full overflow-hidden rounded-xl px-3.5 py-2.5 md:py-3 bg-[var(--mn-page)] hover:bg-[#142B5F]/[0.04] dark:hover:bg-[#D6A43B]/10 border border-[#142B5F]/30 dark:border-[#D6A43B]/45 flex items-center justify-center gap-1.5 transition-all active:scale-[0.99] font-['Cairo',sans-serif] shadow-2xs cursor-pointer mn-panel"
+              </div>
+            ))
+          : cards.map((scholarship, idx) => {
+          const isFav = favoriteIds.includes(scholarship.id);
+          const curatedLocalPhoto = HOME_SCHOLARSHIP_VISUALS[idx % HOME_SCHOLARSHIP_VISUALS.length];
+          const resolvedImage = !failedImages[scholarship.id]
+            ? curatedLocalPhoto
+            : '/preview-art/scholarships.svg';
+          return (
+            <div
+              key={scholarship.id}
+              role="button"
+              tabIndex={0}
+              onKeyDown={function (event) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  handleCardClick(scholarship);
+                }
+              }}
+              onClick={() => handleCardClick(scholarship)}
+              className={`flex group relative flex-col h-full w-[calc(50%-4px)] sm:w-[calc(44%-6px)] md:w-[calc(28%-10px)] lg:w-[calc(23.5%-10px)] shrink-0 snap-start rounded-xl sm:rounded-2xl overflow-hidden cursor-pointer hover:-translate-y-0.5 active:scale-[0.98] ${HOME_INNER_CARD_CLASS}`}
             >
-              <span className="pointer-events-none absolute top-0 right-0 w-5 h-3.5 border-t-[2.5px] border-r-[2.5px] border-[#0E7C86] dark:border-[#D6A43B] rounded-tr-xl" />
-              <span className="pointer-events-none absolute bottom-0 left-0 w-5 h-3.5 border-b-[2.5px] border-l-[2.5px] border-[#142B5F] dark:border-[#D6A43B]/80 rounded-bl-xl" />
-              <span className="inline-flex items-center justify-center gap-1.5">
-                <span className="text-[12px] sm:text-[13px] md:text-[14.5px] font-extrabold text-[#142B5F] dark:text-[#F2CD78] text-center">{publicT('public_browse_all_scholarships')}</span>
-                <ArrowUpLeft className="w-4 h-4 md:w-4.5 md:h-4.5 -mt-1 text-[#0E7C86] dark:text-[#F2CD78] stroke-[2.5] shrink-0 transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" />
-              </span>
-            </button>
-          </div>
-        </div>
+              {/* Wide Compact 16:10 Natural Editorial Photo Header */}
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#142B5F]">
+                <img
+                  src={resolvedImage}
+                  alt={scholarship.title}
+                  loading={idx < 2 ? 'eager' : 'lazy'}
+                  decoding="async"
+                  onError={() => setFailedImages((prev) => ({ ...prev, [scholarship.id]: true }))}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+
+                {/* Subtle Bottom Legibility Vignette Only (Natural Colors Preserved) */}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#0A1836]/45 to-transparent" />
+
+                {/* Favorite Button */}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (onToggleFavorite)
+                      onToggleFavorite(scholarship.id, {
+                        title: scholarship.title,
+                        subtitle: [scholarship.countryFlag ? `${scholarship.countryFlag} ${scholarship.country}` : scholarship.country, scholarship.university].filter(Boolean).join(' · '),
+                        meta: scholarship.fundingType,
+                        slug: scholarship.slug || scholarship.id,
+                      });
+                  }}
+                  className={`absolute top-1.5 left-1.5 sm:top-2 sm:left-2 p-1.5 rounded-full backdrop-blur-xs border transition-colors z-10 cursor-pointer ${
+                    isFav
+                      ? 'bg-white/95 dark:bg-[#10264A]/95 border-[#0E7C86]/45 dark:border-[#DFC276]/65 shadow-xs'
+                      : 'bg-[#142B5F]/70 hover:bg-[#0E7C86] text-white border-white/25'
+                  }`}
+                  aria-label={publicT('public_add_to_favorites_2')}
+                >
+                  <Heart
+                    className={`w-3.5 h-3.5 ${
+                      isFav
+                        ? 'fill-[#0E7C86] text-[#0E7C86] dark:fill-[#DFC276] dark:text-[#DFC276]'
+                        : 'text-white'
+                    }`}
+                  />
+                </button>
+
+                <span className="pointer-events-none absolute bottom-0 inset-x-0 h-[2px] bg-gradient-to-l from-[#0E7C86] via-[#142B5F] to-[#DFC276] dark:from-[#0E7C86] dark:via-[#38C6D4] dark:to-[#0E7C86] opacity-90" />
+              </div>
+
+              {/* Clean Frost/White Card Body */}
+              <div className="flex flex-1 flex-col justify-between p-2 sm:p-3 text-start">
+                <div className="flex items-start justify-between gap-1">
+                  <h4 className="font-extrabold text-[10.5px] sm:text-[12px] md:text-[13px] leading-snug text-[#142B5F] dark:text-[#F1F5F9] group-hover:text-[#0E7C86] dark:group-hover:text-[#38C6D4] line-clamp-2 break-words transition-colors font-['Cairo',sans-serif] flex-1 min-w-0">
+                    {scholarship.title}
+                  </h4>
+                  <ChevronLeft className="w-3 h-3 sm:w-3.5 sm:h-3.5 mt-0.5 text-[#0E7C86]/80 dark:text-[#38C6D4]/90 group-hover:text-[#0E7C86] dark:group-hover:text-[#38C6D4] group-hover:-translate-x-0.5 shrink-0 stroke-[2.2] transition-all" />
+                </div>
+
+                <div className="mt-1.5 pt-1 sm:mt-2 sm:pt-1.5 border-t border-[#142B5F]/8 dark:border-[#7EAEE5]/24 flex items-center gap-1.5">
+                  <span className="inline-flex items-center gap-1 text-[9.5px] sm:text-[10.5px] md:text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] truncate">
+                    <MapPin className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0 stroke-[2.2]" />
+                    <span className="truncate">{scholarship.country}</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          );
+        })}
       </div>
-    </section>
+
+      {/* Real Swipe Indicator Only: Navy-Petrol in Light Mode, Petrol in Dark Mode */}
+      {cards.length > 2 && (
+        <div className="mt-2 sm:mt-2.5 flex items-center justify-center gap-1.5" aria-hidden="true">
+          {cards.map((c, idx) => (
+            <span
+              key={`sch-dot-${c.id}`}
+              className={`h-1.5 rounded-full transition-all duration-200 ${
+                idx === activeSlideIndex
+                  ? 'w-7 bg-gradient-to-l from-[#142B5F] to-[#0E7C86] dark:from-[#0E7C86] dark:to-[#38C6D4]'
+                  : 'w-2 bg-[#142B5F]/22 dark:bg-[#38C6D4]/32'
+              }`}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Full-Width View All Button */}
+      <div className="mt-2.5 sm:mt-3.5 md:mt-4 w-full">
+        <HomeSectionCta
+          id="btn-view-all-scholarships"
+          label={publicT('public_browse_all_scholarships')}
+          onClick={onViewAllClick}
+        />
+      </div>
+    </HomeSectionShell>
   );
 };

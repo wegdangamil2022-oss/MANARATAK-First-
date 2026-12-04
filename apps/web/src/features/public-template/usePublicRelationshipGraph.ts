@@ -31,6 +31,9 @@ export interface PublicRelationshipGraphState {
   routeUnavailableCount?: number;
 }
 
+const CLIENT_GRAPH_CACHE_TTL_MS = 90_000;
+const clientGraphCache = new Map<string, { state: PublicRelationshipGraphState; ts: number }>();
+
 function identityRouteKey(identity: StablePublicGraphIdentity): string {
   return publicRelationshipRouteKey(identity) ?? '';
 }
@@ -52,36 +55,56 @@ export function usePublicRelationshipGraph(
       return () => { active = false; };
     }
 
-    const load = async () => {
+    const locale = selected.locale === 'en' ? 'en' : 'ar';
+    const cacheKey = selected.majorSlug
+      ? `major:${locale}:${selected.majorSlug}`
+      : selected.universitySlug
+        ? `university:${locale}:${selected.universitySlug}`
+        : selected.scholarshipSlug
+          ? `scholarship:${locale}:${selected.scholarshipSlug}`
+          : selected.countryIso2Code
+            ? `country:${locale}:${selected.countryIso2Code}`
+            : '';
+
+    const load = async (bypassCache = false) => {
+      if (!cacheKey) {
+        if (active) setState({ loading: false });
+        return;
+      }
+      if (!bypassCache) {
+        const cached = clientGraphCache.get(cacheKey);
+        if (cached && Date.now() - cached.ts < CLIENT_GRAPH_CACHE_TTL_MS) {
+          capturedAt = cached.ts;
+          if (active) setState(cached.state);
+          return;
+        }
+      }
       const request = ++generation;
       controller?.abort();
       controller = new AbortController();
       setState((previous) => ({ ...previous, loading: true }));
       try {
+        let nextState: PublicRelationshipGraphState | null = null;
         if (selected.majorSlug) {
-          const major = await ApiClient.getMajorGraph(selected.majorSlug, 1, 24, controller.signal, selected.locale === 'en' ? 'en' : 'ar');
-          if (active && request === generation) setState({ major, loading: false });
-          return;
+          const major = await ApiClient.getMajorGraph(selected.majorSlug, 1, 24, controller.signal, locale);
+          nextState = { major, loading: false };
+        } else if (selected.universitySlug) {
+          const university = await ApiClient.getUniversityGraph(selected.universitySlug, 1, 24, controller.signal, locale);
+          nextState = { university, loading: false };
+        } else if (selected.scholarshipSlug) {
+          const scholarship = await ApiClient.getScholarshipGraph(selected.scholarshipSlug, controller.signal, locale);
+          nextState = { scholarship, loading: false };
+        } else if (selected.countryIso2Code) {
+          const country = await ApiClient.getCountryGraph(selected.countryIso2Code, 1, 24, controller.signal, locale);
+          nextState = { country, loading: false };
         }
-        if (selected.universitySlug) {
-          const university = await ApiClient.getUniversityGraph(selected.universitySlug, 1, 24,
-            controller.signal, selected.locale === 'en' ? 'en' : 'ar',
-          );
-          if (active && request === generation) setState({ university, loading: false });
-          return;
-        }
-        if (selected.scholarshipSlug) {
-          const scholarship = await ApiClient.getScholarshipGraph(selected.scholarshipSlug,
-            controller.signal, selected.locale === 'en' ? 'en' : 'ar',
-          );
-          if (active && request === generation) setState({ scholarship, loading: false });
-          return;
-        }
-        if (selected.countryIso2Code) {
-          const country = await ApiClient.getCountryGraph(selected.countryIso2Code, 1, 24,
-            controller.signal, selected.locale === 'en' ? 'en' : 'ar',
-          );
-          if (active && request === generation) setState({ country, loading: false });
+        if (nextState) {
+          if (clientGraphCache.size > 100) {
+            const firstKey = clientGraphCache.keys().next().value;
+            if (firstKey) clientGraphCache.delete(firstKey);
+          }
+          clientGraphCache.set(cacheKey, { state: nextState, ts: Date.now() });
+          if (active && request === generation) setState(nextState);
           return;
         }
         if (active && request === generation) setState({ loading: false });
@@ -95,9 +118,14 @@ export function usePublicRelationshipGraph(
       }
     };
 
-    setState({ loading: true });
-
-    void load();
+    const cachedNow = cacheKey ? clientGraphCache.get(cacheKey) : undefined;
+    if (cachedNow && Date.now() - cachedNow.ts < CLIENT_GRAPH_CACHE_TTL_MS) {
+      setState(cachedNow.state);
+      capturedAt = cachedNow.ts;
+    } else {
+      setState({ loading: Boolean(cacheKey) });
+      void load();
+    }
     const refresh = () => { if (document.visibilityState !== 'hidden' &&
         shouldRefreshPublicGraph(
           capturedAt,
@@ -109,7 +137,7 @@ export function usePublicRelationshipGraph(
             selected.scholarshipSlug,
           ),
         )
-      ) void load(); };
+      ) void load(true); };
     const refreshTimer=window.setInterval(refresh,30000);
     window.addEventListener('focus', refresh);
     document.addEventListener('visibilitychange', refresh);

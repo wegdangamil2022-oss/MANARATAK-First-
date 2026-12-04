@@ -1,6 +1,6 @@
 import { useTranslation as usePublicTemplateTranslation } from '../../../i18n/I18nProvider';
 import React from 'react';
-import { Major } from '../types';
+import { Major, type FavoriteToggleMeta } from '../types';
 import { Layers } from 'lucide-react';
 import { MajorCard } from './MajorCard';
 
@@ -8,7 +8,7 @@ interface MajorsListProps {
   majors: Major[];
   onSelectMajor?: (major: Major) => void;
   favoriteIds?: string[];
-  onToggleFavorite?: (id: string) => void;
+  onToggleFavorite?: (id: string, meta?: FavoriteToggleMeta) => void;
 }
 
 export const MajorsList: React.FC<MajorsListProps> = ({

@@ -1,11 +1,154 @@
 import { useTranslation as usePublicTemplateTranslation } from '../../../i18n/I18nProvider';
 import React, { useEffect, useState, useMemo } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from 'lucide-react';
 
 export interface PublicFilterSelectOption {
   value: string;
   label: string;
+}
+
+export function PublicInlineFilterPanel({
+  isOpen,
+  title,
+  icon: Icon,
+  options,
+  selectedValue,
+  value,
+  onSelect,
+  onChange,
+  onClose,
+  dir = 'rtl',
+  maxWidthClass = 'max-w-4xl md:max-w-[1120px] lg:max-w-[1160px]',
+}: {
+  isOpen: boolean;
+  title: string;
+  icon?: LucideIcon;
+  options: PublicFilterSelectOption[];
+  selectedValue?: string;
+  value?: string;
+  onSelect?: (value: string) => void;
+  onChange?: (value: string) => void;
+  onClose: () => void;
+  dir?: 'rtl' | 'ltr';
+  maxWidthClass?: string;
+}) {
+  const { t: publicT } = usePublicTemplateTranslation();
+  const [filterSearch, setFilterSearch] = useState('');
+
+  useEffect(() => {
+    if (!isOpen) setFilterSearch('');
+  }, [isOpen]);
+
+  const visibleOptions = useMemo(() => {
+    const q = filterSearch.trim().toLowerCase();
+    if (!q) return options;
+    return options.filter((opt) => (opt.label || '').toLowerCase().includes(q));
+  }, [options, filterSearch]);
+
+  if (!isOpen) return null;
+  const HeaderIcon = Icon || SlidersHorizontal;
+  const currentValue = selectedValue !== undefined ? selectedValue : value;
+  const handleSelect = onSelect || onChange;
+  const showSearch = options.length >= 16;
+  const showScrollHint = visibleOptions.length > 8;
+
+  return (
+    <div
+      dir={dir}
+      className={`w-full ${maxWidthClass} mx-auto px-1.5 sm:px-2 md:px-4 -mt-1.5 sm:-mt-2.5 mb-2.5 sm:mb-3`}
+    >
+      <div className="relative overflow-hidden bg-white dark:bg-[#10264A] border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 rounded-xl shadow-[0_1px_6px_rgba(20,43,95,0.035)] dark:shadow-[0_2px_10px_rgba(0,0,0,0.2)] px-2.5 py-2 sm:px-3.5 sm:py-2.5 font-['Cairo',sans-serif] select-none mn-panel">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 inset-x-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#0E7C86]/45 to-transparent"
+        />
+
+        {/* Compact Header */}
+        <div className="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-[#142B5F]/8 dark:border-[#7EAEE5]/22">
+          <div className="flex items-center gap-1.5 min-w-0 flex-1">
+            <span className="relative w-6 h-6 rounded-md bg-[#142B5F] text-[#DFC276] flex items-center justify-center shrink-0 overflow-hidden">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 right-0 w-1.5 h-1.5 bg-[#DFC276] rounded-bl-[3px]"
+              />
+              <HeaderIcon className="w-3 h-3 text-[#DFC276] relative z-10" />
+            </span>
+            <h4 className="text-[11px] sm:text-[12px] font-extrabold text-[#142B5F] dark:text-[#F1F5F9] truncate font-['Cairo',sans-serif]">
+              {title}
+            </h4>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={publicT('public_close')}
+            className="w-6 h-6 !min-h-[24px] rounded-md bg-[#F6F8FA] dark:bg-[#0B1529]/70 border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 text-[#142B5F] dark:text-[#EDF5F5] hover:border-[#0E7C86] hover:text-[#0E7C86] flex items-center justify-center transition-colors cursor-pointer active:scale-95 shrink-0"
+          >
+            <X className="w-3 h-3" />
+          </button>
+        </div>
+
+        {/* Instant mini-search when list has many options */}
+        {showSearch && (
+          <div className="relative mb-2">
+            <Search className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#38C6D4] absolute top-1/2 -translate-y-1/2 start-2.5 pointer-events-none" />
+            <input
+              type="text"
+              value={filterSearch}
+              onChange={(e) => setFilterSearch(e.target.value)}
+              placeholder={dir === 'ltr' ? 'Quick filter...' : 'ابحث داخل الخيارات...'}
+              className="w-full h-8 !min-h-[32px] ps-8 pe-3 rounded-lg bg-[#F6F8FA] dark:bg-[#0B1529]/80 border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 text-[11px] font-bold text-[#142B5F] dark:text-[#EDF5F5] placeholder:text-[#5C707C] dark:placeholder:text-[#8CA3BA] outline-none focus:border-[#0E7C86]"
+            />
+          </div>
+        )}
+
+        {/* Unified 2-Column Side-by-Side Card Grid (3 columns on sm+) */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-[232px] sm:max-h-[256px] overflow-y-auto overscroll-contain scroll-smooth py-0.5 pe-0.5">
+          {visibleOptions.map((opt) => {
+            const isSelected = opt.value === currentValue;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => {
+                  handleSelect?.(opt.value);
+                  onClose();
+                }}
+                className={`w-full min-w-0 overflow-hidden !min-h-[36px] flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg text-[10.5px] sm:text-[11.5px] font-bold font-['Cairo',sans-serif] transition-colors cursor-pointer text-start ${
+                  isSelected
+                    ? 'bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] text-white shadow-2xs'
+                    : 'bg-[#F6F8FA] dark:bg-[#0B1529]/70 hover:bg-white dark:hover:bg-[#152E56] text-[#142B5F] dark:text-[#DCE7F0] border border-[#142B5F]/8 dark:border-[#7EAEE5]/22 hover:border-[#0E7C86]/40'
+                }`}
+              >
+                <span className="min-w-0 flex-1 font-['Cairo',sans-serif] leading-tight line-clamp-2 break-words">
+                  {opt.label}
+                </span>
+                {isSelected ? (
+                  <Check className="w-3 h-3 text-[#38C6D4] shrink-0" />
+                ) : (
+                  <span className="w-1.5 h-1.5 rounded-full shrink-0 bg-[#142B5F]/18 dark:bg-white/20" />
+                )}
+              </button>
+            );
+          })}
+          {visibleOptions.length === 0 && (
+            <div className="col-span-2 sm:col-span-3 py-4 text-center text-[11px] font-bold text-[#5C707C] dark:text-[#9BB4C7]">
+              {dir === 'ltr' ? 'No matching options' : 'لا توجد خيارات مطابقة'}
+            </div>
+          )}
+        </div>
+
+        {/* Compact Scroll Hint only when list scrolls */}
+        {showScrollHint && (
+          <div className="mt-1.5 pt-1 border-t border-[#142B5F]/8 dark:border-[#7EAEE5]/22 flex items-center justify-center gap-1 text-[9px] font-bold text-[#0E7C86] dark:text-[#38C6D4] font-['Cairo',sans-serif]">
+            <ChevronDown className="w-2.5 h-2.5" />
+            <span>{dir === 'ltr' ? `Scroll for more (${visibleOptions.length})` : `اسحب لعرض بقية الخيارات (${visibleOptions.length})`}</span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
 }
 
 export function PublicFilterSelectModal({
@@ -31,115 +174,56 @@ export function PublicFilterSelectModal({
   onClose: () => void;
   dir?: 'rtl' | 'ltr';
 }) {
-  const { t: publicT } = usePublicTemplateTranslation();
-  if (!isOpen) return null;
-  const HeaderIcon = Icon || SlidersHorizontal;
-  const currentValue = selectedValue !== undefined ? selectedValue : value;
-  const handleSelect = onSelect || onChange;
-
   return (
-    <>
-      <button
-        type="button"
-        aria-label={publicT('public_close')}
-        className="fixed inset-0 bg-black/55 backdrop-blur-xs z-50 transition-opacity animate-fade-in"
-        onClick={onClose}
-      />
-
-      <div
-        dir={dir}
-        className="fixed top-14 inset-x-3 mx-auto max-w-xs md:bottom-auto md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-full bg-[var(--mn-surface)] border-1.5 border-[#142B5F]/35 dark:border-[#D6A43B]/45 rounded-2xl shadow-2xl z-50 flex flex-col p-3.5 font-['Cairo',sans-serif] select-none mn-panel transition-all"
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between pb-2.5 mb-2 border-b border-[var(--mn-border)] shrink-0 font-['Cairo',sans-serif]">
-          <h4 className="text-[12px] font-bold text-[var(--mn-heading)] flex items-center gap-1.5 font-['Cairo',sans-serif]">
-            <span className="w-6 h-6 rounded-lg bg-[#142B5F] text-white flex items-center justify-center shrink-0 shadow-2xs">
-              <HeaderIcon className="w-3.5 h-3.5 text-white" />
-            </span>
-            <span>{title}</span>
-          </h4>
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-[10.5px] font-bold text-white bg-gradient-to-l from-[#142B5F] via-[#153B75] to-[#0E7C86] px-3 py-1 rounded-lg hover:opacity-95 transition-all cursor-pointer active:scale-95 shadow-2xs font-['Cairo',sans-serif]"
-          >
-            {publicT('public_close')}
-          </button>
-        </div>
-
-        {/* Compact Scrollable Options List (يعرض قليل منها ثم عملية سحب) */}
-        <div
-          className="max-h-[144px] overflow-y-auto overscroll-contain pr-1 pl-0.5 space-y-1 font-['Cairo',sans-serif] scroll-smooth"
-          data-mn-scrollbar
-        >
-          {options.map((opt) => {
-            const isSelected = opt.value === currentValue;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => {
-                  handleSelect?.(opt.value);
-                  onClose();
-                }}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[11px] font-bold font-['Cairo',sans-serif] transition-all cursor-pointer text-start ${
-                  isSelected
-                    ? 'bg-gradient-to-l from-[#142B5F] via-[#153B75] to-[#0E7C86] text-white shadow-2xs'
-                    : 'bg-[var(--mn-page)]/80 hover:bg-[var(--mn-surface-muted)] text-[var(--mn-heading)] border border-[var(--mn-border)]/60'
-                }`}
-              >
-                <span className="truncate font-['Cairo',sans-serif]">{opt.label}</span>
-                <span
-                  className={`w-2 h-2 rounded-full shrink-0 transition-all ${
-                    isSelected ? 'bg-[#F2CD78]' : 'bg-[#142B5F]/20 dark:bg-white/20'
-                  }`}
-                />
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Scroll Indicator Footer when list has more than 3 items */}
-        {options.length > 3 && (
-          <div className="mt-2 pt-1.5 border-t border-[var(--mn-border)]/60 flex items-center justify-center gap-1 text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] font-['Cairo',sans-serif]">
-            <ChevronDown className="w-3 h-3 animate-bounce" />
-            <span>{dir === 'ltr' ? `Scroll for more options (${options.length})` : `اسحب لأسفل لعرض بقية الخيارات (${options.length})`}</span>
-          </div>
-        )}
-      </div>
-    </>
+    <PublicInlineFilterPanel
+      isOpen={isOpen}
+      title={title}
+      icon={Icon}
+      options={options}
+      selectedValue={selectedValue}
+      value={value}
+      onSelect={onSelect}
+      onChange={onChange}
+      onClose={onClose}
+      dir={dir}
+    />
   );
 }
 
 export function usePaginatedCatalog<T>(
   items: T[],
   resetTrigger?: string,
-  pageSize = 30,
+  pageSize = 20,
+  totalOverride?: number | null,
+  initialPage = 1,
 ) {
-  const [currentPage, setCurrentPage] = useState(1);
+  const [currentPage, setCurrentPage] = useState(Math.max(1, initialPage));
+  const prevResetTriggerRef = React.useRef(resetTrigger);
 
   useEffect(() => {
-    setCurrentPage(1);
+    if (prevResetTriggerRef.current !== resetTrigger) {
+      prevResetTriggerRef.current = resetTrigger;
+      setCurrentPage(1);
+    }
   }, [resetTrigger]);
 
   const totalItems = items.length;
+  const effectiveTotal =
+    typeof totalOverride === 'number' && Number.isFinite(totalOverride) && totalOverride > totalItems
+      ? totalOverride
+      : totalItems;
+
   const totalPages = useMemo(() => {
-    if (totalItems === 0) return 1;
-    return Math.max(2, Math.ceil(totalItems / pageSize));
-  }, [totalItems, pageSize]);
+    if (effectiveTotal === 0) return 1;
+    return Math.max(1, Math.ceil(effectiveTotal / pageSize));
+  }, [effectiveTotal, pageSize]);
 
   const safePage = Math.min(Math.max(1, currentPage), totalPages);
 
   const pageItems = useMemo(() => {
     if (totalItems === 0) return [];
     const start = (safePage - 1) * pageSize;
-    const sliced = items.slice(start, start + pageSize);
-    if (sliced.length > 0) return sliced;
-    // When preview dataset has <= 30 items and user selects page 2, show the second half cleanly
-    if (totalItems > 1) {
-      return items.slice(Math.floor(totalItems / 2));
-    }
-    return items;
+    return items.slice(start, start + pageSize);
   }, [items, safePage, pageSize, totalItems]);
 
   const goToPage = (page: number) => {
@@ -156,7 +240,7 @@ export function usePaginatedCatalog<T>(
     totalPages,
     pageItems,
     paginatedItems: pageItems,
-    totalItems,
+    totalItems: effectiveTotal,
   };
 }
 
@@ -175,7 +259,18 @@ export function PublicCardsPagination({
 }) {
   if (totalPages <= 1) return null;
 
-  const pages = Array.from({ length: totalPages }, (_, idx) => idx + 1);
+  const pageTokens: Array<number | 'ellipsis-left' | 'ellipsis-right'> = [];
+  if (totalPages <= 7) {
+    for (let p = 1; p <= totalPages; p++) pageTokens.push(p);
+  } else {
+    pageTokens.push(1);
+    const start = Math.max(2, currentPage - 1);
+    const end = Math.min(totalPages - 1, currentPage + 1);
+    if (start > 2) pageTokens.push('ellipsis-left');
+    for (let p = start; p <= end; p++) pageTokens.push(p);
+    if (end < totalPages - 1) pageTokens.push('ellipsis-right');
+    pageTokens.push(totalPages);
+  }
   const isRtl = dir !== 'ltr';
 
   const handleSelectPage = (page: number) => {
@@ -197,16 +292,27 @@ export function PublicCardsPagination({
         className={`h-9 px-2.5 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1 transition-all font-['Cairo',sans-serif] ${
           currentPage <= 1
             ? 'bg-[var(--mn-surface)]/50 text-[var(--mn-text-muted)]/50 border-[var(--mn-border)] cursor-not-allowed'
-            : 'bg-[var(--mn-surface)] hover:bg-[#142B5F]/8 text-[#142B5F] dark:text-[#F2CD78] border-[#142B5F]/35 dark:border-[#D6A43B]/45 hover:border-[#142B5F] cursor-pointer active:scale-95 shadow-2xs'
+            : 'bg-[var(--mn-surface)] hover:bg-[#142B5F]/8 text-[#142B5F] dark:text-[#DFC276] border-[#142B5F]/35 dark:border-[#DFC276]/45 hover:border-[#142B5F] cursor-pointer active:scale-95 shadow-2xs'
         }`}
       >
         {isRtl ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
         <span>{isRtl ? 'السابق' : 'Prev'}</span>
       </button>
 
-      {/* Numbered Page Buttons (1, 2, ...) */}
-      <div className="flex items-center gap-1.5">
-        {pages.map((page) => {
+      {/* Numbered Page Buttons (compact window with ellipsis for large catalogs) */}
+      <div className="flex items-center gap-1.5 flex-wrap justify-center">
+        {pageTokens.map((token) => {
+          if (typeof token !== 'number') {
+            return (
+              <span
+                key={token}
+                className="min-w-[24px] h-9 flex items-center justify-center text-xs font-bold text-[#5C707C] dark:text-[#9BB4C7]"
+              >
+                …
+              </span>
+            );
+          }
+          const page = token;
           const isActive = page === currentPage;
           return (
             <button
@@ -216,8 +322,8 @@ export function PublicCardsPagination({
               aria-current={isActive ? 'page' : undefined}
               className={`min-w-[36px] h-9 px-3 rounded-xl font-bold text-[12px] flex items-center justify-center transition-all cursor-pointer font-['Cairo',sans-serif] ${
                 isActive
-                  ? 'bg-[#142B5F] text-white border border-[#142B5F] shadow-[0_4px_12px_rgba(20,43,95,0.28)] scale-[1.03]'
-                  : 'bg-[var(--mn-surface)] hover:bg-[#142B5F]/8 text-[#142B5F] dark:text-[#F2CD78] border border-[#142B5F]/35 dark:border-[#D6A43B]/45 hover:border-[#142B5F] shadow-2xs active:scale-95'
+                  ? 'bg-[#142B5F] dark:bg-gradient-to-l dark:from-[#142B5F] dark:via-[#133A6A] dark:to-[#0E7C86] text-white dark:text-[#DFC276] border border-[#142B5F] dark:border-[#DFC276]/65 shadow-[0_4px_12px_rgba(20,43,95,0.28)] scale-[1.03]'
+                  : 'bg-[var(--mn-surface)] hover:bg-[#142B5F]/8 text-[#142B5F] dark:text-[#DFC276] border border-[#142B5F]/35 dark:border-[#DFC276]/45 hover:border-[#142B5F] shadow-2xs active:scale-95'
               }`}
             >
               {page}
@@ -234,7 +340,7 @@ export function PublicCardsPagination({
         className={`h-9 px-2.5 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1 transition-all font-['Cairo',sans-serif] ${
           currentPage >= totalPages
             ? 'bg-[var(--mn-surface)]/50 text-[var(--mn-text-muted)]/50 border-[var(--mn-border)] cursor-not-allowed'
-            : 'bg-[var(--mn-surface)] hover:bg-[#142B5F]/8 text-[#142B5F] dark:text-[#F2CD78] border-[#142B5F]/35 dark:border-[#D6A43B]/45 hover:border-[#142B5F] cursor-pointer active:scale-95 shadow-2xs'
+            : 'bg-[var(--mn-surface)] hover:bg-[#142B5F]/8 text-[#142B5F] dark:text-[#DFC276] border-[#142B5F]/35 dark:border-[#DFC276]/45 hover:border-[#142B5F] cursor-pointer active:scale-95 shadow-2xs'
         }`}
       >
         <span>{isRtl ? 'التالي' : 'Next'}</span>

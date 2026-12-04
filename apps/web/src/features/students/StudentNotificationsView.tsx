@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Bell,
+  BellRing,
   RefreshCw,
   CheckCircle2,
   Check,
@@ -14,6 +15,11 @@ import {
   ArrowUpLeft,
   ListChecks,
 } from 'lucide-react';
+import {
+  getBrowserNotificationState,
+  requestBrowserNotifications,
+  type BrowserNotificationState,
+} from '../public-template/guestEngagementStore';
 import {
   ApiClient as LiveApiClient,
   type StudentNotificationProjectionDto,
@@ -23,7 +29,11 @@ import {
   isNotificationRead,
   type NotificationFilterMode,
 } from './studentAccountBriefLogic';
-import { HorizontalSwipeTabs } from './StudentExpandedSections';
+import {
+  HorizontalSwipeTabs,
+  SummarySectionCard,
+  WorkspaceTabCanopy,
+} from './StudentExpandedSections';
 
 export function studentNotificationLink(value?: string | null): string | null {
   if (
@@ -49,8 +59,23 @@ export function StudentNotificationsView({
   const [reading, setReading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [readIds, setReadIds] = useState<Set<string>>(new Set());
+  const [browserNotifState, setBrowserNotifState] = useState<BrowserNotificationState>(() =>
+    getBrowserNotificationState(),
+  );
+  const [requestingNotif, setRequestingNotif] = useState(false);
   const busy = useRef(false);
   const alive = useRef(true);
+
+  const handleEnableBrowserNotif = async () => {
+    if (requestingNotif) return;
+    setRequestingNotif(true);
+    try {
+      const next = await requestBrowserNotifications('ar');
+      if (alive.current) setBrowserNotifState(next);
+    } finally {
+      if (alive.current) setRequestingNotif(false);
+    }
+  };
 
   useEffect(() => {
     alive.current = true;
@@ -116,121 +141,120 @@ export function StudentNotificationsView({
   );
 
   return (
-    <div className="mn-student-notifications-page mt-0 space-y-3.5 font-['Cairo',sans-serif]">
-      {/* Main section hero header with selective Navy start line */}
-      <div className="relative -mx-3 sm:-mx-6 w-[calc(100%+1.5rem)] sm:w-[calc(100%+3rem)] -mt-px">
-        <section
-          aria-label="إشعاراتي والتنبيهات"
-          className="mn-student-notifications-hero relative overflow-hidden rounded-none border-x-0 border-t border-b border-[var(--mn-border)] dark:border-white/10 bg-[var(--mn-surface)] shadow-2xs mn-panel font-['Cairo',sans-serif]"
-        >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 w-[4px] z-10 bg-[#142B5F]"
-          />
-
-          <div className="px-3.5 pt-3 pb-3 pr-4 sm:px-5 sm:pt-3.5 sm:pb-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex min-w-0 items-center gap-2">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-xl border border-[#D6A43B]/45 bg-[#142B5F]">
-                  <Bell className="h-3.5 w-3.5 text-[#F2CD78]" aria-hidden="true" />
-                </span>
-                <h2 className="mn-student-notifications-heading text-[14px] sm:text-[15px] font-bold leading-tight text-[#1E293B] dark:text-[#F8FAFC] font-['Cairo',sans-serif]">
-                  إشعاراتي والتنبيهات
-                </h2>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                {unreadCount > 0 && (
-                  <button
-                    type="button"
-                    disabled={Boolean(reading)}
-                    onClick={() => void markAllRead()}
-                    className="inline-flex min-h-7 shrink-0 items-center justify-center gap-1 rounded-lg border border-[#0E7C86]/35 bg-[#0E7C86]/10 px-2.5 py-1 text-[11px] font-bold text-[#0E7C86] dark:text-[#55CBC5] hover:bg-[#0E7C86] hover:text-white transition-colors cursor-pointer disabled:opacity-50"
-                  >
-                    <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                    <span>تعليم الكل كمقروء</span>
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={onRefresh}
-                  className="inline-flex min-h-7 shrink-0 items-center justify-center gap-1 rounded-lg border border-[var(--mn-border)] bg-[var(--mn-page)] dark:bg-[var(--mn-surface-elevated)] dark:border-white/15 px-2.5 py-1 text-[11px] font-semibold text-[#334155] dark:text-[#E2E8F0] hover:border-[#0E7C86] transition-colors cursor-pointer"
-                >
-                  <RefreshCw className="h-3 w-3 text-[#0E7C86]" aria-hidden="true" />
-                  <span>تحديث</span>
-                </button>
-              </div>
-            </div>
+    <div className="mn-student-notifications-page mt-0 space-y-2.5 sm:space-y-3.5 font-['Cairo',sans-serif]">
+      {/* Parent Umbrella Canopy with curved top+side U-cap and embedded 3 filter tabs */}
+      <WorkspaceTabCanopy
+        title="إشعاراتي والتنبيهات"
+        subtitle="متابعة التحديثات الأكاديمية وتنبيهات المنح والدورات"
+        icon={Bell}
+        actions={
+          <div className="flex items-center gap-1.5">
+            {browserNotifState === 'default' && (
+              <button
+                type="button"
+                disabled={requestingNotif}
+                onClick={() => void handleEnableBrowserNotif()}
+                className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] px-2 text-[9.5px] sm:text-[10.5px] font-bold text-white transition-opacity hover:opacity-95 cursor-pointer disabled:opacity-50 whitespace-nowrap"
+              >
+                <BellRing className="h-3 w-3 shrink-0 text-[#DFC276]" aria-hidden="true" />
+                <span>{requestingNotif ? 'جارٍ...' : 'تفعيل التنبيهات'}</span>
+              </button>
+            )}
+            {unreadCount > 0 && (
+              <button
+                type="button"
+                disabled={Boolean(reading)}
+                onClick={() => void markAllRead()}
+                className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-[#F6F8FA] hover:bg-gradient-to-l hover:from-[#142B5F] hover:via-[#133A6A] hover:to-[#0E7C86] hover:border-transparent dark:bg-[#0B1529]/70 px-2 text-[9.5px] sm:text-[10.5px] font-bold text-[#142B5F] hover:text-white dark:text-[#EDF5F5] transition-all cursor-pointer disabled:opacity-50 whitespace-nowrap"
+              >
+                <CheckCircle2 className="h-3 w-3 shrink-0 text-[#0E7C86] dark:text-[#38C6D4] group-hover:text-white" aria-hidden="true" />
+                <span>قراءة الكل</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onRefresh}
+              aria-label="تحديث الإشعارات"
+              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] hover:border-[#0E7C86]/55 px-2 text-[9.5px] sm:text-[10.5px] font-bold text-[#142B5F] dark:text-[#EDF5F5] transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <RefreshCw className="h-3 w-3 shrink-0 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
+              <span>تحديث</span>
+            </button>
           </div>
-        </section>
-
-        {/* 3 Independent Filter Tabs (ALL | UNREAD | READ) with Petrol Swipe Bar */}
+        }
+      >
         <HorizontalSwipeTabs
+          embedded
           ariaLabel="تصفية الإشعارات"
           activeId={filterMode}
           onSelect={setFilterMode}
           items={[
-            { id: 'ALL', label: 'جميع الإشعارات', count: totalCount, icon: ListChecks },
-            { id: 'UNREAD', label: 'غير المقروءة', count: unreadCount, icon: Bell },
-            { id: 'READ', label: 'المقروءة', count: readCount, icon: CheckCircle2 },
+            { id: 'ALL', label: 'الكل', count: totalCount, icon: ListChecks },
+            { id: 'UNREAD', label: 'غير مقروءة', count: unreadCount, icon: Bell },
+            { id: 'READ', label: 'مقروءة', count: readCount, icon: CheckCircle2 },
           ]}
         />
-      </div>
+      </WorkspaceTabCanopy>
 
       {error && (
-        <p
+        <div
           role="alert"
-          className="rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-[12px] font-bold text-red-700 dark:text-red-400 font-['Cairo',sans-serif]"
+          className="rounded-xl border border-[#142B5F]/15 dark:border-[#7EAEE5]/28 bg-white dark:bg-[#10264A] px-3 py-2.5 text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-[#F1F5F9]"
         >
           {error}
-        </p>
+        </div>
       )}
 
       {!available ? (
-        <div
-          role="alert"
-          className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5 text-center mn-panel font-['Cairo',sans-serif]"
-        >
-          <p className="text-[12.5px] font-bold text-amber-900 dark:text-amber-200">
-            تعذر تحميل الإشعارات حالياً. يرجى إعادة المحاولة.
-          </p>
-          <button
-            type="button"
-            onClick={onRefresh}
-            className="mt-3 inline-flex min-h-8 items-center gap-1.5 rounded-xl bg-[#142B5F] px-3.5 py-1.5 text-[11.5px] font-bold text-white shadow-xs"
+        <SummarySectionCard title="سجل التنبيهات" icon={Bell}>
+          <div
+            role="alert"
+            className="rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-4 text-center"
           >
-            <RefreshCw className="h-3.5 w-3.5 text-[#E5B54F]" />
-            <span>إعادة المحاولة</span>
-          </button>
-        </div>
-      ) : !visible.length ? (
-        <div className="relative -mx-3 sm:-mx-6 w-[calc(100%+1.5rem)] sm:w-[calc(100%+3rem)] rounded-none border-x-0 border-t border-b border-[var(--mn-border)] dark:border-white/10 bg-[var(--mn-surface)] p-5 text-center mn-panel shadow-2xs font-['Cairo',sans-serif]">
-          <div className="w-9 h-9 rounded-xl bg-[#142B5F] border border-[#D6A43B]/45 flex items-center justify-center text-[#F2CD78] mx-auto mb-2 shadow-xs">
-            <Bell className="w-4 h-4 text-[#F2CD78]" />
-          </div>
-          <h3 className="text-[12.5px] font-bold text-[#1E293B] dark:text-[#F8FAFC]">
-            {filterMode === 'UNREAD'
-              ? 'لا توجد إشعارات غير مقروءة'
-              : filterMode === 'READ'
-                ? 'لا توجد إشعارات مقروءة بعد'
-                : 'لا توجد إشعارات حالياً في حسابك'}
-          </h3>
-          {filterMode !== 'ALL' && (
+            <p className="text-[11px] sm:text-[12px] font-bold text-[#142B5F] dark:text-[#F1F5F9]">
+              تعذر تحميل الإشعارات حالياً. يرجى إعادة المحاولة.
+            </p>
             <button
               type="button"
-              onClick={() => setFilterMode('ALL')}
-              className="mt-3 inline-flex min-h-8 items-center justify-center rounded-xl bg-[#142B5F] hover:bg-[#1a3675] px-3.5 py-1 text-[11.5px] font-bold text-white transition-colors border border-[#D6A43B]/35 cursor-pointer"
+              onClick={onRefresh}
+              className="mn-workspace-btn-sm mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 px-3.5 text-[10.5px] font-bold text-white shadow-2xs cursor-pointer"
             >
-              <span>عرض جميع الإشعارات</span>
+              <RefreshCw className="h-3 w-3 text-white" />
+              <span>إعادة المحاولة</span>
             </button>
-          )}
-        </div>
+          </div>
+        </SummarySectionCard>
+      ) : !visible.length ? (
+        <SummarySectionCard title="سجل التنبيهات" icon={Bell} metaLabel="0 إشعار">
+          <div className="rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-5 text-center">
+            <span className="mx-auto mb-2 grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-[#142B5F] via-[#133A6A] to-[#0E7C86] text-white shadow-2xs">
+              <Bell className="w-4 h-4 text-white" />
+            </span>
+            <h4 className="text-[11.5px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-[#F1F5F9]">
+              {filterMode === 'UNREAD'
+                ? 'لا توجد إشعارات غير مقروءة'
+                : filterMode === 'READ'
+                  ? 'لا توجد إشعارات مقروءة بعد'
+                  : 'لا توجد إشعارات حالياً في حسابك'}
+            </h4>
+            {filterMode !== 'ALL' && (
+              <button
+                type="button"
+                onClick={() => setFilterMode('ALL')}
+                className="mn-workspace-btn-sm mt-2.5 inline-flex items-center justify-center rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 px-3.5 text-[10.5px] font-bold text-white transition-opacity cursor-pointer"
+              >
+                <span>عرض جميع الإشعارات</span>
+              </button>
+            )}
+          </div>
+        </SummarySectionCard>
       ) : (
-        <section
-          aria-label="سجل الإشعارات"
-          className="mn-student-notifications-section relative -mx-3 sm:-mx-6 w-[calc(100%+1.5rem)] sm:w-[calc(100%+3rem)] min-w-0 rounded-none border-x-0 border-t border-b border-[var(--mn-border)] bg-[var(--mn-surface)] px-3.5 py-3 sm:px-5 sm:py-3.5 shadow-2xs mn-panel dark:border-white/10 font-['Cairo',sans-serif] overflow-hidden"
+        <SummarySectionCard
+          title="سجل التنبيهات"
+          icon={Bell}
+          metaLabel={`${visible.length} إشعار`}
         >
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             {visible.map((item) => {
               const href = studentNotificationLink(item.actionUrl);
               const occurred = new Date(item.occurredAt);
@@ -239,91 +263,89 @@ export function StudentNotificationsView({
               return (
                 <article
                   key={item.id}
-                  className={`relative overflow-hidden rounded-xl border p-3 transition-all font-['Cairo',sans-serif] ${
+                  className={`relative overflow-hidden rounded-xl border py-2.5 transition-all font-['Cairo',sans-serif] ${
                     isUnread
-                      ? 'border-[#0E7C86]/35 bg-[var(--mn-page)] dark:bg-[var(--mn-surface-elevated)]'
-                      : 'border-[var(--mn-border)] bg-[var(--mn-page)] dark:border-white/10 dark:bg-[var(--mn-surface-elevated)]'
+                      ? 'border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] hover:border-[#0E7C86]/45 pr-3.5 pl-3'
+                      : 'border-[#142B5F]/10 dark:border-[#7EAEE5]/22 bg-[#F6F8FA]/80 hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] px-3'
                   }`}
                 >
-                  {/* Selective start-of-box Petrol line ONLY on unread notifications */}
-                  {isUnread && (
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-y-0 right-0 w-[3.5px] bg-[#0E7C86]"
-                    />
-                  )}
+                  {/* Selective Manaratak start-bar ONLY on unread notifications */}
+                  {isUnread && <span aria-hidden="true" className="mn-summary-start-bar" />}
 
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex min-w-0 flex-1 items-center gap-2">
-                      <div className="w-6.5 h-6.5 rounded-lg bg-[#142B5F] border border-[#D6A43B]/35 flex items-center justify-center shrink-0">
-                        <Bell className="w-3.5 h-3.5 text-[#F2CD78]" />
-                      </div>
+                    <div className="flex min-w-0 flex-1 items-start gap-2">
+                      <span className="mt-0.5 grid h-6.5 w-6.5 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-[#142B5F] via-[#133A6A] to-[#0E7C86] text-white shadow-[0_2px_6px_rgba(20,43,95,0.14)]">
+                        <Bell className="w-3.5 h-3.5 text-white" aria-hidden="true" />
+                      </span>
                       <div className="min-w-0 flex-1">
-                        <h4 className="text-[12px] font-bold leading-snug text-[#1E293B] dark:text-[#F8FAFC] break-words">
-                          {item.title}
-                        </h4>
-                        <div className="text-[10px] font-medium text-[#64748B] dark:text-[#94A3B8] mt-0.5 flex items-center gap-1">
-                          <Clock3 className="w-3 h-3 text-[#0E7C86]" />
-                          <time>
-                            {Number.isNaN(occurred.getTime())
-                              ? '—'
-                              : occurred.toLocaleDateString('ar', {
-                                  month: 'short',
-                                  day: 'numeric',
-                                })}
-                          </time>
+                        <div className="flex items-center justify-between gap-2">
+                          <h4 className="text-[10.5px] sm:text-[12px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] break-words">
+                            {item.title}
+                          </h4>
+                          <span
+                            className={`shrink-0 text-[9.5px] sm:text-[10px] font-bold whitespace-nowrap ${
+                              isUnread
+                                ? 'text-[#0E7C86] dark:text-[#38C6D4]'
+                                : 'text-[#5C707C] dark:text-[#9BB4C7]'
+                            }`}
+                          >
+                            {isUnread ? 'جديد' : 'مقروء'}
+                          </span>
                         </div>
+                        <p className="mt-0.5 text-[10px] sm:text-[11px] font-medium leading-relaxed text-[#5C707C] dark:text-[#9BB4C7]">
+                          {item.message}
+                        </p>
                       </div>
                     </div>
-
-                    {isUnread ? (
-                      <span className="shrink-0 rounded-lg border border-[#0E7C86]/30 bg-[#0E7C86]/10 px-2 py-0.5 text-[10px] font-bold text-[#0E7C86] dark:text-[#55CBC5]">
-                        جديد
-                      </span>
-                    ) : (
-                      <span className="shrink-0 rounded-lg border border-[var(--mn-border)] bg-[var(--mn-surface)] px-2 py-0.5 text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
-                        مقروء
-                      </span>
-                    )}
                   </div>
 
-                  <p className="mt-2 text-[11.5px] font-medium leading-[1.7] text-[#475569] dark:text-[#CBD5E1]">
-                    {item.message}
-                  </p>
+                  <div className="mt-2 pt-2 border-t border-[#142B5F]/8 dark:border-[#7EAEE5]/22 flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1 text-[9.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] tabular-nums whitespace-nowrap">
+                      <Clock3 className="w-3 h-3 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
+                      <time>
+                        {Number.isNaN(occurred.getTime())
+                          ? '—'
+                          : occurred.toLocaleDateString('ar', {
+                              month: 'short',
+                              day: 'numeric',
+                            })}
+                      </time>
+                    </span>
 
-                  <div className="mt-2.5 pt-2 border-t border-[var(--mn-border)] dark:border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                    {isUnread ? (
-                      <button
-                        type="button"
-                        disabled={Boolean(reading)}
-                        onClick={() => void markRead(item.id)}
-                        className="inline-flex min-h-7 items-center gap-1 rounded-lg border border-[var(--mn-border)] bg-[var(--mn-surface)] px-2.5 py-1 text-[11px] font-bold text-[#1E293B] hover:border-[#0E7C86] transition-colors cursor-pointer disabled:opacity-50 dark:text-[#F8FAFC]"
-                      >
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#0E7C86]" />
-                        <span>{reading === item.id ? 'جارٍ الحفظ…' : 'تحديد كمقروء'}</span>
-                      </button>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
-                        <Check className="w-3.5 h-3.5 text-[#0E7C86]" />
-                        <span>تم الاطلاع</span>
-                      </span>
-                    )}
+                    <div className="flex items-center gap-1.5">
+                      {isUnread ? (
+                        <button
+                          type="button"
+                          disabled={Boolean(reading)}
+                          onClick={() => void markRead(item.id)}
+                          className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-white hover:bg-[#F6F8FA] dark:bg-[#10264A] dark:hover:bg-[#152E56] hover:border-[#0E7C86]/55 px-2.5 text-[10px] font-bold text-[#142B5F] dark:text-[#EDF5F5] transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                        >
+                          <CheckCircle2 className="w-3 h-3 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
+                          <span>{reading === item.id ? 'جارٍ الحفظ…' : 'تحديد كمقروء'}</span>
+                        </button>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-[9.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+                          <Check className="w-3 h-3 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
+                          <span>تم الاطلاع</span>
+                        </span>
+                      )}
 
-                    {href && (
-                      <Link
-                        to={href}
-                        className="ms-auto inline-flex min-h-7 items-center gap-1 rounded-lg bg-[#142B5F] hover:bg-[#1a3675] px-3 py-1 text-[11px] font-bold text-white shadow-2xs transition-colors border border-[#D6A43B]/35"
-                      >
-                        <span>عرض التفاصيل</span>
-                        <ArrowUpLeft className="h-3.5 w-3.5 text-[#F2CD78]" />
-                      </Link>
-                    )}
+                      {href && (
+                        <Link
+                          to={href}
+                          className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 px-2.5 text-[10px] font-bold text-white shadow-2xs transition-opacity whitespace-nowrap"
+                        >
+                          <span>التفاصيل</span>
+                          <ArrowUpLeft className="h-3 w-3 text-white shrink-0" aria-hidden="true" />
+                        </Link>
+                      )}
+                    </div>
                   </div>
                 </article>
               );
             })}
           </div>
-        </section>
+        </SummarySectionCard>
       )}
     </div>
   );

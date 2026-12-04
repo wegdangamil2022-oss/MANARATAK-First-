@@ -38,6 +38,7 @@ import {
   Info,
 } from 'lucide-react';
 import { DetailSectionHeader } from './DetailUi';
+import { HomeSectionCta, HomeSectionHeader, HomeSectionShell } from './HomeSectionPrimitives';
 
 type ShowcaseCategory =
   | 'all'
@@ -55,41 +56,27 @@ type ShowcaseCategory =
  */
 export const DesignShowcasePreviewSection: React.FC<{ onOpen: () => void }> = ({ onOpen }) => {
   return (
-    <section id="design-showcase-preview" className="px-0 py-3 w-full font-['Cairo',sans-serif]">
-      <div className="relative rounded-3xl p-5 sm:p-6 md:px-6 md:py-5 bg-gradient-to-b from-[var(--mn-surface)] to-[var(--mn-page)]/80 border border-[var(--mn-border)] shadow-xs overflow-hidden mn-panel text-center">
-        {/* Top gradient accent line matching ContactSection */}
-        <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-transparent via-[#142B5F] dark:via-[#D6A43B] to-transparent" />
+    <HomeSectionShell id="design-showcase-preview">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3.5 md:gap-6">
+        <div className="flex-1 min-w-0">
+          <HomeSectionHeader
+            title="قسم التصميمات والواجهات"
+            subtitle="مكتبة الأيقونات والبطاقات بألوان هوية منارتك"
+            icon={<Palette className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.1]" />}
+            align="start-md"
+            className="mb-0"
+          />
+        </div>
 
-        <div className="relative z-10 flex flex-col items-center justify-center">
-          {/* Section Header with Icon and Gold Underline */}
-          <div className="relative pb-1 mb-1.5 inline-block">
-            <h3 className="text-[14.5px] sm:text-base md:text-lg lg:text-xl font-bold text-[#142B5F] dark:text-[#D6A43B] inline-flex items-center justify-center gap-1.5 font-['Cairo',sans-serif]">
-              <span className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 rounded-full bg-[#142B5F] border border-[#D6A43B]/60 flex items-center justify-center shrink-0 shadow-2xs">
-                <Palette className="w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-4.5 md:h-4.5 text-[#D6A43B]" />
-              </span>
-              <span>قسم التصميمات والواجهات</span>
-            </h3>
-            <div className="absolute -bottom-0.5 left-0 right-0 h-[2.5px] rounded-full bg-gradient-to-r from-transparent via-[#D6A43B] to-transparent" />
-          </div>
-
-          {/* Description Text */}
-          <p className="text-[11px] sm:text-xs md:text-sm text-[var(--mn-text-muted)] font-medium max-w-xl md:max-w-2xl mx-auto leading-relaxed mt-1 mb-4 sm:mb-5">
-            مكتبة شاملة للأيقونات المنفردة والمدمجة، الخطوط الهندسية، المربعات، الأزرار، وتعدد الأقسام بألوان هوية منارتك (النيلي، البترولي، الفيروزي، والذهبي).
-          </p>
-
-          {/* Action Button: عرض التفاصيل */}
-          <button
+        <div className="w-full md:w-[240px] shrink-0">
+          <HomeSectionCta
             id="btn-view-design-showcase"
-            type="button"
+            label="عرض التفاصيل"
             onClick={onOpen}
-            className="group inline-flex items-center justify-center gap-2 px-7 sm:px-9 md:px-11 py-3 bg-[var(--mn-surface-muted)] hover:bg-[#142B5F]/5 dark:hover:bg-[#D6A43B]/10 text-[#142B5F] dark:text-[#D6A43B] border border-[#142B5F]/50 dark:border-[#D6A43B]/50 rounded-full transition-all active:scale-95 font-['Cairo',sans-serif] shadow-xs cursor-pointer"
-          >
-            <span className="text-xs sm:text-sm md:text-base font-bold">عرض التفاصيل</span>
-            <ChevronLeft className="w-4 h-4 md:w-4.5 md:h-4.5 text-[#142B5F] dark:text-[#D6A43B] transition-transform group-hover:-translate-x-1" />
-          </button>
+          />
         </div>
       </div>
-    </section>
+    </HomeSectionShell>
   );
 };
 
@@ -128,14 +115,14 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
       name: 'نيلي المنارة (Primary)',
       hex: '#142B5F',
       role: 'اللون الأساسي للهوية والأيقونات والهيدر',
-      swatchClass: 'bg-[#142B5F] border border-[#D6A43B]/75 text-[#F2CD78]',
+      swatchClass: 'bg-[#142B5F] border border-[#DFC276]/75 text-[#DFC276]',
     },
     {
       code: 'CLR-02',
       name: 'بترولي الأفق (Secondary)',
       hex: '#0E7C86',
       role: 'اللون الثانوي للأقسام والتدرجات الأكاديمية',
-      swatchClass: 'bg-[#0E7C86] border border-[#F2CD78]/65 text-white',
+      swatchClass: 'bg-[#0E7C86] border border-[#DFC276]/65 text-white',
     },
     {
       code: 'CLR-03',
@@ -147,16 +134,16 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
     {
       code: 'CLR-04',
       name: 'ذهبي المعرفة (Gold Accent)',
-      hex: '#D6A43B',
+      hex: '#DFC276',
       role: 'لون التمييز والإطارات والفواصل الذهبية',
-      swatchClass: 'bg-[#D6A43B] border border-[#142B5F]/30 text-[#142B5F]',
+      swatchClass: 'bg-[#DFC276] border border-[#142B5F]/30 text-[#142B5F]',
     },
     {
       code: 'CLR-05',
       name: 'ذهبي الضوء (Highlight)',
-      hex: '#F2CD78',
+      hex: '#DFC276',
       role: 'لون الأيقونات والإضاءة داخل الدوائر الداكنة',
-      swatchClass: 'bg-[#F2CD78] border border-[#142B5F]/30 text-[#142B5F]',
+      swatchClass: 'bg-[#DFC276] border border-[#142B5F]/30 text-[#142B5F]',
     },
     {
       code: 'CLR-06',
@@ -170,7 +157,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
       name: 'عاجي دافئ (Warm Ivory)',
       hex: '#FAF7F0',
       role: 'خلفية دافئة للبطاقات والمربعات المميزة',
-      swatchClass: 'bg-[#FAF7F0] border border-[#D6A43B]/50 text-[#142B5F]',
+      swatchClass: 'bg-[#FAF7F0] border border-[#DFC276]/50 text-[#142B5F]',
     },
     {
       code: 'CLR-08',
@@ -388,15 +375,15 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
       ],
     },
     {
-      groupTitle: 'رابعاً: أيقونات ذهبي المعرفة والضوء المنفرد (#D6A43B / #F2CD78)',
-      badgeColor: 'bg-[#D6A43B] text-[#142B5F]',
+      groupTitle: 'رابعاً: أيقونات ذهبي المعرفة والضوء المنفرد (#DFC276 / #DFC276)',
+      badgeColor: 'bg-[#DFC276] text-[#142B5F]',
       items: [
         {
           code: 'SOLO-19',
           title: 'دائرة ذهبي المعرفة الصلبة',
-          desc: 'خلفية #D6A43B صافية مع أيقونة بيضاء',
+          desc: 'خلفية #DFC276 صافية مع أيقونة بيضاء',
           node: (
-            <div className="w-10 h-10 rounded-full bg-[#D6A43B] flex items-center justify-center text-white shadow-xs">
+            <div className="w-10 h-10 rounded-full bg-[#DFC276] flex items-center justify-center text-white shadow-xs">
               <Coins className="w-5 h-5" />
             </div>
           ),
@@ -404,9 +391,9 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
         {
           code: 'SOLO-20',
           title: 'مربع ذهبي الضوء المشرق',
-          desc: 'خلفية #F2CD78 مع إطار ذهبي #D6A43B',
+          desc: 'خلفية #DFC276 مع إطار ذهبي #DFC276',
           node: (
-            <div className="w-10 h-10 rounded-xl bg-[#F2CD78] border border-[#D6A43B] flex items-center justify-center text-[#8A6214] shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-[#DFC276] border border-[#DFC276] flex items-center justify-center text-[#8A6214] shadow-xs">
               <Award className="w-5 h-5" />
             </div>
           ),
@@ -414,9 +401,9 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
         {
           code: 'SOLO-21',
           title: 'حلقة ذهبية على عاجي دافئ',
-          desc: 'خلفية #FAF7F0 مع إطار وأيقونة #D6A43B',
+          desc: 'خلفية #FAF7F0 مع إطار وأيقونة #DFC276',
           node: (
-            <div className="w-10 h-10 rounded-full bg-[#FAF7F0] border-2 border-[#D6A43B] flex items-center justify-center text-[#B8841E]">
+            <div className="w-10 h-10 rounded-full bg-[#FAF7F0] border-2 border-[#DFC276] flex items-center justify-center text-[#B8841E]">
               <Star className="w-5 h-5" />
             </div>
           ),
@@ -424,9 +411,9 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
         {
           code: 'SOLO-22',
           title: 'معين ذهبي متدرج',
-          desc: 'تدرج ذهبي المعرفة #D6A43B مع ذهبي الضوء #F2CD78',
+          desc: 'تدرج ذهبي المعرفة #DFC276 مع ذهبي الضوء #DFC276',
           node: (
-            <div className="w-9 h-9 rotate-45 rounded-lg bg-gradient-to-br from-[#D6A43B] to-[#F2CD78] border border-[#B8841E]/40 flex items-center justify-center text-white shadow-xs">
+            <div className="w-9 h-9 rotate-45 rounded-lg bg-gradient-to-br from-[#C6A44E] to-[#DFC276] border border-[#B8841E]/40 flex items-center justify-center text-white shadow-xs">
               <Sparkles className="w-4 h-4 -rotate-45" />
             </div>
           ),
@@ -436,7 +423,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
           title: 'حاوية ذهبية دافئة',
           desc: 'خلفية ذهبية شفافة 15% للتمويل والمنح',
           node: (
-            <div className="w-10 h-10 rounded-2xl bg-[#D6A43B]/15 border border-[#D6A43B]/55 flex items-center justify-center text-[#B8841E]">
+            <div className="w-10 h-10 rounded-2xl bg-[#DFC276]/15 border border-[#DFC276]/55 flex items-center justify-center text-[#B8841E]">
               <Bookmark className="w-5 h-5" />
             </div>
           ),
@@ -446,7 +433,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
           title: 'وسام ذهبي مزدوج الإطار',
           desc: 'دائرة ذهبية محاطة بحلقة ذهبي الضوء',
           node: (
-            <div className="w-10 h-10 rounded-full bg-gradient-to-b from-[#F2CD78] to-[#D6A43B] ring-2 ring-[#D6A43B]/40 flex items-center justify-center text-[#142B5F]">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-b from-[#DFC276] to-[#DFC276] ring-2 ring-[#DFC276]/40 flex items-center justify-center text-[#142B5F]">
               <GraduationCap className="w-5 h-5" />
             </div>
           ),
@@ -457,13 +444,13 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
   const mixedIconGroups = [
     {
-      groupTitle: '١. دمج النيلي مع الذهبي (#142B5F + #D6A43B / #F2CD78)',
+      groupTitle: '١. دمج النيلي مع الذهبي (#142B5F + #DFC276 / #DFC276)',
       items: [
         {
           code: 'MIX-01',
           title: 'الدائرة الملكية (نيلي + إطار وأيقونة ذهبية)',
           node: (
-            <div className="w-10 h-10 rounded-full bg-[#142B5F] border-2 border-[#D6A43B] flex items-center justify-center text-[#F2CD78] shadow-xs">
+            <div className="w-10 h-10 rounded-full bg-[#142B5F] border-2 border-[#DFC276] flex items-center justify-center text-[#DFC276] shadow-xs">
               <GraduationCap className="w-5 h-5" />
             </div>
           ),
@@ -472,8 +459,8 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
           code: 'MIX-02',
           title: 'المربع الملكي (نيلي + زاوية ذهبية)',
           node: (
-            <div className="relative w-10 h-10 rounded-xl bg-[#142B5F] border border-[#D6A43B]/75 flex items-center justify-center text-[#F2CD78] overflow-hidden">
-              <span className="absolute top-0 right-0 w-3 h-3 bg-[#D6A43B] rounded-bl-lg" />
+            <div className="relative w-10 h-10 rounded-xl bg-[#142B5F] border border-[#DFC276]/75 flex items-center justify-center text-[#DFC276] overflow-hidden">
+              <span className="absolute top-0 right-0 w-3 h-3 bg-[#DFC276] rounded-bl-lg" />
               <Building2 className="w-5 h-5" />
             </div>
           ),
@@ -482,7 +469,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
           code: 'MIX-03',
           title: 'الدائرة الذهبية بقلب وأيقونة نيلية',
           node: (
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#F2CD78] to-[#D6A43B] border-2 border-[#142B5F] flex items-center justify-center text-[#142B5F] shadow-xs">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#DFC276] to-[#DFC276] border-2 border-[#142B5F] flex items-center justify-center text-[#142B5F] shadow-xs">
               <Award className="w-5 h-5" />
             </div>
           ),
@@ -491,7 +478,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
           code: 'MIX-04',
           title: 'معين نيلي بحلقة ذهبية مضيئة',
           node: (
-            <div className="w-9 h-9 rotate-45 rounded-lg bg-[#142B5F] border-2 border-[#F2CD78] flex items-center justify-center text-[#F2CD78] shadow-xs">
+            <div className="w-9 h-9 rotate-45 rounded-lg bg-[#142B5F] border-2 border-[#DFC276] flex items-center justify-center text-[#DFC276] shadow-xs">
               <Sparkles className="w-4 h-4 -rotate-45" />
             </div>
           ),
@@ -583,13 +570,13 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
       ],
     },
     {
-      groupTitle: '٤. دمج البترولي مع الذهبي (#0E7C86 + #D6A43B / #F2CD78)',
+      groupTitle: '٤. دمج البترولي مع الذهبي (#0E7C86 + #DFC276 / #DFC276)',
       items: [
         {
           code: 'MIX-13',
           title: 'دائرة بترولي الأفق بإطار وأيقونة ذهبية',
           node: (
-            <div className="w-10 h-10 rounded-full bg-[#0E7C86] border-2 border-[#D6A43B] flex items-center justify-center text-[#F2CD78] shadow-xs">
+            <div className="w-10 h-10 rounded-full bg-[#0E7C86] border-2 border-[#DFC276] flex items-center justify-center text-[#DFC276] shadow-xs">
               <Coins className="w-5 h-5" />
             </div>
           ),
@@ -598,8 +585,8 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
           code: 'MIX-14',
           title: 'مربع بترولي بزاوية ذهبية وأيقونة ذهبي الضوء',
           node: (
-            <div className="relative w-10 h-10 rounded-xl bg-[#0E7C86] border border-[#F2CD78]/80 flex items-center justify-center text-[#F2CD78] overflow-hidden">
-              <span className="absolute top-0 right-0 w-3 h-3 bg-[#D6A43B] rounded-bl-lg" />
+            <div className="relative w-10 h-10 rounded-xl bg-[#0E7C86] border border-[#DFC276]/80 flex items-center justify-center text-[#DFC276] overflow-hidden">
+              <span className="absolute top-0 right-0 w-3 h-3 bg-[#DFC276] rounded-bl-lg" />
               <GraduationCap className="w-5 h-5" />
             </div>
           ),
@@ -608,7 +595,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
           code: 'MIX-15',
           title: 'دائرة متدرجة (بترولي الأفق ← ذهبي المعرفة)',
           node: (
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#0E7C86] to-[#D6A43B] flex items-center justify-center text-white shadow-xs">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#0E7C86] to-[#DFC276] flex items-center justify-center text-white shadow-xs">
               <Star className="w-5 h-5" />
             </div>
           ),
@@ -617,7 +604,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
           code: 'MIX-16',
           title: 'خلفية عاجية بإطار ذهبي وأيقونة بترولية',
           node: (
-            <div className="w-10 h-10 rounded-2xl bg-[#FAF7F0] border-2 border-[#D6A43B] flex items-center justify-center text-[#0E7C86]">
+            <div className="w-10 h-10 rounded-2xl bg-[#FAF7F0] border-2 border-[#DFC276] flex items-center justify-center text-[#0E7C86]">
               <MapPin className="w-5 h-5" />
             </div>
           ),
@@ -625,7 +612,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
       ],
     },
     {
-      groupTitle: '٥. دمج الفيروزي مع البترولي والذهبي (#21A7B4 + #0E7C86 + #D6A43B)',
+      groupTitle: '٥. دمج الفيروزي مع البترولي والذهبي (#21A7B4 + #0E7C86 + #DFC276)',
       items: [
         {
           code: 'MIX-17',
@@ -640,7 +627,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
           code: 'MIX-18',
           title: 'مربع فيروزي-بترولي بإطار ذهبي',
           node: (
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0E7C86] to-[#21A7B4] border-2 border-[#F2CD78] flex items-center justify-center text-[#F2CD78] shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0E7C86] to-[#21A7B4] border-2 border-[#DFC276] flex items-center justify-center text-[#DFC276] shadow-xs">
               <Award className="w-5 h-5" />
             </div>
           ),
@@ -649,7 +636,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
           code: 'MIX-19',
           title: 'دائرة فيروزية بإطار ذهبي وأيقونة بيضاء',
           node: (
-            <div className="w-10 h-10 rounded-full bg-[#21A7B4] border-2 border-[#D6A43B] flex items-center justify-center text-white shadow-xs">
+            <div className="w-10 h-10 rounded-full bg-[#21A7B4] border-2 border-[#DFC276] flex items-center justify-center text-white shadow-xs">
               <Lightbulb className="w-5 h-5" />
             </div>
           ),
@@ -658,7 +645,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
           code: 'MIX-20',
           title: 'معين فيروزي-بترولي بقلب ذهبي',
           node: (
-            <div className="w-9 h-9 rotate-45 rounded-lg bg-gradient-to-br from-[#0E7C86] to-[#21A7B4] border border-[#F2CD78] flex items-center justify-center text-[#F2CD78] shadow-xs">
+            <div className="w-9 h-9 rotate-45 rounded-lg bg-gradient-to-br from-[#0E7C86] to-[#21A7B4] border border-[#DFC276] flex items-center justify-center text-[#DFC276] shadow-xs">
               <Target className="w-4 h-4 -rotate-45" />
             </div>
           ),
@@ -672,7 +659,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
           code: 'MIX-21',
           title: 'وسام منارتك الثلاثي الرسمي (هيرو)',
           node: (
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#142B5F] via-[#0E7C86] to-[#21A7B4] border-2 border-[#F2CD78] flex items-center justify-center text-[#F2CD78] shadow-[0_0_10px_rgba(214,164,59,0.4)]">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#142B5F] via-[#0E7C86] to-[#21A7B4] border-2 border-[#DFC276] flex items-center justify-center text-[#DFC276] shadow-[0_0_10px_rgba(223,194,118,0.4)]">
               <GraduationCap className="w-5 h-5" />
             </div>
           ),
@@ -681,9 +668,9 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
           code: 'MIX-22',
           title: 'المربع الملكي ثلاثي التدرج بشارة ذهبية',
           node: (
-            <div className="relative w-10 h-10 rounded-xl bg-gradient-to-tr from-[#142B5F] via-[#0E7C86] to-[#21A7B4] border border-[#D6A43B] flex items-center justify-center text-white shadow-xs">
-              <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-[#F2CD78] border border-[#142B5F]" />
-              <Sparkles className="w-5 h-5 text-[#F2CD78]" />
+            <div className="relative w-10 h-10 rounded-xl bg-gradient-to-tr from-[#142B5F] via-[#0E7C86] to-[#21A7B4] border border-[#DFC276] flex items-center justify-center text-white shadow-xs">
+              <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-[#DFC276] border border-[#142B5F]" />
+              <Sparkles className="w-5 h-5 text-[#DFC276]" />
             </div>
           ),
         },
@@ -692,7 +679,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
           title: 'حاضنة ضباب المعرفة بقلب ثلاثي التدرج',
           node: (
             <div className="w-10 h-10 rounded-2xl bg-[#DDEFF2] border border-[#21A7B4]/60 p-1 flex items-center justify-center">
-              <div className="w-full h-full rounded-xl bg-gradient-to-br from-[#142B5F] to-[#0E7C86] flex items-center justify-center text-[#F2CD78]">
+              <div className="w-full h-full rounded-xl bg-gradient-to-br from-[#142B5F] to-[#0E7C86] flex items-center justify-center text-[#DFC276]">
                 <Building2 className="w-4 h-4" />
               </div>
             </div>
@@ -702,9 +689,9 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
           code: 'MIX-24',
           title: 'بوصلة المنارة الرباعية (إطار ذهبي + قلب نيلي-فيروزي)',
           node: (
-            <div className="w-10 h-10 rounded-full bg-gradient-to-r from-[#D6A43B] to-[#F2CD78] p-[2px] flex items-center justify-center shadow-xs">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-r from-[#C6A44E] to-[#DFC276] p-[2px] flex items-center justify-center shadow-xs">
               <div className="w-full h-full rounded-full bg-gradient-to-br from-[#142B5F] via-[#0E7C86] to-[#21A7B4] flex items-center justify-center text-white">
-                <Compass className="w-4 h-4 text-[#F2CD78]" />
+                <Compass className="w-4 h-4 text-[#DFC276]" />
               </div>
             </div>
           ),
@@ -731,13 +718,13 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
     },
     {
       code: 'LINE-04',
-      name: 'خط ذهبي المعرفة الصافي (#D6A43B)',
-      render: <div className="w-full h-[3px] rounded-full bg-[#D6A43B]" />,
+      name: 'خط ذهبي المعرفة الصافي (#DFC276)',
+      render: <div className="w-full h-[3px] rounded-full bg-[#DFC276]" />,
     },
     {
       code: 'LINE-05',
-      name: 'خط ذهبي الضوء الناعم (#F2CD78)',
-      render: <div className="w-full h-[3px] rounded-full bg-[#F2CD78]" />,
+      name: 'خط ذهبي الضوء الناعم (#DFC276)',
+      render: <div className="w-full h-[3px] rounded-full bg-[#DFC276]" />,
     },
     {
       code: 'LINE-06',
@@ -757,28 +744,28 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
       code: 'LINE-08',
       name: 'خط الفخامة الأكاديمية (نيلي ← ذهبي ← بترولي)',
       render: (
-        <div className="w-full h-[3.5px] rounded-full bg-gradient-to-l from-[#142B5F] via-[#D6A43B] to-[#0E7C86]" />
+        <div className="w-full h-[3.5px] rounded-full bg-gradient-to-l from-[#142B5F] via-[#DFC276] to-[#0E7C86]" />
       ),
     },
     {
       code: 'LINE-09',
       name: 'خط الإشراق المدمج (فيروزي ← ذهبي ← فيروزي)',
       render: (
-        <div className="w-full h-[3.5px] rounded-full bg-gradient-to-r from-[#21A7B4] via-[#D6A43B] to-[#21A7B4]" />
+        <div className="w-full h-[3.5px] rounded-full bg-gradient-to-r from-[#21A7B4] via-[#DFC276] to-[#21A7B4]" />
       ),
     },
     {
       code: 'LINE-10',
       name: 'خط المنارة الملكي (نيلي ← ذهبي الضوء ← نيلي)',
       render: (
-        <div className="w-full h-[3.5px] rounded-full bg-gradient-to-r from-[#142B5F] via-[#F2CD78] to-[#142B5F]" />
+        <div className="w-full h-[3.5px] rounded-full bg-gradient-to-r from-[#142B5F] via-[#DFC276] to-[#142B5F]" />
       ),
     },
     {
       code: 'LINE-11',
       name: 'خط الأفق المتدرج (بترولي ← فيروزي ← ذهبي)',
       render: (
-        <div className="w-full h-[3.5px] rounded-full bg-gradient-to-l from-[#0E7C86] via-[#21A7B4] to-[#D6A43B]" />
+        <div className="w-full h-[3.5px] rounded-full bg-gradient-to-l from-[#0E7C86] via-[#21A7B4] to-[#DFC276]" />
       ),
     },
     {
@@ -787,7 +774,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
       render: (
         <div className="w-full flex items-center gap-2">
           <div className="flex-1 h-[2.5px] rounded-full bg-gradient-to-l from-[#142B5F] to-[#0E7C86]" />
-          <span className="w-2.5 h-2.5 rotate-45 bg-[#D6A43B] shrink-0" />
+          <span className="w-2.5 h-2.5 rotate-45 bg-[#DFC276] shrink-0" />
           <div className="flex-1 h-[2.5px] rounded-full bg-gradient-to-r from-[#142B5F] to-[#0E7C86]" />
         </div>
       ),
@@ -808,11 +795,11 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
       name: 'خط ذهبي تتوسطه ٣ نقاط من ألوان الهوية',
       render: (
         <div className="w-full flex items-center gap-1.5">
-          <div className="flex-1 h-[2px] rounded-full bg-gradient-to-l from-transparent to-[#D6A43B]" />
+          <div className="flex-1 h-[2px] rounded-full bg-gradient-to-l from-transparent to-[#DFC276]" />
           <span className="w-2 h-2 rounded-full bg-[#142B5F]" />
           <span className="w-2 h-2 rounded-full bg-[#21A7B4]" />
-          <span className="w-2 h-2 rounded-full bg-[#D6A43B]" />
-          <div className="flex-1 h-[2px] rounded-full bg-gradient-to-r from-transparent to-[#D6A43B]" />
+          <span className="w-2 h-2 rounded-full bg-[#DFC276]" />
+          <div className="flex-1 h-[2px] rounded-full bg-gradient-to-r from-transparent to-[#DFC276]" />
         </div>
       ),
     },
@@ -822,7 +809,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
       render: (
         <div className="w-full space-y-1">
           <div className="w-full h-[2.5px] rounded-full bg-[#142B5F]" />
-          <div className="w-3/4 mx-auto h-[2px] rounded-full bg-[#D6A43B]" />
+          <div className="w-3/4 mx-auto h-[2px] rounded-full bg-[#DFC276]" />
         </div>
       ),
     },
@@ -834,7 +821,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
           <div className="h-[3.5px] rounded-full bg-[#142B5F]" />
           <div className="h-[3.5px] rounded-full bg-[#0E7C86]" />
           <div className="h-[3.5px] rounded-full bg-[#21A7B4]" />
-          <div className="h-[3.5px] rounded-full bg-[#D6A43B]" />
+          <div className="h-[3.5px] rounded-full bg-[#DFC276]" />
         </div>
       ),
     },
@@ -846,23 +833,23 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
       className="min-h-screen w-full bg-[var(--mn-page)] text-[var(--mn-text)] pb-24 font-['Cairo',sans-serif]"
     >
       {/* TOP HERO BANNER */}
-      <div className="relative overflow-hidden bg-gradient-to-l from-[#142B5F] via-[#0E7C86] to-[#21A7B4] text-white px-4 pt-4 pb-6 shadow-md border-b-2 border-[#D6A43B]">
+      <div className="relative overflow-hidden bg-gradient-to-l from-[#142B5F] via-[#0E7C86] to-[#21A7B4] text-white px-4 pt-4 pb-6 shadow-md border-b-2 border-[#DFC276]">
         <div className="max-w-4xl mx-auto space-y-3">
           <div className="flex items-center justify-between gap-2">
             {onBack ? (
               <button
                 type="button"
                 onClick={onBack}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-[#F2CD78]/50 text-white text-xs font-bold transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-[#DFC276]/50 text-white text-xs font-bold transition-all cursor-pointer"
               >
-                <ArrowRight className="w-4 h-4 text-[#F2CD78]" />
+                <ArrowRight className="w-4 h-4 text-[#DFC276]" />
                 <span>العودة للرئيسية</span>
               </button>
             ) : (
               <div />
             )}
 
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#142B5F]/80 border border-[#F2CD78] text-[#F2CD78] text-[10.5px] font-bold">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#142B5F]/80 border border-[#DFC276] text-[#DFC276] text-[10.5px] font-bold">
               <Palette className="w-3.5 h-3.5" />
               <span>كتالوج التصميمات والواجهات</span>
             </span>
@@ -879,8 +866,8 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
           {copiedCode && (
             <div className="flex justify-center pt-1">
-              <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#142B5F] border-2 border-[#F2CD78] text-[#F2CD78] text-xs font-bold shadow-lg animate-in fade-in duration-150">
-                <Check className="w-3.5 h-3.5 text-[#F2CD78]" />
+              <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#142B5F] border-2 border-[#DFC276] text-[#DFC276] text-xs font-bold shadow-lg animate-in fade-in duration-150">
+                <Check className="w-3.5 h-3.5 text-[#DFC276]" />
                 <span>تم نسخ رمز التصميم: {copiedCode}</span>
               </div>
             </div>
@@ -900,7 +887,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                 onClick={() => setActiveTab(cat.id)}
                 className={`px-3 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap shrink-0 transition-all border cursor-pointer ${
                   isActive
-                    ? 'bg-gradient-to-l from-[#142B5F] via-[#0E7C86] to-[#21A7B4] text-white border-[#D6A43B] shadow-2xs'
+                    ? 'bg-gradient-to-l from-[#142B5F] via-[#0E7C86] to-[#21A7B4] text-white border-[#DFC276] shadow-2xs'
                     : 'bg-[var(--mn-page)] text-[var(--mn-text)] border-[var(--mn-border)] hover:border-[#0E7C86]'
                 }`}
               >
@@ -954,7 +941,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                     </div>
                     <span
                       dir="ltr"
-                      className="text-[10px] font-bold text-[#142B5F] dark:text-[#F2CD78] bg-[var(--mn-surface)] px-2 py-0.5 rounded-md border border-[var(--mn-border)]"
+                      className="text-[10px] font-bold text-[#142B5F] dark:text-[#DFC276] bg-[var(--mn-surface)] px-2 py-0.5 rounded-md border border-[var(--mn-border)]"
                     >
                       {c.hex}
                     </span>
@@ -1019,7 +1006,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                             </div>
                           </div>
                         </div>
-                        <span className="px-2 py-0.5 rounded-md bg-[#142B5F] text-[#F2CD78] text-[9px] font-bold shrink-0">
+                        <span className="px-2 py-0.5 rounded-md bg-[#142B5F] text-[#DFC276] text-[9px] font-bold shrink-0">
                           {item.code}
                         </span>
                       </button>
@@ -1036,7 +1023,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
         {/* ================================================================= */}
         {(activeTab === 'all' || activeTab === 'mixed-icons') && (
           <section className="relative bg-[var(--mn-surface)] rounded-2xl p-4 border border-[var(--mn-border)] shadow-sm space-y-5 overflow-hidden mn-panel">
-            <div className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-l from-[#142B5F] via-[#21A7B4] to-[#D6A43B]" />
+            <div className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-l from-[#142B5F] via-[#21A7B4] to-[#DFC276]" />
 
             <DetailSectionHeader
               icon={Layers}
@@ -1069,7 +1056,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                             {item.title}
                           </span>
                         </div>
-                        <span className="px-2 py-0.5 rounded-md bg-gradient-to-l from-[#142B5F] to-[#0E7C86] text-[#F2CD78] border border-[#D6A43B]/60 text-[9px] font-bold shrink-0">
+                        <span className="px-2 py-0.5 rounded-md bg-gradient-to-l from-[#142B5F] to-[#0E7C86] text-[#DFC276] border border-[#DFC276]/60 text-[9px] font-bold shrink-0">
                           {item.code}
                         </span>
                       </button>
@@ -1108,7 +1095,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                     <span className="text-[10.5px] font-bold text-[var(--mn-heading)]">
                       {line.name}
                     </span>
-                    <span className="px-2 py-0.5 rounded-md bg-[#142B5F] text-[#F2CD78] text-[9px] font-bold shrink-0">
+                    <span className="px-2 py-0.5 rounded-md bg-[#142B5F] text-[#DFC276] text-[9px] font-bold shrink-0">
                       {line.code}
                     </span>
                   </div>
@@ -1134,7 +1121,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               {/* BOX-01: White base + calm Petrol whisper from right */}
-              <div onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); event.currentTarget.click(); } }}
+              <div
                 onClick={() => handleCopyCode('BOX-01')}
                 role="button"
                 tabIndex={0}
@@ -1160,7 +1147,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
               </div>
 
               {/* BOX-02: White base + calm Turquoise whisper from right */}
-              <div onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); event.currentTarget.click(); } }}
+              <div
                 onClick={() => handleCopyCode('BOX-02')}
                 role="button"
                 tabIndex={0}
@@ -1186,7 +1173,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
               </div>
 
               {/* BOX-03: White base + calm Navy whisper from right */}
-              <div onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); event.currentTarget.click(); } }}
+              <div
                 onClick={() => handleCopyCode('BOX-03')}
                 role="button"
                 tabIndex={0}
@@ -1195,14 +1182,14 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                 <div className="absolute top-0 inset-x-0 h-[3px] bg-[#142B5F]" />
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-full bg-[#142B5F] text-[#F2CD78] border border-[#D6A43B] flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-[#142B5F] text-[#DFC276] border border-[#DFC276] flex items-center justify-center shrink-0">
                       <GraduationCap className="w-4 h-4" />
                     </div>
                     <h4 className="text-xs font-bold text-[#142B5F]">
                       أبيض نقي + تدرج نيلي ملكي هادئ من اليمين
                     </h4>
                   </div>
-                  <span className="px-2 py-0.5 rounded bg-[#142B5F] text-[#F2CD78] text-[9px] font-bold shrink-0">
+                  <span className="px-2 py-0.5 rounded bg-[#142B5F] text-[#DFC276] text-[9px] font-bold shrink-0">
                     BOX-03
                   </span>
                 </div>
@@ -1212,23 +1199,23 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
               </div>
 
               {/* BOX-04: White base + calm Gold whisper from right */}
-              <div onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); event.currentTarget.click(); } }}
+              <div
                 onClick={() => handleCopyCode('BOX-04')}
                 role="button"
                 tabIndex={0}
-                className="relative overflow-hidden rounded-2xl bg-white bg-gradient-to-l from-[#D6A43B]/[0.10] via-white to-white border border-[#D6A43B]/35 p-3.5 space-y-2 cursor-pointer hover:shadow-md transition-all"
+                className="relative overflow-hidden rounded-2xl bg-white bg-gradient-to-l from-[#C6A44E]/[0.10] via-white to-white border border-[#DFC276]/35 p-3.5 space-y-2 cursor-pointer hover:shadow-md transition-all"
               >
-                <div className="absolute top-0 inset-x-0 h-[3px] bg-[#D6A43B]" />
+                <div className="absolute top-0 inset-x-0 h-[3px] bg-[#DFC276]" />
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-full bg-[#FAF7F0] border border-[#D6A43B] text-[#B8841E] flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-[#FAF7F0] border border-[#DFC276] text-[#B8841E] flex items-center justify-center shrink-0">
                       <Coins className="w-4 h-4" />
                     </div>
                     <h4 className="text-xs font-bold text-[#142B5F]">
                       أبيض نقي + تدرج ذهبي دافئ خفيف من اليمين
                     </h4>
                   </div>
-                  <span className="px-2 py-0.5 rounded bg-[#D6A43B] text-[#142B5F] text-[9px] font-bold shrink-0">
+                  <span className="px-2 py-0.5 rounded bg-[#DFC276] text-[#142B5F] text-[9px] font-bold shrink-0">
                     BOX-04
                   </span>
                 </div>
@@ -1238,7 +1225,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
               </div>
 
               {/* BOX-05: White base + Top-down calm Petrol & Mist breeze */}
-              <div onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); event.currentTarget.click(); } }}
+              <div
                 onClick={() => handleCopyCode('BOX-05')}
                 role="button"
                 tabIndex={0}
@@ -1264,7 +1251,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
               </div>
 
               {/* BOX-06: White base + Top-Left & Top-Right Corner Petrol Glow */}
-              <div onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); event.currentTarget.click(); } }}
+              <div
                 onClick={() => handleCopyCode('BOX-06')}
                 role="button"
                 tabIndex={0}
@@ -1291,7 +1278,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
               </div>
 
               {/* BOX-07: White base + Right Vertical Bar + Petrol internal tint */}
-              <div onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); event.currentTarget.click(); } }}
+              <div
                 onClick={() => handleCopyCode('BOX-07')}
                 role="button"
                 tabIndex={0}
@@ -1312,7 +1299,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
               </div>
 
               {/* BOX-08: White base + Right Vertical Bar + Turquoise internal tint */}
-              <div onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); event.currentTarget.click(); } }}
+              <div
                 onClick={() => handleCopyCode('BOX-08')}
                 role="button"
                 tabIndex={0}
@@ -1333,7 +1320,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
               </div>
 
               {/* BOX-09: White Center + Dual Edge Whisper (Petrol Right + Turquoise Left) */}
-              <div onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); event.currentTarget.click(); } }}
+              <div
                 onClick={() => handleCopyCode('BOX-09')}
                 role="button"
                 tabIndex={0}
@@ -1359,23 +1346,23 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
               </div>
 
               {/* BOX-10: White Center + Dual Edge Whisper (Navy Right + Gold Left) */}
-              <div onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); event.currentTarget.click(); } }}
+              <div
                 onClick={() => handleCopyCode('BOX-10')}
                 role="button"
                 tabIndex={0}
-                className="relative overflow-hidden rounded-2xl bg-white bg-gradient-to-l from-[#142B5F]/[0.07] via-white to-[#D6A43B]/[0.09] border border-[#142B5F]/20 p-3.5 space-y-2 cursor-pointer hover:shadow-md transition-all"
+                className="relative overflow-hidden rounded-2xl bg-white bg-gradient-to-l from-[#142B5F]/[0.07] via-white to-[#DFC276]/[0.09] border border-[#142B5F]/20 p-3.5 space-y-2 cursor-pointer hover:shadow-md transition-all"
               >
-                <div className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-l from-[#142B5F] via-[#0E7C86] to-[#D6A43B]" />
+                <div className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-l from-[#142B5F] via-[#0E7C86] to-[#DFC276]" />
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-lg bg-[#142B5F] text-[#F2CD78] flex items-center justify-center shrink-0">
+                    <div className="w-7 h-7 rounded-lg bg-[#142B5F] text-[#DFC276] flex items-center justify-center shrink-0">
                       <Award className="w-4 h-4" />
                     </div>
                     <h4 className="text-xs font-bold text-[#142B5F]">
                       قلب أبيض صافي + طيف نيلي يمين وذهبي يسار
                     </h4>
                   </div>
-                  <span className="px-2 py-0.5 rounded bg-[#142B5F] text-[#F2CD78] text-[9px] font-bold shrink-0">
+                  <span className="px-2 py-0.5 rounded bg-[#142B5F] text-[#DFC276] text-[9px] font-bold shrink-0">
                     BOX-10
                   </span>
                 </div>
@@ -1385,7 +1372,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
               </div>
 
               {/* BOX-11: White base + Diagonal Corner Tint (Bottom-Left Petrol/Turquoise) */}
-              <div onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); event.currentTarget.click(); } }}
+              <div
                 onClick={() => handleCopyCode('BOX-11')}
                 role="button"
                 tabIndex={0}
@@ -1406,18 +1393,18 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
               </div>
 
               {/* BOX-12: White base + Diagonal Corner Tint (Warm Ivory/Gold + Navy Corner) */}
-              <div onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); event.currentTarget.click(); } }}
+              <div
                 onClick={() => handleCopyCode('BOX-12')}
                 role="button"
                 tabIndex={0}
-                className="relative overflow-hidden rounded-2xl bg-white bg-gradient-to-tr from-[#FAF7F0] via-white to-[#DDEFF2]/45 border border-[#D6A43B]/40 p-3.5 space-y-2 cursor-pointer hover:shadow-md transition-all"
+                className="relative overflow-hidden rounded-2xl bg-white bg-gradient-to-tr from-[#FAF7F0] via-white to-[#DDEFF2]/45 border border-[#DFC276]/40 p-3.5 space-y-2 cursor-pointer hover:shadow-md transition-all"
               >
-                <span className="pointer-events-none absolute top-0 right-0 w-5 h-[75%] rounded-tr-2xl border-t-[3.5px] border-r-[3.5px] border-[#D6A43B]" />
+                <span className="pointer-events-none absolute top-0 right-0 w-5 h-[75%] rounded-tr-2xl border-t-[3.5px] border-r-[3.5px] border-[#DFC276]" />
                 <div className="flex items-center justify-between gap-2">
                   <h4 className="text-xs font-bold text-[#142B5F]">
                     أبيض بزاوية ذهبية + طيف عاجي وفيروزي خفيف
                   </h4>
-                  <span className="px-2 py-0.5 rounded bg-[#142B5F] text-[#F2CD78] text-[9px] font-bold shrink-0">
+                  <span className="px-2 py-0.5 rounded bg-[#142B5F] text-[#DFC276] text-[9px] font-bold shrink-0">
                     BOX-12
                   </span>
                 </div>
@@ -1427,7 +1414,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
               </div>
 
               {/* BOX-13: White base + Bottom-up soft Petrol horizon */}
-              <div onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); event.currentTarget.click(); } }}
+              <div
                 onClick={() => handleCopyCode('BOX-13')}
                 role="button"
                 tabIndex={0}
@@ -1453,7 +1440,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
               </div>
 
               {/* BOX-14: White base + Soft Center Turquoise-Petrol Halo */}
-              <div onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); event.currentTarget.click(); } }}
+              <div
                 onClick={() => handleCopyCode('BOX-14')}
                 role="button"
                 tabIndex={0}
@@ -1480,7 +1467,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
               </div>
 
               {/* BOX-15: White base + Triple Soft Ribbon (Navy + Petrol + Turquoise) */}
-              <div onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); event.currentTarget.click(); } }}
+              <div
                 onClick={() => handleCopyCode('BOX-15')}
                 role="button"
                 tabIndex={0}
@@ -1491,7 +1478,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                   <h4 className="text-xs font-bold text-[#142B5F]">
                     أبيض بتدرج قطري (نيلي-بترولي خفيف) + شريط ثلاثي
                   </h4>
-                  <span className="px-2 py-0.5 rounded bg-[#142B5F] text-[#F2CD78] text-[9px] font-bold shrink-0">
+                  <span className="px-2 py-0.5 rounded bg-[#142B5F] text-[#DFC276] text-[9px] font-bold shrink-0">
                     BOX-15
                   </span>
                 </div>
@@ -1501,7 +1488,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
               </div>
 
               {/* BOX-16: White base + Framed Inner Header Tint */}
-              <div onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); event.currentTarget.click(); } }}
+              <div
                 onClick={() => handleCopyCode('BOX-16')}
                 role="button"
                 tabIndex={0}
@@ -1531,7 +1518,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
         {/* ================================================================= */}
         {(activeTab === 'all' || activeTab === 'bullets') && (
           <section className="relative bg-[var(--mn-surface)] rounded-2xl p-4 border border-[var(--mn-border)] shadow-sm space-y-4 overflow-hidden mn-panel">
-            <div className="absolute top-0 inset-x-0 h-[3px] bg-[#D6A43B]" />
+            <div className="absolute top-0 inset-x-0 h-[3px] bg-[#DFC276]" />
 
             <DetailSectionHeader
               icon={ShieldCheck}
@@ -1546,7 +1533,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                   code: 'B-01',
                   label: 'صح نيلي بإطار ذهبي',
                   node: (
-                    <span className="w-5 h-5 rounded-full bg-[#142B5F] border border-[#D6A43B] text-[#F2CD78] flex items-center justify-center shrink-0">
+                    <span className="w-5 h-5 rounded-full bg-[#142B5F] border border-[#DFC276] text-[#DFC276] flex items-center justify-center shrink-0">
                       <Check className="w-3 h-3 stroke-[2.75]" />
                     </span>
                   ),
@@ -1573,8 +1560,8 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                   code: 'B-04',
                   label: 'جوهرة نيلية بإطار وقلب ذهبي',
                   node: (
-                    <span className="w-4 h-4 rotate-45 rounded-[3px] bg-[#142B5F] border border-[#D6A43B] flex items-center justify-center shrink-0">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#F2CD78]" />
+                    <span className="w-4 h-4 rotate-45 rounded-[3px] bg-[#142B5F] border border-[#DFC276] flex items-center justify-center shrink-0">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#DFC276]" />
                     </span>
                   ),
                 },
@@ -1582,7 +1569,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                   code: 'B-05',
                   label: 'جوهرة ذهبية خالصة مضيئة',
                   node: (
-                    <span className="w-4 h-4 rotate-45 rounded-[3px] bg-[#D6A43B] border border-[#F2CD78] flex items-center justify-center shrink-0">
+                    <span className="w-4 h-4 rotate-45 rounded-[3px] bg-[#DFC276] border border-[#DFC276] flex items-center justify-center shrink-0">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#142B5F]" />
                     </span>
                   ),
@@ -1609,8 +1596,8 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                   code: 'B-08',
                   label: 'نقطة مزدوجة ذهبية دافئة',
                   node: (
-                    <span className="w-4 h-4 rounded-full bg-[#FAF7F0] border border-[#D6A43B] flex items-center justify-center shrink-0">
-                      <span className="w-2 h-2 rounded-full bg-[#D6A43B]" />
+                    <span className="w-4 h-4 rounded-full bg-[#FAF7F0] border border-[#DFC276] flex items-center justify-center shrink-0">
+                      <span className="w-2 h-2 rounded-full bg-[#DFC276]" />
                     </span>
                   ),
                 },
@@ -1618,7 +1605,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                   code: 'B-09',
                   label: 'ترقيم أكاديمي نيلي-ذهبي (01)',
                   node: (
-                    <span className="w-6 h-6 rounded-lg bg-[#142B5F] border border-[#D6A43B] text-[#F2CD78] text-[10px] font-bold flex items-center justify-center shrink-0">
+                    <span className="w-6 h-6 rounded-lg bg-[#142B5F] border border-[#DFC276] text-[#DFC276] text-[10px] font-bold flex items-center justify-center shrink-0">
                       01
                     </span>
                   ),
@@ -1636,7 +1623,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                   code: 'B-11',
                   label: 'شريط عمودي ثلاثي كبادئة سطر',
                   node: (
-                    <span className="w-1.5 h-5 rounded-full bg-gradient-to-b from-[#142B5F] via-[#21A7B4] to-[#D6A43B] shrink-0" />
+                    <span className="w-1.5 h-5 rounded-full bg-gradient-to-b from-[#142B5F] via-[#21A7B4] to-[#DFC276] shrink-0" />
                   ),
                 },
                 {
@@ -1654,7 +1641,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                   node: (
                     <span className="inline-flex items-center gap-1 shrink-0">
                       <span className="w-4 h-[3px] rounded-full bg-[#142B5F]" />
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#D6A43B]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#DFC276]" />
                     </span>
                   ),
                 },
@@ -1663,7 +1650,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                   label: 'نقطة ذهبية متبوعة بشرطة بترولية (•—)',
                   node: (
                     <span className="inline-flex items-center gap-1 shrink-0">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#D6A43B]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#DFC276]" />
                       <span className="w-4 h-[3px] rounded-full bg-gradient-to-l from-[#0E7C86] to-[#21A7B4]" />
                     </span>
                   ),
@@ -1684,7 +1671,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                   node: (
                     <span className="inline-flex flex-col items-start gap-1 shrink-0">
                       <span className="w-5 h-[2.5px] rounded-full bg-[#142B5F]" />
-                      <span className="w-3 h-[2.5px] rounded-full bg-[#D6A43B]" />
+                      <span className="w-3 h-[2.5px] rounded-full bg-[#DFC276]" />
                     </span>
                   ),
                 },
@@ -1704,7 +1691,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                   node: (
                     <span className="inline-flex items-center gap-0.5 shrink-0">
                       <span className="w-2 h-[2px] rounded-full bg-[#142B5F]" />
-                      <span className="w-2 h-2 rotate-45 bg-[#D6A43B]" />
+                      <span className="w-2 h-2 rotate-45 bg-[#DFC276]" />
                       <span className="w-2 h-[2px] rounded-full bg-[#0E7C86]" />
                     </span>
                   ),
@@ -1724,7 +1711,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                   label: 'زاوية هندسية قائمة بنقطة ذهبية',
                   node: (
                     <span className="relative w-4 h-4 border-t-[2.5px] border-r-[2.5px] border-[#142B5F] rounded-tr-[3px] flex items-center justify-center shrink-0">
-                      <span className="w-1.5 h-1.5 bg-[#D6A43B]" />
+                      <span className="w-1.5 h-1.5 bg-[#DFC276]" />
                     </span>
                   ),
                 },
@@ -1754,7 +1741,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                   node: (
                     <span className="w-6 h-2.5 rounded-full overflow-hidden inline-flex border border-[#142B5F]/20 shrink-0">
                       <span className="flex-1 bg-[#142B5F]" />
-                      <span className="flex-1 bg-[#D6A43B]" />
+                      <span className="flex-1 bg-[#DFC276]" />
                     </span>
                   ),
                 },
@@ -1763,7 +1750,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                   label: 'كبسولة تدرج الأعماق بنقطة مضيئة',
                   node: (
                     <span className="w-6 h-2.5 rounded-full bg-gradient-to-l from-[#142B5F] to-[#0E7C86] inline-flex items-center justify-end px-1 shrink-0">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#F2CD78]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#DFC276]" />
                     </span>
                   ),
                 },
@@ -1773,7 +1760,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                   node: (
                     <span className="inline-flex items-center gap-1 shrink-0">
                       <span className="w-1 h-4 rounded-full bg-[#142B5F]" />
-                      <span className="w-1 h-2.5 rounded-full bg-[#D6A43B]" />
+                      <span className="w-1 h-2.5 rounded-full bg-[#DFC276]" />
                     </span>
                   ),
                 },
@@ -1791,7 +1778,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                   code: 'B-27',
                   label: 'مربع نيلي مصغر بظل هندسي ذهبي',
                   node: (
-                    <span className="w-3.5 h-3.5 rounded-[4px] bg-[#142B5F] shadow-[2px_2px_0px_#D6A43B] shrink-0" />
+                    <span className="w-3.5 h-3.5 rounded-[4px] bg-[#142B5F] shadow-[2px_2px_0px_#DFC276] shrink-0" />
                   ),
                 },
                 {
@@ -1807,7 +1794,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                   node: (
                     <span className="inline-flex items-center -space-x-1 space-x-reverse shrink-0">
                       <span className="w-3 h-3 rotate-45 rounded-[2px] bg-[#142B5F]" />
-                      <span className="w-2.5 h-2.5 rotate-45 rounded-[2px] bg-[#D6A43B] border border-white" />
+                      <span className="w-2.5 h-2.5 rotate-45 rounded-[2px] bg-[#DFC276] border border-white" />
                     </span>
                   ),
                 },
@@ -1818,7 +1805,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                     <span className="inline-flex items-center gap-1 shrink-0">
                       <span className="w-3 h-[2.5px] rounded-full bg-[#142B5F]" />
                       <span className="w-2 h-2 rotate-45 bg-[#0E7C86]" />
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#D6A43B]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#DFC276]" />
                     </span>
                   ),
                 },
@@ -1835,7 +1822,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                       {b.label}
                     </span>
                   </div>
-                  <span className="px-2 py-0.5 rounded bg-[#142B5F] text-[#F2CD78] text-[9px] font-bold shrink-0">
+                  <span className="px-2 py-0.5 rounded bg-[#142B5F] text-[#DFC276] text-[9px] font-bold shrink-0">
                     {b.code}
                   </span>
                 </button>
@@ -1849,7 +1836,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
         {/* ================================================================= */}
         {(activeTab === 'all' || activeTab === 'buttons') && (
           <section className="relative bg-[var(--mn-surface)] rounded-2xl p-4 border border-[var(--mn-border)] shadow-sm space-y-6 overflow-hidden mn-panel">
-            <div className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#142B5F] via-[#D6A43B] to-[#0E7C86]" />
+            <div className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#142B5F] via-[#DFC276] to-[#0E7C86]" />
 
             <DetailSectionHeader
               icon={MousePointerClick}
@@ -1864,7 +1851,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                 <h3 className="text-xs sm:text-[13px] font-bold text-[var(--mn-heading)]">
                   أولاً: أزرار السهم والانتقال داخل البطاقات والمربعات (١٦ شكلاً)
                 </h3>
-                <span className="px-2.5 py-0.5 rounded-full bg-[#142B5F] text-[#F2CD78] text-[9.5px] font-bold">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#142B5F] text-[#DFC276] text-[9.5px] font-bold">
                   ARR-01 — ARR-16
                 </span>
               </div>
@@ -1875,7 +1862,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                     code: 'ARR-01',
                     label: 'دائرة نيلية بسهم ذهبي قطري',
                     node: (
-                      <span className="w-8 h-8 rounded-full bg-[#142B5F] border border-[#D6A43B] text-[#F2CD78] flex items-center justify-center shadow-2xs shrink-0">
+                      <span className="w-8 h-8 rounded-full bg-[#142B5F] border border-[#DFC276] text-[#DFC276] flex items-center justify-center shadow-2xs shrink-0">
                         <ArrowUpLeft className="w-4 h-4" />
                       </span>
                     ),
@@ -1929,7 +1916,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                     code: 'ARR-07',
                     label: 'جوهرة معينية نيلية-ذهبية بسهم',
                     node: (
-                      <span className="w-7 h-7 rotate-45 rounded-lg bg-[#142B5F] border border-[#D6A43B] text-[#F2CD78] flex items-center justify-center shadow-2xs shrink-0">
+                      <span className="w-7 h-7 rotate-45 rounded-lg bg-[#142B5F] border border-[#DFC276] text-[#DFC276] flex items-center justify-center shadow-2xs shrink-0">
                         <ArrowUpLeft className="w-3.5 h-3.5 -rotate-45" />
                       </span>
                     ),
@@ -1947,8 +1934,8 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                     code: 'ARR-09',
                     label: 'المربع الملكي (زاوية ذهبية) بسهم',
                     node: (
-                      <span className="relative overflow-hidden w-8 h-8 rounded-xl bg-[#142B5F] border border-[#142B5F] text-[#F2CD78] flex items-center justify-center shrink-0">
-                        <span className="absolute top-0 right-0 w-2.5 h-2.5 bg-[#D6A43B] rounded-bl-md" />
+                      <span className="relative overflow-hidden w-8 h-8 rounded-xl bg-[#142B5F] border border-[#142B5F] text-[#DFC276] flex items-center justify-center shrink-0">
+                        <span className="absolute top-0 right-0 w-2.5 h-2.5 bg-[#DFC276] rounded-bl-md" />
                         <ArrowUpLeft className="w-4 h-4" />
                       </span>
                     ),
@@ -1957,8 +1944,8 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                     code: 'ARR-10',
                     label: 'حاضنة مزدوجة (ذهبي + قلب نيلي)',
                     node: (
-                      <span className="w-8 h-8 rounded-full bg-[#FAF7F0] border border-[#D6A43B] p-1 flex items-center justify-center shrink-0">
-                        <span className="w-full h-full rounded-full bg-[#142B5F] text-[#F2CD78] flex items-center justify-center">
+                      <span className="w-8 h-8 rounded-full bg-[#FAF7F0] border border-[#DFC276] p-1 flex items-center justify-center shrink-0">
+                        <span className="w-full h-full rounded-full bg-[#142B5F] text-[#DFC276] flex items-center justify-center">
                           <ChevronLeft className="w-3.5 h-3.5" />
                         </span>
                       </span>
@@ -1977,7 +1964,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                     code: 'ARR-12',
                     label: 'مربع أبيض بظل هندسي ذهبي وسهم نيلي',
                     node: (
-                      <span className="w-8 h-8 rounded-xl bg-white border border-[#142B5F] text-[#142B5F] shadow-[2px_2px_0px_#D6A43B] flex items-center justify-center shrink-0">
+                      <span className="w-8 h-8 rounded-xl bg-white border border-[#142B5F] text-[#142B5F] shadow-[2px_2px_0px_#DFC276] flex items-center justify-center shrink-0">
                         <ArrowLeft className="w-4 h-4" />
                       </span>
                     ),
@@ -1988,7 +1975,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                     node: (
                       <span className="px-2.5 py-1 rounded-full bg-gradient-to-l from-[#142B5F] via-[#0E7C86] to-[#21A7B4] text-white text-[10px] font-bold inline-flex items-center gap-1 shadow-2xs shrink-0">
                         <span>فتح</span>
-                        <ArrowUpLeft className="w-3 h-3 text-[#F2CD78]" />
+                        <ArrowUpLeft className="w-3 h-3 text-[#DFC276]" />
                       </span>
                     ),
                   },
@@ -2035,7 +2022,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                         {arr.label}
                       </span>
                     </div>
-                    <span className="px-1.5 py-0.5 rounded bg-[#142B5F] text-[#F2CD78] text-[8.5px] font-bold shrink-0">
+                    <span className="px-1.5 py-0.5 rounded bg-[#142B5F] text-[#DFC276] text-[8.5px] font-bold shrink-0">
                       {arr.code}
                     </span>
                   </button>
@@ -2061,23 +2048,23 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {/* NAV-01 */}
-                <div onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); event.currentTarget.click(); } }}
+                <div
                   onClick={() => handleCopyCode('NAV-01')}
                   role="button"
                   tabIndex={0}
                   className="flex items-center justify-between gap-2 p-3 rounded-xl bg-white border border-[var(--mn-border)] hover:border-[#0E7C86] cursor-pointer transition-all"
                 >
-                  <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#142B5F] border border-[#D6A43B] text-white text-[10.5px] font-bold shadow-xs">
-                    <ArrowRight className="w-3.5 h-3.5 text-[#F2CD78]" />
+                  <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#142B5F] border border-[#DFC276] text-white text-[10.5px] font-bold shadow-xs">
+                    <ArrowRight className="w-3.5 h-3.5 text-[#DFC276]" />
                     <span>العودة للمنح الدراسية</span>
                   </div>
-                  <span className="px-2 py-0.5 rounded bg-[#142B5F] text-[#F2CD78] text-[9px] font-bold shrink-0">
+                  <span className="px-2 py-0.5 rounded bg-[#142B5F] text-[#DFC276] text-[9px] font-bold shrink-0">
                     NAV-01
                   </span>
                 </div>
 
                 {/* NAV-02 */}
-                <div onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); event.currentTarget.click(); } }}
+                <div
                   onClick={() => handleCopyCode('NAV-02')}
                   role="button"
                   tabIndex={0}
@@ -2095,7 +2082,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                 </div>
 
                 {/* NAV-03: Breadcrumb Trail Pill */}
-                <div onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); event.currentTarget.click(); } }}
+                <div
                   onClick={() => handleCopyCode('NAV-03')}
                   role="button"
                   tabIndex={0}
@@ -2117,14 +2104,14 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                 </div>
 
                 {/* NAV-04: Combined Back Button + Current Sub-Page Badge */}
-                <div onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); event.currentTarget.click(); } }}
+                <div
                   onClick={() => handleCopyCode('NAV-04')}
                   role="button"
                   tabIndex={0}
                   className="flex items-center justify-between gap-2 p-3 rounded-xl bg-white border border-[var(--mn-border)] hover:border-[#0E7C86] cursor-pointer transition-all"
                 >
                   <div className="inline-flex items-center rounded-xl overflow-hidden border border-[#142B5F]/25 bg-white shadow-2xs">
-                    <span className="px-2.5 py-1.5 bg-[#142B5F] text-[#F2CD78] text-[10px] font-bold inline-flex items-center gap-1">
+                    <span className="px-2.5 py-1.5 bg-[#142B5F] text-[#DFC276] text-[10px] font-bold inline-flex items-center gap-1">
                       <ArrowRight className="w-3 h-3" />
                       <span>رجوع</span>
                     </span>
@@ -2132,13 +2119,13 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                       صفحة فرعية: جامعة تسينغهوا
                     </span>
                   </div>
-                  <span className="px-2 py-0.5 rounded bg-[#142B5F] text-[#F2CD78] text-[9px] font-bold shrink-0">
+                  <span className="px-2 py-0.5 rounded bg-[#142B5F] text-[#DFC276] text-[9px] font-bold shrink-0">
                     NAV-04
                   </span>
                 </div>
 
                 {/* NAV-05: Sub-page Location Strip with Right Petrol Bar */}
-                <div onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); event.currentTarget.click(); } }}
+                <div
                   onClick={() => handleCopyCode('NAV-05')}
                   role="button"
                   tabIndex={0}
@@ -2157,7 +2144,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                 </div>
 
                 {/* NAV-06: Stepper Sub-Page Progress Indicator */}
-                <div onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); event.currentTarget.click(); } }}
+                <div
                   onClick={() => handleCopyCode('NAV-06')}
                   role="button"
                   tabIndex={0}
@@ -2171,69 +2158,69 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                     <span className="px-2 py-0.5 rounded-md bg-gradient-to-l from-[#142B5F] to-[#0E7C86] text-white shadow-2xs">
                       ٢. تفاصيل الجامعة
                     </span>
-                    <ArrowLeft className="w-3 h-3 text-[#D6A43B]" />
-                    <span className="px-2 py-0.5 rounded-md bg-[#FAF7F0] border border-[#D6A43B]/50 text-[#142B5F]">
+                    <ArrowLeft className="w-3 h-3 text-[#DFC276]" />
+                    <span className="px-2 py-0.5 rounded-md bg-[#FAF7F0] border border-[#DFC276]/50 text-[#142B5F]">
                       ٣. التقديم
                     </span>
                   </div>
-                  <span className="px-2 py-0.5 rounded bg-[#142B5F] text-[#F2CD78] text-[9px] font-bold shrink-0">
+                  <span className="px-2 py-0.5 rounded bg-[#142B5F] text-[#DFC276] text-[9px] font-bold shrink-0">
                     NAV-06
                   </span>
                 </div>
 
                 {/* NAV-07: Next / Previous Sub-page Switcher */}
-                <div onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); event.currentTarget.click(); } }}
+                <div
                   onClick={() => handleCopyCode('NAV-07')}
                   role="button"
                   tabIndex={0}
                   className="flex items-center justify-between gap-2 p-3 rounded-xl bg-white border border-[var(--mn-border)] hover:border-[#0E7C86] cursor-pointer transition-all"
                 >
-                  <div className="inline-flex items-center gap-1.5 bg-[#FAF7F0] border border-[#D6A43B]/50 rounded-xl p-1">
+                  <div className="inline-flex items-center gap-1.5 bg-[#FAF7F0] border border-[#DFC276]/50 rounded-xl p-1">
                     <span className="px-2 py-1 rounded-lg bg-white text-[#142B5F] text-[9.5px] font-bold inline-flex items-center gap-1 shadow-2xs">
                       <ChevronRight className="w-3 h-3 text-[#0E7C86]" />
                       <span>السابق</span>
                     </span>
                     <span className="px-2 text-[9.5px] font-bold text-[#142B5F]">٢ / ٦</span>
-                    <span className="px-2 py-1 rounded-lg bg-[#142B5F] text-[#F2CD78] text-[9.5px] font-bold inline-flex items-center gap-1">
+                    <span className="px-2 py-1 rounded-lg bg-[#142B5F] text-[#DFC276] text-[9.5px] font-bold inline-flex items-center gap-1">
                       <span>التالي</span>
                       <ChevronLeft className="w-3 h-3" />
                     </span>
                   </div>
-                  <span className="px-2 py-0.5 rounded bg-[#D6A43B] text-[#142B5F] text-[9px] font-bold shrink-0">
+                  <span className="px-2 py-0.5 rounded bg-[#DFC276] text-[#142B5F] text-[9px] font-bold shrink-0">
                     NAV-07
                   </span>
                 </div>
 
                 {/* NAV-08: Corner-Framed Sub-Page Header Pill */}
-                <div onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); event.currentTarget.click(); } }}
+                <div
                   onClick={() => handleCopyCode('NAV-08')}
                   role="button"
                   tabIndex={0}
                   className="flex items-center justify-between gap-2 p-3 rounded-xl bg-white border border-[var(--mn-border)] hover:border-[#0E7C86] cursor-pointer transition-all"
                 >
                   <div className="relative px-3.5 py-1.5 rounded-xl bg-white border border-[#142B5F]/20 inline-flex items-center gap-2 shadow-2xs">
-                    <span className="pointer-events-none absolute top-0 right-0 w-3.5 h-3.5 rounded-tr-xl border-t-[2.5px] border-r-[2.5px] border-[#D6A43B]" />
+                    <span className="pointer-events-none absolute top-0 right-0 w-3.5 h-3.5 rounded-tr-xl border-t-[2.5px] border-r-[2.5px] border-[#DFC276]" />
                     <span className="w-2 h-2 rotate-45 bg-[#0E7C86]" />
                     <span className="text-[10px] font-bold text-[#142B5F]">
                       قسم فرعي • المستندات والاختبارات
                     </span>
                   </div>
-                  <span className="px-2 py-0.5 rounded bg-[#142B5F] text-[#F2CD78] text-[9px] font-bold shrink-0">
+                  <span className="px-2 py-0.5 rounded bg-[#142B5F] text-[#DFC276] text-[9px] font-bold shrink-0">
                     NAV-08
                   </span>
                 </div>
 
                 {/* NAV-09: Sub-page Quick Jump Bar with Gold Dot */}
-                <div onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); event.currentTarget.click(); } }}
+                <div
                   onClick={() => handleCopyCode('NAV-09')}
                   role="button"
                   tabIndex={0}
                   className="flex items-center justify-between gap-2 p-3 rounded-xl bg-white border border-[var(--mn-border)] hover:border-[#0E7C86] cursor-pointer transition-all"
                 >
                   <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gradient-to-l from-[#142B5F] via-[#0E7C86] to-[#21A7B4] text-white text-[10px] font-bold shadow-xs">
-                    <span className="w-2 h-2 rounded-full bg-[#F2CD78] animate-pulse" />
+                    <span className="w-2 h-2 rounded-full bg-[#DFC276] animate-pulse" />
                     <span>صفحة فرعية مفتوحة</span>
-                    <span className="px-1.5 py-0.5 rounded bg-white/20 text-[#F2CD78] inline-flex items-center gap-0.5">
+                    <span className="px-1.5 py-0.5 rounded bg-white/20 text-[#DFC276] inline-flex items-center gap-0.5">
                       <span>إغلاق</span>
                       <ArrowLeft className="w-2.5 h-2.5" />
                     </span>
@@ -2244,7 +2231,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                 </div>
 
                 {/* NAV-10: Minimalist Double-Ring Back Button */}
-                <div onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); event.currentTarget.click(); } }}
+                <div
                   onClick={() => handleCopyCode('NAV-10')}
                   role="button"
                   tabIndex={0}
@@ -2259,27 +2246,27 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                       <div className="text-[8.5px] font-semibold text-[#0E7C86]">منحة الحكومة الصينية CSC</div>
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 rounded bg-[#142B5F] text-[#F2CD78] text-[9px] font-bold shrink-0">
+                  <span className="px-2 py-0.5 rounded bg-[#142B5F] text-[#DFC276] text-[9px] font-bold shrink-0">
                     NAV-10
                   </span>
                 </div>
 
                 {/* NAV-11: Sub-page Context Header Bar (Full Width Preview) */}
-                <div onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); event.currentTarget.click(); } }}
+                <div
                   onClick={() => handleCopyCode('NAV-11')}
                   role="button"
                   tabIndex={0}
                   className="sm:col-span-2 flex items-center justify-between gap-2 p-3 rounded-xl bg-white bg-gradient-to-l from-[#0E7C86]/[0.08] via-white to-white border border-[#0E7C86]/30 hover:border-[#0E7C86] cursor-pointer transition-all"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#142B5F] text-[#F2CD78] text-[10px] font-bold shrink-0">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#142B5F] text-[#DFC276] text-[10px] font-bold shrink-0">
                       <ArrowRight className="w-3.5 h-3.5" />
                       <span>رجوع</span>
                     </span>
                     <span className="h-4 w-[1.5px] bg-[#0E7C86]/30" />
                     <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-[#142B5F] truncate">
                       <span className="text-[#0E7C86]">المنح الدراسية</span>
-                      <ChevronLeft className="w-3.5 h-3.5 text-[#D6A43B] shrink-0" />
+                      <ChevronLeft className="w-3.5 h-3.5 text-[#DFC276] shrink-0" />
                       <span className="truncate">التفاصيل الكاملة لمنحة الحكومة الصينية</span>
                     </div>
                   </div>
@@ -2289,30 +2276,30 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                 </div>
 
                 {/* NAV-12: Floating Sub-Page Pill with Section Counter */}
-                <div onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); event.currentTarget.click(); } }}
+                <div
                   onClick={() => handleCopyCode('NAV-12')}
                   role="button"
                   tabIndex={0}
-                  className="sm:col-span-2 flex items-center justify-between gap-2 p-3 rounded-xl bg-white bg-gradient-to-l from-[#142B5F]/[0.06] via-white to-[#D6A43B]/[0.08] border border-[#D6A43B]/40 hover:border-[#142B5F] cursor-pointer transition-all"
+                  className="sm:col-span-2 flex items-center justify-between gap-2 p-3 rounded-xl bg-white bg-gradient-to-l from-[#142B5F]/[0.06] via-white to-[#DFC276]/[0.08] border border-[#DFC276]/40 hover:border-[#142B5F] cursor-pointer transition-all"
                 >
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="w-7 h-7 rounded-xl bg-[#142B5F] border border-[#D6A43B] text-[#F2CD78] flex items-center justify-center">
+                    <span className="w-7 h-7 rounded-xl bg-[#142B5F] border border-[#DFC276] text-[#DFC276] flex items-center justify-center">
                       <Layers className="w-3.5 h-3.5" />
                     </span>
                     <span className="text-[10.5px] font-bold text-[#142B5F]">
                       شريط تنقل الصفحة الفرعية:
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#142B5F] text-[#F2CD78] text-[9.5px] font-bold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#142B5F] text-[#DFC276] text-[9.5px] font-bold">
                       نظرة عامة
                     </span>
                     <span className="px-2.5 py-0.5 rounded-full bg-[#DDEFF2] text-[#0E7C86] text-[9.5px] font-bold">
                       الجامعات (12)
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#FAF7F0] border border-[#D6A43B]/40 text-[#142B5F] text-[9.5px] font-bold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#FAF7F0] border border-[#DFC276]/40 text-[#142B5F] text-[9.5px] font-bold">
                       الشروط والمستندات
                     </span>
                   </div>
-                  <span className="px-2 py-0.5 rounded bg-[#142B5F] text-[#F2CD78] text-[9px] font-bold shrink-0">
+                  <span className="px-2 py-0.5 rounded bg-[#142B5F] text-[#DFC276] text-[9px] font-bold shrink-0">
                     NAV-12
                   </span>
                 </div>
@@ -2325,7 +2312,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                 <h3 className="text-xs sm:text-[13px] font-bold text-[var(--mn-heading)]">
                   ثالثاً: الأزرار الرئيسية والشارات التفاعلية (٨ نماذج)
                 </h3>
-                <span className="px-2.5 py-0.5 rounded-full bg-[#D6A43B] text-[#142B5F] text-[9.5px] font-bold">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#DFC276] text-[#142B5F] text-[9.5px] font-bold">
                   BTN-01 — BTN-08
                 </span>
               </div>
@@ -2336,12 +2323,12 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                   <button
                     type="button"
                     onClick={() => handleCopyCode('BTN-01')}
-                    className="px-4 py-2 rounded-xl bg-[#142B5F] text-[#F2CD78] border border-[#D6A43B] font-bold text-[11px] inline-flex items-center gap-1.5 shadow-xs cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-[#142B5F] text-[#DFC276] border border-[#DFC276] font-bold text-[11px] inline-flex items-center gap-1.5 shadow-xs cursor-pointer"
                   >
                     <span>زر نيلي ملكي + ذهبي</span>
                     <ChevronLeft className="w-3.5 h-3.5" />
                   </button>
-                  <span className="px-2 py-0.5 rounded bg-[#142B5F] text-[#F2CD78] text-[9px] font-bold">
+                  <span className="px-2 py-0.5 rounded bg-[#142B5F] text-[#DFC276] text-[9px] font-bold">
                     BTN-01
                   </span>
                 </div>
@@ -2351,12 +2338,12 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                   <button
                     type="button"
                     onClick={() => handleCopyCode('BTN-02')}
-                    className="px-4 py-2 rounded-xl bg-gradient-to-l from-[#142B5F] via-[#0E7C86] to-[#21A7B4] text-white border border-[#F2CD78]/70 font-bold text-[11px] inline-flex items-center gap-1.5 shadow-xs cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-gradient-to-l from-[#142B5F] via-[#0E7C86] to-[#21A7B4] text-white border border-[#DFC276]/70 font-bold text-[11px] inline-flex items-center gap-1.5 shadow-xs cursor-pointer"
                   >
                     <span>زر التدرج الثلاثي الكامل</span>
-                    <ArrowUpLeft className="w-3.5 h-3.5 text-[#F2CD78]" />
+                    <ArrowUpLeft className="w-3.5 h-3.5 text-[#DFC276]" />
                   </button>
-                  <span className="px-2 py-0.5 rounded bg-[#142B5F] text-[#F2CD78] text-[9px] font-bold">
+                  <span className="px-2 py-0.5 rounded bg-[#142B5F] text-[#DFC276] text-[9px] font-bold">
                     BTN-02
                   </span>
                 </div>
@@ -2396,12 +2383,12 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                   <button
                     type="button"
                     onClick={() => handleCopyCode('BTN-05')}
-                    className="px-4 py-2 rounded-xl bg-gradient-to-l from-[#D6A43B] to-[#F2CD78] text-[#142B5F] font-bold text-[11px] inline-flex items-center gap-1.5 shadow-xs cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-gradient-to-l from-[#C6A44E] to-[#DFC276] text-[#142B5F] font-bold text-[11px] inline-flex items-center gap-1.5 shadow-xs cursor-pointer"
                   >
                     <span>زر ذهبي المعرفة والضوء</span>
                     <Sparkles className="w-3.5 h-3.5" />
                   </button>
-                  <span className="px-2 py-0.5 rounded bg-[#D6A43B] text-[#142B5F] text-[9px] font-bold">
+                  <span className="px-2 py-0.5 rounded bg-[#DFC276] text-[#142B5F] text-[9px] font-bold">
                     BTN-05
                   </span>
                 </div>
@@ -2426,12 +2413,12 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                   <button
                     type="button"
                     onClick={() => handleCopyCode('BTN-07')}
-                    className="px-4 py-2 rounded-xl bg-[#FAF7F0] border border-[#D6A43B] text-[#142B5F] font-bold text-[11px] inline-flex items-center gap-1.5 cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-[#FAF7F0] border border-[#DFC276] text-[#142B5F] font-bold text-[11px] inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <span>زر عاجي دافئ بحواف ذهبية</span>
-                    <Bookmark className="w-3.5 h-3.5 text-[#D6A43B]" />
+                    <Bookmark className="w-3.5 h-3.5 text-[#DFC276]" />
                   </button>
-                  <span className="px-2 py-0.5 rounded bg-[#D6A43B] text-[#142B5F] text-[9px] font-bold">
+                  <span className="px-2 py-0.5 rounded bg-[#DFC276] text-[#142B5F] text-[9px] font-bold">
                     BTN-07
                   </span>
                 </div>
@@ -2446,7 +2433,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                     <Globe className="w-3.5 h-3.5 text-[#21A7B4]" />
                     <span>شارة نيلي + فيروزي</span>
                   </button>
-                  <span className="px-2 py-0.5 rounded bg-[#142B5F] text-[#F2CD78] text-[9px] font-bold">
+                  <span className="px-2 py-0.5 rounded bg-[#142B5F] text-[#DFC276] text-[9px] font-bold">
                     BTN-08
                   </span>
                 </div>
@@ -2471,11 +2458,11 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
             {/* COMPOSITE SECTION 1: SEC-01 (Navy + Gold + Horizon Petrol) */}
             <div className="relative bg-[var(--mn-surface)] rounded-2xl p-4 border border-[var(--mn-border)] shadow-sm space-y-3 overflow-hidden">
-              <div className="absolute top-0 inset-x-0 h-[3.5px] bg-gradient-to-r from-[#142B5F] via-[#D6A43B] to-[#142B5F]" />
+              <div className="absolute top-0 inset-x-0 h-[3.5px] bg-gradient-to-r from-[#142B5F] via-[#DFC276] to-[#142B5F]" />
 
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="w-9 h-9 rounded-full bg-[#142B5F] border-2 border-[#D6A43B] text-[#F2CD78] flex items-center justify-center shadow-xs">
+                  <div className="w-9 h-9 rounded-full bg-[#142B5F] border-2 border-[#DFC276] text-[#DFC276] flex items-center justify-center shadow-xs">
                     <Coins className="w-4 h-4" />
                   </div>
                   <div>
@@ -2483,14 +2470,14 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                       نموذج قسم (١): المميزات والتغطية المالية الشاملة
                     </h3>
                     <p className="text-[10px] text-[var(--mn-text-muted)]">
-                      توليفة النيلي الملكي (#142B5F) مع ذهبي المعرفة (#D6A43B) والعاجي الدافئ (#FAF7F0)
+                      توليفة النيلي الملكي (#142B5F) مع ذهبي المعرفة (#DFC276) والعاجي الدافئ (#FAF7F0)
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => handleCopyCode('SEC-01')}
-                  className="px-2.5 py-1 rounded-lg bg-[#142B5F] border border-[#D6A43B] text-[#F2CD78] text-[10px] font-bold cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-[#142B5F] border border-[#DFC276] text-[#DFC276] text-[10px] font-bold cursor-pointer"
                 >
                   SEC-01
                 </button>
@@ -2505,10 +2492,10 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                 ].map((item) => (
                   <div
                     key={item.title}
-                    className="relative overflow-hidden rounded-xl bg-[#FAF7F0] border border-[#D6A43B]/55 p-3 pr-4 flex items-start gap-2.5"
+                    className="relative overflow-hidden rounded-xl bg-[#FAF7F0] border border-[#DFC276]/55 p-3 pr-4 flex items-start gap-2.5"
                   >
-                    <span className="absolute top-2 right-0 bottom-2 w-[3.5px] rounded-l-full bg-[#D6A43B]" />
-                    <span className="w-5 h-5 rounded-full bg-[#142B5F] border border-[#D6A43B] text-[#F2CD78] flex items-center justify-center shrink-0 mt-0.5">
+                    <span className="absolute top-2 right-0 bottom-2 w-[3.5px] rounded-l-full bg-[#DFC276]" />
+                    <span className="w-5 h-5 rounded-full bg-[#142B5F] border border-[#DFC276] text-[#DFC276] flex items-center justify-center shrink-0 mt-0.5">
                       <Check className="w-3 h-3 stroke-[2.75]" />
                     </span>
                     <div>
@@ -2572,7 +2559,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#142B5F] via-[#0E7C86] to-[#21A7B4] border border-[#F2CD78] text-[#F2CD78] flex items-center justify-center shadow-xs">
+                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#142B5F] via-[#0E7C86] to-[#21A7B4] border border-[#DFC276] text-[#DFC276] flex items-center justify-center shadow-xs">
                     <Building2 className="w-4 h-4" />
                   </div>
                   <div>
@@ -2606,7 +2593,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                     name: 'جامعة بكين',
                     en: 'Peking University',
                     rank: 'نخبة الأبحاث العالمية',
-                    iconBg: 'bg-[#142B5F] text-[#F2CD78] border-[#D6A43B]',
+                    iconBg: 'bg-[#142B5F] text-[#DFC276] border-[#DFC276]',
                     lineBg: 'bg-[#142B5F]',
                   },
                   {
@@ -2634,11 +2621,11 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                           <div className="text-[9px] font-semibold text-[var(--mn-text-muted)] truncate">{uni.en}</div>
                         </div>
                       </div>
-                      <span className="w-6 h-6 rounded-full bg-[#142B5F] border border-[#D6A43B] text-[#F2CD78] flex items-center justify-center shrink-0">
+                      <span className="w-6 h-6 rounded-full bg-[#142B5F] border border-[#DFC276] text-[#DFC276] flex items-center justify-center shrink-0">
                         <ArrowUpLeft className="w-3.5 h-3.5" />
                       </span>
                     </div>
-                    <div className="text-[9.5px] font-bold text-[#0E7C86] dark:text-[#F2CD78] bg-[var(--mn-surface)] px-2 py-1 rounded-lg border border-[var(--mn-border)]">
+                    <div className="text-[9.5px] font-bold text-[#0E7C86] dark:text-[#DFC276] bg-[var(--mn-surface)] px-2 py-1 rounded-lg border border-[var(--mn-border)]">
                       {uni.rank}
                     </div>
                   </div>
@@ -2648,7 +2635,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
             {/* COMPOSITE SECTION 4: SEC-04 (Step-by-Step Roadmap Section) */}
             <div className="relative bg-[var(--mn-surface)] rounded-2xl p-4 border border-[var(--mn-border)] shadow-sm space-y-3 overflow-hidden">
-              <div className="absolute top-0 inset-x-0 h-[3.5px] bg-gradient-to-l from-[#142B5F] via-[#D6A43B] to-[#21A7B4]" />
+              <div className="absolute top-0 inset-x-0 h-[3.5px] bg-gradient-to-l from-[#142B5F] via-[#DFC276] to-[#21A7B4]" />
 
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -2667,7 +2654,7 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
                 <button
                   type="button"
                   onClick={() => handleCopyCode('SEC-04')}
-                  className="px-2.5 py-1 rounded-lg bg-[#D6A43B] text-[#142B5F] text-[10px] font-bold cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-[#DFC276] text-[#142B5F] text-[10px] font-bold cursor-pointer"
                 >
                   SEC-04
                 </button>
@@ -2675,10 +2662,10 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
                 {[
-                  { step: '01', title: 'اختيار التخصص', desc: 'حدد الجامعة والبرنامج الدراسي المناسب', color: 'bg-[#142B5F] text-[#F2CD78]' },
+                  { step: '01', title: 'اختيار التخصص', desc: 'حدد الجامعة والبرنامج الدراسي المناسب', color: 'bg-[#142B5F] text-[#DFC276]' },
                   { step: '02', title: 'تجهيز الوثائق', desc: 'ترجمة وتصديق الشهادات وخطة الدراسة', color: 'bg-[#0E7C86] text-white' },
                   { step: '03', title: 'التسجيل الإلكتروني', desc: 'رفع الملفات عبر بوابة المنحة الرسمية', color: 'bg-[#21A7B4] text-white' },
-                  { step: '04', title: 'متابعة القبول', desc: 'استلام إشعار القبول النهائي والتأشيرة', color: 'bg-[#D6A43B] text-[#142B5F]' },
+                  { step: '04', title: 'متابعة القبول', desc: 'استلام إشعار القبول النهائي والتأشيرة', color: 'bg-[#DFC276] text-[#142B5F]' },
                 ].map((s) => (
                   <div
                     key={s.step}

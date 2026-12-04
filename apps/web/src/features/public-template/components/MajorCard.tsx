@@ -11,19 +11,26 @@ import {
   BookOpen,
   Scale,
   Compass,
+  Building2,
   Atom,
   Stethoscope,
   HeartPulse,
   Brain,
   Briefcase,
+  TrendingUp,
+  Sprout,
+  Leaf,
+  Globe,
+  Palette,
   ChevronLeft,
 } from 'lucide-react';
-import { Major } from '../types';
+import { Major, type FavoriteToggleMeta } from '../types';
+import { stripFacultyPrefix } from '../majorDetailTemplateParser';
 
 interface MajorCardProps {
   major: Major;
   isFavorited?: boolean;
-  onToggleFavorite?: (id: string) => void;
+  onToggleFavorite?: (id: string, meta?: FavoriteToggleMeta) => void;
   onSelectMajor?: (major: Major) => void;
   designStyle?: 'classic' | 'bento' | 'minimalist';
 }
@@ -33,101 +40,328 @@ export const MajorCard: React.FC<MajorCardProps> = ({
   isFavorited = false,
   onToggleFavorite,
   onSelectMajor,
-  designStyle = 'minimalist',
 }) => {
   const { t: publicT, dir: publicDir } = usePublicTemplateTranslation();
 
-  // Select specialty icon in green outline style matching the design
+  // Select domain-accurate specialty icon matching the academic or clinical field
   const renderSpecialtyIcon = (iconSizeClass?: string) => {
-    const iconClass = iconSizeClass || 'w-6 h-6 sm:w-7 sm:h-7 text-[#D6A43B] dark:text-[var(--mn-accent)] stroke-[1.75]';
-    const nameLower = (
-      major.name +
-      ' ' +
-      (major.nameEn || '') +
-      ' ' +
-      (major.category || '')
-    ).toLowerCase();
+    const iconClass =
+      iconSizeClass ||
+      'w-6 h-6 sm:w-7 sm:h-7 text-[#DFC276] dark:text-[var(--mn-accent)] stroke-[1.75]';
+    const primaryTitle = `${major.name} ${major.nameEn || ''}`.toLowerCase();
+    const fieldText = `${major.academicField || ''} ${major.professionalOrResearchField || ''} ${major.category || ''}`.toLowerCase();
+    const combined = `${primaryTitle} ${fieldText}`;
+    const hasAny = (haystack: string, terms: string[]) => terms.some((term) => haystack.includes(term));
 
+    // 1. Neuroscience / Psychiatry / Psychology / Behavioral Sciences (checked before general Medicine; avoid "mental" matching "environmental"!)
     if (
-      nameLower.includes('طب') ||
-      nameLower.includes('جراحة') ||
-      nameLower.includes('medicine') ||
-      nameLower.includes('surgery') ||
-      nameLower.includes('طبي')
-    ) {
-      return <Stethoscope className={iconClass} />;
-    }
-    if (
-      nameLower.includes('قلب') ||
-      nameLower.includes('cardio') ||
-      nameLower.includes('تمريض') ||
-      nameLower.includes('nursing')
-    ) {
-      return <HeartPulse className={iconClass} />;
-    }
-    if (
-      nameLower.includes('حاسوب') ||
-      nameLower.includes('ذكاء') ||
-      nameLower.includes('computer') ||
-      nameLower.includes('ai') ||
-      nameLower.includes('برمج') ||
-      nameLower.includes('tech') ||
-      nameLower.includes('cpu')
-    ) {
-      return <Cpu className={iconClass} />;
-    }
-    if (
-      nameLower.includes('بيولوج') ||
-      nameLower.includes('أحياء') ||
-      nameLower.includes('جين') ||
-      nameLower.includes('مختبر') ||
-      nameLower.includes('microscope')
-    ) {
-      return <Microscope className={iconClass} />;
-    }
-    if (
-      nameLower.includes('هندس') ||
-      nameLower.includes('عمارة') ||
-      nameLower.includes('engineering') ||
-      nameLower.includes('civil')
-    ) {
-      return <Compass className={iconClass} />;
-    }
-    if (
-      nameLower.includes('قانون') ||
-      nameLower.includes('حقوق') ||
-      nameLower.includes('شريعة') ||
-      nameLower.includes('law')
-    ) {
-      return <Scale className={iconClass} />;
-    }
-    if (
-      nameLower.includes('فيزياء') ||
-      nameLower.includes('كيمياء') ||
-      nameLower.includes('physics') ||
-      nameLower.includes('chem') ||
-      nameLower.includes('atom')
-    ) {
-      return <Atom className={iconClass} />;
-    }
-    if (
-      nameLower.includes('نفس') ||
-      nameLower.includes('عصب') ||
-      nameLower.includes('psych') ||
-      nameLower.includes('neuro')
+      hasAny(combined, [
+        'نفس',
+        'عصب',
+        'سلوك',
+        'دماغ',
+        'إدراك',
+        'psych',
+        'neuro',
+        'mental health',
+        'cognit',
+      ])
     ) {
       return <Brain className={iconClass} />;
     }
+
+    // 2. Public Health / Epidemiology / Nutrition / Nursing / Cardiology / Wellness & Rehabilitation
     if (
-      nameLower.includes('إدار') ||
-      nameLower.includes('أعمال') ||
-      nameLower.includes('مال') ||
-      nameLower.includes('business') ||
-      nameLower.includes('finance')
+      hasAny(combined, [
+        'صحة عامة',
+        'الصحة العامة',
+        'صحة',
+        'وقائ',
+        'وبائ',
+        'تغذية',
+        'تمريض',
+        'قلب',
+        'تأهيل',
+        'علاج طبيعي',
+        'رفاه',
+        'public health',
+        'epidemiol',
+        'cardio',
+        'nurs',
+        'nutrition',
+        'rehab',
+        'wellness',
+      ])
+    ) {
+      return <HeartPulse className={iconClass} />;
+    }
+
+    // 3. Medicine / Surgery / Dentistry / Pharmacy / Veterinary (use word-safe matching so "الطبيعية" or "التطبيقية" never match Medicine!)
+    const isMedicalWord =
+      /(?:^|[\s،\-/])(?:ال)?طب(?:[\s،\-/]|$)/.test(combined) ||
+      hasAny(combined, [
+        'الطب البشري',
+        'الطب العام',
+        'كلية الطب',
+        'العلوم الطبية',
+        'جراحة',
+        'أسنان',
+        'صيدل',
+        'دواء',
+        'سريري',
+        'بيطر',
+        'medicine',
+        'surgery',
+        'dental',
+        'pharm',
+        'clinical',
+        'vet',
+      ]);
+    if (isMedicalWord) {
+      return <Stethoscope className={iconClass} />;
+    }
+
+    // 4. Architecture & Urban Planning
+    if (hasAny(primaryTitle, ['عمارة', 'معمار', 'عمران', 'تخطيط حضري', 'architect', 'urban'])) {
+      return <Building2 className={iconClass} />;
+    }
+
+    // 5. Engineering / Energy / Mechanics / Electronics (checked on primary title first so Environmental Engineering gets Compass)
+    if (
+      hasAny(primaryTitle, [
+        'هندس',
+        'ميكانيك',
+        'كهربا',
+        'إلكترون',
+        'طاقة',
+        'صناع',
+        'طيران',
+        'تعدين',
+        'بترول',
+        'مدني',
+        'كيميائ',
+        'engineer',
+        'mechan',
+        'electr',
+        'energy',
+        'civil',
+      ])
+    ) {
+      return <Compass className={iconClass} />;
+    }
+
+    // 6. Computing / AI / Data Science / Cybersecurity / Information Systems (avoid "ai" matching "dairy" or "tech" matching "dairy technology"!)
+    if (
+      /\bai\b/.test(combined) ||
+      hasAny(combined, [
+        'حاسوب',
+        'برمج',
+        'ذكاء اصطناعي',
+        'الذكاء الاصطناعي',
+        'علوم البيانات',
+        'تحليل البيانات',
+        'سيبران',
+        'شبكات',
+        'نظم المعلومات',
+        'تقنية المعلومات',
+        'computer',
+        'software',
+        'artificial intelligence',
+        'data science',
+        'cyber',
+        'information technology',
+        'information systems',
+      ])
+    ) {
+      return <Cpu className={iconClass} />;
+    }
+
+    // 7. Dairy / Food Science / Biology / Biotechnology / Genetics / Lab Sciences (checked before general Agriculture faculty!)
+    if (
+      hasAny(primaryTitle, [
+        'ألبان',
+        'أغذية',
+        'غذاء',
+        'أحياء',
+        'بيولوج',
+        'جين',
+        'وراث',
+        'مختبر',
+        'ميكروب',
+        'حيوي',
+        'كيمياء حيوية',
+        'dairy',
+        'food',
+        'biolog',
+        'genet',
+        'microb',
+        'biotech',
+        'lab',
+      ])
+    ) {
+      return <Microscope className={iconClass} />;
+    }
+
+    // 8. Plant Protection / Agriculture / Crops / Forestry / Soil
+    if (
+      hasAny(combined, [
+        'نبات',
+        'زراع',
+        'محاصيل',
+        'تربة',
+        'غابات',
+        'بستن',
+        'ري',
+        'ثروة حيوانية',
+        'plant',
+        'agric',
+        'crop',
+        'agro',
+        'forest',
+        'horticult',
+      ])
+    ) {
+      return <Sprout className={iconClass} />;
+    }
+
+    // 9. Environmental, Climate & Sustainability Sciences
+    if (hasAny(combined, ['بيئ', 'مناخ', 'استدامة', 'تلوث', 'موارد طبيعية', 'environ', 'climat', 'ecolog', 'sustain'])) {
+      return <Leaf className={iconClass} />;
+    }
+
+    // 10. Physics / Chemistry / Mathematics / Astronomy / Earth Sciences
+    if (
+      hasAny(combined, [
+        'فيزياء',
+        'كيمياء',
+        'رياضيات',
+        'إحصاء',
+        'فلك',
+        'جيولوج',
+        'علوم الأرض',
+        'ذري',
+        'نووي',
+        'physic',
+        'chem',
+        'math',
+        'stat',
+        'astro',
+        'geol',
+      ])
+    ) {
+      return <Atom className={iconClass} />;
+    }
+
+    // 11. Marketing / Economics / Finance / Accounting / Banking / Trade (checked on primary title before Business faculty)
+    if (
+      hasAny(primaryTitle, [
+        'تسويق',
+        'اقتصاد',
+        'تمويل',
+        'محاسب',
+        'مصارف',
+        'بنوك',
+        'استثمار',
+        'تجار',
+        'مالي',
+        'جمرك',
+        'تأمين',
+        'market',
+        'econom',
+        'financ',
+        'account',
+        'bank',
+        'trade',
+      ])
+    ) {
+      return <TrendingUp className={iconClass} />;
+    }
+
+    // 12. Business Administration / Management / HR / Logistics / Entrepreneurship
+    if (
+      hasAny(combined, [
+        'إدار',
+        'أعمال',
+        'موارد بشرية',
+        'لوجست',
+        'سلاسل إمداد',
+        'ريادة',
+        'مشاريع',
+        'مال',
+        'business',
+        'manag',
+        'entrepreneur',
+        'logist',
+        'finance',
+      ])
     ) {
       return <Briefcase className={iconClass} />;
     }
-    return <BookOpen className={iconClass} />;
+
+    // 13. Law / Sharia / Political Science / Diplomacy
+    if (
+      hasAny(combined, [
+        'قانون',
+        'حقوق',
+        'شريعة',
+        'قضاء',
+        'جنائ',
+        'سياس',
+        'دبلوماس',
+        'علاقات دولية',
+        'law',
+        'legal',
+        'politic',
+        'diplom',
+      ])
+    ) {
+      return <Scale className={iconClass} />;
+    }
+
+    // 14. Arts / Design / Visual & Performing Arts (checked before Humanities so "الفنون والعلوم الإنسانية" gets Palette)
+    if (hasAny(combined, ['فنون', 'تصميم', 'جرافيك', 'موسيق', 'مسرح', 'سينما', 'بصري', 'art', 'design', 'graphic', 'film', 'music'])) {
+      return <Palette className={iconClass} />;
+    }
+
+    // 15. Media / Languages / Translation / Humanities / Social Sciences
+    if (
+      hasAny(combined, [
+        'إعلام',
+        'صحاف',
+        'اتصال',
+        'لغ',
+        'ترجم',
+        'أدب',
+        'سياح',
+        'جغراف',
+        'تاريخ',
+        'آثار',
+        'اجتماع',
+        'دولي',
+        'media',
+        'journal',
+        'languag',
+        'translat',
+        'sociol',
+        'histor',
+      ])
+    ) {
+      return <Globe className={iconClass} />;
+    }
+
+    // 16. Education & Pedagogy
+    if (hasAny(combined, ['تربية', 'تعليم', 'مناهج', 'تدريس', 'مكتبات', 'educat', 'pedagog', 'teach'])) {
+      return <BookOpen className={iconClass} />;
+    }
+
+    if (hasAny(fieldText, ['هندس', 'engineer'])) {
+      return <Compass className={iconClass} />;
+    }
+    if (hasAny(fieldText, ['أحياء', 'بيولوج', 'علوم طبية حيوية', 'biolog', 'microscope'])) {
+      return <Microscope className={iconClass} />;
+    }
+
+    return <GraduationCap className={iconClass} />;
   };
 
   // Primary degree display: prefer canonical data, then infer from the catalog code.
@@ -141,30 +375,112 @@ export const MajorCard: React.FC<MajorCardProps> = ({
         : code.startsWith('MJR-')
           ? 'بكالوريوس'
           : 'غير محدد';
-  const primaryDegree =
+  const rawPrimaryDegree =
     major.degreeLevels && major.degreeLevels.length > 0 ? major.degreeLevels[0] : inferredDegree;
+  const primaryDegree =
+    rawPrimaryDegree === 'زمالة أبحاث'
+      ? publicDir === 'rtl'
+        ? 'الزمالة'
+        : publicEnumLabel(rawPrimaryDegree, publicT)
+      : publicEnumLabel(rawPrimaryDegree, publicT);
 
-  // Keep the duration badge compact without inventing a duration for postgraduate/fellowship records.
+  // Format exact study duration from the dossier without fabricating numbers when absent.
   const formatDurationYears = (dur?: string) => {
     if (!dur?.trim()) return publicT('public_duration_depends_on_program');
 
-    const normalized = dur.replace(/[–—]/g, '-');
-    const numericRange = normalized.match(/(\d+)\s*(?:-|إلى|الى)\s*(\d+)\s*(?:سنوات|سنة)?/);
-    if (numericRange) return publicT('public_duration_range_years', { v0: numericRange[1], v1: numericRange[2] });
+    const normalized = dur
+      .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+      .replace(/[–—]/g, '-')
+      .trim();
 
-    if (/سنة\s*(?:-|إلى|الى)\s*سنتين/.test(normalized)) return publicT('public_duration_range_years', { v0: '1', v1: '2' });
+    // 1. Leading typical single-year count (e.g. "4 سنوات غالبًا، وقد تكون 3 سنوات أو 4 إلى 5 سنوات...")
+    const leadingSingle = normalized.match(/^(\d+)\s*(?:سنوات|سنة)(?![\u0621-\u064A])/);
+    if (leadingSingle) {
+      const n = leadingSingle[1];
+      if (n === '1') {
+        return publicDir === 'rtl'
+          ? 'سنة واحدة'
+          : publicT('public_duration_year_count', { v0: '1', v1: publicT('public_year_singular') });
+      }
+      return publicT('public_duration_year_count', {
+        v0: n,
+        v1: publicT('public_year_plural'),
+      });
+    }
 
-    const singleYear = normalized.match(/(\d+)\s*(?:سنوات|سنة)/);
-    if (singleYear) return publicT('public_duration_year_count', { v0: singleYear[1], v1: publicT(singleYear[1] === '1' ? 'public_year_singular' : 'public_year_plural') });
+    // 2. Leading or explicit word range: "سنة إلى سنتين" / "عام إلى عامين" / "سنة إلى ثلاث سنوات" / "سنتين إلى ثلاث سنوات"
+    if (/(?:سنة|عام)\s*(?:-|إلى|الى)\s*(?:سنتين|عامين)/.test(normalized)) {
+      return publicT('public_duration_range_years', { v0: '1', v1: '2' });
+    }
+    if (/(?:سنة|عام)\s*(?:-|إلى|الى)\s*(?:ثلاث|3)\s*(?:سنوات|أعوام)?/.test(normalized)) {
+      return publicT('public_duration_range_years', { v0: '1', v1: '3' });
+    }
+    if (/(?:سنتين|عامين)\s*(?:-|إلى|الى)\s*(?:ثلاث|3)/.test(normalized)) {
+      return publicT('public_duration_range_years', { v0: '2', v1: '3' });
+    }
+
+    // 3. Numeric range (e.g. "3 إلى 5 سنوات غالبًا...", "1-2 سنوات", "1–2 سنة")
+    const numericRange = normalized.match(/(\d+)\s*(?:-|إلى|الى)\s*(\d+)\s*(?:سنوات|سنة|أعوام|عامًا|عام)?/);
+    if (numericRange) {
+      return publicT('public_duration_range_years', { v0: numericRange[1], v1: numericRange[2] });
+    }
+
+    // 4. Single year count anywhere in the phrase
+    const singleYear = normalized.match(/(\d+)\s*(?:سنوات|سنة|أعوام|عامًا|عام)/);
+    if (singleYear) {
+      const n = singleYear[1];
+      if (n === '1') {
+        return publicDir === 'rtl'
+          ? 'سنة واحدة'
+          : publicT('public_duration_year_count', { v0: '1', v1: publicT('public_year_singular') });
+      }
+      return publicT('public_duration_year_count', {
+        v0: n,
+        v1: publicT('public_year_plural'),
+      });
+    }
+
+    // 5. Arabic word durations ("سنة واحدة", "عامان", "سنتان", "سنة إضافية", "ثلاث سنوات", etc.)
+    if (/(?:^|[\s،\-/])(?:سنت(?:ان|ين)|عام(?:ان|ين))(?![\u0621-\u064A])/.test(normalized)) {
+      return publicDir === 'rtl' ? 'سنتان' : '2 years';
+    }
+    if (
+      /(?:سنة|عام)\s+(?:واحدة|واحد|إضافية|اضافية|تقريبًا|تقريبا|شائعة|تدريب)|(?:نحو|قرابة|لمدة|عادة|غالبًا|قد\s+تكون)\s+(?:سنة|عام)(?![\u0621-\u064A])|^سنة$|^عام$/.test(
+        normalized,
+      )
+    ) {
+      return publicDir === 'rtl' ? 'سنة واحدة' : '1 year';
+    }
+    const wordYears: Array<[RegExp, string]> = [
+      [/ثلاث\s+سنوات/, '3'],
+      [/أربع\s+سنوات|اربع\s+سنوات/, '4'],
+      [/خمس\s+سنوات/, '5'],
+      [/ست\s+سنوات/, '6'],
+    ];
+    for (const [pattern, num] of wordYears) {
+      if (pattern.test(normalized)) {
+        return publicT('public_duration_year_count', { v0: num, v1: publicT('public_year_plural') });
+      }
+    }
+
+    // 6. Month-based fellowship / short program durations
+    const monthsMatch = normalized.match(/(\d+)\s*(?:أشهر|شهور|شهرًا|شهرا|شهر)/);
+    if (monthsMatch) {
+      return publicDir === 'rtl' ? `${monthsMatch[1]} أشهر` : `${monthsMatch[1]} months`;
+    }
 
     return publicT('public_duration_depends_on_program');
   };
 
   const durationText = formatDurationYears(major.duration);
 
-  // Faculty/field display without fabricating a medical faculty for records that lack a category.
+  // Academic field display without generic placeholder labels ("تخصص أكاديمي") or the word "كلية".
+  const cleanField = (val?: string) => stripFacultyPrefix(val);
   const facultyCategory =
-    major.category || major.academicField || major.professionalOrResearchField || 'غير مصنف';
+    cleanField(major.academicField) ||
+    cleanField(major.professionalOrResearchField) ||
+    cleanField(major.category) ||
+    publicEnumLabel('غير مصنف', publicT);
 
   return (
     <div
@@ -177,85 +493,95 @@ export const MajorCard: React.FC<MajorCardProps> = ({
         }
       }}
       onClick={() => onSelectMajor && onSelectMajor(major)}
-      className="group relative overflow-hidden bg-[var(--mn-surface)] rounded-r-[4px] rounded-l-2xl border border-[#142B5F]/30 dark:border-[var(--mn-border)] border-r-3 border-r-[#142B5F] dark:border-r-[var(--mn-accent)] hover:border-[#142B5F]/50 dark:hover:border-[var(--mn-accent)]/40 hover:shadow-xs transition-all duration-200 p-2.5 sm:p-3 md:p-4 h-full flex flex-col justify-between text-start cursor-pointer select-none mn-panel "
+      className="h-full bg-white dark:bg-[#10264A] rounded-r-[4px] rounded-l-2xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 border-r-3 border-r-[#142B5F] dark:border-r-[#DFC276] hover:border-[#142B5F]/28 dark:hover:border-[#38C6D4]/75 shadow-[0_4px_16px_rgba(20,43,95,0.04)] hover:shadow-[0_8px_24px_rgba(20,43,95,0.08)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.28)] transition-all duration-150 active:scale-[0.985] p-2.5 sm:p-3 md:p-4 relative overflow-hidden group cursor-pointer flex flex-col justify-between gap-2 sm:gap-2.5 text-start select-none mn-panel "
       dir={publicDir}
     >
-      {/* Top Header Row: Icon + Title + Favorite Button */}
-      <div className="flex items-start justify-between gap-2.5">
-        {/* Right Info Flow: Icon + Names */}
-        <div className="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
-          {/* Circular icon wrapper with solid petrol outer ring */}
-          <div className="w-10.5 h-10.5 sm:w-11 sm:h-11 rounded-full p-0.5 bg-[#0E7C86] flex items-center justify-center shrink-0 relative shadow-xs">
-            <div className="w-full h-full rounded-full bg-[#142B5F] dark:bg-[var(--mn-surface)] border border-white flex items-center justify-center">
-              {renderSpecialtyIcon('w-5 h-5 sm:w-5.5 sm:h-5.5 text-[#D6A43B] dark:text-[var(--mn-accent)] stroke-[2]')}
+      {/* Top Row: Right Info & Circular Specialty Badge | Left Favorite Button */}
+      <div className="flex items-center justify-between gap-2">
+        {/* Visual Right (RTL): Circular Specialty Emblem + Major Names */}
+        <div className="flex items-center gap-2 sm:gap-2.5 text-start min-w-0 flex-1">
+          {/* Circular Badge matching Scholarships gradient ring */}
+          <div className="w-9.5 h-9.5 sm:w-10.5 sm:h-10.5 rounded-full p-0.5 bg-gradient-to-br from-[#142B5F] to-[#0E7C86] dark:from-[#0E7C86] dark:to-[#21A7B4] shadow-xs shrink-0 flex items-center justify-center mn-inverse ">
+            <div className="w-full h-full rounded-full bg-[#142B5F] dark:bg-[#0B1529]/70 border border-white dark:border-[#10264A] flex items-center justify-center shadow-inner">
+              {renderSpecialtyIcon('w-4.5 h-4.5 sm:w-5 sm:h-5 text-[#DFC276] stroke-[1.9]')}
             </div>
           </div>
 
-          <div className="flex-1 min-w-0 space-y-0.5">
-            <h3 className="text-[13.5px] sm:text-[14.5px] font-bold text-[var(--mn-heading)] font-['Cairo',sans-serif] truncate leading-tight">
+          <div className="flex flex-col items-start text-start min-w-0 flex-1">
+            <h3 className="text-[11.5px] sm:text-[12.5px] md:text-[14px] font-bold text-[#142B5F] dark:text-[#F1F5F9] font-['Cairo',sans-serif] leading-snug line-clamp-2 break-words w-full">
               {major.name}
             </h3>
             {major.nameEn && (
-              <p className="text-[9.5px] sm:text-[10px] font-semibold text-[var(--mn-text-muted)] font-['Cairo',sans-serif] tracking-wide truncate">
+              <span className="text-[10px] sm:text-[11px] font-medium text-[#5C707C] dark:text-[#9BB4C7] font-['Cairo',sans-serif] truncate w-full mt-0.5">
                 {major.nameEn}
-              </p>
+              </span>
             )}
           </div>
         </div>
 
-        {/* Top-Left Favorite Button */}
+        {/* Visual Left (RTL): Favorite Button */}
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
-            if (onToggleFavorite) onToggleFavorite(major.id);
+            if (onToggleFavorite)
+              onToggleFavorite(major.id, {
+                title: major.name,
+                subtitle: major.nameEn || major.category,
+                meta: major.category,
+                slug: major.slug || major.id,
+              });
           }}
-          className="w-8 h-8 rounded-full bg-[var(--mn-page)] hover:bg-[var(--mn-surface-muted)] border border-[var(--mn-border)] flex items-center justify-center transition-all active:scale-90 cursor-pointer shadow-2xs shrink-0 mn-panel hover:mn-panel "
+          className="w-8 h-8 rounded-full bg-[#F6F8FA] dark:bg-[#0B1529]/70 hover:bg-[#DDEFF2]/75 dark:hover:bg-[#152E56] border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 flex items-center justify-center transition-all active:scale-90 cursor-pointer shadow-2xs shrink-0"
           title={publicT('public_add_to_favorites')}
         >
           <Heart
-            className={`w-4 h-4 transition-colors stroke-[2] ${
-              isFavorited ? 'fill-[#0E7C86] text-[#0E7C86] dark:fill-[#38C6D4] dark:text-[#38C6D4]' : 'text-[var(--mn-text-muted)]'
+            className={`w-4 h-4 transition-colors ${
+              isFavorited
+                ? 'fill-[#0E7C86] text-[#0E7C86] dark:fill-[#34BFC9] dark:text-[#34BFC9]'
+                : 'text-[#5C707C] dark:text-[#7E96AA]'
             }`}
           />
         </button>
       </div>
 
-      {/* Bottom Section: Structured Boxes for Faculty, Degree, Duration + View Details CTA */}
-      <div className="mt-1.5 md:mt-3 pt-1.5 md:pt-2.5 border-t border-[var(--mn-border)]/50 flex flex-wrap items-center justify-between gap-2">
-        {/* Pills / Boxes Flow */}
-        <div className="flex items-center gap-1.5 flex-wrap flex-1 min-w-0">
-          {/* Faculty / College Badge */}
-          <span className="inline-flex items-center gap-1.5 bg-[var(--mn-page)] text-[var(--mn-text)] border border-[var(--mn-border)] rounded-lg px-2 py-1 text-[10px] sm:text-[10.5px] font-bold font-['Cairo',sans-serif] leading-tight mn-panel shrink-0">
-            <School className="w-3 h-3 text-[var(--mn-link)] shrink-0" />
-            <span className="truncate">{facultyCategory}</span>
-          </span>
-
-          {/* Degree Level Badge */}
-          <span className="inline-flex items-center gap-1 bg-[var(--mn-page)] text-[var(--mn-text)] border border-[var(--mn-border)] rounded-lg px-2 py-1 text-[9.5px] sm:text-[10.5px] font-bold font-['Cairo',sans-serif] shrink-0 mn-panel">
-            <GraduationCap className="w-3 h-3 text-[var(--mn-link)] shrink-0" />
-            <span>{primaryDegree}</span>
-          </span>
-
-          {/* Duration Badge */}
-          <span className="inline-flex items-center gap-1 bg-[var(--mn-page)] text-[var(--mn-text)] border border-[var(--mn-border)] rounded-lg px-2 py-1 text-[9.5px] sm:text-[10.5px] font-bold font-['Cairo',sans-serif] shrink-0 mn-panel">
-            <Clock className="w-3 h-3 text-[var(--mn-link)] shrink-0" />
-            <span>{durationText}</span>
-          </span>
+      {/* Bottom Row: 4 Structured Tiles (Faculty, Degree, Duration + View Details CTA) in 2x2 Grid matching Scholarships */}
+      <div className="grid grid-cols-2 gap-1.5 pt-1.5 border-t border-[#142B5F]/8 dark:border-[#7EAEE5]/22 mt-auto">
+        {/* 1. الكلية / المجال الأكاديمي */}
+        <div
+          className="min-w-0 overflow-hidden bg-[#F6F8FA] dark:bg-[#0B1529]/70 border border-[#142B5F]/8 dark:border-[#7EAEE5]/22 rounded-lg px-2 py-1.5 flex items-center justify-start gap-1.5 text-[9.5px] sm:text-[10.5px] font-bold text-[#203442] dark:text-[#DCE7F0] font-['Cairo',sans-serif]"
+          title={facultyCategory}
+        >
+          <School className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#34BFC9] shrink-0" />
+          <span className="min-w-0 leading-tight line-clamp-2 break-words">{facultyCategory}</span>
         </div>
 
-        {/* View Details Button (Slightly more compact padding px-2 py-1, font size stays 10.5px bold) */}
+        {/* 2. الدرجة العلمية */}
+        <div className="min-w-0 overflow-hidden bg-[#F6F8FA] dark:bg-[#0B1529]/70 border border-[#142B5F]/8 dark:border-[#7EAEE5]/22 rounded-lg px-2 py-1.5 flex items-center justify-start gap-1.5 text-[9.5px] sm:text-[10.5px] font-bold text-[#203442] dark:text-[#DCE7F0] font-['Cairo',sans-serif]">
+          <GraduationCap className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#34BFC9] shrink-0" />
+          <span className="min-w-0 truncate">{primaryDegree}</span>
+        </div>
+
+        {/* 3. المدة الدراسية */}
+        <div className="min-w-0 overflow-hidden bg-[#F6F8FA] dark:bg-[#0B1529]/70 border border-[#142B5F]/8 dark:border-[#7EAEE5]/22 rounded-lg px-2 py-1.5 flex items-center justify-start gap-1.5 text-[9.5px] sm:text-[10.5px] font-bold text-[#203442] dark:text-[#DCE7F0] font-['Cairo',sans-serif]">
+          <Clock className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#34BFC9] shrink-0" />
+          <span className="min-w-0 truncate">{durationText}</span>
+        </div>
+
+        {/* 4. زر عرض التفاصيل */}
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
             if (onSelectMajor) onSelectMajor(major);
           }}
-          className="bg-[var(--mn-primary)] hover:bg-[var(--mn-primary)] text-white rounded-lg px-2 py-1 flex items-center justify-center gap-1 transition-all active:scale-95 cursor-pointer shadow-2xs mn-inverse hover:mn-inverse shrink-0"
+          className="min-w-0 overflow-hidden bg-[#142B5F] hover:bg-[#0E7C86] dark:bg-gradient-to-l dark:from-[#142B5F] dark:via-[#133A6A] dark:to-[#0E7C86] dark:hover:opacity-95 text-white dark:text-white border border-transparent dark:border-[#38C6D4]/35 rounded-lg px-2 py-1.5 flex items-center justify-center gap-1 transition-all active:scale-95 cursor-pointer shadow-2xs dark:shadow-[0_2px_10px_rgba(14,124,134,0.28)]"
           data-mn-design="26ecd1db9e"
         >
-          <span className="text-[10px] sm:text-[11px] font-bold text-center font-['Cairo',sans-serif] leading-tight text-[var(--mn-accent-soft)]">{publicT('public_view_details')}</span>
-          <ChevronLeft className="w-3 h-3 rotate-180 text-[var(--mn-accent-soft)]" />
+          <span className="text-[10px] sm:text-[11px] font-extrabold text-center font-['Cairo',sans-serif] leading-tight text-white dark:text-white truncate">
+            {publicT('public_view_details')}
+          </span>
+          <ChevronLeft className="w-3.5 h-3.5 rotate-180 text-[#DFC276] dark:text-[#DFC276] shrink-0" />
         </button>
       </div>
     </div>

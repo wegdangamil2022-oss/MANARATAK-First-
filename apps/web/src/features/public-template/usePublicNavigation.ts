@@ -60,6 +60,8 @@ export function publicUrlForState(state: NavigationState): string {
   }
   else if (state.activeTab === 'account') path = '/student';
   else if (state.activeTab === 'favorites') path = '/favorites';
+  else if (state.activeTab === 'channels') path = '/channels';
+  else if (state.activeTab === 'notifications') path = '/notifications';
   else if (state.activeTab === 'tracker') path = '/tracker';
   else if (state.activeTab === 'ai-tools') path = '/tools';
   else if (state.selectedScholarship) path = `/scholarships/${entityKey(state.selectedScholarship)}`;
