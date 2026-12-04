@@ -43,9 +43,36 @@ export const FRONTEND_SECURITY_HEADERS = Object.freeze({
   'Cross-Origin-Resource-Policy': 'same-site',
 });
 
-export const FRONTEND_SECURITY_HEADERS_FILE = `/*\n${Object.entries(FRONTEND_SECURITY_HEADERS)
+export const FRONTEND_SECURITY_HEADERS_FILE = `/*
+${Object.entries(FRONTEND_SECURITY_HEADERS)
   .map(([name, value]) => `  ${name}: ${value}`)
-  .join('\n')}\n`;
+  .join('\n')}
+  Cache-Control: no-cache, must-revalidate
+
+/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/admin/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/images/*
+  ! Cache-Control
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
+/flags/*
+  ! Cache-Control
+  Cache-Control: public, max-age=2592000, immutable
+
+/fonts/*
+  ! Cache-Control
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
+/brand/*
+  ! Cache-Control
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+`;
 
 function installHeaders(server: ViteDevServer | PreviewServer, nonce?: string) {
   const headers = nonce ? {

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/configuration/schema.json",
+  "name": "manaratak-media-r2",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-27",
+  "workers_dev": false,
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "routes": [
+    {
+      "pattern": "media.manarataked.com",
+      "custom_domain": true
+    }
+  ],
+  "vars": {
+    "MEDIA_BUCKET_NAME": "manaratak-media",
+    "MEDIA_PUBLIC_ORIGIN": "https://media.manarataked.com",
+    "MEDIA_ALLOWED_ORIGINS": "https://manarataked.com,https://www.manarataked.com,https://admin.manarataked.com"
+  },
+  "r2_buckets": [
+    {
+      "binding": "MEDIA_BUCKET",
+      "bucket_name": "manaratak-media"
+    }
+  ]
+}

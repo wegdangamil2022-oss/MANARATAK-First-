@@ -43,3 +43,4 @@ apps/*/src/**/*.d.ts.map
 
 !.env.compose.example
 !.env.runtime.example
+video-promo/
