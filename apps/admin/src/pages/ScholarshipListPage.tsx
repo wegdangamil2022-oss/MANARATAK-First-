@@ -1,9 +1,11 @@
 import {OwnerDraftCreateForm} from '../components/OwnerDraftCreateForm';
+import { ScholarshipBulkPublishPanel } from '../features/scholarships/ScholarshipBulkPublishPanel';
 import { adminPaths } from '../navigation/AdminRoutes';
 import { AdminLink } from '../components/AdminLink';
 import {ScholarshipCanonicalFilters} from '../components/ScholarshipCanonicalFilters';
 import { useScholarshipListQuery } from '../features/scholarships/useScholarshipListQuery';
 import { ScholarshipListName } from '../features/scholarships/ScholarshipListName';
+import { useAdminAuthorization } from '../security/AdminAuthorizationContext';
 import {
 AlertTriangle,
 ArrowLeft,
@@ -26,6 +28,7 @@ RefreshCw,
 RotateCcw,
 Search,
 SearchCheck,
+Send,
 Sparkles,
 Table as TableIcon
 } from 'lucide-react';
@@ -111,6 +114,9 @@ export function ScholarshipListPage() {
   } = useScholarshipListQuery();
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
   const [showCreate, setShowCreate] = useState(false);
+  const [showBulkPublish, setShowBulkPublish] = useState(false);
+  const { hasPermission } = useAdminAuthorization();
+  const canManageScholarships = hasPermission('admin:scholarships:manage');
 
   const numberFormatter = useMemo(() => new Intl.NumberFormat(isArabic ? 'ar' : 'en-US'), [isArabic]);
   const formatNumber = (value: number | null | undefined) => (value == null ? '—' : numberFormatter.format(value));
@@ -198,9 +204,21 @@ export function ScholarshipListPage() {
           </div>
 
           <div className="admin-section-actions flex max-w-full flex-wrap items-center gap-2.5 xl:max-w-sm">
-            <button type="button" aria-expanded={showCreate} aria-controls="scholarship-create" onClick={() => setShowCreate(value => !value)} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 text-xs font-bold text-[#142B5F] shadow-sm">
+            <button type="button" aria-expanded={showCreate} aria-controls="scholarship-create" onClick={() => setShowCreate(value => !value)} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 text-xs font-bold text-[#142B5F] shadow-sm cursor-pointer">
               <Plus className="h-4 w-4" aria-hidden="true" />{tr('إنشاء منحة جديدة', 'Create scholarship')}
             </button>
+            {canManageScholarships && (
+              <button
+                type="button"
+                aria-expanded={showBulkPublish}
+                aria-controls="scholarship-bulk-publish"
+                onClick={() => setShowBulkPublish((value) => !value)}
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#F2CD78]/50 bg-[#142B5F] px-4 text-xs font-bold text-[#F2CD78] shadow-sm transition hover:bg-[#1B3A78] cursor-pointer"
+              >
+                <Send className="h-4 w-4" aria-hidden="true" />
+                <span>{tr('النشر الجماعي للمنح', 'Bulk Publish')}</span>
+              </button>
+            )}
             <button
               onClick={handleRefresh}
               disabled={loading || summaryLoading}
@@ -347,6 +365,14 @@ export function ScholarshipListPage() {
         </button>
       </section>
       {showCreate && <section id="scholarship-create"><OwnerDraftCreateForm owner="scholarships" defaultOpen /></section>}
+      {showBulkPublish && canManageScholarships && (
+        <div id="scholarship-bulk-publish">
+          <ScholarshipBulkPublishPanel
+            onClose={() => setShowBulkPublish(false)}
+            onPublished={handleRefresh}
+          />
+        </div>
+      )}
 
 
       {/* Multi-Dimensional Filter & Search Card */}

@@ -74,28 +74,37 @@ export function UniversityLocationCard({
     }
   };
   return (
-    <div className="university-linked-records">
-      <header className="university-actions">
-        <h3>
-          <MapPin size={16} />{' '}
-          {ar ? 'العلاقة الجغرافية المعتمدة' : 'Canonical geographic relationship'}
-        </h3>
+    <div className="university-linked-records university-mn-geo-box">
+      <header className="university-mn-subcard-header">
+        <div className="university-mn-card-heading">
+          <span className="university-mn-mini-icon" aria-hidden="true">
+            <MapPin size={15} />
+          </span>
+          <h3>
+            {ar ? 'العلاقة الجغرافية المعتمدة' : 'Canonical geographic relationship'}
+          </h3>
+        </div>
         {!editing && (
-          <button type="button" disabled={busy || disabled || !canReadReferences} onClick={onEdit}>
-            <Pencil size={16} />
+          <button
+            type="button"
+            className="university-mn-edit-btn"
+            disabled={busy || disabled || !canReadReferences}
+            onClick={onEdit}
+          >
+            <Pencil size={15} />
             {ar ? 'تعديل الرابط الجغرافي' : 'Edit canonical location'}
           </button>
         )}
       </header>
       {!canReadReferences && (
-        <p>
+        <p className="university-mn-muted-note">
           {ar
             ? 'تغيير العلاقات الجغرافية يتطلب صلاحية البيانات المرجعية.'
             : 'Changing geographic relationships requires reference-data permission.'}
         </p>
       )}
       {editing && canReadReferences ? (
-        <>
+        <div className="university-mn-proof-box">
           <div className="university-values">
             <CanonicalPicker
               label={ar ? 'الدولة' : 'Country'}
@@ -139,7 +148,7 @@ export function UniversityLocationCard({
           </label>
           {error && <p role="alert">{error}</p>}
           <div className="university-actions">
-            <button type="button" disabled={busy || !dirty} onClick={() => void save()}>
+            <button type="button" className="university-mn-save-btn" disabled={busy || !dirty} onClick={() => void save()}>
               <Save size={16} />
               {ar ? 'حفظ الموقع المعتمد' : 'Save canonical location'}
             </button>
@@ -148,12 +157,16 @@ export function UniversityLocationCard({
               {ar ? 'إلغاء' : 'Cancel'}
             </button>
           </div>
-        </>
+        </div>
       ) : (
-        <p>
-          {ar ? 'الدولة / المدينة المسجلتان: ' : 'Saved country / city: '}
-          {universityValue(university.country, ar)} · {universityValue(university.city, ar)}
-        </p>
+        <div className="university-mn-geo-summary">
+          <span className="university-mn-geo-label">
+            {ar ? 'الدولة / المدينة المسجلتان: ' : 'Saved country / city: '}
+          </span>
+          <span className="university-mn-geo-pill">{universityValue(university.country, ar)}</span>
+          <span className="university-mn-geo-sep" aria-hidden="true">·</span>
+          <span className="university-mn-geo-pill">{universityValue(university.city, ar)}</span>
+        </div>
       )}
     </div>
   );

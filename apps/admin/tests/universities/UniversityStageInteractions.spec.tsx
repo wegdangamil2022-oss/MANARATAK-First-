@@ -54,12 +54,14 @@ const text = (node: unknown): string =>
         : '';
 const button = (name: string) =>
   tree.root.findAllByType('button').find((node) => text(node) === name)!;
-const tab = (index: number) => tree.root.findAllByProps({ role: 'tab' })[index];
+const mainTab = (index: number) => tree.root.findAllByProps({ role: 'tab' })[index];
+const stageTab = (index: number) =>
+  tree.root.findByProps({ id: `university-stage-${index + 1}` });
 const card = () => tree.root.findByProps({ 'aria-labelledby': 'card-basic-identity' });
-async function mount() {
+async function mount(initialPath = '/universities/u1?view=internal&stage=1') {
   await act(async () => {
     tree = create(
-      <MemoryRouter initialEntries={['/universities/u1']}>
+      <MemoryRouter initialEntries={[initialPath]}>
         <NavigationProbe />
         <Routes>
           <Route path="/universities/:id" element={<UniversityRelationshipEditorPage />} />
@@ -134,8 +136,8 @@ describe('University source stages and independent card editing', () => {
       return snapshot();
     });
     await act(async () => { void button('Save this section').props.onClick(); });
-    await act(async () => { record = { ...record, id: 'u2', displayName: 'Second owner' }; navigate('/universities/u2'); });
-    await act(async () => { record = { ...record, id: 'u1', displayName: 'Current original owner', revision: 3 }; navigate('/universities/u1'); });
+    await act(async () => { record = { ...record, id: 'u2', displayName: 'Second owner' }; navigate('/universities/u2?view=internal&stage=1'); });
+    await act(async () => { record = { ...record, id: 'u1', displayName: 'Current original owner', revision: 3 }; navigate('/universities/u1?view=internal&stage=1'); });
     const readsBeforeRelease = state.request.mock.calls.length;
     await act(async () => release({ id: 'u1', revision: 2 }));
     expect(state.request.mock.calls).toHaveLength(readsBeforeRelease);
@@ -156,30 +158,27 @@ describe('University source stages and independent card editing', () => {
       },
     ];
     await mount();
-    await act(async () => tab(2).props.onClick());
+    await act(async () => stageTab(2).props.onClick());
     await act(async () => button('Study and intakes').props.onClick());
     expect(button('Close study and intake editor')).toBeDefined();
   });
-  it('opens read-first with exactly five source tabs and no old jump navigation', async () => {
-    await mount();
-    expect(tree.root.findAllByProps({ role: 'tab' })).toHaveLength(5);
-    expect(tab(0).props['aria-selected']).toBe(true);
+  it('opens read-first onto the two-section layout with Public Template active by default', async () => {
+    await mount('/universities/u1');
+    expect(tree.root.findAllByProps({ role: 'tab' })).toHaveLength(2);
+    expect(mainTab(0).props['aria-selected']).toBe(true);
     expect(tree.root.findAllByType('input')).toHaveLength(0);
-    expect(
-      tree.root
-        .findAllByType('a')
-        .some((a) => String(a.props.href).includes('#university-section')),
-    ).toBe(false);
+    expect(text(tree.toJSON())).toContain('Official Public University Card Template');
+    expect(text(tree.toJSON())).toContain('Available University Scholarships');
   });
-  it('shows all 44 enrichment fields rather than a shortened alternative template', async () => {
+  it('shows all 44 enrichment fields inside the internal import archive', async () => {
     await mount();
-    await act(async () => tab(1).props.onClick());
+    await act(async () => stageTab(1).props.onClick());
     expect(tree.root.findAllByType('dt')).toHaveLength(44);
     expect(tree.root.findAllByType('input')).toHaveLength(0);
   });
-  it('always shows three independent ranking providers without inventing a ranking', async () => {
+  it('always shows three independent ranking providers inside internal stage 5 without inventing a ranking', async () => {
     await mount();
-    await act(async () => tab(4).props.onClick());
+    await act(async () => stageTab(4).props.onClick());
     for (const provider of ['QS', 'THE', 'ARWU'])
       expect(tree.root.findAllByType('h2').some((node) => text(node) === provider)).toBe(true);
     expect(text(tree.toJSON())).toContain('No evidenced saved data.');
@@ -188,18 +187,18 @@ describe('University source stages and independent card editing', () => {
   it('guards stage changes and keeps the draft when continuing editing', async () => {
     await mount();
     await editName();
-    await act(async () => tab(1).props.onClick());
+    await act(async () => stageTab(1).props.onClick());
     expect(tree.root.findAllByProps({ role: 'dialog' })).toHaveLength(1);
     await act(async () => button('Keep editing').props.onClick());
-    expect(tab(0).props['aria-selected']).toBe(true);
+    expect(stageTab(0).props['aria-pressed']).toBe(true);
     expect(
       card()
         .findAllByType('input')
         .some((i) => i.props.value === 'Reviewed name'),
     ).toBe(true);
-    await act(async () => tab(1).props.onClick());
+    await act(async () => stageTab(1).props.onClick());
     await act(async () => button('Discard and continue').props.onClick());
-    expect(tab(1).props['aria-selected']).toBe(true);
+    expect(stageTab(1).props['aria-pressed']).toBe(true);
     expect(state.request.mock.calls.every(([, options]) => !options?.method)).toBe(true);
   });
   it('saves only the chosen card with proof, reason, loaded revision and independent readback', async () => {

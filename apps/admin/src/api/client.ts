@@ -219,7 +219,9 @@ async function executeRequest<T>(endpoint: string, options: AdminRequestOptions 
   const url = `${API_BASE_URL}${endpoint}`;
   const requestGeneration = sessionGeneration;
   const headers = new Headers(options.headers);
-  headers.set('Content-Type', 'application/json');
+  if (!headers.has('Content-Type') && !(options.body instanceof Blob)) {
+    headers.set('Content-Type', 'application/json');
+  }
   const ownerMatch=endpoint.match(/^\/admin\/international-tests\/([^/?]+)(?:\/|\?|$)/);
   const testOwner=ownerMatch && !['providers','upsert'].includes(ownerMatch[1])?ownerMatch[1]:undefined;
   if(testOwner && isMutation(options.method) && !headers.has('If-Match')) {
@@ -266,7 +268,7 @@ async function executeRequest<T>(endpoint: string, options: AdminRequestOptions 
     headers.set('If-Match', `"${revision}"`);
   }
   const scholarshipMatch = endpoint.match(/^\/admin\/scholarships\/([^/?]+)(?:\/|\?|$)/);
-  const scholarshipOwner = scholarshipMatch && !['summary','import','import-center','imported-records'].includes(scholarshipMatch[1])
+  const scholarshipOwner = scholarshipMatch && !['summary','import','import-center','imported-records','bulk-publish'].includes(scholarshipMatch[1])
     ? scholarshipMatch[1] : undefined;
   if (scholarshipOwner && isMutation(options.method) && !headers.has('If-Match')) {
     const revision = scholarshipRevisions.get(scholarshipOwner);

@@ -626,3 +626,65 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Manaratak Identity Polish — Section 03: Scholarships Detail & Tabs */
+.scholarship-detail-header {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(122deg, #142b5f 0%, #153b75 52%, #0e7c86 100%);
+  border: 1px solid rgba(242, 205, 120, 0.25);
+  border-bottom: 2px solid rgba(242, 205, 120, 0.62);
+  border-radius: 22px;
+  box-shadow: 0 14px 34px rgba(20, 43, 95, 0.18);
+}
+.scholarship-detail-header::after {
+  content: '';
+  position: absolute;
+  inset-block-start: -65px;
+  inset-inline-end: -45px;
+  width: 240px;
+  height: 240px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(242, 205, 120, 0.2), transparent 70%);
+  pointer-events: none;
+}
+.scholarship-detail-tabs {
+  border-color: rgba(20, 43, 95, 0.09);
+  border-radius: 18px;
+  box-shadow: 0 4px 16px rgba(20, 43, 95, 0.045);
+}
+.scholarship-detail-tabs button {
+  border-radius: 12px;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+.scholarship-detail-tabs button:hover:not([aria-selected='true']) {
+  background: #edf8f9;
+  border-color: rgba(14, 124, 134, 0.34);
+}
+.scholarship-detail-tabs button[aria-selected='true'] {
+  background: linear-gradient(120deg, #142b5f 0%, #153b75 100%);
+  border-color: #142b5f;
+  color: #fce6b0;
+  box-shadow: inset 0 -2px 0 #d6a43b, 0 5px 14px rgba(20, 43, 95, 0.16);
+}
+.scholarship-detail-tabs button[aria-selected='true'] svg {
+  color: #f2cd78;
+}
+.scholarship-read-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid rgba(20, 43, 95, 0.09);
+  background: #ffffff;
+  box-shadow: 0 4px 16px rgba(20, 43, 95, 0.04);
+}
+.scholarship-read-card::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #142b5f 0%, #0e7c86 100%);
+}

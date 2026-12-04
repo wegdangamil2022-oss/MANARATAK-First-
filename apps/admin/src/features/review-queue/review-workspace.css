@@ -1029,3 +1029,92 @@
   .rw-table td:is([data-label='المسؤول'], [data-label='Assignee']) { border-inline-end: 1px solid #ddeff2; }
   .rw-table td:is([data-label='المهلة'], [data-label='Deadline']) { border-inline-end: 0; border-block-end: 1px solid #ddeff2; }
 }
+
+/* Manaratak Identity Polish — Section 02: Review Queue & Preview Drawer */
+.review-workspace {
+  background: transparent;
+}
+.review-workspace .rw-tabs {
+  background: #ffffff;
+  border: 1px solid rgba(20, 43, 95, 0.09);
+  border-radius: 16px;
+  padding: 6px;
+  box-shadow: 0 3px 12px rgba(20, 43, 95, 0.04);
+}
+.review-workspace .rw-tabs button {
+  border-radius: 11px;
+}
+.review-workspace .rw-metrics > button,
+.review-workspace .rw-metrics > article {
+  position: relative;
+  overflow: hidden;
+  padding-inline-start: 17px;
+}
+.review-workspace .rw-metrics > button::before,
+.review-workspace .rw-metrics > article::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #142b5f 0%, #0e7c86 100%);
+}
+.review-workspace .rw-metrics > button:nth-child(3n + 2)::before {
+  background: linear-gradient(180deg, #d6a43b 0%, #a67412 100%);
+}
+.review-workspace .rw-metrics button[aria-pressed='true'] {
+  background: #edf8f9;
+  border-color: #0e7c86;
+  box-shadow: 0 6px 16px rgba(14, 124, 134, 0.14);
+}
+.review-workspace .rw-panel {
+  overflow: hidden;
+  padding: 18px 20px;
+}
+.review-workspace .rw-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  height: 2.5px;
+  background: linear-gradient(90deg, rgba(14, 124, 134, 0.65), rgba(214, 164, 59, 0.8), rgba(20, 43, 95, 0.72));
+  pointer-events: none;
+}
+.review-workspace .rw-badge {
+  border-radius: 9999px;
+  padding: 3px 10px;
+  border: 1px solid rgba(20, 43, 95, 0.1);
+}
+.review-workspace .rw-alert,
+.review-workspace .rw-coverage {
+  position: relative;
+  background: #fbf9f4;
+  border-color: rgba(214, 164, 59, 0.34);
+  border-radius: 14px;
+  padding-inline-start: 16px;
+}
+.review-workspace .rw-preview-nav {
+  background: #ffffff;
+  border-bottom: 1px solid rgba(20, 43, 95, 0.08);
+  padding: 12px 18px;
+}
+.review-workspace .rw-preview-body {
+  padding: 16px 18px 24px;
+  display: grid;
+  gap: 14px;
+}
+.review-workspace .rw-preview-body > section {
+  background: #ffffff;
+  border: 1px solid rgba(20, 43, 95, 0.09);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 3px 12px rgba(20, 43, 95, 0.04);
+}
+.review-workspace .rw-preview-body dl > div {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid rgba(20, 43, 95, 0.06);
+}

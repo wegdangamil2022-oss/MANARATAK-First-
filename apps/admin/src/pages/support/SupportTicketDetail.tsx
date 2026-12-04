@@ -12,6 +12,22 @@ import {
   type SupportMessageDto,
   type SupportPage,
 } from './SupportModel';
+import {
+  encodeAdminSupportAttachmentTag,
+  formatAdminAttachmentSize,
+  parseAdminSupportMessageBody,
+  type ParsedAdminSupportAttachment,
+} from './supportAttachmentCodec';
+
+interface AdminSupportAttachmentMeta {
+  id: string;
+  caseId: string;
+  uploaderKind: 'STUDENT' | 'AGENT';
+  filename: string;
+  mimeType: string;
+  byteSize: number;
+  createdAt: string;
+}
 const transitions: Record<string, string[]> = {
   NEW: ['OPEN', 'CANCELLED'],
   OPEN: ['WAITING_ON_STUDENT', 'WAITING_ON_OWNER', 'RESOLVED', 'CANCELLED'],
@@ -46,6 +62,9 @@ export function SupportTicketDetail({ id, onChanged }: { id: string; onChanged: 
     [delivery, setDelivery] = useState<Record<string, string>>({}),
     [notice, setNotice] = useState(''),
     [body, setBody] = useState(''),
+    [replyFiles, setReplyFiles] = useState<File[]>([]),
+    [caseAttachments, setCaseAttachments] = useState<AdminSupportAttachmentMeta[]>([]),
+    [downloadingAttId, setDownloadingAttId] = useState<string | null>(null),
     [internal, setInternal] = useState(false),
     [requestInformation, setRequestInformation] = useState(false),
     [status, setStatus] = useState(''),
@@ -69,14 +88,18 @@ export function SupportTicketDetail({ id, onChanged }: { id: string; onChanged: 
     setLoading(true);
     setError('');
     try {
-      const [r, m] = await Promise.all([
+      const [r, m, att] = await Promise.all([
         adminApiClient.request<SupportTicket>(base),
         adminApiClient.request<SupportPage<SupportMessageDto>>(base + '/messages?limit=30'),
+        adminApiClient
+          .request<{ items: AdminSupportAttachmentMeta[] }>(base + '/attachments')
+          .catch(() => ({ items: [] })),
       ]);
       if (!scope.isCurrent() || current !== generation.current) return;
       if (r.id !== id) throw Error('SUPPORT_CASE_IDENTITY_MISMATCH');
       setRecord(r);
       setMessages(m.items);
+      setCaseAttachments(att.items || []);
       setCursor(m.nextCursor);
       setStatus(r.status);
       setPriority(r.priority);
@@ -99,6 +122,8 @@ export function SupportTicketDetail({ id, onChanged }: { id: string; onChanged: 
     setReason('');
     setRelated('');
     setBody('');
+    setReplyFiles([]);
+    setCaseAttachments([]);
     pending.current = null;
     setUncertain(false);
     setDelivery({});
@@ -125,34 +150,82 @@ export function SupportTicketDetail({ id, onChanged }: { id: string; onChanged: 
       live = false;
     };
   }, [id]);
+  const downloadAttachment = async (
+    att: ParsedAdminSupportAttachment | AdminSupportAttachmentMeta,
+  ) => {
+    setDownloadingAttId(att.id);
+    setError('');
+    try {
+      const blob = await adminApiClient.request<Blob>(
+        base + '/attachments/' + encodeURIComponent(att.id),
+        { method: 'GET', cache: 'no-store', responseType: 'blob' },
+      );
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = att.filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 10000);
+    } catch (e) {
+      if (scope.isCurrent()) setError(supportError(e, language));
+    } finally {
+      if (scope.isCurrent()) setDownloadingAttId(null);
+    }
+  };
   const send = async (event: FormEvent) => {
     event.preventDefault();
     if (!record || record.id !== id || locked.current || !scope.isCurrent()) return;
-    const payload = {
-        body,
-        expectedVersion: record.version,
-        internal,
-        requestInformation: !internal && requestInformation,
-      },
-      signature = JSON.stringify(payload);
-    if (
-      pending.current &&
-      (pending.current.signature !== signature || pending.current.path !== base + '/messages')
-    ) {
-      setUncertain(true);
-      return;
-    }
-    pending.current ??= {
-      signature,
-      key: createAdminIdempotencyKey(),
-      path: base + '/messages',
-      method: 'POST',
-    };
+    if (!body.trim() && (internal || replyFiles.length === 0)) return;
     locked.current = true;
     setBusy(true);
     setError('');
     setNotice('');
     try {
+      let composedBody = body.trim();
+      if (!internal && replyFiles.length > 0) {
+        const uploadedTags: string[] = [];
+        for (const file of replyFiles) {
+          const uploaded = await adminApiClient.request<{
+            attachment: AdminSupportAttachmentMeta;
+          }>(base + '/attachments?filename=' + encodeURIComponent(file.name), {
+            method: 'POST',
+            headers: { 'Content-Type': file.type || 'application/octet-stream' },
+            body: file,
+            idempotencyKey: createAdminIdempotencyKey(),
+          });
+          uploadedTags.push(
+            encodeAdminSupportAttachmentTag({
+              id: uploaded.attachment.id,
+              filename: uploaded.attachment.filename,
+              mimeType: uploaded.attachment.mimeType,
+              byteSize: uploaded.attachment.byteSize,
+            }),
+          );
+        }
+        composedBody = [composedBody, ...uploadedTags].filter(Boolean).join('\n').slice(0, 4000);
+      }
+      const payload = {
+          body: composedBody,
+          expectedVersion: record.version,
+          internal,
+          requestInformation: !internal && requestInformation,
+        },
+        signature = JSON.stringify(payload);
+      if (
+        pending.current &&
+        (pending.current.signature !== signature || pending.current.path !== base + '/messages')
+      ) {
+        setUncertain(true);
+        return;
+      }
+      pending.current ??= {
+        signature,
+        key: createAdminIdempotencyKey(),
+        path: base + '/messages',
+        method: 'POST',
+      };
       await adminApiClient.request(base + '/messages', {
         method: 'POST',
         body: signature,
@@ -160,6 +233,7 @@ export function SupportTicketDetail({ id, onChanged }: { id: string; onChanged: 
       });
       if (!scope.isCurrent()) return;
       setBody('');
+      setReplyFiles([]);
       pending.current = null;
       setNotice(
         c(
@@ -450,7 +524,32 @@ export function SupportTicketDetail({ id, onChanged }: { id: string; onChanged: 
                   {c('رسائل أقدم', 'Older messages')}
                 </button>
               )}
-              {messages.map((message) => (
+              {caseAttachments.length > 0 && (
+                <div className="mb-3 rounded-lg border p-3">
+                  <strong className="block mb-2 text-sm">
+                    {c(
+                      `الملفات المتبادلة في التذكرة (${caseAttachments.length})`,
+                      `Shared case files (${caseAttachments.length})`,
+                    )}
+                  </strong>
+                  <div className="flex flex-wrap gap-2">
+                    {caseAttachments.map((att) => (
+                      <button
+                        key={att.id}
+                        type="button"
+                        disabled={downloadingAttId === att.id}
+                        className="operations-button"
+                        onClick={() => void downloadAttachment(att)}
+                      >
+                        {att.filename} ({att.uploaderKind === 'STUDENT' ? c('الطالب', 'Student') : c('الإدارة', 'Admin')})
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {messages.map((message) => {
+                const parsed = parseAdminSupportMessageBody(message.body);
+                return (
                 <article
                   key={message.id}
                   className={
@@ -468,7 +567,23 @@ export function SupportTicketDetail({ id, onChanged }: { id: string; onChanged: 
                     </strong>
                     <time>{new Date(message.createdAt).toLocaleString(language)}</time>
                   </div>
-                  <p className="whitespace-pre-wrap break-words">{message.body}</p>
+                  {parsed.text && <p className="whitespace-pre-wrap break-words">{parsed.text}</p>}
+                  {parsed.attachments.length > 0 && (
+                    <div className="my-2 flex flex-wrap gap-2">
+                      {parsed.attachments.map((att) => (
+                        <button
+                          key={att.id}
+                          type="button"
+                          disabled={downloadingAttId === att.id}
+                          className="operations-button"
+                          onClick={() => void downloadAttachment(att)}
+                        >
+                          📎 {att.filename}{' '}
+                          {att.byteSize > 0 ? `(${formatAdminAttachmentSize(att.byteSize)})` : ''}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   <button
                     type="button"
                     className="operations-button"
@@ -478,7 +593,8 @@ export function SupportTicketDetail({ id, onChanged }: { id: string; onChanged: 
                   </button>
                   {delivery[message.id] && <p role="status">{delivery[message.id]}</p>}
                 </article>
-              ))}
+                );
+              })}
               {(hasPermission('admin:students:support:cases:reply') ||
                 hasPermission('admin:students:support:cases:notes')) && (
                 <fieldset disabled={busy || uncertain} className="contents">
@@ -541,13 +657,35 @@ export function SupportTicketDetail({ id, onChanged }: { id: string; onChanged: 
                         ? c('نص الملاحظة', 'Internal note')
                         : c('نص الرد الظاهر للطالب', 'Reply visible to student')}
                       <textarea
-                        required
+                        required={internal || replyFiles.length === 0}
                         rows={4}
                         maxLength={4000}
                         value={body}
                         onChange={(e) => setBody(e.target.value)}
                       />
                     </label>
+                    {!internal && hasPermission('admin:students:support:cases:reply') && (
+                      <label>
+                        {c(
+                          'إرفاق ملفات للطالب (PDF، صور، Word — حتى 8 ميغابايت)',
+                          'Attach files for student (PDF, PNG, JPEG, WEBP, DOCX — max 8MB)',
+                        )}
+                        <input
+                          type="file"
+                          multiple
+                          accept=".pdf,.png,.jpg,.jpeg,.webp,.docx"
+                          onChange={(e) => {
+                            const files = Array.from(e.target.files ?? []).slice(0, 5);
+                            setReplyFiles(files);
+                          }}
+                        />
+                        {replyFiles.length > 0 && (
+                          <small className="block mt-1">
+                            {replyFiles.map((f) => f.name).join(' · ')}
+                          </small>
+                        )}
+                      </label>
+                    )}
                     {!internal && (
                       <label>
                         <input
@@ -566,7 +704,7 @@ export function SupportTicketDetail({ id, onChanged }: { id: string; onChanged: 
                       disabled={
                         busy ||
                         loading ||
-                        !body.trim() ||
+                        (!body.trim() && (internal || replyFiles.length === 0)) ||
                         (!internal && !hasPermission('admin:students:support:cases:reply'))
                       }
                     >

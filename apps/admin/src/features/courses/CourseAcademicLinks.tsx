@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { GraduationCap, GitBranch, RefreshCw } from 'lucide-react';
+import { GraduationCap, GitBranch, RefreshCw, Compass, ChevronLeft } from 'lucide-react';
 import type { CourseRelationshipReviewReadModel } from '@manaratak/domain';
 import { adminApiClient } from '../../api/client';
 import { ExternalCourseRelationships } from './ExternalCourseRelationships';
@@ -56,11 +56,17 @@ export function CourseAcademicLinks({
   ];
   const fields = data?.taxonomyLinks.filter((item) => item.reviewState === 'APPROVED') ?? [];
   return (
-    <section className="course-panel course-academic-links">
-      <h3>
-        <GraduationCap size={17} />
-        {tr('المجالات والتخصصات المرتبطة بالدورة', 'Related academic fields and majors')}
-      </h3>
+    <section className="course-panel course-academic-links course-mn-card">
+      <div className="course-mn-section-header">
+        <span className="course-mn-icon-emblem" aria-hidden="true">
+          <span className="course-mn-icon-corner" />
+          <GraduationCap size={17} />
+        </span>
+        <div className="course-mn-heading-stack">
+          <h3>{tr('المجالات والتخصصات المرتبطة بالدورة', 'Related academic fields and majors')}</h3>
+          <span className="course-mn-heading-rule" aria-hidden="true" />
+        </div>
+      </div>
       {error ? (
         <div role="alert" className="course-error">
           {tr('تعذر تحميل الروابط.', 'Could not load relationships.')}
@@ -70,30 +76,38 @@ export function CourseAcademicLinks({
           </button>
         </div>
       ) : !data ? (
-        <p role="status">{tr('جارٍ تحميل الروابط…', 'Loading relationships…')}</p>
+        <p className="course-mn-loading" role="status">{tr('جارٍ تحميل الروابط…', 'Loading relationships…')}</p>
       ) : (
         <>
-          <div className="course-academic-tags">
-            {fields.map((item) => (
-              <Link
-                key={item.id}
-                to={`/courses/external?taxonomyNodeId=${encodeURIComponent(item.taxonomyNodeId)}`}
-              >
-                {item.taxonomyNode?.localizedNames?.[ar ? 'ar' : 'en'] ||
-                  item.taxonomyNode?.canonicalName ||
-                  item.sourceTerm}
-              </Link>
-            ))}
-          </div>
+          {fields.length > 0 && (
+            <div className="course-academic-tags">
+              {fields.map((item) => (
+                <Link
+                  key={item.id}
+                  to={`/courses/external?taxonomyNodeId=${encodeURIComponent(item.taxonomyNodeId)}`}
+                >
+                  <Compass size={14} />
+                  <span>
+                    {item.taxonomyNode?.localizedNames?.[ar ? 'ar' : 'en'] ||
+                      item.taxonomyNode?.canonicalName ||
+                      item.sourceTerm}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
           {majors.length ? (
             <div className="course-academic-grid">
               {(allMajors ? majors : majors.slice(0, 8)).map((item) => (
                 <Link key={item.majorId} to={`/majors/${encodeURIComponent(item.majorId)}`}>
-                  <GraduationCap size={16} />
-                  <span>
+                  <span className="course-academic-major-icon" aria-hidden="true">
+                    <GraduationCap size={15} />
+                  </span>
+                  <span className="course-academic-major-name">
                     {(ar ? item.major?.localizedNameAr : item.major?.localizedNameEn) ||
                       item.major!.displayName}
                   </span>
+                  <ChevronLeft size={14} className="course-academic-major-arrow" aria-hidden="true" />
                 </Link>
               ))}
             </div>
@@ -114,7 +128,7 @@ export function CourseAcademicLinks({
             </p>
           )}
           {majors.length > 8 && (
-            <button type="button" onClick={() => setAllMajors((value) => !value)}>
+            <button type="button" className="course-academic-toggle" onClick={() => setAllMajors((value) => !value)}>
               {allMajors
                 ? tr('عرض مختصر', 'Show fewer')
                 : tr(`عرض جميع التخصصات (${majors.length})`, `All majors (${majors.length})`)}
@@ -123,7 +137,7 @@ export function CourseAcademicLinks({
         </>
       )}
       {editable && (
-        <details onToggle={(event) => setExpanded(event.currentTarget.open)}>
+        <details className="course-academic-manage" onToggle={(event) => setExpanded(event.currentTarget.open)}>
           <summary>
             <GitBranch size={15} />
             {tr('إدارة الروابط ومراجعتها', 'Manage and review relationships')}

@@ -68,7 +68,7 @@ export function CmsRichText({ body, className }: { body: string; className?: str
         )
       : body;
   return (
-    <div className={className} style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+    <div className={className ? `whitespace-pre-wrap break-words ${className}` : 'whitespace-pre-wrap break-words'}>
       {nodes}
     </div>
   );

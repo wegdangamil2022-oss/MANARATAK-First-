@@ -1,7 +1,53 @@
 const hasArabic = (value?: string | null) => /[\u0600-\u06ff]/.test(value ?? '');
-export function courseNames(course: { displayName?: string; originalSourceTitle?: string }) {
+
+export interface CourseLocalizedAr {
+  displayName?: string;
+  description?: string;
+  platformName?: string;
+  studyDuration?: string;
+  difficultyLevel?: string;
+  learningLanguageLabel?: string;
+  certificateType?: string;
+  shortTopics?: string;
+}
+
+export function extractCourseArabicLocalization(course?: {
+  localizedAr?: CourseLocalizedAr;
+  optionalFields?: Record<string, unknown>;
+}): CourseLocalizedAr | undefined {
+  if (course?.localizedAr) return course.localizedAr;
+  const descriptions = course?.optionalFields?.ownerLocalizedDescriptions;
+  if (!descriptions || typeof descriptions !== 'object' || Array.isArray(descriptions)) return undefined;
+  const arEntry = (descriptions as Record<string, unknown>).ar;
+  if (!arEntry || typeof arEntry !== 'object' || Array.isArray(arEntry)) return undefined;
+  const ar = arEntry as Record<string, unknown>;
+  const fields = ar.displayFields && typeof ar.displayFields === 'object' && !Array.isArray(ar.displayFields)
+    ? (ar.displayFields as Record<string, unknown>)
+    : {};
+  const result: CourseLocalizedAr = {};
+  const assign = (key: keyof CourseLocalizedAr, raw: unknown) => {
+    if (typeof raw === 'string' && raw.trim()) result[key] = raw.trim();
+  };
+  assign('displayName', ar.displayName);
+  assign('description', ar.description);
+  assign('platformName', fields.platformName);
+  assign('studyDuration', fields.studyDuration);
+  assign('difficultyLevel', fields.difficultyLevel);
+  assign('learningLanguageLabel', fields.learningLanguageLabel);
+  assign('certificateType', fields.certificateType);
+  assign('shortTopics', fields.shortTopics);
+  return Object.keys(result).length > 0 ? result : undefined;
+}
+
+export function courseNames(course: {
+  displayName?: string;
+  originalSourceTitle?: string;
+  localizedAr?: CourseLocalizedAr;
+  optionalFields?: Record<string, unknown>;
+}) {
+  const localizedDisplayName = extractCourseArabicLocalization(course)?.displayName;
   return {
-    arabic: hasArabic(course.displayName) ? course.displayName!.trim() : hasArabic(course.originalSourceTitle) ? course.originalSourceTitle!.trim() : '',
+    arabic: localizedDisplayName || (hasArabic(course.displayName) ? course.displayName!.trim() : hasArabic(course.originalSourceTitle) ? course.originalSourceTitle!.trim() : ''),
     english: !hasArabic(course.originalSourceTitle) && course.originalSourceTitle?.trim() ? course.originalSourceTitle.trim() : !hasArabic(course.displayName) ? course.displayName?.trim() ?? '' : '',
   };
 }
@@ -11,10 +57,17 @@ const providerArabic: Record<string, string> = {
   'hp life': 'إتش بي لايف', 'freecodecamp': 'فري كود كامب', 'ibm skillsbuild': 'آي بي إم سكيلز بيلد',
   'hubspot academy': 'أكاديمية هب سبوت', 'semrush academy': 'أكاديمية سمراش',
 };
-export function courseProviderNames(course: { providerName?: string; providerDisplayName?: string; platformName?: string }) {
+export function courseProviderNames(course: {
+  providerName?: string;
+  providerDisplayName?: string;
+  platformName?: string;
+  localizedAr?: CourseLocalizedAr;
+  optionalFields?: Record<string, unknown>;
+}) {
   const values = [course.providerName, course.providerDisplayName, course.platformName].filter((value): value is string => Boolean(value?.trim()));
   const english = [course.providerDisplayName, course.platformName, course.providerName].find(value => value?.trim() && !hasArabic(value))?.trim() ?? '';
-  return { arabic: values.find(hasArabic)?.trim() ?? providerArabic[english.toLowerCase()] ?? '', english };
+  const localizedPlatform = extractCourseArabicLocalization(course)?.platformName;
+  return { arabic: localizedPlatform || values.find(hasArabic)?.trim() || providerArabic[english.toLowerCase()] || '', english };
 }
 
 const arabicValues: Record<string, string> = {

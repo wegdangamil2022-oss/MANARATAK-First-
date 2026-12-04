@@ -7,6 +7,7 @@ import type {
   ScholarshipRequiredDocumentDto,
   ScholarshipUniversityLinkDto,
 } from '@manaratak/domain';
+import { reviewReasonHeaders } from '@manaratak/shared';
 import { adminApiClient } from './client';
 
 export interface ScholarshipCatalogUnresolvedLink {
@@ -84,6 +85,23 @@ export interface ScholarshipCatalogUpdate {
   majorTargets?: ScholarshipMajorTargetDto[];
   eligibilityItems?: ScholarshipEligibilityItemDto[];
   requiredDocumentItems?: ScholarshipRequiredDocumentDto[];
+}
+
+export interface BulkPublishScholarshipsResult {
+  dryRun: boolean;
+  totalScanned: number;
+  eligibleCount: number;
+  publishedCount: number;
+  alreadyPublishedCount: number;
+  blockedCount: number;
+  failedCount: number;
+  items: Array<{
+    id: string;
+    displayName: string;
+    status: string;
+    outcome: 'ELIGIBLE' | 'PUBLISHED' | 'ALREADY_PUBLISHED' | 'BLOCKED' | 'FAILED';
+    blocker: string | null;
+  }>;
 }
 
 const BASE = '/admin/scholarships';
@@ -176,5 +194,22 @@ export const scholarshipCatalogApi = {
         headers: { 'X-Review-Reason': reason, 'If-Match': revisionHeader(revision) },
       },
     );
+  },
+
+  bulkPublish(
+    input: {
+      scholarshipIds?: string[];
+      scope?: 'READY_TO_PUBLISH' | 'READY_TO_REVIEW' | 'ALL_ELIGIBLE';
+      dryRun: boolean;
+      limit?: number;
+    },
+    reason?: string,
+  ) {
+    const trimmedReason = reason?.trim();
+    return adminApiClient.request<BulkPublishScholarshipsResult>(`${BASE}/bulk-publish`, {
+      method: 'POST',
+      headers: trimmedReason ? reviewReasonHeaders(trimmedReason) : undefined,
+      body: JSON.stringify(input),
+    });
   },
 };

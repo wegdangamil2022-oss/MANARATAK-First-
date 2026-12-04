@@ -304,14 +304,16 @@ export function AdminNavigation() {
       </div>
 
       {/* Desktop Vertical Sidebar Navigation */}
-      <aside className="hidden lg:block w-[270px] shrink-0 border-e border-[#DDEFF2] bg-white min-h-[calc(100vh-73px)]">
+      <aside className="admin-sidebar-shell hidden lg:block w-[274px] shrink-0 min-h-[calc(100vh-73px)]">
         <div className="sticky top-[73px] max-h-[calc(100vh-73px)] overflow-y-auto p-4">
-          <div className="mb-4 rounded-2xl border border-[#D6A43B]/25 bg-[#F4D999]/12 p-3">
-            <div className="flex items-center gap-2 text-xs font-black text-[#142B5F]">
-              <Languages className="h-4 w-4 text-[#0E7C86]" />
+          <div className="mb-4 rounded-2xl border border-[#D6A43B]/30 bg-[#FBF9F4] p-3.5 shadow-[0_2px_10px_rgba(20,43,95,0.03)]">
+            <div className="flex items-center gap-2.5 text-xs font-black text-[#142B5F]">
+              <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#142B5F] text-[#F2CD78] shadow-xs shrink-0">
+                <Languages className="h-3.5 w-3.5" />
+              </span>
               {t('admin_bilingual_control')}
             </div>
-            <p className="mt-1 text-[10px] font-semibold leading-5 text-[#203442]/58">
+            <p className="mt-1.5 text-[10.5px] font-semibold leading-5 text-[#5C707C]">
               {t('admin_bilingual_control_help')}
             </p>
           </div>
@@ -319,8 +321,9 @@ export function AdminNavigation() {
           <nav aria-label={t('admin_navigation')} className="admin-global-navigation space-y-5">
             {adminNavigationGroups.map((group) => (
               <section key={group.labelKey}>
-                <h2 className="mb-2 px-3 text-[10px] font-black uppercase tracking-[0.16em] text-[#203442]/38">
-                  {t(group.labelKey)}
+                <h2 className="mb-2 flex items-center gap-2 px-3 text-[10.5px] font-black tracking-[0.08em] text-[#5C707C]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#D6A43B]" aria-hidden="true" />
+                  <span>{t(group.labelKey)}</span>
                 </h2>
                 <div className="space-y-1">
                   {group.items

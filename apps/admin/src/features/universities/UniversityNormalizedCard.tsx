@@ -230,37 +230,46 @@ export function UniversityNormalizedCard({
       setError(e instanceof Error ? e.message : String(e));
     }
   };
+  const Icon =
+    kind === 'rankings'
+      ? Award
+      : kind === 'campuses'
+        ? MapPin
+        : kind === 'organizationUnits'
+          ? Building2
+          : ShieldCheck;
   const body = (
     <>
-      <header className="university-actions">
-        {embedded ? (
-          <h3>{title}</h3>
-        ) : (
-          <h2>
-            {kind === 'rankings' ? (
-              <Award />
-            ) : kind === 'campuses' ? (
-              <MapPin />
-            ) : kind === 'organizationUnits' ? (
-              <Building2 />
+      <header className={embedded ? 'university-mn-subcard-header' : 'university-mn-card-header'}>
+        <div className="university-mn-card-heading">
+          {!embedded && (
+            <span className="university-mn-emblem" aria-hidden="true">
+              <span className="university-mn-emblem-corner" />
+              <Icon size={17} />
+            </span>
+          )}
+          <div className="university-mn-title-stack">
+            {embedded ? (
+              <h3>{title}</h3>
             ) : (
-              <ShieldCheck />
+              <h2>{title}</h2>
             )}
-            {title}
-          </h2>
-        )}
+            {!embedded && <span className="university-mn-title-rule" aria-hidden="true" />}
+          </div>
+          <span className="university-mn-count-pill">{selected.length}</span>
+        </div>
         {!editing && (
-          <button type="button" onClick={onEdit} disabled={disabled || busy}>
-            <Pencil size={16} />
+          <button type="button" className="university-mn-edit-btn" onClick={onEdit} disabled={disabled || busy}>
+            <Pencil size={15} />
             {ar ? 'تعديل' : 'Edit'}
           </button>
         )}
       </header>
       {!selected.length && (
-        <p>{ar ? 'لا توجد بيانات موثقة محفوظة.' : 'No evidenced saved data.'}</p>
+        <p className="university-mn-empty-box">{ar ? 'لا توجد بيانات موثقة محفوظة.' : 'No evidenced saved data.'}</p>
       )}
       {selected.map(({ row, index }) => (
-        <div className="university-row" key={String(row.id ?? row.sourceReferenceId ?? index)}>
+        <div className="university-row university-mn-row-card" key={String(row.id ?? row.sourceReferenceId ?? index)}>
           {kind === 'accommodationProfiles' &&
             row.accommodationAvailable === false &&
             row.typicalCost !== null &&
@@ -286,6 +295,7 @@ export function UniversityNormalizedCard({
               {(!row.id || ['campuses', 'organizationUnits'].includes(kind)) && (
                 <button
                   type="button"
+                  className="university-mn-danger-btn"
                   disabled={busy}
                   onClick={() =>
                     confirm(
@@ -317,9 +327,9 @@ export function UniversityNormalizedCard({
               )}
             </>
           ) : (
-            <dl className="university-values">
+            <dl className="university-values university-mn-grid">
               {visibleFields.map((field) => (
-                <div key={field.key}>
+                <div className="university-mn-field-tile" key={field.key}>
                   <dt>{field.label}</dt>
                   <dd>
                     <Value
@@ -338,9 +348,10 @@ export function UniversityNormalizedCard({
         </div>
       ))}
       {editing && (
-        <>
+        <div className="university-mn-proof-box">
           <button
             type="button"
+            className="university-mn-add-btn"
             disabled={busy}
             onClick={() =>
               setRows((old) => [
@@ -379,7 +390,7 @@ export function UniversityNormalizedCard({
           </p>
           {error && <p role="alert">{error}</p>}
           <div className="university-actions">
-            <button type="button" disabled={busy || !dirty} onClick={() => void save()}>
+            <button type="button" className="university-mn-save-btn" disabled={busy || !dirty} onClick={() => void save()}>
               <Save size={16} />
               {ar ? 'حفظ هذا القسم' : 'Save this section'}
             </button>
@@ -388,13 +399,13 @@ export function UniversityNormalizedCard({
               {ar ? 'إلغاء التغييرات' : 'Cancel changes'}
             </button>
           </div>
-        </>
+        </div>
       )}
     </>
   );
   return embedded ? (
     <div className="university-linked-records">{body}</div>
   ) : (
-    <section className="university-card">{body}</section>
+    <section className="university-card university-mn-card">{body}</section>
   );
 }

@@ -132,6 +132,7 @@ export function useCmsWorkspace() {
   const [create, setCreate] = useState({
     title: '',
     slug: '',
+    summary: '',
     contentType: 'ARTICLE',
     categoryId: '',
     featuredAssetId: '',
@@ -223,7 +224,9 @@ export function useCmsWorkspace() {
         categoryId !== (selected.categoryId ?? '')),
     ) ||
     (screen === 'create' &&
-      Boolean(create.title || create.slug || create.categoryId || create.featuredAssetId)) ||
+      Boolean(
+        create.title || create.slug || create.summary || create.categoryId || create.featuredAssetId,
+      )) ||
     (screen === 'taxonomy' && Object.values(taxonomy).some(Boolean));
   useAdministrationDraftGuard(dirty || busy, uiLanguage === 'ar');
   const openContent = async (
@@ -254,8 +257,10 @@ export function useCmsWorkspace() {
           detail.slug,
         ),
       };
-      if (!detail.localizedPayloads.some((entry) => entry.locale === detail.primaryLocale))
+      if (!detail.localizedPayloads.some((entry) => entry.locale === detail.primaryLocale)) {
         next[detail.primaryLocale].title = detail.title;
+        if (detail.summary) next[detail.primaryLocale].summary = detail.summary;
+      }
       const keep = (language: Locale) =>
         selected?.id === id &&
         (Boolean(savedRoot) || preservedLocale === language) &&
@@ -342,6 +347,7 @@ export function useCmsWorkspace() {
         body: JSON.stringify({
           title: create.title.trim(),
           slug: create.slug.trim(),
+          summary: create.summary.trim() || null,
           contentType: create.contentType,
           siteIdentifier: 'manaratak',
           primaryLocale: 'ar',
@@ -354,6 +360,7 @@ export function useCmsWorkspace() {
       setCreate({
         title: '',
         slug: '',
+        summary: '',
         contentType: 'ARTICLE',
         categoryId: '',
         featuredAssetId: '',

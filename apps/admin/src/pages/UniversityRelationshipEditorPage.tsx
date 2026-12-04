@@ -13,6 +13,14 @@ import {
   RotateCcw,
   Globe,
   ExternalLink,
+  MapPin,
+  Building2,
+  Sparkles,
+  CheckCircle2,
+  AlertTriangle,
+  Database,
+  ClipboardCheck,
+  Hash,
 } from 'lucide-react';
 import {
   UNIVERSITY_STAGE_CARDS,
@@ -34,6 +42,8 @@ import {
 import { UniversityNormalizedCard } from '../features/universities/UniversityNormalizedCard';
 import { UniversityLocationCard } from '../features/universities/UniversityLocationCard';
 import { UniversityProgramsCard } from '../features/universities/UniversityProgramsCard';
+import { UniversityPublicTemplatePanel, extractPublicProfile } from '../features/universities/UniversityPublicTemplatePanel';
+import { evaluateUniversityProfile, tierMeta } from '../features/universities/UniversityProfileTier';
 import { registerUniversityHistoryGuard } from '../features/universities/UniversityHistoryGuard';
 import { universityIssueLabels } from '../features/universities/UniversityLabels';
 import '../features/universities/university-stages.css';
@@ -79,8 +89,14 @@ export function UniversityRelationshipEditorPage() {
   const ar = language === 'ar';
   const scope = useOwnerOperationScope(`${id}:${hasPermission('admin:universities:manage')}:${hasPermission('admin:universities:publish')}`);
   const [verificationPending, setVerificationPending] = useState(false);
-  const requested = Number(params.get('stage') ?? 1),
+  const requestedView = params.get('view');
+  const requestedStageParam = params.get('stage');
+  const requested = Number(requestedStageParam ?? 1),
     stage = Number.isInteger(requested) && requested >= 1 && requested <= 5 ? requested : 1;
+  const activeSection: 'public' | 'internal' =
+    requestedView === 'internal' || (requestedView !== 'public' && requestedStageParam !== null)
+      ? 'internal'
+      : 'public';
   const [data, setData] = useState<Snapshot | null>(null),
     [readiness, setReadiness] = useState<Readiness | null>(null),
     [busy, setBusy] = useState(false),
@@ -413,65 +429,109 @@ export function UniversityRelationshipEditorPage() {
       (reason) => commit('/' + command, 'POST', {}, reason),
       true,
     );
+  const profile = evaluateUniversityProfile(u, data.stages);
+  const publicCard = extractPublicProfile(u, data.stages);
+  const tierInfo = tierMeta(profile.tier, ar);
+  const localizedHeading = String(
+    (ar && publicCard.nameAr) ||
+      (u.localizedNames as Record<string, string> | undefined)?.[language] ||
+      u.displayName,
+  );
+  const secondaryHeading =
+    localizedHeading && u.displayName && localizedHeading !== u.displayName ? u.displayName : null;
   return (
-    <main key={scope.epoch} className="university-stages" dir={dir}>
-      <div className="university-links">
-        <Link to="/universities">
+    <main key={scope.epoch} className="university-stages university-mn-workspace" dir={dir}>
+      <div className="university-links university-mn-topbar">
+        <Link className="university-mn-back-link" to="/universities">
           <ArrowRight size={16} /> {ar ? 'العودة إلى الجامعات' : 'Back to universities'}
         </Link>
-        <button
-          type="button"
-          disabled={busy || loading}
-          onClick={() =>
-            transition(() => {
-              setEditingId(null);
-              setDirty(false);
-              void refresh();
-            })
-          }
-        >
-          <RefreshCw />
-          {ar ? 'تحديث السجل' : 'Refresh record'}
-        </button>
-      </div>
-      <header className="university-top">
-        <div>
-          <h1>
-            {String(
-              (u.localizedNames as Record<string, string> | undefined)?.[language] ?? u.displayName,
-            )}
-          </h1>
-          <p>
-            {String(u.country ?? (ar ? 'دولة غير محددة' : 'Country unspecified'))} · {u.publicId} ·{' '}
-            {status(u.status, ar)}
-          </p>
-          <small>{status(String(u.completenessStatus ?? ''), ar)}</small>
+        <div className="university-mn-topbar-actions">
+          {data.publicHref && universityUrl(location.origin + data.publicHref) && (
+            <a className="university-mn-public-link" href={data.publicHref} target="_blank" rel="noopener noreferrer">
+              <ExternalLink size={15} />
+              {ar ? 'فتح الصفحة العامة' : 'Open public page'}
+            </a>
+          )}
+          <button
+            type="button"
+            disabled={busy || loading}
+            onClick={() =>
+              transition(() => {
+                setEditingId(null);
+                setDirty(false);
+                void refresh();
+              })
+            }
+          >
+            <RefreshCw size={15} />
+            {ar ? 'تحديث السجل' : 'Refresh record'}
+          </button>
         </div>
-        <div className="university-actions">
+      </div>
+      <header className="university-top university-mn-hero">
+        <div className="university-mn-hero-main">
+          <div className="university-mn-hero-emblem" aria-hidden="true">
+            <School size={26} />
+          </div>
+          <div className="university-mn-hero-info">
+            <div className="university-mn-hero-pills">
+              <span className="university-mn-hero-pill university-mn-hero-pill-status">
+                <span className="university-mn-dot" aria-hidden="true" />
+                {status(u.status, ar)}
+              </span>
+              <span className="university-mn-hero-pill university-mn-hero-pill-gold" dir="ltr">
+                <Hash size={12} aria-hidden="true" />
+                {u.publicId}
+              </span>
+              <span className="university-mn-hero-pill">
+                <MapPin size={12} aria-hidden="true" />
+                {String(u.country ?? (ar ? 'دولة غير محددة' : 'Country unspecified'))}
+                {u.city ? ` · ${String(u.city)}` : ''}
+              </span>
+              <span className={`university-mn-hero-pill university-mn-tier-${tierInfo.tone}`}>
+                <Sparkles size={12} aria-hidden="true" />
+                {tierInfo.badge}
+              </span>
+            </div>
+            <h1>{localizedHeading}</h1>
+            {secondaryHeading && (
+              <p className="university-mn-hero-subtitle" dir="ltr">
+                {secondaryHeading}
+              </p>
+            )}
+            <small className="university-mn-hero-completeness">
+              {status(String(u.completenessStatus ?? ''), ar)}
+            </small>
+          </div>
+        </div>
+        <div className="university-actions university-mn-hero-actions">
           {u.status === 'IMPORTED' && (
             <button
+              className="university-mn-hero-primary"
               disabled={busy || verificationPending || dirty || u.completenessStatus === 'INCOMPLETE'}
               onClick={() => action('mark-ready', ar ? 'جاهزة للمراجعة' : 'Ready for review')}
             >
-              <ShieldCheck />
+              <ShieldCheck size={16} />
               {ar ? 'جاهزة للمراجعة' : 'Ready for review'}
             </button>
           )}
           {u.status === 'READY_TO_REVIEW' && (
             <button
+              className="university-mn-hero-primary"
               disabled={busy || verificationPending || dirty || u.completenessStatus !== 'COMPLETE'}
               onClick={() => action('mark-publishable', ar ? 'جاهزة للنشر' : 'Ready to publish')}
             >
-              <ShieldCheck />
+              <ShieldCheck size={16} />
               {ar ? 'جاهزة للنشر' : 'Ready to publish'}
             </button>
           )}
           {u.status === 'READY_TO_PUBLISH' && (
             <button
+              className="university-mn-hero-primary"
               disabled={busy || verificationPending || dirty || readiness?.ready !== true}
               onClick={() => action('publish', ar ? 'نشر الجامعة' : 'Publish university')}
             >
-              <Globe />
+              <Globe size={16} />
               {ar ? 'نشر الجامعة' : 'Publish university'}
             </button>
           )}
@@ -480,7 +540,7 @@ export function UniversityRelationshipEditorPage() {
               disabled={busy || dirty}
               onClick={() => action('unpublish', ar ? 'إلغاء النشر' : 'Unpublish')}
             >
-              <RotateCcw />
+              <RotateCcw size={16} />
               {ar ? 'إلغاء النشر' : 'Unpublish'}
             </button>
           )}
@@ -490,7 +550,7 @@ export function UniversityRelationshipEditorPage() {
                 disabled={busy || dirty}
                 onClick={() => action('archive', ar ? 'أرشفة الجامعة' : 'Archive university')}
               >
-                <Archive />
+                <Archive size={16} />
                 {ar ? 'أرشفة الجامعة' : 'Archive university'}
               </button>
               <button
@@ -503,226 +563,188 @@ export function UniversityRelationshipEditorPage() {
           )}
           {['ARCHIVED', 'REJECTED'].includes(u.status) && (
             <button
+              className="university-mn-hero-primary"
               disabled={busy || dirty}
               onClick={() => action('restore', ar ? 'استعادة للمراجعة' : 'Restore to review')}
             >
-              <RotateCcw />
+              <RotateCcw size={16} />
               {ar ? 'استعادة للمراجعة' : 'Restore to review'}
             </button>
-          )}
-          {data.publicHref && universityUrl(location.origin + data.publicHref) && (
-            <a href={data.publicHref} target="_blank" rel="noopener noreferrer">
-              <ExternalLink />
-              {ar ? 'فتح الصفحة العامة' : 'Open public page'}
-            </a>
           )}
         </div>
       </header>
       {immutable && (
-        <p className="university-notice">
+        <p className="university-notice university-mn-lock-banner">
           {ar
             ? 'تعديل المحتوى مقفل وفق حالة الجامعة. إلغاء النشر أو الاستعادة يتم بإجراء صريح دون نشر تلقائي.'
             : 'Content editing is locked by the university state. Unpublishing or restoration requires an explicit action; publication is never automatic.'}
         </p>
       )}
-      <section
-        className="university-stage-status"
-        aria-label={ar ? 'جاهزية الجامعة' : 'University readiness'}
-      >
-        <h2>
-          <ShieldCheck />
-          {ar ? 'الجاهزية' : 'Readiness'}
-        </h2>
-        {readiness ? (
-          <>
+      <div className="university-mn-overview-grid">
+        <section
+          className="university-stage-status university-mn-summary-card"
+          aria-label={ar ? 'جاهزية الجامعة' : 'University readiness'}
+        >
+          <div className="university-mn-summary-head">
+            <span className="university-mn-mini-icon" aria-hidden="true">
+              {readiness?.ready ? <CheckCircle2 size={16} /> : <ShieldCheck size={16} />}
+            </span>
+            <h2>{ar ? 'الجاهزية' : 'Readiness'}</h2>
+          </div>
+          {readiness ? (
+            <>
+              <p className={readiness.ready ? 'university-mn-ready-ok' : 'university-mn-ready-pending'}>
+                {readiness.ready
+                  ? ar
+                    ? 'اجتازت فحص الجاهزية الحالي؛ لا يعني ذلك نشرها.'
+                    : 'Current readiness check passed; this does not publish the record.'
+                  : ar
+                    ? 'غير جاهزة للنشر؛ راجع البنود التالية.'
+                    : 'Not ready for publication; review the following items.'}
+              </p>
+              {readiness.blockingIssues.length > 0 && (
+                <div className="university-mn-issues-list">
+                  {readiness.blockingIssues.map((issue) => (
+                    <p key={issue.code + issue.field} className="university-mn-issue-chip">
+                      <AlertTriangle size={14} aria-hidden="true" />
+                      <span>
+                        {ar ? 'يتطلب مراجعة: ' : 'Review required: '}
+                        {ar ? (universityIssueLabels[issue.code] ?? issue.code) : issue.message}
+                      </span>
+                    </p>
+                  ))}
+                </div>
+              )}
+              {readiness.warnings.length > 0 && (
+                <div className="university-mn-warnings-list">
+                  {readiness.warnings.map((issue) => (
+                    <p key={issue.code} className="university-mn-warn-chip">
+                      {ar ? 'تنبيه: ' + (universityIssueLabels[issue.code] ?? issue.code) : issue.message}
+                    </p>
+                  ))}
+                </div>
+              )}
+            </>
+          ) : (
             <p>
-              {readiness.ready
-                ? ar
-                  ? 'اجتازت فحص الجاهزية الحالي؛ لا يعني ذلك نشرها.'
-                  : 'Current readiness check passed; this does not publish the record.'
-                : ar
-                  ? 'غير جاهزة للنشر؛ راجع البنود التالية.'
-                  : 'Not ready for publication; review the following items.'}
+              {ar
+                ? 'تعذر التحقق من الجاهزية؛ النشر غير متاح.'
+                : 'Readiness unavailable; publication is disabled.'}
             </p>
-            {readiness.blockingIssues.map((issue) => (
-              <p key={issue.code + issue.field}>
-                {ar ? 'يتطلب مراجعة: ' : 'Review required: '}
-                {ar ? (universityIssueLabels[issue.code] ?? issue.code) : issue.message}
-              </p>
-            ))}
-            {readiness.warnings.map((issue) => (
-              <p key={issue.code}>
-                {ar ? 'تنبيه: ' + (universityIssueLabels[issue.code] ?? issue.code) : issue.message}
-              </p>
-            ))}
-          </>
-        ) : (
-          <p>
-            {ar
-              ? 'تعذر التحقق من الجاهزية؛ النشر غير متاح.'
-              : 'Readiness unavailable; publication is disabled.'}
-          </p>
-        )}
-      </section>
+          )}
+        </section>
+
+        <section
+          className="university-stage-status university-mn-summary-card university-mn-tier-card"
+          aria-label={ar ? 'مستوى اكتمال القالب الرسمي' : 'Official template completeness'}
+        >
+          <div className="university-mn-summary-head">
+            <span className="university-mn-mini-icon university-mn-mini-gold" aria-hidden="true">
+              <Sparkles size={16} />
+            </span>
+            <h2>{ar ? 'القالب الرسمي ومستوى الاكتمال' : 'Official template maturity'}</h2>
+            <strong className="university-mn-percent">{profile.percent}%</strong>
+          </div>
+          <progress className="university-mn-progress" max={100} value={profile.percent} />
+          <div className="university-mn-tier-row">
+            <span className={`university-mn-tier-badge university-mn-tier-${tierInfo.tone}`}>
+              {tierInfo.badge}
+            </span>
+            <span className="university-mn-core-score">
+              {ar
+                ? `الأساسيات: ${profile.filledCore}/${profile.totalCore}`
+                : `Core fields: ${profile.filledCore}/${profile.totalCore}`}
+            </span>
+          </div>
+          <p className="university-mn-tier-hint">{tierInfo.hint}</p>
+        </section>
+      </div>
       {error && <p role="alert">{error}</p>}
       {message && <p role="status">{message}</p>}
       {dirty && (
-        <p className="university-notice">
+        <p className="university-notice university-mn-dirty-banner">
           {ar ? 'تعديلات غير محفوظة في البطاقة الحالية.' : 'Unsaved changes in the current card.'}
         </p>
       )}
       <nav
-        className="university-stage-tabs admin-section-navigation"
+        className="university-ox-main-tabs"
         role="tablist"
-        aria-label={ar ? 'مراحل مصادر الجامعة' : 'University source stages'}
-        onKeyDown={(event) => {
-          const keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
-          if (!keys.includes(event.key)) return;
-          event.preventDefault();
-          const buttons = [
-            ...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role=tab]'),
-          ];
-          const offset = event.key === 'ArrowRight' ? (ar ? -1 : 1) : ar ? 1 : -1;
-          const index =
-            event.key === 'Home' ? 0 : event.key === 'End' ? 4 : (stage - 1 + offset + 5) % 5;
-          buttons[index]?.focus();
-          buttons[index]?.click();
-        }}
+        aria-label={ar ? 'أقسام إدارة الجامعة' : 'University management sections'}
       >
-        {UNIVERSITY_STAGE_NAMES.map((name, index) => {
-          const number = index + 1,
-            Icon = icons[index];
-          return (
-            <button
-              type="button"
-              key={number}
-              role="tab"
-              id={'university-stage-' + number}
-              aria-controls="university-stage-content"
-              aria-selected={stage === number}
-              tabIndex={stage === number ? 0 : -1}
-              disabled={busy}
-              onClick={() =>
-                transition(() => {
-                  setDirty(false);
-                  setEditingId(null);
-                  const next = new URLSearchParams(params);
-                  next.set('stage', String(number));
-                  setParams(next);
-                })
-              }
-            >
-              <strong>
-                <Icon />
-                {String(number).padStart(2, '0')} {name[ar ? 0 : 1]}
-                {dirty && stage === number ? ' •' : ''}
-              </strong>
-              <small>{sourceLabel(data.stages.find((s) => s.stage === number))}</small>
-            </button>
-          );
-        })}
+        <button
+          type="button"
+          role="tab"
+          id="university-section-public"
+          aria-controls="university-section-panel"
+          aria-selected={activeSection === 'public'}
+          disabled={busy}
+          onClick={() =>
+            transition(() => {
+              setDirty(false);
+              setEditingId(null);
+              const next = new URLSearchParams(params);
+              next.set('view', 'public');
+              next.delete('stage');
+              setParams(next);
+            })
+          }
+        >
+          <span className="university-ox-main-tab-icon" aria-hidden="true">
+            <Globe size={18} />
+          </span>
+          <span className="university-ox-main-tab-text">
+            <strong>
+              {ar ? '1. قالب الواجهة العامة (بطاقة الجامعة)' : '1. Public Template (University Card)'}
+            </strong>
+            <small>
+              {ar
+                ? 'نفس بطاقة جامعة أكسفورد (11 قسماً قابلاً للإضافة والتعديل) — المعبّأ يُنشر والفارغ يُخفى'
+                : 'Matches the public university template (11 editable cards) — empty cards hide automatically'}
+            </small>
+          </span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="university-section-internal"
+          aria-controls="university-section-panel"
+          aria-selected={activeSection === 'internal'}
+          disabled={busy}
+          onClick={() =>
+            transition(() => {
+              setDirty(false);
+              setEditingId(null);
+              const next = new URLSearchParams(params);
+              next.set('view', 'internal');
+              setParams(next);
+            })
+          }
+        >
+          <span className="university-ox-main-tab-icon" aria-hidden="true">
+            <Database size={18} />
+          </span>
+          <span className="university-ox-main-tab-text">
+            <strong>
+              {ar ? '2. البيانات الداخلية ومرجع الاستيراد' : '2. Internal Data & Import Reference'}
+            </strong>
+            <small>
+              {ar
+                ? 'الاسم المحلي، بيانات المرحلتين 1 و2، مرجع الجغرافيا، البرامج والأحرام — محفوظة بدون حذف ولا تُعرض للعامة'
+                : 'Local name, Stage 1–5 import records, geography references, campuses & programs — internal only'}
+            </small>
+          </span>
+        </button>
       </nav>
-      <div className="university-stage-status">
-        <h2>{UNIVERSITY_STAGE_NAMES[stage - 1][ar ? 0 : 1]}</h2>
-        <p>
-          {sourceLabel(evidence)} ·{' '}
-          {evidence?.importState === 'IMPORTED'
-            ? ar
-              ? 'يوجد دليل استيراد لهذه المرحلة'
-              : 'Owner import evidence exists'
-            : ar
-              ? 'حالة الاستيراد غير متاحة'
-              : 'Import state unavailable'}
-        </p>
-        {evidence?.sourceFile && (
-          <p>
-            {ar ? 'الملف: ' : 'File: '}
-            {evidence.sourceFile.split('/').at(-1)}
-          </p>
-        )}
-        {evidence?.importedAt && (
-          <p>
-            {ar ? 'آخر استيراد موثق: ' : 'Last evidenced import: '}
-            {evidence.importedAt}
-          </p>
-        )}
-        {evidence?.issues.map((code) => (
-          <p key={code} role="alert">
-            {ar ? 'ملاحظة مصدر تحتاج مراجعة: ' : 'Source review issue: '}
-            {ar ? (universityIssueLabels[code] ?? code) : code}
-          </p>
-        ))}
-        <Link to="/review-queue?domain=universities" state={{ reviewSearch: u.publicId }}>
-          {ar ? 'فتح سجل المراجعة' : 'Open review workspace'}
-        </Link>{' '}
-        ·{' '}
-        <Link to="/imports/universities">
-          {ar ? 'مركز استيراد الجامعات' : 'University import center'}
-        </Link>
-      </div>
+
       <div
-        id="university-stage-content"
+        id="university-section-panel"
         role="tabpanel"
-        aria-labelledby={'university-stage-' + stage}
+        aria-labelledby={activeSection === 'public' ? 'university-section-public' : 'university-section-internal'}
       >
-        {UNIVERSITY_STAGE_CARDS.filter((card) => card.stage === stage).map((card) => (
-          <UniversityStageCard
-            key={card.id}
-            definition={card}
-            evidence={evidence}
-            {...common(card.id)}
-          >
-            {card.id === 'basic-location' && <UniversityLocationCard {...common('location')} />}
-            {card.id === 'fees-general' &&
-              normalized(
-                'tuition-general',
-                'tuitionProfiles',
-                ar ? 'الرسوم العامة المعتمدة' : 'Canonical general tuition',
-                { embedded: true, filter: (row) => !specialTuition(row) },
-              )}
-            {card.id === 'fees-special' &&
-              normalized(
-                'tuition-special',
-                'tuitionProfiles',
-                ar ? 'الرسوم التخصصية المعتمدة' : 'Canonical specialized tuition',
-                { embedded: true, filter: specialTuition },
-              )}
-            {card.id === 'accommodation' &&
-              normalized(
-                'canonical-accommodation',
-                'accommodationProfiles',
-                ar ? 'السكن المعتمد' : 'Canonical accommodation',
-                {
-                  embedded: true,
-                  fieldKeys: [
-                    'accommodationAvailable',
-                    'internationalEligible',
-                    'typicalCost',
-                    'currencyCode',
-                    'currencyReferenceId',
-                  ],
-                },
-              )}
-            {card.id === 'living' &&
-              normalized(
-                'canonical-living',
-                'accommodationProfiles',
-                ar ? 'المعيشة المعتمدة' : 'Canonical living costs',
-                {
-                  embedded: true,
-                  fieldKeys: [
-                    'averageMonthlyLivingCost',
-                    'livingCostCurrencyCode',
-                    'livingCostCurrencyReferenceId',
-                    'costVariationNote',
-                  ],
-                },
-              )}
-          </UniversityStageCard>
-        ))}
-        {stage === 3 && (
-          <UniversityProgramsCard
+        {activeSection === 'public' ? (
+          <UniversityPublicTemplatePanel
             university={u}
+            stages={data.stages}
             ar={ar}
             editingId={editingId}
             busy={busy}
@@ -732,141 +754,342 @@ export function UniversityRelationshipEditorPage() {
             onDirty={setDirty}
             commit={commit}
             confirm={confirm}
-            onSaved={async () => {
-              setDirty(false);
-              setEditingId(null);
-              await refresh();
-            }}
-            onBusyChange={setProgramBusy}
           />
-        )}
-        {stage === 5 &&
-          ['QS', 'THE', 'ARWU'].map((provider) =>
-            normalized('rank-' + provider, 'rankings', provider, { provider }),
-          )}
-      </div>
-      <section className="university-stage-status">
-        <h2>
-          {ar
-            ? 'أدوات مؤسسية إضافية — خارج حقول ملفات المراحل'
-            : 'Additional institutional tools — separate from source-file fields'}
-        </h2>
-        <div className="university-actions">
-          {[
-            ['campuses', 'الحرم الجامعي', 'Campuses'],
-            ['organizationUnits', 'الكليات والأقسام', 'Faculties and departments'],
-            ['accreditations', 'الاعتمادات المؤسسية', 'Institutional accreditations'],
-          ].map(([key, label, en]) => (
-            <button
-              type="button"
-              key={key}
-              aria-pressed={tool === key}
-              onClick={() =>
-                transition(() => {
-                  setDirty(false);
-                  setEditingId(null);
-                  setTool(tool === key ? null : key);
-                })
-              }
+        ) : (
+          <div className="university-ox-internal-wrap">
+            <div className="university-ox-internal-banner">
+              <Database size={18} aria-hidden="true" />
+              <div>
+                <strong>{ar ? 'قسم البيانات الداخلية ومرجع الاستيراد (مخفي عن الواجهة العامة)' : 'Internal Data & Import Archive (Not shown publicly)'}</strong>
+                <p>
+                  {ar
+                    ? 'هنا تُحفظ بيانات المرحلتين 1 و2 المستوردة (الاسم المحلي، معرّف المصدر، سبب مراجعة الجغرافيا، دفعات الاستيراد) مع أدوات الربط الجغرافي والأكاديمي دون حذف أي بيانات.'
+                    : 'Preserves all imported source fields, geography provenance, and canonical linking tools without cluttering the public card.'}
+                </p>
+              </div>
+            </div>
+
+            <section className="university-card university-mn-card">
+              <UniversityLocationCard {...common('location')} />
+            </section>
+
+            <nav
+              className="university-stage-tabs admin-section-navigation"
+              aria-label={ar ? 'ملفات مراحل الاستيراد المحفوظة' : 'Saved import source stages'}
             >
-              {ar ? label : en}
-            </button>
-          ))}
-        </div>
-      </section>
-      {tool &&
-        normalized(
-          'tool-' + tool,
-          tool,
-          ar
-            ? tool === 'campuses'
-              ? 'الحرم الجامعي'
-              : tool === 'organizationUnits'
-                ? 'الكليات والأقسام'
-                : 'الاعتمادات المؤسسية'
-            : tool,
+              {UNIVERSITY_STAGE_NAMES.map((name, index) => {
+                const number = index + 1,
+                  Icon = icons[index],
+                  counts = profile.stageCounts[number];
+                return (
+                  <button
+                    type="button"
+                    key={number}
+                    id={'university-stage-' + number}
+                    aria-pressed={stage === number}
+                    disabled={busy}
+                    onClick={() =>
+                      transition(() => {
+                        setDirty(false);
+                        setEditingId(null);
+                        const next = new URLSearchParams(params);
+                        next.set('view', 'internal');
+                        next.set('stage', String(number));
+                        setParams(next);
+                      })
+                    }
+                  >
+                    <span className="university-mn-tab-top">
+                      <span className="university-mn-tab-num">{String(number).padStart(2, '0')}</span>
+                      <Icon size={16} />
+                      {counts && (
+                        <span className="university-mn-tab-count">
+                          {counts.filled}/{counts.total}
+                        </span>
+                      )}
+                    </span>
+                    <strong>
+                      {name[ar ? 0 : 1]}
+                      {dirty && stage === number ? ' •' : ''}
+                    </strong>
+                    <small>{sourceLabel(data.stages.find((s) => s.stage === number))}</small>
+                  </button>
+                );
+              })}
+            </nav>
+
+            <div className="university-stage-status university-mn-source-bar">
+              <div className="university-mn-source-bar-main">
+                <h2>
+                  <Database size={16} aria-hidden="true" />
+                  {UNIVERSITY_STAGE_NAMES[stage - 1][ar ? 0 : 1]}
+                </h2>
+                <p>
+                  {sourceLabel(evidence)} ·{' '}
+                  {evidence?.importState === 'IMPORTED'
+                    ? ar
+                      ? 'يوجد دليل استيراد لهذا القسم'
+                      : 'Owner import evidence exists'
+                    : ar
+                      ? 'قابل للإضافة والتعديل اليدوي أو عبر الاستيراد'
+                      : 'Ready for manual entry or future import'}
+                </p>
+                {evidence?.sourceFile && (
+                  <p>
+                    {ar ? 'الملف: ' : 'File: '}
+                    {evidence.sourceFile.split('/').at(-1)}
+                  </p>
+                )}
+                {evidence?.importedAt && (
+                  <p>
+                    {ar ? 'آخر استيراد موثق: ' : 'Last evidenced import: '}
+                    {evidence.importedAt}
+                  </p>
+                )}
+                {evidence?.issues.map((code) => (
+                  <p key={code} role="alert">
+                    {ar ? 'ملاحظة مصدر تحتاج مراجعة: ' : 'Source review issue: '}
+                    {ar ? (universityIssueLabels[code] ?? code) : code}
+                  </p>
+                ))}
+              </div>
+              <div className="university-mn-source-links">
+                <Link to="/review-queue?domain=universities" state={{ reviewSearch: u.publicId }}>
+                  <ClipboardCheck size={14} aria-hidden="true" />
+                  {ar ? 'فتح سجل المراجعة' : 'Open review workspace'}
+                </Link>
+                <Link to="/imports/universities">
+                  <Database size={14} aria-hidden="true" />
+                  {ar ? 'مركز استيراد الجامعات' : 'University import center'}
+                </Link>
+              </div>
+            </div>
+
+            <div id="university-stage-content">
+              {UNIVERSITY_STAGE_CARDS.filter((card) => card.stage === stage).map((card) => (
+                <UniversityStageCard
+                  key={card.id}
+                  definition={card}
+                  evidence={evidence}
+                  {...common(card.id)}
+                >
+                  {card.id === 'fees-general' &&
+                    normalized(
+                      'tuition-general',
+                      'tuitionProfiles',
+                      ar ? 'الرسوم العامة المعتمدة' : 'Canonical general tuition',
+                      { embedded: true, filter: (row) => !specialTuition(row) },
+                    )}
+                  {card.id === 'fees-special' &&
+                    normalized(
+                      'tuition-special',
+                      'tuitionProfiles',
+                      ar ? 'الرسوم التخصصية المعتمدة' : 'Canonical specialized tuition',
+                      { embedded: true, filter: specialTuition },
+                    )}
+                  {card.id === 'accommodation' &&
+                    normalized(
+                      'canonical-accommodation',
+                      'accommodationProfiles',
+                      ar ? 'السكن المعتمد' : 'Canonical accommodation',
+                      {
+                        embedded: true,
+                        fieldKeys: [
+                          'accommodationAvailable',
+                          'internationalEligible',
+                          'typicalCost',
+                          'currencyCode',
+                          'currencyReferenceId',
+                        ],
+                      },
+                    )}
+                  {card.id === 'living' &&
+                    normalized(
+                      'canonical-living',
+                      'accommodationProfiles',
+                      ar ? 'المعيشة المعتمدة' : 'Canonical living costs',
+                      {
+                        embedded: true,
+                        fieldKeys: [
+                          'averageMonthlyLivingCost',
+                          'livingCostCurrencyCode',
+                          'livingCostCurrencyReferenceId',
+                          'costVariationNote',
+                        ],
+                      },
+                    )}
+                </UniversityStageCard>
+              ))}
+              {stage === 3 && (
+                <UniversityProgramsCard
+                  university={u}
+                  ar={ar}
+                  editingId={editingId}
+                  busy={busy}
+                  disabled={disabled}
+                  requestEdit={requestEdit}
+                  cancel={cancel}
+                  onDirty={setDirty}
+                  commit={commit}
+                  confirm={confirm}
+                  onSaved={async () => {
+                    setDirty(false);
+                    setEditingId(null);
+                    await refresh();
+                  }}
+                  onBusyChange={setProgramBusy}
+                />
+              )}
+              {stage === 5 &&
+                ['QS', 'THE', 'ARWU'].map((provider) =>
+                  normalized('rank-' + provider, 'rankings', provider, { provider }),
+                )}
+            </div>
+
+            <section className="university-stage-status university-mn-institutional-panel">
+              <div className="university-mn-summary-head">
+                <span className="university-mn-mini-icon" aria-hidden="true">
+                  <Building2 size={16} />
+                </span>
+                <h2>
+                  {ar
+                    ? 'الوحدات المؤسسية المهيكلة (الحرم، الكليات، الاعتمادات)'
+                    : 'Structured institutional modules (campuses, faculties, accreditations)'}
+                </h2>
+              </div>
+              <div className="university-actions university-mn-tool-pills">
+                {(
+                  [
+                    ['campuses', 'الحرم الجامعي', 'Campuses', MapPin, profile.institutionalCounts.campuses],
+                    ['organizationUnits', 'الكليات والأقسام', 'Faculties and departments', Building2, profile.institutionalCounts.organizationUnits],
+                    ['accreditations', 'الاعتمادات المؤسسية', 'Institutional accreditations', ShieldCheck, profile.institutionalCounts.accreditations],
+                  ] as const
+                ).map(([key, label, en, ToolIcon, count]) => (
+                  <button
+                    type="button"
+                    key={key}
+                    className={`university-mn-tool-btn ${tool === key ? 'university-mn-tool-active' : ''}`}
+                    aria-pressed={tool === key}
+                    onClick={() =>
+                      transition(() => {
+                        setDirty(false);
+                        setEditingId(null);
+                        setTool(tool === key ? null : key);
+                      })
+                    }
+                  >
+                    <ToolIcon size={15} aria-hidden="true" />
+                    <span>{ar ? label : en}</span>
+                    <span className="university-mn-tool-count">{count}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+            {tool &&
+              normalized(
+                'tool-' + tool,
+                tool,
+                ar
+                  ? tool === 'campuses'
+                    ? 'الحرم الجامعي'
+                    : tool === 'organizationUnits'
+                      ? 'الكليات والأقسام'
+                      : 'الاعتمادات المؤسسية'
+                  : tool,
+              )}
+
+            <details className="university-mn-tech-details">
+              <summary>{ar ? 'سجل المصادر والأدلة التقنية للاستيراد' : 'Technical stage evidence'}</summary>
+              <div className="university-mn-tech-list">
+                {data.stages.map((row) => (
+                  <p key={row.stage}>
+                    <strong>{ar ? `المرحلة ${row.stage}` : `Stage ${row.stage}`}</strong> · {row.sourceHash ?? '—'} ·{' '}
+                    {ar ? 'صف المصدر: ' : 'Source row: '}
+                    {row.sourceRow ?? '—'} · {row.sourceRecordId ?? '—'}
+                  </p>
+                ))}
+              </div>
+            </details>
+          </div>
         )}
-      <details>
-        <summary>{ar ? 'أدلة تقنية للمراحل' : 'Technical stage evidence'}</summary>
-        {data.stages.map((row) => (
-          <p key={row.stage}>
-            {row.stage} · {row.sourceHash ?? '—'} · {ar ? 'صف المصدر: ' : 'Source row: '}
-            {row.sourceRow ?? '—'} · {row.sourceRecordId ?? '—'}
-          </p>
-        ))}
-      </details>
+      </div>
       {(pending || confirmation) && (
         <div className="university-dialog-backdrop">
           <section
-            className="university-dialog"
+            className="university-dialog university-mn-dialog"
             data-university-dialog
             role="dialog"
             aria-modal="true"
             aria-labelledby="university-dialog-title"
             tabIndex={-1}
           >
-            <h2 id="university-dialog-title">
-              {pending
-                ? ar
-                  ? 'تغييرات غير محفوظة'
-                  : 'Unsaved changes'
-                : ar
-                  ? 'تأكيد الإجراء'
-                  : 'Confirm action'}
-            </h2>
-            <p>
-              {pending
-                ? ar
-                  ? 'هل تريد تجاهل مسودة البطاقة والمتابعة؟ لن تتغير النسخة المحفوظة.'
-                  : 'Discard this card draft and continue? The saved version remains unchanged.'
-                : confirmation?.message}
-            </p>
-            {confirmation?.reasonRequired && (
-              <label>
-                {ar ? 'سبب القرار' : 'Decision reason'}
-                <input
-                  value={decisionReason}
-                  onChange={(e) => setDecisionReason(e.target.value)}
-                  maxLength={2000}
-                />
-              </label>
-            )}
-            {dialogError && <p role="alert">{dialogError}</p>}
-            <div className="university-actions">
-              <button
-                disabled={busy || (!!confirmation?.reasonRequired && !decisionReason.trim())}
-                onClick={() => {
-                  if (pending) {
-                    const action = pending;
-                    setPending(null);
-                    setDirty(false);
-                    setEditingId(null);
-                    action();
-                  } else if (confirmation) {
-                    void Promise.resolve()
-                      .then(() => confirmation.action(decisionReason))
-                      .then(() => setConfirmation(null))
-                      .catch((e) => setDialogError(e instanceof Error ? e.message : String(e)));
-                  }
-                }}
-              >
+            <header className="university-mn-dialog-header">
+              <h2 id="university-dialog-title">
                 {pending
                   ? ar
-                    ? 'تجاهل والمتابعة'
-                    : 'Discard and continue'
+                    ? 'تغييرات غير محفوظة'
+                    : 'Unsaved changes'
                   : ar
-                    ? 'تأكيد'
-                    : 'Confirm'}
-              </button>
-              <button
-                disabled={busy}
-                onClick={() => {
-                  setPending(null);
-                  setConfirmation(null);
-                }}
-              >
-                {pending ? (ar ? 'متابعة التحرير' : 'Keep editing') : ar ? 'إلغاء' : 'Cancel'}
-              </button>
+                    ? 'تأكيد الإجراء'
+                    : 'Confirm action'}
+              </h2>
+            </header>
+            <div className="university-mn-dialog-body">
+              <p>
+                {pending
+                  ? ar
+                    ? 'هل تريد تجاهل مسودة البطاقة والمتابعة؟ لن تتغير النسخة المحفوظة.'
+                    : 'Discard this card draft and continue? The saved version remains unchanged.'
+                  : confirmation?.message}
+              </p>
+              {confirmation?.reasonRequired && (
+                <label>
+                  {ar ? 'سبب القرار' : 'Decision reason'}
+                  <input
+                    value={decisionReason}
+                    onChange={(e) => setDecisionReason(e.target.value)}
+                    maxLength={2000}
+                  />
+                </label>
+              )}
+              {dialogError && <p role="alert">{dialogError}</p>}
+              <div className="university-actions">
+                <button
+                  className="university-mn-save-btn"
+                  disabled={busy || (!!confirmation?.reasonRequired && !decisionReason.trim())}
+                  onClick={() => {
+                    if (pending) {
+                      const action = pending;
+                      setPending(null);
+                      setDirty(false);
+                      setEditingId(null);
+                      action();
+                    } else if (confirmation) {
+                      void Promise.resolve()
+                        .then(() => confirmation.action(decisionReason))
+                        .then(() => setConfirmation(null))
+                        .catch((e) => setDialogError(e instanceof Error ? e.message : String(e)));
+                    }
+                  }}
+                >
+                  {pending
+                    ? ar
+                      ? 'تجاهل والمتابعة'
+                      : 'Discard and continue'
+                    : ar
+                      ? 'تأكيد'
+                      : 'Confirm'}
+                </button>
+                <button
+                  disabled={busy}
+                  onClick={() => {
+                    setPending(null);
+                    setConfirmation(null);
+                  }}
+                >
+                  {pending ? (ar ? 'متابعة التحرير' : 'Keep editing') : ar ? 'إلغاء' : 'Cancel'}
+                </button>
+              </div>
             </div>
           </section>
         </div>

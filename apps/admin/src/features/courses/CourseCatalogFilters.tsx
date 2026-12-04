@@ -55,22 +55,24 @@ export function CourseCatalogFilters({ params, scope, fixedScope, search, onSear
     <div className="course-filter-grid">
       <label className="course-field course-search-field"><span><Search size={16}/>{tr('البحث بالاسم أو الرمز أو المزود أو الموضوع', 'Search name, code, provider or topic')}</span><input type="search" maxLength={200} value={search} onChange={event => onSearch(event.target.value)} placeholder={tr('ابحث في الكتالوج…', 'Search the catalog…')} /></label>
       {!fixedScope && field('scope', tr('نطاق الدورات', 'Course scope'), [['native', tr('دورات منارتك', 'Manaratak courses')], ['external', tr('الدورات الخارجية', 'External courses')], ['paid', tr('الدورات المدفوعة — لاحقًا', 'Paid courses — later')]])}
+      {hasPermission('admin:academic-taxonomy:manage') && <CourseLookup label={tr('المجال الأكاديمي (الأساسي)', 'Academic field (primary)')} value={params.get('taxonomyNodeId') ?? ''} onChange={value => change({ taxonomyNodeId: value })}
+        hydrate={async id => { const record = await adminApiClient.request<{ canonicalName: string; localizedNames?: { ar?: string; en?: string } }>(`/admin/academic-taxonomy/nodes/${encodeURIComponent(id)}`); return { id, label: record.localizedNames?.[ar ? 'ar' : 'en'] || record.canonicalName }; }}
+        reloadKey={reloadKey} load={(q,page)=>related('taxonomyNodeId',q,page)} />}
+      {hasPermission('admin:majors:manage') && <CourseLookup label={params.get('taxonomyNodeId') ? tr('التخصص المرتبط (ضمن المجال المحدد)', 'Related major (within field)') : tr('التخصص المرتبط (اختياري)', 'Related major (optional)')} value={params.get('majorId') ?? ''} onChange={value => change({ majorId: value })}
+        hydrate={async id => { const record = await adminApiClient.request<{ displayName: string; localizedNameAr?: string; localizedNameEn?: string;profiles?:Array<{localizedNameAr?:string}> }>(`/admin/majors/${encodeURIComponent(id)}`); return { id, label: (ar ? record.localizedNameAr||record.profiles?.find(profile=>profile.localizedNameAr)?.localizedNameAr : record.localizedNameEn) || record.displayName }; }}
+        reloadKey={reloadKey} load={(q,page)=>related('majorId',q,page)} />}
+      {scope !== 'native' && <CourseLookup label={tr('المنصة / المزود الخارجي', 'External platform / provider')} value={params.get('provider') ?? ''} onChange={value => change({ provider: value })}
+        hydrate={async id => { const record = await courseProviderRegistryApi.get(id); return { id: record.id, label: record.displayName }; }}
+        reloadKey={reloadKey} load={(q,page)=>related('externalProviderId',q,page)} />}
+      {facet('learningLanguage', tr('لغة التدريس', 'Learning language'))}
+      {facet('difficultyLevel', tr('المستوى', 'Level'))}
       {field('status', tr('حالة الدورة', 'Course status'), Object.entries(courseStatusLabels).map(([id, labels]) => [id, labels[ar ? 0 : 1]]))}
       {field('studyAccess', tr('إتاحة الدراسة', 'Study access'), Object.entries(studyLabels).map(([id, labels]) => [id, labels[ar ? 0 : 1]]))}
       {field('certificateState', tr('الشهادة', 'Certificate'), Object.entries(certificateLabels).map(([id, labels]) => [id, labels[ar ? 0 : 1]]))}
-      {hasPermission('admin:majors:manage') && <CourseLookup label={tr('التخصص المرتبط المعتمد', 'Approved academic major')} value={params.get('majorId') ?? ''} onChange={value => change({ majorId: value })}
-        hydrate={async id => { const record = await adminApiClient.request<{ displayName: string; localizedNameAr?: string; localizedNameEn?: string;profiles?:Array<{localizedNameAr?:string}> }>(`/admin/majors/${encodeURIComponent(id)}`); return { id, label: (ar ? record.localizedNameAr||record.profiles?.find(profile=>profile.localizedNameAr)?.localizedNameAr : record.localizedNameEn) || record.displayName }; }}
-        reloadKey={reloadKey} load={(q,page)=>related('majorId',q,page)} />}
-      {hasPermission('admin:academic-taxonomy:manage') && <CourseLookup label={tr('المجال الأكاديمي', 'Academic field')} value={params.get('taxonomyNodeId') ?? ''} onChange={value => change({ taxonomyNodeId: value })}
-        hydrate={async id => { const record = await adminApiClient.request<{ canonicalName: string; localizedNames?: { ar?: string; en?: string } }>(`/admin/academic-taxonomy/nodes/${encodeURIComponent(id)}`); return { id, label: record.localizedNames?.[ar ? 'ar' : 'en'] || record.canonicalName }; }}
-        reloadKey={reloadKey} load={(q,page)=>related('taxonomyNodeId',q,page)} />}
-      {scope !== 'native' && <CourseLookup label={tr('المزود الخارجي', 'External provider')} value={params.get('provider') ?? ''} onChange={value => change({ provider: value })}
-        hydrate={async id => { const record = await courseProviderRegistryApi.get(id); return { id: record.id, label: record.displayName }; }}
-        reloadKey={reloadKey} load={(q,page)=>related('externalProviderId',q,page)} />}
     </div>
+    {params.get('taxonomyNodeId') && <p className="course-hint"><GraduationCap size={16}/>{tr('قائمة التخصصات المرتبطة مقيّدة تلقائيًا بالمجال الأكاديمي المحدد.', 'Related majors are automatically narrowed to the selected academic field.')}</p>}
     {scope === 'all' && params.get('provider') && <p className="course-hint"><Building2 size={16}/>{tr('اختيار مزود يقيد النتائج بالدورات الخارجية.', 'Selecting a provider limits results to external courses.')}</p>}
     <details className="course-extra-filters"><summary><SlidersHorizontal size={16}/>{tr('فلاتر إضافية', 'Additional filters')}</summary><div className="course-filter-grid">
-      {facet('learningLanguage', tr('لغة التدريس', 'Learning language'))}{facet('difficultyLevel', tr('المستوى', 'Level'))}
       {field('relationshipState', tr('حالة الربط الأكاديمي', 'Academic relationships'), [['CLASSIFIED', tr('مصنفة بمجال معتمد', 'Approved field')], ['UNCLASSIFIED', tr('بلا مجال معتمد', 'No approved field')], ['HAS_MAJORS', tr('لديها تخصصات مرتبطة', 'With related majors')], ['NO_MAJORS', tr('بلا تخصصات مرتبطة', 'No related majors')]])}
       {scope === 'native' && <>
         <label className="course-field"><span><GraduationCap size={16}/>{tr('المدرب — مطابقة النص', 'Instructor — case-sensitive text')}</span><input maxLength={200} value={params.get('instructor') ?? ''} onChange={event => change({ instructor: event.target.value })}/></label>

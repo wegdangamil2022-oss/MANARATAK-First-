@@ -42,6 +42,7 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
 import './admin-theme.css';
+import './manaratak-admin-identity.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

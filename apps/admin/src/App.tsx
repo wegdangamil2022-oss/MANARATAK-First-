@@ -197,22 +197,21 @@ function AdminLayout() {
 
   return (
     <BrowserRouter basename={adminBasename}>
-      <div className="min-h-screen bg-slate-50 text-[#142B5F] flex flex-col font-sans">
+      <div className="min-h-screen bg-[#F6F8FA] text-[#142B5F] flex flex-col font-sans">
         {adminAccess === 'authorized' && (
-          <header className="admin-shell-header sticky top-0 z-40 flex min-h-[73px] items-center justify-between gap-2 border-b border-slate-200/80 bg-white/95 px-4 py-3 shadow-xs backdrop-blur sm:px-6">
+          <header className="admin-shell-header sticky top-0 z-40 flex min-h-[73px] items-center justify-between gap-2 border-b border-[#142B5F]/10 bg-white/95 px-4 py-3 backdrop-blur sm:px-6">
             <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#142B5F] text-white shadow-sm overflow-hidden p-1 border border-[#21A7B4]/20 shrink-0">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#142B5F] to-[#0E7C86] text-[#F2CD78] shadow-sm overflow-hidden p-1 border border-[#D6A43B]/50 shrink-0">
                 <img
-                  src="/brand/manaratak-logo.png"
+                  src="/admin/brand/manaratak-logo.png"
                   alt="MANARATAK"
                   className="h-full w-full object-contain rounded-xl"
                   onError={(e) => {
-                    // Fallback to stylized 'M' if image not found
-                    (e.currentTarget as HTMLElement).style.display = 'none';
+                    e.currentTarget.classList.add('hidden');
                     const parent = e.currentTarget.parentElement;
                     if (parent && !parent.querySelector('.fallback-m')) {
                       const span = document.createElement('span');
-                      span.className = 'fallback-m text-sm font-black text-white';
+                      span.className = 'fallback-m text-sm font-black text-[#F2CD78]';
                       span.textContent = 'M';
                       parent.appendChild(span);
                     }
@@ -227,11 +226,11 @@ function AdminLayout() {
               </div>
             </div>
             {adminAccess === 'authorized' && (
-              <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+              <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
                 <a
                   href={(import.meta.env.VITE_PUBLIC_WEB_URL || '').replace(/\/$/, '') || '/'}
                   aria-label={language === 'ar' ? 'العودة للموقع الرئيسي' : 'Back to main site'}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-2 text-xs font-bold text-[#0E7C86] transition hover:border-[#21A7B4] hover:bg-slate-50 shadow-xs sm:px-3.5"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#142B5F]/15 bg-[#F8FAFC] px-2.5 text-xs font-bold text-[#0E7C86] transition hover:border-[#0E7C86]/45 hover:bg-[#EDF8F9] shadow-xs sm:px-3.5"
                 >
                   <ArrowLeftRight className="h-4 w-4" />
                   <span className="hidden sm:inline">
@@ -242,7 +241,7 @@ function AdminLayout() {
                   type="button"
                   onClick={() => setLanguage(language === 'en' ? 'ar' : 'en')}
                   aria-label={t('admin_lang_switch')}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-2 text-xs font-bold text-[#142B5F] transition hover:border-[#21A7B4] hover:bg-slate-50 shadow-xs sm:px-3.5"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#142B5F]/15 bg-[#F8FAFC] px-2.5 text-xs font-bold text-[#142B5F] transition hover:border-[#D6A43B]/60 hover:bg-[#FBF9F4] shadow-xs sm:px-3.5"
                 >
                   <Languages className="h-4 w-4 text-[#0E7C86]" />
                   <span className="hidden sm:inline">{t('admin_lang_switch')}</span>
@@ -252,7 +251,7 @@ function AdminLayout() {
                     type="button"
                     onClick={() => void lockAdmin()}
                     aria-label={t('lock')}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100 shadow-xs sm:px-3.5"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-rose-200/90 bg-rose-50/90 px-2.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100 shadow-xs sm:px-3.5"
                   >
                     <LockKeyhole className="h-4 w-4" />
                     <span className="hidden sm:inline">{t('lock')}</span>

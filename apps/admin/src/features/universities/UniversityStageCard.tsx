@@ -13,6 +13,9 @@ import {
   Coins,
   House,
   ShieldCheck,
+  CheckCircle2,
+  XCircle,
+  Sparkles,
 } from 'lucide-react';
 import type { UniversityStageCard as Definition, UniversityStageEvidence } from '@manaratak/domain';
 export type UniversityData = Record<string, unknown> & {
@@ -67,14 +70,26 @@ export function universityField(data: Record<string, unknown>, key: string): unk
 }
 export function Value({ value, ar }: { value: unknown; ar: boolean }) {
   const url = universityUrl(value);
-  return url ? (
-    <a href={url} target="_blank" rel="noopener noreferrer">
-      <ExternalLink size={14} aria-hidden="true" />
-      {String(value)}
-    </a>
-  ) : (
-    <>{universityValue(value, ar)}</>
-  );
+  if (url) {
+    return (
+      <a className="university-mn-link" href={url} target="_blank" rel="noopener noreferrer">
+        <ExternalLink size={14} aria-hidden="true" />
+        <span>{String(value)}</span>
+      </a>
+    );
+  }
+  if (typeof value === 'boolean') {
+    return (
+      <span className={`university-mn-bool ${value ? 'university-mn-bool-yes' : 'university-mn-bool-no'}`}>
+        {value ? <CheckCircle2 size={13} aria-hidden="true" /> : <XCircle size={13} aria-hidden="true" />}
+        <span>{universityValue(value, ar)}</span>
+      </span>
+    );
+  }
+  if (value === null || value === undefined || value === '') {
+    return <span className="university-mn-empty-val">{universityValue(value, ar)}</span>;
+  }
+  return <>{universityValue(value, ar)}</>;
 }
 export function UniversityStageCard({
   definition,
@@ -178,16 +193,48 @@ export function UniversityStageCard({
       setError(e instanceof Error ? e.message : String(e));
     }
   };
+  const isReferenceOnly = editable.length === 0;
+  const filledCount = definition.fields.filter((field) => {
+    const raw = evidence?.fields[field.source];
+    const canonical = field.canonical ? universityField(university, field.canonical) : undefined;
+    const effective = canonical !== undefined ? canonical : raw;
+    return effective !== null && effective !== undefined && effective !== '' && (!Array.isArray(effective) || effective.length > 0);
+  }).length;
   return (
-    <section className="university-card" aria-labelledby={'card-' + definition.id}>
-      <header>
-        <h2 id={'card-' + definition.id}>
-          <Icon aria-hidden="true" />
-          {ar ? definition.ar : definition.en}
-        </h2>
+    <section
+      className={`university-card university-mn-card ${isReferenceOnly ? 'university-mn-card-reference' : ''}`}
+      aria-labelledby={'card-' + definition.id}
+    >
+      <header className="university-mn-card-header">
+        <div className="university-mn-card-heading">
+          <span className={`university-mn-emblem ${isReferenceOnly ? 'university-mn-emblem-gold' : ''}`} aria-hidden="true">
+            <span className="university-mn-emblem-corner" />
+            <Icon size={17} />
+          </span>
+          <div className="university-mn-title-stack">
+            <h2 id={'card-' + definition.id}>
+              {ar ? definition.ar : definition.en}
+            </h2>
+            <span className="university-mn-title-rule" aria-hidden="true" />
+          </div>
+          <span className="university-mn-count-pill">
+            {filledCount}/{definition.fields.length}
+          </span>
+          {isReferenceOnly && (
+            <span className="university-mn-ref-pill">
+              <Sparkles size={12} aria-hidden="true" />
+              {ar ? 'مرجع استيراد' : 'Import reference'}
+            </span>
+          )}
+        </div>
         {editable.length && !editing ? (
-          <button type="button" disabled={disabled || busy} onClick={onEdit}>
-            <Pencil size={16} />
+          <button
+            type="button"
+            className="university-mn-edit-btn"
+            disabled={disabled || busy}
+            onClick={onEdit}
+          >
+            <Pencil size={15} />
             {ar ? 'تعديل' : 'Edit'}
           </button>
         ) : null}
@@ -196,7 +243,7 @@ export function UniversityStageCard({
         <div className="university-card-edit">
           <div className="university-values">
             {editable.map((field) => (
-              <label key={field.source}>
+              <label key={field.source} className={field.type === 'lines' ? 'university-wide' : undefined}>
                 {ar ? field.ar : field.source}
                 {field.type === 'boolean' ? (
                   <select
@@ -276,28 +323,30 @@ export function UniversityStageCard({
               </dl>
             </div>
           )}
-          <p className="university-notice">
-            {ar
-              ? 'هذا تعديل إداري للقيم المعتمدة؛ لا يغيّر ملف المصدر أو يثبت استيراد المرحلة.'
-              : 'This edits canonical administrative values; it does not alter the source file or prove an import.'}
-          </p>
-          <div className="university-values">
-            <label>
-              {ar ? 'المصدر الرسمي HTTPS' : 'Official HTTPS evidence'}
-              <input type="url" value={source} onChange={(e) => setSource(e.target.value)} />
-            </label>
-            <label>
-              {ar ? 'تاريخ التحقق من المصدر' : 'Source verification date'}
-              <input type="date" value={verified} onChange={(e) => setVerified(e.target.value)} />
-            </label>
-            <label className="university-wide">
-              {ar ? 'سبب حفظ هذا القسم' : 'Reason for this section save'}
-              <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={2000} />
-            </label>
+          <div className="university-mn-proof-box">
+            <p className="university-notice">
+              {ar
+                ? 'هذا تعديل إداري للقيم المعتمدة؛ لا يغيّر ملف المصدر أو يثبت استيراد المرحلة.'
+                : 'This edits canonical administrative values; it does not alter the source file or prove an import.'}
+            </p>
+            <div className="university-values">
+              <label>
+                {ar ? 'المصدر الرسمي HTTPS' : 'Official HTTPS evidence'}
+                <input type="url" value={source} onChange={(e) => setSource(e.target.value)} />
+              </label>
+              <label>
+                {ar ? 'تاريخ التحقق من المصدر' : 'Source verification date'}
+                <input type="date" value={verified} onChange={(e) => setVerified(e.target.value)} />
+              </label>
+              <label className="university-wide">
+                {ar ? 'سبب حفظ هذا القسم' : 'Reason for this section save'}
+                <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={2000} />
+              </label>
+            </div>
           </div>
           {error && <p role="alert">{error}</p>}
           <div className="university-actions">
-            <button type="button" disabled={busy || !dirty} onClick={() => void save()}>
+            <button type="button" className="university-mn-save-btn" disabled={busy || !dirty} onClick={() => void save()}>
               <Save size={16} />
               {ar ? 'حفظ هذا القسم' : 'Save this section'}
             </button>
@@ -308,14 +357,17 @@ export function UniversityStageCard({
           </div>
         </div>
       ) : (
-        <dl className="university-values">
+        <dl className="university-values university-mn-grid">
           {definition.fields.map((field) => {
             const raw = evidence?.fields[field.source],
               canonical = field.canonical
                 ? universityField(university, field.canonical)
                 : undefined;
             return (
-              <div key={field.source} className={field.type === 'lines' ? 'university-wide' : ''}>
+              <div
+                key={field.source}
+                className={`university-mn-field-tile ${field.type === 'lines' ? 'university-wide' : ''} ${field.canonical ? 'university-mn-field-editable' : ''}`}
+              >
                 <dt>{ar ? field.ar : field.source}</dt>
                 <dd>
                   <Value value={canonical !== undefined ? canonical : raw} ar={ar} />
@@ -323,13 +375,13 @@ export function UniversityStageCard({
                 {canonical !== undefined &&
                 raw !== undefined &&
                 JSON.stringify(canonical) !== JSON.stringify(raw) ? (
-                  <small>
+                  <small className="university-mn-source-diff">
                     {ar ? 'في المصدر: ' : 'Source: '}
                     <Value value={raw} ar={ar} />
                   </small>
                 ) : null}
                 {canonical !== undefined ? (
-                  <small>
+                  <small className="university-mn-canonical-tag">
                     {ar ? 'القيمة المعتمدة في سجل الجامعة' : 'Canonical university value'}
                   </small>
                 ) : null}

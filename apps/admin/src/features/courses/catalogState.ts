@@ -1,3 +1,5 @@
+import type { CourseLocalizedAr } from './coursePresentation';
+
 export type CourseScope = 'all' | 'native' | 'external';
 export interface CatalogFacts {
   originType?: string; accessType?: string; isStudyFree?: boolean | null;
@@ -9,6 +11,7 @@ export interface CatalogRow extends CatalogFacts {
   platformName?: string; instructor?: string; learningLanguage?: string; studyDuration?: string;
   difficultyLevel?: string; certificateType?: string; category?: string; version: number; updatedAt: string;
   relatedMajors?: Array<{ id: string; name: string }>;
+  localizedAr?: CourseLocalizedAr;
 }
 export interface CatalogResult {
   data: CatalogRow[]; total: number; page: number; pageSize: number; totalPages: number;

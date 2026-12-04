@@ -55,29 +55,46 @@ export function AdminLoginPage({ session, verifySession }: { session: DisplaySes
   }
 
   return (
-    <main dir="rtl" className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10 text-[#142B5F]">
-      <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 shadow-sm">
-        <h1 className="text-2xl font-black">دخول الإدارة</h1>
-        <p className="mt-2 text-sm text-slate-600">للمالك والموظفين المخوّلين. استخدم حسابك الموجود.</p>
-        {(message || studentSession || session.kind === 'student' || session.kind === 'noAdmin') && (
-          <div role="status" className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-            {message || (studentSession || session.kind === 'student' ? 'الجلسة الحالية تخص طالبًا ولا تملك صلاحية إدارية.' : 'لا توجد صلاحية إدارية مفعّلة لهذه الجلسة.')}
-            {(studentSession || session.kind === 'student') && <a className="mt-2 block font-bold underline" href={`${publicBase}/student`}>الذهاب إلى مساحة الطالب</a>}
+    <main dir="rtl" className="mn-login-shell flex items-center justify-center px-4 py-10 text-[#142B5F] font-['Cairo',sans-serif]">
+      <div className="mn-login-card w-full max-w-md">
+        <div className="mn-login-hero">
+          <div className="relative z-10 flex items-center gap-3.5">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#F2CD78]/50 bg-white/12 p-1.5 backdrop-blur">
+              <img src="/admin/brand/manaratak-logo.png" alt="MANARATAK" className="h-full w-full object-contain" />
+            </div>
+            <div>
+              <h1 className="text-xl font-black text-white">دخول الإدارة</h1>
+              <p className="mt-0.5 text-xs font-semibold text-[#DDEFF2]">للمالك والموظفين المخوّلين. استخدم حسابك الموجود.</p>
+            </div>
           </div>
-        )}
-        <form onSubmit={submit} className="mt-6 space-y-4">
-          <label className="block text-sm font-bold" htmlFor="admin-email">البريد الإلكتروني</label>
-          <input id="admin-email" type="email" autoComplete="username" required value={email} onChange={event => setEmail(event.target.value)} className="w-full rounded-xl border border-slate-300 p-3" />
-          <label className="block text-sm font-bold" htmlFor="admin-password">كلمة المرور</label>
-          <input id="admin-password" type="password" autoComplete="current-password" required value={password} onChange={event => setPassword(event.target.value)} className="w-full rounded-xl border border-slate-300 p-3" />
-          <label className="block text-sm font-bold" htmlFor="admin-mfa-code">{t('mfa_code')}</label>
-          <input id="admin-mfa-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={mfaCode} onChange={event => setMfaCode(event.target.value)} className="w-full rounded-xl border border-slate-300 p-3" />
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={rememberMe} onChange={event => setRememberMe(event.target.checked)} /> تذكرني</label>
-          <button type="submit" disabled={busy || session.kind === 'loading'} className="w-full rounded-xl bg-[#0E7C86] p-3 font-bold text-white disabled:opacity-60">{busy || session.kind === 'loading' ? 'جارٍ التحقق...' : 'دخول الإدارة'}</button>
-        </form>
-        <div className="mt-5 flex justify-between text-sm">
-          <a href={`${publicBase}/login`} className="underline">حساب الطالب واستعادة الدخول</a>
-          <a href={publicBase || '/'} className="underline">العودة للموقع الرئيسي</a>
+        </div>
+        <div className="p-7">
+          {(message || studentSession || session.kind === 'student' || session.kind === 'noAdmin') && (
+            <div role="status" className="mb-5 rounded-xl border border-[#D6A43B]/40 bg-[#FBF9F4] p-3.5 text-xs font-bold text-[#7A540C]">
+              {message || (studentSession || session.kind === 'student' ? 'الجلسة الحالية تخص طالبًا ولا تملك صلاحية إدارية.' : 'لا توجد صلاحية إدارية مفعّلة لهذه الجلسة.')}
+              {(studentSession || session.kind === 'student') && <a className="mt-2 block font-extrabold text-[#0E7C86] underline" href={`${publicBase}/student`}>الذهاب إلى مساحة الطالب</a>}
+            </div>
+          )}
+          <form onSubmit={submit} className="space-y-4">
+            <div>
+              <label className="mb-1.5 block text-xs font-extrabold text-[#142B5F]" htmlFor="admin-email">البريد الإلكتروني</label>
+              <input id="admin-email" type="email" autoComplete="username" required value={email} onChange={event => setEmail(event.target.value)} className="w-full rounded-xl border border-[#142B5F]/15 bg-[#FAFBFD] p-3 text-sm font-semibold text-[#142B5F] focus:border-[#0E7C86] focus:outline-none" />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-extrabold text-[#142B5F]" htmlFor="admin-password">كلمة المرور</label>
+              <input id="admin-password" type="password" autoComplete="current-password" required value={password} onChange={event => setPassword(event.target.value)} className="w-full rounded-xl border border-[#142B5F]/15 bg-[#FAFBFD] p-3 text-sm font-semibold text-[#142B5F] focus:border-[#0E7C86] focus:outline-none" />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-extrabold text-[#142B5F]" htmlFor="admin-mfa-code">{t('mfa_code')}</label>
+              <input id="admin-mfa-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={mfaCode} onChange={event => setMfaCode(event.target.value)} className="w-full rounded-xl border border-[#142B5F]/15 bg-[#FAFBFD] p-3 text-sm font-semibold text-[#142B5F] focus:border-[#0E7C86] focus:outline-none" />
+            </div>
+            <label className="flex items-center gap-2 text-xs font-bold text-[#5C707C]"><input type="checkbox" className="h-4 w-4 accent-[#0E7C86]" checked={rememberMe} onChange={event => setRememberMe(event.target.checked)} /> تذكرني</label>
+            <button type="submit" disabled={busy || session.kind === 'loading'} className="mn-login-submit w-full cursor-pointer rounded-xl p-3 text-sm font-extrabold disabled:opacity-60">{busy || session.kind === 'loading' ? 'جارٍ التحقق...' : 'دخول الإدارة'}</button>
+          </form>
+          <div className="mt-6 flex justify-between border-t border-[#142B5F]/8 pt-4 text-xs font-bold text-[#0E7C86]">
+            <a href={`${publicBase}/login`} className="hover:underline">حساب الطالب واستعادة الدخول</a>
+            <a href={publicBase || '/'} className="hover:underline">العودة للموقع الرئيسي</a>
+          </div>
         </div>
       </div>
     </main>

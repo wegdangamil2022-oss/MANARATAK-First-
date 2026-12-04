@@ -1,0 +1,898 @@
+/* ============================================================================
+   MANARATAK ADMIN — UNIFIED ARCHITECTURAL VISUAL IDENTITY
+   Canonical Palette:
+     Royal Navy:     #142B5F  |  Mid Royal:      #153B75
+     Deep Petrol:    #0E7C86  |  Cyan Accent:    #21A7B4
+     Champagne Gold: #D6A43B  |  Soft Gold:      #F2CD78  |  Warm Gold: #9A6B11
+     Soft Canvas:    #F6F8FA  |  Warm Cream:     #FBF9F4  |  Ice Tint:  #EDF8F9
+   Typography: Self-hosted Cairo everywhere
+   ============================================================================ */
+
+:root {
+  --mn-navy: #142b5f;
+  --mn-royal: #153b75;
+  --mn-petrol: #0e7c86;
+  --mn-cyan: #21a7b4;
+  --mn-gold: #d6a43b;
+  --mn-gold-soft: #f2cd78;
+  --mn-gold-ink: #9a6b11;
+  --mn-canvas: #f6f8fa;
+  --mn-cream: #fbf9f4;
+  --mn-ice: #edf8f9;
+  --mn-surface: #ffffff;
+  --mn-border: rgba(20, 43, 95, 0.1);
+  --mn-border-teal: rgba(14, 124, 134, 0.24);
+  --mn-border-gold: rgba(214, 164, 59, 0.34);
+  --mn-shadow-sm: 0 2px 10px rgba(20, 43, 95, 0.04);
+  --mn-shadow-md: 0 6px 24px rgba(20, 43, 95, 0.06);
+  --mn-shadow-hero: 0 14px 34px rgba(20, 43, 95, 0.18), 0 3px 12px rgba(14, 124, 134, 0.1);
+}
+
+html,
+body {
+  background: var(--mn-canvas);
+  color: var(--mn-navy);
+}
+
+/* Signature Manaratak Gold Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(241, 245, 249, 0.85);
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #d6a43b, #b78521);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9a6b11;
+}
+
+/* ============================================================================
+   1. ADMIN SHELL HEADER & SIDEBAR NAVIGATION
+   ============================================================================ */
+.admin-shell-header {
+  position: sticky;
+  top: 0;
+  border-bottom: 1px solid rgba(20, 43, 95, 0.09);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 4px 20px rgba(20, 43, 95, 0.045);
+}
+.admin-shell-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #0e7c86 0%, #d6a43b 48%, #142b5f 100%);
+  pointer-events: none;
+}
+
+.admin-sidebar-shell {
+  background: linear-gradient(180deg, #ffffff 0%, #fafcfd 100%);
+  border-inline-end: 1px solid rgba(20, 43, 95, 0.09);
+  box-shadow: 0 4px 24px rgba(20, 43, 95, 0.03);
+}
+.admin-sidebar-shell .admin-global-navigation a {
+  position: relative;
+  border: 1px solid transparent;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+.admin-sidebar-shell .admin-global-navigation a:not([aria-current='page']):hover {
+  background: #edf8f9;
+  border-color: rgba(14, 124, 134, 0.18);
+  color: #0e7c86;
+}
+.admin-sidebar-shell .admin-global-navigation a[aria-current='page'] {
+  background: linear-gradient(120deg, #142b5f 0%, #153b75 62%, #0e7c86 100%);
+  color: #fce6b0;
+  border-color: rgba(214, 164, 59, 0.35);
+  box-shadow: 0 6px 16px rgba(20, 43, 95, 0.18);
+}
+.admin-sidebar-shell .admin-global-navigation a[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 9999px;
+  background: #f2cd78;
+}
+.admin-sidebar-shell .admin-global-navigation a[aria-current='page'] :is(svg, span) {
+  color: #f2cd78;
+}
+
+/* ============================================================================
+   2. UNIFIED ARCHITECTURAL HERO BANNERS (ALL 27 SECTIONS)
+   ============================================================================ */
+.admin-workspace.admin-theme
+  :is(
+    .admin-page-hero,
+    .admin-section-hero,
+    .executive-header,
+    .rw-header,
+    .course-hero,
+    .reference-hero,
+    .taxonomy-hero,
+    .import-hero,
+    .test-hero,
+    .cms-hero,
+    .sf-heading,
+    .operations-heading,
+    .translation-header,
+    .notification-header,
+    .career-hero,
+    .certificate-hero,
+    .dest-hero,
+    .health-hero,
+    .ai-hero,
+    .settings-hero,
+    .ia-hero,
+    .scholarship-hero,
+    .university-hero
+  ) {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(122deg, #142b5f 0%, #153b75 52%, #0e7c86 100%);
+  color: #ffffff;
+  border: 1px solid rgba(242, 205, 120, 0.25);
+  border-bottom: 2px solid rgba(242, 205, 120, 0.62);
+  border-radius: 22px;
+  box-shadow: var(--mn-shadow-hero);
+}
+.admin-workspace.admin-theme
+  :is(
+    .admin-page-hero,
+    .admin-section-hero,
+    .executive-header,
+    .rw-header,
+    .course-hero,
+    .reference-hero,
+    .taxonomy-hero,
+    .import-hero,
+    .test-hero,
+    .cms-hero,
+    .sf-heading,
+    .operations-heading,
+    .translation-header,
+    .notification-header,
+    .career-hero,
+    .certificate-hero,
+    .dest-hero,
+    .health-hero,
+    .ai-hero,
+    .settings-hero,
+    .ia-hero,
+    .scholarship-hero,
+    .university-hero
+  )::after {
+  content: '';
+  position: absolute;
+  inset-block-start: -70px;
+  inset-inline-end: -50px;
+  width: 260px;
+  height: 260px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(242, 205, 120, 0.2) 0%, rgba(242, 205, 120, 0) 70%);
+  pointer-events: none;
+}
+.admin-workspace.admin-theme
+  :is(
+    .executive-header,
+    .rw-header,
+    .course-hero,
+    .reference-hero,
+    .taxonomy-hero,
+    .import-hero,
+    .test-hero,
+    .cms-hero,
+    .sf-heading,
+    .operations-heading,
+    .translation-header,
+    .notification-header,
+    .career-hero,
+    .certificate-hero,
+    .dest-hero,
+    .health-hero,
+    .ai-hero,
+    .settings-hero,
+    .ia-hero
+  )
+  :is(button, a):not(.executive-health):not(.health-pill) {
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  color: #ffffff;
+  border-radius: 12px;
+  backdrop-filter: blur(4px);
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+.admin-workspace.admin-theme
+  :is(
+    .executive-header,
+    .rw-header,
+    .course-hero,
+    .reference-hero,
+    .taxonomy-hero,
+    .import-hero,
+    .test-hero,
+    .cms-hero,
+    .sf-heading,
+    .operations-heading,
+    .translation-header,
+    .notification-header,
+    .career-hero,
+    .certificate-hero,
+    .dest-hero,
+    .health-hero,
+    .ai-hero,
+    .settings-hero,
+    .ia-hero
+  )
+  :is(button, a):not(.executive-health):not(.health-pill):hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(242, 205, 120, 0.72);
+  transform: translateY(-1px);
+}
+.admin-workspace.admin-theme
+  :is(
+    .executive-header,
+    .rw-header,
+    .course-hero,
+    .reference-hero,
+    .taxonomy-hero,
+    .import-hero,
+    .test-hero,
+    .cms-hero,
+    .sf-heading,
+    .operations-heading,
+    .translation-header,
+    .notification-header,
+    .career-hero,
+    .certificate-hero,
+    .dest-hero,
+    .health-hero,
+    .ai-hero,
+    .settings-hero,
+    .ia-hero
+  )
+  :is(button, a):not(.executive-health)
+  svg {
+  color: #f2cd78;
+}
+
+/* ============================================================================
+   3. UNIFIED PANELS, CARDS & SECTION HEADINGS (ALL 27 SECTIONS)
+   ============================================================================ */
+.admin-workspace.admin-theme
+  :is(
+    .executive-panel,
+    .rw-panel,
+    .course-panel,
+    .command-panel,
+    .settings-panel,
+    .taxonomy-panel,
+    .health-panel,
+    .operations-panel,
+    .sf-panel,
+    .ai-panel,
+    .certificate-panel,
+    .notification-panel,
+    .translation-panel,
+    .cms-panel,
+    .import-panel,
+    .career-panel,
+    .dest-panel,
+    .reference-panel,
+    .ia-panel,
+    .scholarship-panel,
+    .university-panel
+  ) {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid var(--mn-border);
+  border-radius: 20px;
+  box-shadow: var(--mn-shadow-md);
+}
+
+/* Unified KPI / Metric & Summary Cards */
+.admin-workspace.admin-theme
+  :is(
+    .executive-kpi,
+    .rw-metrics > button,
+    .rw-metrics > article,
+    .course-metric,
+    .dashboard-metric,
+    .review-analysis-metric
+  ) {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid var(--mn-border);
+  border-radius: 16px;
+  box-shadow: var(--mn-shadow-sm);
+  transition: border-color 170ms ease, box-shadow 170ms ease, transform 170ms ease, background-color 170ms ease;
+}
+.admin-workspace.admin-theme
+  :is(
+    a.executive-kpi,
+    .rw-metrics > button,
+    .review-analysis-metric
+  ):hover:not(:disabled) {
+  border-color: rgba(14, 124, 134, 0.34);
+  background: #f8fdfd;
+  box-shadow: 0 8px 20px rgba(20, 43, 95, 0.07);
+  transform: translateY(-1px);
+}
+
+/* ============================================================================
+   4. UNIFIED BUTTONS, TABS & CONTROLS
+   ============================================================================ */
+.admin-workspace.admin-theme
+  :is(
+    .settings-primary,
+    .sf-primary,
+    .certificate-primary,
+    .health-primary,
+    .career-primary,
+    .cms-primary,
+    .reference-primary,
+    .course-primary,
+    .rw-primary,
+    .action-primary,
+    .operations-button.primary,
+    .admin-primary-action,
+    .taxonomy-primary,
+    .import-primary,
+    .ia-primary,
+    .dest-primary,
+    .ai-primary,
+    .notification-primary,
+    .translation-primary
+  ) {
+  background: linear-gradient(120deg, #142b5f 0%, #0e7c86 100%);
+  border: 1px solid #0e7c86;
+  color: #ffffff;
+  border-radius: 12px;
+  font-weight: 800;
+  box-shadow: 0 5px 14px rgba(20, 43, 95, 0.15);
+  transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease, filter 150ms ease;
+}
+.admin-workspace.admin-theme
+  :is(
+    .settings-primary,
+    .sf-primary,
+    .certificate-primary,
+    .health-primary,
+    .career-primary,
+    .cms-primary,
+    .reference-primary,
+    .course-primary,
+    .rw-primary,
+    .action-primary,
+    .operations-button.primary,
+    .admin-primary-action,
+    .taxonomy-primary,
+    .import-primary,
+    .ia-primary,
+    .dest-primary,
+    .ai-primary,
+    .notification-primary,
+    .translation-primary
+  ):not(:disabled):hover {
+  border-color: #d6a43b;
+  box-shadow: 0 8px 20px rgba(14, 124, 134, 0.24);
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+.admin-workspace.admin-theme
+  :is(
+    .settings-primary,
+    .sf-primary,
+    .certificate-primary,
+    .health-primary,
+    .career-primary,
+    .cms-primary,
+    .reference-primary,
+    .course-primary,
+    .rw-primary,
+    .action-primary,
+    .operations-button.primary,
+    .admin-primary-action,
+    .taxonomy-primary,
+    .import-primary,
+    .ia-primary,
+    .dest-primary,
+    .ai-primary,
+    .notification-primary,
+    .translation-primary
+  )
+  svg {
+  color: #f2cd78;
+}
+
+/* Active Tabs & Segmented Controls */
+.admin-workspace.admin-theme
+  :is(
+    .rw-tabs button[aria-selected='true'],
+    .executive-channel-tabs button[aria-selected='true'],
+    .executive-period button[aria-pressed='true'],
+    .native-editor-tabs button[aria-current='page'],
+    .course-view-toggle > button[aria-pressed='true'],
+    .test-view-button[aria-pressed='true']
+  ) {
+  background: linear-gradient(120deg, #142b5f 0%, #153b75 100%);
+  border-color: #142b5f;
+  color: #fce6b0;
+  box-shadow: inset 0 -2px 0 #d6a43b, 0 4px 12px rgba(20, 43, 95, 0.14);
+}
+.admin-workspace.admin-theme
+  :is(
+    .rw-tabs button[aria-selected='true'],
+    .executive-channel-tabs button[aria-selected='true'],
+    .native-editor-tabs button[aria-current='page'],
+    .course-view-toggle > button[aria-pressed='true'],
+    .test-view-button[aria-pressed='true']
+  )
+  svg {
+  color: #f2cd78;
+}
+
+/* Unified Inputs, Selects & Textareas */
+.admin-workspace.admin-theme
+  :where(input:not([type='checkbox']):not([type='radio']):not([type='file']), select, textarea) {
+  border-color: rgba(20, 43, 95, 0.14);
+  border-radius: 12px;
+  background-color: #ffffff;
+  color: #142b5f;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+.admin-workspace.admin-theme
+  :where(input:not([type='checkbox']):not([type='radio']):not([type='file']), select, textarea):focus {
+  border-color: #0e7c86;
+  box-shadow: 0 0 0 3px rgba(14, 124, 134, 0.13);
+  outline: none;
+}
+
+/* Unified Tables across all 27 sections */
+.admin-workspace.admin-theme table thead th {
+  background: #eef7f8;
+  color: #142b5f;
+  font-weight: 800;
+  border-bottom: 1.5px solid rgba(14, 124, 134, 0.2);
+}
+.admin-workspace.admin-theme table tbody tr {
+  transition: background-color 140ms ease;
+}
+.admin-workspace.admin-theme table tbody tr:hover {
+  background: #f5fbfb;
+}
+
+/* Unified Native Dialogs & Drawers */
+.admin-workspace.admin-theme dialog:not(.course-dialog-hero)::backdrop,
+.rw-drawer-backdrop {
+  background: rgba(10, 19, 38, 0.56);
+  backdrop-filter: blur(4px);
+}
+.rw-drawer {
+  border-inline-start: 1px solid rgba(20, 43, 95, 0.12);
+  background: #f6f8fa;
+}
+.rw-drawer > header {
+  background: linear-gradient(122deg, #142b5f 0%, #153b75 56%, #0e7c86 100%);
+  border-bottom: 2px solid rgba(242, 205, 120, 0.55);
+  color: #ffffff;
+}
+.review-workspace .rw-drawer > header h2 {
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+}
+.rw-drawer > header p {
+  color: #d7eef1;
+}
+.rw-drawer > header .rw-eyebrow {
+  color: #f2cd78;
+}
+.rw-drawer > header button {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.32);
+  color: #ffffff;
+}
+.rw-drawer > header button svg {
+  color: #f2cd78;
+}
+.rw-drawer > header button:hover {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(242, 205, 120, 0.72);
+}
+
+/* ============================================================================
+   5. ADMIN LOGIN PAGE — MANARATAK ARCHITECTURAL CARD
+   ============================================================================ */
+.mn-login-shell {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 85% 12%, rgba(214, 164, 59, 0.14), transparent 36%),
+    radial-gradient(circle at 12% 88%, rgba(14, 124, 134, 0.14), transparent 40%),
+    #f6f8fa;
+}
+.mn-login-card {
+  border-radius: 26px;
+  border: 1px solid rgba(20, 43, 95, 0.11);
+  background: #ffffff;
+  box-shadow: 0 24px 64px rgba(20, 43, 95, 0.12);
+  overflow: hidden;
+}
+.mn-login-hero {
+  position: relative;
+  background: linear-gradient(122deg, #142b5f 0%, #153b75 54%, #0e7c86 100%);
+  border-bottom: 2px solid rgba(242, 205, 120, 0.65);
+  padding: 26px 28px 22px;
+  color: #ffffff;
+}
+.mn-login-hero::before {
+  content: '';
+  position: absolute;
+  inset-block-start: -45px;
+  inset-inline-end: -35px;
+  width: 170px;
+  height: 170px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(242, 205, 120, 0.26), transparent 70%);
+  pointer-events: none;
+}
+.mn-login-submit {
+  background: linear-gradient(120deg, #142b5f 0%, #0e7c86 100%);
+  border: 1px solid #0e7c86;
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(20, 43, 95, 0.18);
+  transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+}
+.mn-login-submit:hover:not(:disabled) {
+  border-color: #d6a43b;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(14, 124, 134, 0.24);
+}
+
+/* ============================================================================
+   6. SECTIONS 05–06: MAJORS & INTERNATIONAL TESTS (LISTS + DETAILS)
+   ============================================================================ */
+.admin-workspace.admin-theme .major-detail-hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(122deg, #142b5f 0%, #153b75 52%, #0e7c86 100%);
+  border: 1px solid rgba(242, 205, 120, 0.28);
+  border-bottom: 2px solid rgba(242, 205, 120, 0.65);
+  box-shadow: var(--mn-shadow-hero);
+}
+.admin-workspace.admin-theme .major-detail-tabs button,
+.admin-workspace.admin-theme .major-catalog-card,
+.admin-workspace.admin-theme .test-directory-card,
+.admin-workspace.admin-theme .test-source-section {
+  border-color: var(--mn-border);
+  border-radius: 16px;
+  box-shadow: var(--mn-shadow-sm);
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+.admin-workspace.admin-theme .major-catalog-card:hover,
+.admin-workspace.admin-theme .test-directory-card:hover {
+  border-color: rgba(14, 124, 134, 0.34);
+  box-shadow: 0 8px 22px rgba(20, 43, 95, 0.08);
+  transform: translateY(-1px);
+}
+.admin-workspace.admin-theme .major-detail-tabs button[aria-pressed='true'] {
+  background: linear-gradient(120deg, #142b5f 0%, #153b75 100%);
+  border-color: #142b5f;
+  color: #fce6b0;
+  box-shadow: inset 0 -2px 0 #d6a43b;
+}
+.admin-workspace.admin-theme .test-open-link {
+  background: linear-gradient(120deg, #142b5f 0%, #0e7c86 100%);
+  border: 1px solid #0e7c86;
+  border-radius: 11px;
+  color: #ffffff;
+}
+.admin-workspace.admin-theme .test-source-badge,
+.admin-workspace.admin-theme .test-review-badge {
+  border-radius: 9999px;
+  background: #ebf8f9;
+  border-color: rgba(14, 124, 134, 0.24);
+  color: #0e7c86;
+}
+
+/* ============================================================================
+   7. SECTIONS 09–14: TRANSLATIONS, CMS, IMPORTS, CERTIFICATES, NOTIFICATIONS, HEALTH
+   ============================================================================ */
+.admin-workspace.admin-theme .notification-hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(122deg, #142b5f 0%, #153b75 52%, #0e7c86 100%);
+  color: #ffffff;
+  border: 1px solid rgba(242, 205, 120, 0.25);
+  border-bottom: 2px solid rgba(242, 205, 120, 0.62);
+  border-radius: 22px;
+  box-shadow: var(--mn-shadow-hero);
+}
+.admin-workspace.admin-theme
+  :is(
+    .translation-card,
+    .translation-metric,
+    .certificate-card,
+    .certificate-metric
+  ) {
+  position: relative;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid var(--mn-border);
+  border-radius: 16px;
+  box-shadow: var(--mn-shadow-sm);
+  padding-inline-start: 18px;
+}
+.admin-workspace.admin-theme
+  :is(.translation-metric, .certificate-metric)::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #142b5f 0%, #0e7c86 100%);
+}
+.admin-workspace.admin-theme
+  :is(.translation-metric, .certificate-metric):nth-child(3n)::before {
+  background: linear-gradient(180deg, #d6a43b 0%, #a67412 100%);
+}
+.admin-workspace.admin-theme
+  :is(
+    .import-section-nav,
+    .certificate-main-nav,
+    .certificate-subnav
+  ) {
+  background: #ffffff;
+  border: 1px solid var(--mn-border);
+  border-radius: 16px;
+  padding: 6px;
+  box-shadow: var(--mn-shadow-sm);
+}
+.admin-workspace.admin-theme
+  :is(
+    .import-section-nav,
+    .certificate-main-nav,
+    .certificate-subnav
+  )
+  :is(a, button):is([aria-current='page'], [aria-selected='true'], [aria-pressed='true'], .active) {
+  background: linear-gradient(120deg, #142b5f 0%, #153b75 100%);
+  border-color: #142b5f;
+  color: #fce6b0;
+  box-shadow: inset 0 -2px 0 #d6a43b;
+}
+.admin-workspace.admin-theme
+  :is(
+    .import-section-nav,
+    .certificate-main-nav,
+    .certificate-subnav
+  )
+  :is(a, button):is([aria-current='page'], [aria-selected='true'], [aria-pressed='true'], .active)
+  svg {
+  color: #f2cd78;
+}
+.admin-workspace.admin-theme
+  :is(.translation-dialog, .cms-dialog, .import-action-dialog) {
+  border: 1px solid rgba(20, 43, 95, 0.14);
+  border-radius: 22px;
+  background: #f6f8fa;
+  box-shadow: 0 26px 80px rgba(10, 22, 48, 0.32);
+  overflow: hidden;
+}
+.admin-workspace.admin-theme
+  :is(.translation-dialog, .cms-dialog, .import-action-dialog)
+  > header {
+  background: linear-gradient(122deg, #142b5f 0%, #153b75 54%, #0e7c86 100%);
+  color: #ffffff;
+  border-bottom: 2px solid rgba(242, 205, 120, 0.6);
+}
+.admin-workspace.admin-theme
+  :is(.translation-dialog, .cms-dialog, .import-action-dialog)
+  > header
+  :is(h2, h3, p) {
+  color: #ffffff;
+}
+.admin-workspace.admin-theme .health-badge {
+  border-radius: 9999px;
+  padding: 3px 11px;
+  font-weight: 800;
+}
+
+/* ============================================================================
+   8. SECTIONS 15–19: SERVICES, FINANCE, CAREERS, AI GOVERNANCE, STUDENT TOOLS
+   ============================================================================ */
+.admin-workspace.admin-theme
+  :is(.sf-metric, .ai-metric, .ai-overview-metric) {
+  position: relative;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid var(--mn-border);
+  border-radius: 16px;
+  box-shadow: var(--mn-shadow-sm);
+  padding-inline-start: 18px;
+}
+.admin-workspace.admin-theme
+  :is(.sf-metric, .ai-metric, .ai-overview-metric)::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #142b5f 0%, #0e7c86 100%);
+}
+.admin-workspace.admin-theme
+  :is(.sf-metric, .ai-metric, .ai-overview-metric):nth-child(3n)::before {
+  background: linear-gradient(180deg, #d6a43b 0%, #a67412 100%);
+}
+.admin-workspace.admin-theme
+  :is(
+    .sf-finance-nav,
+    .sf-subnav,
+    .career-main-nav,
+    .career-subnav
+  ) {
+  background: #ffffff;
+  border: 1px solid var(--mn-border);
+  border-radius: 16px;
+  padding: 6px;
+  box-shadow: var(--mn-shadow-sm);
+}
+.admin-workspace.admin-theme
+  :is(
+    .sf-finance-nav,
+    .sf-subnav,
+    .career-main-nav,
+    .career-subnav
+  )
+  :is(a, button):is([aria-current='page'], [aria-selected='true'], [aria-pressed='true'], .active) {
+  background: linear-gradient(120deg, #142b5f 0%, #153b75 100%);
+  border-color: #142b5f;
+  color: #fce6b0;
+  box-shadow: inset 0 -2px 0 #d6a43b;
+}
+.admin-workspace.admin-theme
+  :is(
+    .sf-finance-nav,
+    .sf-subnav,
+    .career-main-nav,
+    .career-subnav
+  )
+  :is(a, button):is([aria-current='page'], [aria-selected='true'], [aria-pressed='true'], .active)
+  svg {
+  color: #f2cd78;
+}
+.admin-workspace.admin-theme .sf-filter-panel {
+  background: #ffffff;
+  border: 1px solid var(--mn-border);
+  border-radius: 18px;
+  box-shadow: var(--mn-shadow-sm);
+}
+.admin-workspace.admin-theme :is(.career-badge, .ai-badge) {
+  border-radius: 9999px;
+  padding: 3px 11px;
+  font-weight: 800;
+}
+
+/* ============================================================================
+   9. SECTIONS 20–27: TAXONOMY, IDENTITIES, AUTHORIZATION, AUDIT, ASSETS,
+      STUDENT SUPPORT, REFERENCE DATA, SETTINGS & ACCOUNT SECURITY
+   ============================================================================ */
+.admin-workspace.admin-theme
+  :is(
+    .taxonomy-nav,
+    .taxonomy-subnav,
+    .reference-main-nav
+  ) {
+  background: #ffffff;
+  border: 1px solid var(--mn-border);
+  border-radius: 16px;
+  padding: 6px;
+  box-shadow: var(--mn-shadow-sm);
+}
+.admin-workspace.admin-theme
+  :is(
+    .taxonomy-nav,
+    .taxonomy-subnav,
+    .reference-main-nav
+  )
+  :is(a, button):is([aria-current='page'], [aria-selected='true'], [aria-pressed='true'], .active) {
+  background: linear-gradient(120deg, #142b5f 0%, #153b75 100%);
+  border-color: #142b5f;
+  color: #fce6b0;
+  box-shadow: inset 0 -2px 0 #d6a43b;
+}
+.admin-workspace.admin-theme
+  :is(
+    .taxonomy-nav,
+    .taxonomy-subnav,
+    .reference-main-nav
+  )
+  :is(a, button):is([aria-current='page'], [aria-selected='true'], [aria-pressed='true'], .active)
+  svg {
+  color: #f2cd78;
+}
+.admin-workspace.admin-theme
+  :is(
+    .reference-card,
+    .reference-content-card,
+    .reference-filter-panel
+  ) {
+  position: relative;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid var(--mn-border);
+  border-radius: 18px;
+  box-shadow: var(--mn-shadow-sm);
+}
+.admin-workspace.admin-theme .reference-card::before,
+.admin-workspace.admin-theme .reference-content-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  height: 2.5px;
+  background: linear-gradient(90deg, rgba(14, 124, 134, 0.65), rgba(214, 164, 59, 0.8), rgba(20, 43, 95, 0.72));
+  pointer-events: none;
+}
+.admin-workspace.admin-theme
+  :is(
+    .taxonomy-dialog,
+    .reference-dialog,
+    .reference-record-dialog,
+    .settings-dialog
+  ) {
+  border: 1px solid rgba(20, 43, 95, 0.14);
+  border-radius: 22px;
+  background: #f6f8fa;
+  box-shadow: 0 26px 80px rgba(10, 22, 48, 0.32);
+  overflow: hidden;
+}
+.admin-workspace.admin-theme
+  :is(
+    .taxonomy-dialog,
+    .reference-dialog,
+    .reference-record-dialog,
+    .settings-dialog
+  )
+  > :is(header, .reference-dialog-header) {
+  background: linear-gradient(122deg, #142b5f 0%, #153b75 54%, #0e7c86 100%);
+  color: #ffffff;
+  border-bottom: 2px solid rgba(242, 205, 120, 0.6);
+}
+.admin-workspace.admin-theme
+  :is(
+    .taxonomy-dialog,
+    .reference-dialog,
+    .reference-record-dialog,
+    .settings-dialog
+  )
+  > :is(header, .reference-dialog-header)
+  :is(h2, h3, p) {
+  color: #ffffff;
+}
+.admin-workspace.admin-theme .settings-badge {
+  border-radius: 9999px;
+  padding: 3px 11px;
+  font-weight: 800;
+}
+.admin-workspace.admin-theme .iam-workspace :is(section, article) {
+  border-color: var(--mn-border);
+  border-radius: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-workspace.admin-theme *,
+  .admin-sidebar-shell * {
+    transition: none !important;
+  }
+}

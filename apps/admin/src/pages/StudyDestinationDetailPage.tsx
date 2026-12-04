@@ -4,6 +4,23 @@ import {
   DestinationCard,
   DestinationEditorContext,
 } from '../features/destinations/DestinationCard';
+import {
+  AdmissionDetailsCard,
+  ApplicationRoadmapCard,
+  CountryIdentityCard,
+  DegreeTracksCard,
+  FaqGuideCard,
+  LivingBudgetNotesCard,
+  MarkdownTemplateImportBanner,
+  OfficialSourceGroupsCard,
+  RecognitionAndPostGradCard,
+  StudentCitiesGuideCard,
+  StudentLifeAndWorkCard,
+  TuitionByFieldCard,
+  VisaExtraNotesCard,
+} from '../features/destinations/DestinationGuideSectionCards';
+import type { StudyDestinationGuideSections } from '@manaratak/domain';
+import type { ParsedCountryTemplate } from '@manaratak/shared';
 import { DestinationOwnerList } from '../features/destinations/DestinationOwnerList';
 import {
   destinationGroups,
@@ -112,6 +129,7 @@ type Profile = {
   studentLifeHighlightsAr: string[];
   studentLifeHighlightsEn: string[];
   officialLinks: LinkItem[];
+  guideSections?: StudyDestinationGuideSections | null;
   sourceVerificationStatus: 'UNVERIFIED' | 'VERIFIED';
   sourceAuditDate?: string | null;
   evidenceSources: EvidenceItem[];
@@ -220,6 +238,7 @@ type FormState = {
   studentLifeHighlightsAr: string;
   studentLifeHighlightsEn: string;
   officialLinks: LinkItem[];
+  guideSections: StudyDestinationGuideSections | null;
   cityReferenceIds: string[];
   evidenceSources: EvidenceItem[];
   sourceAuditDate: string;
@@ -249,6 +268,7 @@ const emptyForm: FormState = {
   studentLifeHighlightsAr: '',
   studentLifeHighlightsEn: '',
   officialLinks: [],
+  guideSections: null,
   cityReferenceIds: [],
   evidenceSources: [],
   sourceAuditDate: '',
@@ -369,6 +389,7 @@ export function StudyDestinationDetailPage() {
       studentLifeHighlightsAr: stringifyLines(profile.studentLifeHighlightsAr),
       studentLifeHighlightsEn: stringifyLines(profile.studentLifeHighlightsEn),
       officialLinks: profile.officialLinks ?? [],
+      guideSections: profile.guideSections ?? null,
       cityReferenceIds: profile.cityReferenceIds ?? [],
       evidenceSources: profile.evidenceSources ?? [],
       sourceAuditDate: dateInput(profile.sourceAuditDate),
@@ -481,41 +502,122 @@ export function StudyDestinationDetailPage() {
     void load();
   };
 
+  const updateGuideSections = (
+    updater: (prev: StudyDestinationGuideSections) => StudyDestinationGuideSections,
+  ) =>
+    setForm((old) => ({
+      ...old,
+      guideSections: updater(old.guideSections ?? { templateVersion: 'MANARATAK_COUNTRY_PUBLIC_V2' }),
+    }));
+
+  const applyParsedTemplate = (parsed: ParsedCountryTemplate) => {
+    setForm((old) => ({
+      ...old,
+      overviewAr: parsed.overviewAr || old.overviewAr,
+      studySystemSummaryAr: parsed.studySystemSummaryAr || old.studySystemSummaryAr,
+      admissionHighlightsAr: parsed.admissionHighlightsAr.length
+        ? stringifyLines(parsed.admissionHighlightsAr)
+        : old.admissionHighlightsAr,
+      visaSummaryAr: parsed.visaSummaryAr || old.visaSummaryAr,
+      visaRequirementsAr: parsed.visaRequirementsAr.length
+        ? stringifyLines(parsed.visaRequirementsAr)
+        : old.visaRequirementsAr,
+      visaOfficialUrl: parsed.visaOfficialUrl || old.visaOfficialUrl,
+      costHighlightsAr: parsed.costHighlightsAr.length ? parsed.costHighlightsAr : old.costHighlightsAr,
+      studentLifeHighlightsAr: parsed.studentLifeHighlightsAr.length
+        ? stringifyLines(parsed.studentLifeHighlightsAr)
+        : old.studentLifeHighlightsAr,
+      officialLinks: parsed.officialLinks.length
+        ? parsed.officialLinks.map(({ labelAr, url, category, noteAr }) => ({
+            labelAr,
+            url,
+            category,
+            ...(noteAr ? { noteAr } : {}),
+          }))
+        : old.officialLinks,
+      evidenceSources: parsed.evidenceSources.length ? parsed.evidenceSources : old.evidenceSources,
+      sourceAuditDate: parsed.reviewedAt || old.sourceAuditDate,
+      guideSections: parsed.guideSections as StudyDestinationGuideSections,
+    }));
+    if (!reason.trim()) {
+      setReason(
+        isAr
+          ? 'استيراد وتحديث ملف الدولة وفق قالب منارتك الرسمي v2'
+          : 'Import country profile from official MANARATAK v2 template',
+      );
+    }
+    setNotice(
+      isAr
+        ? 'تم تعبئة جميع أقسام الدولة الـ 12 من ملف القالب. راجع التفاصيل ثم اضغط «حفظ جميع التعديلات».'
+        : 'All 12 sections populated from template. Review details and save changes.',
+    );
+  };
+
   // English authoring is disabled. Omit read-only fields rather than serializing
   // display text back into lists and normalizing historical translations.
-  const buildPayload = () => ({
-    expectedUpdatedAt: aggregate?.profile?.updatedAt,
-    imageAssetId: form.imageAssetId || null,
-    overviewAr: form.overviewAr || null,
-    studySystemSummaryAr: form.studySystemSummaryAr || null,
-    admissionHighlightsAr: lines(form.admissionHighlightsAr),
-    visaSummaryAr: form.visaSummaryAr || null,
-    visaRequirementsAr: lines(form.visaRequirementsAr),
-    visaOfficialUrl: form.visaOfficialUrl || null,
-    livingCostTier: form.livingCostTier || null,
-    averageMonthlyLivingCostMin:
-      form.averageMonthlyLivingCostMin === '' ? null : Number(form.averageMonthlyLivingCostMin),
-    averageMonthlyLivingCostMax:
-      form.averageMonthlyLivingCostMax === '' ? null : Number(form.averageMonthlyLivingCostMax),
-    livingCostCurrencyReferenceId: form.livingCostCurrencyReferenceId || null,
-    costHighlightsAr: form.costHighlightsAr,
-    studentLifeHighlightsAr: lines(form.studentLifeHighlightsAr),
-    officialLinks: form.officialLinks,
-    cityReferenceIds: form.cityReferenceIds,
-    evidenceSources: form.evidenceSources.map(({ label, url, sourceType }) => ({
-      label,
-      url,
-      sourceType,
-    })),
-    sourceAuditDate:
-      form.sourceAuditDate === dateInput(aggregate?.profile?.sourceAuditDate)
-        ? (aggregate?.profile?.sourceAuditDate ?? null)
-        : form.sourceAuditDate
-          ? new Date(`${form.sourceAuditDate}T00:00:00.000Z`).toISOString()
-          : null,
-    studyLanguageReferenceIds: form.studyLanguageReferenceIds,
-    isFeatured: form.isFeatured,
-  });
+  const buildPayload = () => {
+    const admissionList = lines(form.admissionHighlightsAr);
+    const syncedGuideSections = form.guideSections
+      ? {
+          ...form.guideSections,
+          ...(form.guideSections.admissionDetails
+            ? {
+                admissionDetails: {
+                  ...form.guideSections.admissionDetails,
+                  documentsAr: admissionList.length
+                    ? admissionList
+                    : form.guideSections.admissionDetails.documentsAr,
+                },
+              }
+            : {}),
+          ...(form.guideSections.livingBudget
+            ? {
+                livingBudget: {
+                  ...form.guideSections.livingBudget,
+                  rows: form.costHighlightsAr.length
+                    ? form.costHighlightsAr.map((c) => ({ item: c.label, monthlyCost: c.value }))
+                    : form.guideSections.livingBudget.rows,
+                },
+              }
+            : {}),
+        }
+      : null;
+
+    return {
+      expectedUpdatedAt: aggregate?.profile?.updatedAt,
+      imageAssetId: form.imageAssetId || null,
+      overviewAr: form.overviewAr || null,
+      studySystemSummaryAr: form.studySystemSummaryAr || null,
+      admissionHighlightsAr: admissionList,
+      visaSummaryAr: form.visaSummaryAr || null,
+      visaRequirementsAr: lines(form.visaRequirementsAr),
+      visaOfficialUrl: form.visaOfficialUrl || null,
+      livingCostTier: form.livingCostTier || null,
+      averageMonthlyLivingCostMin:
+        form.averageMonthlyLivingCostMin === '' ? null : Number(form.averageMonthlyLivingCostMin),
+      averageMonthlyLivingCostMax:
+        form.averageMonthlyLivingCostMax === '' ? null : Number(form.averageMonthlyLivingCostMax),
+      livingCostCurrencyReferenceId: form.livingCostCurrencyReferenceId || null,
+      costHighlightsAr: form.costHighlightsAr,
+      studentLifeHighlightsAr: lines(form.studentLifeHighlightsAr),
+      officialLinks: form.officialLinks,
+      guideSections: syncedGuideSections,
+      cityReferenceIds: form.cityReferenceIds,
+      evidenceSources: form.evidenceSources.map(({ label, url, sourceType }) => ({
+        label,
+        url,
+        sourceType,
+      })),
+      sourceAuditDate:
+        form.sourceAuditDate === dateInput(aggregate?.profile?.sourceAuditDate)
+          ? (aggregate?.profile?.sourceAuditDate ?? null)
+          : form.sourceAuditDate
+            ? new Date(`${form.sourceAuditDate}T00:00:00.000Z`).toISOString()
+            : null,
+      studyLanguageReferenceIds: form.studyLanguageReferenceIds,
+      isFeatured: form.isFeatured,
+    };
+  };
 
   const readSaved = async (verify: (next: Aggregate) => void) => {
     const next = await adminApiClient.request<Aggregate>(
@@ -849,9 +951,43 @@ export function StudyDestinationDetailPage() {
         </header>
 
         {dirty && (
-          <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
-            توجد تعديلات غير محفوظة.
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+            <span className="font-bold">
+              {isAr ? 'توجد تعديلات غير محفوظة على ملف الدولة.' : 'You have unsaved destination changes.'}
+            </span>
+            {!editingCard && canEdit && (
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="text"
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  placeholder={isAr ? 'سبب التعديل' : 'Change reason'}
+                  className="rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs text-slate-800"
+                />
+                <button
+                  type="button"
+                  disabled={saving || !reason.trim()}
+                  onClick={() => void save()}
+                  className="rounded-lg bg-[#142B5F] px-3 py-1.5 text-xs font-extrabold text-white"
+                >
+                  {saving
+                    ? isAr
+                      ? 'جارٍ الحفظ...'
+                      : 'Saving...'
+                    : isAr
+                      ? 'حفظ جميع التعديلات'
+                      : 'Save all changes'}
+                </button>
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => hydrateForm(profile)}
+                >
+                  {isAr ? 'تراجع' : 'Discard'}
+                </button>
+              </div>
+            )}
+          </div>
         )}
         {profile?.status === 'PUBLISHED' && (
           <a
@@ -1048,14 +1184,47 @@ export function StudyDestinationDetailPage() {
             )}
 
             {tab === 'overview' && (
-              <OverviewPanel country={country} form={form} setForm={setForm} isAr={isAr} />
+              <>
+                <MarkdownTemplateImportBanner
+                  countryIso2={country.iso2Code}
+                  canEdit={canEdit}
+                  isAr={isAr}
+                  onApplyParsed={applyParsedTemplate}
+                />
+                <OverviewPanel
+                  country={country}
+                  form={form}
+                  setForm={setForm}
+                  isAr={isAr}
+                  onGuideChange={updateGuideSections}
+                />
+              </>
             )}
             {tab === 'study' && (
-              <StudyPanel form={form} setForm={setForm} languages={languages} isAr={isAr} />
+              <StudyPanel
+                form={form}
+                setForm={setForm}
+                languages={languages}
+                isAr={isAr}
+                onGuideChange={updateGuideSections}
+              />
             )}
-            {tab === 'visa' && <VisaPanel form={form} setForm={setForm} isAr={isAr} />}
+            {tab === 'visa' && (
+              <VisaPanel
+                form={form}
+                setForm={setForm}
+                isAr={isAr}
+                onGuideChange={updateGuideSections}
+              />
+            )}
             {tab === 'living' && (
-              <LivingPanel form={form} setForm={setForm} currencies={currencies} isAr={isAr} />
+              <LivingPanel
+                form={form}
+                setForm={setForm}
+                currencies={currencies}
+                isAr={isAr}
+                onGuideChange={updateGuideSections}
+              />
             )}
             {(tab === 'universities' || tab === 'scholarships') && (
               <DestinationOwnerList
@@ -1077,19 +1246,32 @@ export function StudyDestinationDetailPage() {
               </>
             )}
             {tab === 'supporting' && (
-              <SupportingRelations
-                graph={graph}
-                loading={graphLoading}
-                error={graphError}
-                isAr={isAr}
-                edgeParams={edgeParams}
-                edgeHistory={edgeHistory}
-                setEdgeParams={setEdgeParams}
-                setEdgeHistory={setEdgeHistory}
-              />
+              <>
+                <StudentCitiesGuideCard
+                  guide={form.guideSections ?? {}}
+                  onChange={updateGuideSections}
+                  isAr={isAr}
+                />
+                <SupportingRelations
+                  graph={graph}
+                  loading={graphLoading}
+                  error={graphError}
+                  isAr={isAr}
+                  edgeParams={edgeParams}
+                  edgeHistory={edgeHistory}
+                  setEdgeParams={setEdgeParams}
+                  setEdgeHistory={setEdgeHistory}
+                />
+              </>
             )}
             {tab === 'sources' && (
-              <SourcesPanel form={form} setForm={setForm} profile={profile} isAr={isAr} />
+              <SourcesPanel
+                form={form}
+                setForm={setForm}
+                profile={profile}
+                isAr={isAr}
+                onGuideChange={updateGuideSections}
+              />
             )}
             {tab === 'publish' && (
               <PublishPanel
@@ -1139,6 +1321,9 @@ type PanelProps = {
   form: FormState;
   setForm: React.Dispatch<React.SetStateAction<FormState>>;
   isAr: boolean;
+  onGuideChange: (
+    updater: (prev: StudyDestinationGuideSections) => StudyDestinationGuideSections,
+  ) => void;
 };
 function ReadContent({ value, isAr }: { value: unknown; isAr: boolean }) {
   return (
@@ -1280,6 +1465,7 @@ function OverviewPanel({
   form,
   setForm,
   isAr,
+  onGuideChange,
 }: PanelProps & { country: ReferenceCountry }) {
   return (
     <>
@@ -1305,6 +1491,11 @@ function OverviewPanel({
           {isAr ? 'عرض المرجع المالك' : 'Open canonical reference'}
         </Link>
       </section>
+      <CountryIdentityCard
+        guide={form.guideSections ?? {}}
+        onChange={onGuideChange}
+        isAr={isAr}
+      />
       <LocalizedCard
         id="overview"
         base="overview"
@@ -1312,6 +1503,7 @@ function OverviewPanel({
         form={form}
         setForm={setForm}
         isAr={isAr}
+        onGuideChange={onGuideChange}
       />
       <DestinationCard
         id="image"
@@ -1358,7 +1550,13 @@ function OverviewPanel({
     </>
   );
 }
-function StudyPanel({ form, setForm, languages, isAr }: PanelProps & { languages: RefOption[] }) {
+function StudyPanel({
+  form,
+  setForm,
+  languages,
+  isAr,
+  onGuideChange,
+}: PanelProps & { languages: RefOption[] }) {
   return (
     <>
       <LocalizedCard
@@ -1368,14 +1566,26 @@ function StudyPanel({ form, setForm, languages, isAr }: PanelProps & { languages
         form={form}
         setForm={setForm}
         isAr={isAr}
+        onGuideChange={onGuideChange}
+      />
+      <DegreeTracksCard
+        guide={form.guideSections ?? {}}
+        onChange={onGuideChange}
+        isAr={isAr}
+      />
+      <AdmissionDetailsCard
+        guide={form.guideSections ?? {}}
+        onChange={onGuideChange}
+        isAr={isAr}
       />
       <LocalizedCard
         id="admission"
         base="admissionHighlights"
-        title={isAr ? 'شروط القبول العامة' : 'General admission guidance'}
+        title={isAr ? 'المستندات وشروط القبول العامة' : 'General admission documents & guidance'}
         form={form}
         setForm={setForm}
         isAr={isAr}
+        onGuideChange={onGuideChange}
         list
       />
       <DestinationCard
@@ -1416,6 +1626,16 @@ function StudyPanel({ form, setForm, languages, isAr }: PanelProps & { languages
             .join(' · ') || (isAr ? 'لم تحدد لغات الدراسة.' : 'No study languages recorded.')}
         </p>
       </DestinationCard>
+      <RecognitionAndPostGradCard
+        guide={form.guideSections ?? {}}
+        onChange={onGuideChange}
+        isAr={isAr}
+      />
+      <ApplicationRoadmapCard
+        guide={form.guideSections ?? {}}
+        onChange={onGuideChange}
+        isAr={isAr}
+      />
       <section className="destination-content-card">
         <h3>{isAr ? 'المصادر وحدود الإرشادات' : 'Sources and guidance scope'}</h3>
         <p>
@@ -1431,7 +1651,7 @@ function StudyPanel({ form, setForm, languages, isAr }: PanelProps & { languages
   );
 }
 function VisaPanel(props: PanelProps) {
-  const { form, setForm, isAr } = props;
+  const { form, setForm, isAr, onGuideChange } = props;
   return (
     <>
       <p className="destination-warning">
@@ -1451,6 +1671,11 @@ function VisaPanel(props: PanelProps) {
         base="visaRequirements"
         title={isAr ? 'المتطلبات والوثائق العامة' : 'General requirements and documents'}
         list
+      />
+      <VisaExtraNotesCard
+        guide={form.guideSections ?? {}}
+        onChange={onGuideChange}
+        isAr={isAr}
       />
       <DestinationCard
         id="visa-link"
@@ -1476,12 +1701,18 @@ function LivingPanel({
   setForm,
   currencies,
   isAr,
+  onGuideChange,
 }: PanelProps & { currencies: RefOption[] }) {
   const { locale } = useContext(DestinationEditorContext);
   const key = locale === 'ar' ? 'costHighlightsAr' : 'costHighlightsEn';
   const currency = currencies.find((x) => x.id === form.livingCostCurrencyReferenceId);
   return (
     <>
+      <TuitionByFieldCard
+        guide={form.guideSections ?? {}}
+        onChange={onGuideChange}
+        isAr={isAr}
+      />
       <DestinationCard
         id="living-costs"
         title={isAr ? 'المصاريف الشهرية بالعملة الأصلية' : 'Monthly costs in original currency'}
@@ -1540,7 +1771,7 @@ function LivingPanel({
       </DestinationCard>
       <DestinationCard
         id="cost-details"
-        title={isAr ? 'تفاصيل بنود الصرف' : 'Cost breakdown'}
+        title={isAr ? 'تفاصيل بنود الصرف الشهرية' : 'Cost breakdown'}
         translated
         editor={
           <div className="space-y-3">
@@ -1594,13 +1825,24 @@ function LivingPanel({
         </ul>
         {!form[key].length && <p>{isAr ? 'لم تسجل بنود موثقة.' : 'No recorded cost breakdown.'}</p>}
       </DestinationCard>
+      <LivingBudgetNotesCard
+        guide={form.guideSections ?? {}}
+        onChange={onGuideChange}
+        isAr={isAr}
+      />
+      <StudentLifeAndWorkCard
+        guide={form.guideSections ?? {}}
+        onChange={onGuideChange}
+        isAr={isAr}
+      />
       <LocalizedCard
         id="student-life"
         base="studentLifeHighlights"
-        title={isAr ? 'الحياة الطلابية' : 'Student life'}
+        title={isAr ? 'نقاط الحياة الطلابية المختصرة' : 'Student life highlights'}
         form={form}
         setForm={setForm}
         isAr={isAr}
+        onGuideChange={onGuideChange}
         list
       />
     </>
@@ -1637,10 +1879,26 @@ function SafeSource({ url, label }: { url?: string | null; label: string }) {
     <span>—</span>
   );
 }
-function SourcesPanel({ form, setForm, profile, isAr }: PanelProps & { profile: Profile | null }) {
+function SourcesPanel({
+  form,
+  setForm,
+  profile,
+  isAr,
+  onGuideChange,
+}: PanelProps & { profile: Profile | null }) {
   const { locale } = useContext(DestinationEditorContext);
   return (
     <>
+      <FaqGuideCard
+        guide={form.guideSections ?? {}}
+        onChange={onGuideChange}
+        isAr={isAr}
+      />
+      <OfficialSourceGroupsCard
+        guide={form.guideSections ?? {}}
+        onChange={onGuideChange}
+        isAr={isAr}
+      />
       <DestinationCard
         id="sources"
         title={isAr ? 'الروابط الرسمية' : 'Official links'}

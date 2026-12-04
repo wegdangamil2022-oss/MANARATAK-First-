@@ -11,10 +11,13 @@ import {
   Clock3,
   Archive,
   CheckCircle2,
+  Sparkles,
 } from 'lucide-react';
 import { CmsRichText } from '@manaratak/ui';
 import { AssetPicker } from '../../components/AssetPicker';
 import { CmsRevisionHistory } from './CmsRevisionHistory';
+import { CmsRichArticleComposer } from './CmsRichArticleComposer';
+import { estimateReadingMinutes, stripHtmlToPlainText } from './cmsArticleAuthoring';
 import { splitValues } from './cmsModels';
 import { CmsWorkspace } from './useCmsWorkspace';
 import {
@@ -254,25 +257,51 @@ export function CmsContentDetails({ workspace }: { workspace: CmsWorkspace }) {
                       onChange={(v) => updateEditor({ summary: v })}
                       rows={3}
                     />
-                    <p className="text-xs text-slate-500">
-                      {tr(
-                        'يمكن كتابة نص عادي أو HTML للفقرات والعناوين والقوائم والروابط HTTPS. تُعرض المعاينة والعامة بنفس التنسيق الآمن.',
-                      )}{' '}
-                    </p>
-                    <TextArea
-                      label={tr('نص المحتوى')}
-                      dir={locale === 'ar' ? 'rtl' : 'ltr'}
-                      value={currentEditor.body}
-                      onChange={(v) => updateEditor({ body: v })}
-                      rows={15}
-                      required
+                    <CmsRichArticleComposer
+                      body={currentEditor.body}
+                      locale={locale}
+                      uiLanguage={uiLanguage}
+                      disabled={!editable || busy}
+                      title={currentEditor.title}
+                      summary={currentEditor.summary}
+                      onChangeBody={(v) => updateEditor({ body: v })}
+                      onAutoReadingTime={(minutes) =>
+                        updateEditor({ readingTimeMinutes: minutes })
+                      }
+                      onAutoFillSummaryAndSeo={(excerpt) => {
+                        const nextPatch: Partial<typeof currentEditor> = {};
+                        if (!currentEditor.summary.trim() && excerpt) nextPatch.summary = excerpt;
+                        if (!currentEditor.seoTitle.trim() && currentEditor.title.trim()) {
+                          nextPatch.seoTitle = currentEditor.title.trim().slice(0, 65);
+                        }
+                        if (!currentEditor.seoDescription.trim()) {
+                          const desc = (currentEditor.summary.trim() || excerpt).slice(0, 165);
+                          if (desc) nextPatch.seoDescription = desc;
+                        }
+                        if (Object.keys(nextPatch).length > 0) updateEditor(nextPatch);
+                      }}
                     />
-                    <Field
-                      label={tr('مدة القراءة بالدقائق')}
-                      dir="ltr"
-                      value={currentEditor.readingTimeMinutes}
-                      onChange={(v) => updateEditor({ readingTimeMinutes: v })}
-                    />
+                    <div className="cms-reading-row">
+                      <Field
+                        label={tr('مدة القراءة بالدقائق')}
+                        dir="ltr"
+                        value={currentEditor.readingTimeMinutes}
+                        onChange={(v) => updateEditor({ readingTimeMinutes: v })}
+                      />
+                      <button
+                        type="button"
+                        className="cms-mini-btn cms-slug-gen-btn"
+                        disabled={!editable || busy || !currentEditor.body.trim()}
+                        onClick={() =>
+                          updateEditor({
+                            readingTimeMinutes: String(estimateReadingMinutes(currentEditor.body)),
+                          })
+                        }
+                      >
+                        <Sparkles size={14} />
+                        {ar ? 'حساب تلقائي' : 'Auto-calc'}
+                      </button>
+                    </div>
                   </div>
                 </Panel>
               ) : (
@@ -344,6 +373,29 @@ export function CmsContentDetails({ workspace }: { workspace: CmsWorkspace }) {
             {section === 'seo' && (
               <Panel title={tr('تهيئة محركات البحث')} icon={<Search className="h-5 w-5" />}>
                 <div className="space-y-4">
+                  <div className="cms-builder-toolbar">
+                    <button
+                      type="button"
+                      className="cms-mini-btn primary"
+                      disabled={!editable || busy || !currentEditor.title.trim()}
+                      onClick={() => {
+                        const plainSummary =
+                          currentEditor.summary.trim() ||
+                          stripHtmlToPlainText(currentEditor.body).slice(0, 165);
+                        updateEditor({
+                          seoTitle: currentEditor.title.trim().slice(0, 65),
+                          seoDescription: plainSummary.slice(0, 165),
+                          openGraphTitle: currentEditor.title.trim().slice(0, 65),
+                          openGraphDescription: plainSummary.slice(0, 165),
+                        });
+                      }}
+                    >
+                      <Sparkles size={14} />
+                      {ar
+                        ? 'تعبئة SEO والمشاركة تلقائيًا من العنوان والملخص'
+                        : 'Auto-fill SEO & Open Graph from title and summary'}
+                    </button>
+                  </div>
                   <Field
                     label={tr('عنوان SEO')}
                     value={currentEditor.seoTitle}
@@ -469,15 +521,73 @@ export function CmsContentDetails({ workspace }: { workspace: CmsWorkspace }) {
             </article>
           </Panel>
           <Panel title={tr('الجاهزية والمراجعة والنشر')} icon={<ShieldCheck size={20} />}>
+            <ol className="cms-workflow-steps" aria-label={ar ? 'مراحل النشر' : 'Publication workflow'}>
+              {(
+                [
+                  ['DRAFT', ar ? '1. المسودة والتحرير' : '1. Draft'],
+                  ['IN_REVIEW', ar ? '2. المراجعة' : '2. In review'],
+                  ['READY_TO_PUBLISH', ar ? '3. الاعتماد' : '3. Approved'],
+                  ['PUBLISHED', ar ? '4. منشور للعامة' : '4. Published'],
+                ] as const
+              ).map(([stepState, label]) => {
+                const order = ['DRAFT', 'IN_REVIEW', 'READY_TO_PUBLISH', 'SCHEDULED', 'PUBLISHED'];
+                const currentIdx = order.indexOf(localizedState ?? 'DRAFT');
+                const stepIdx = order.indexOf(stepState);
+                const stateClass =
+                  localizedState === stepState
+                    ? 'current'
+                    : currentIdx > stepIdx
+                      ? 'done'
+                      : 'upcoming';
+                return (
+                  <li key={stepState} className={stateClass}>
+                    {label}
+                  </li>
+                );
+              })}
+            </ol>
             {readiness ? (
               <div className="cms-readiness">
                 <strong>
                   {readiness.ready ? tr('جاهز للإرسال للمراجعة') : tr('توجد حقول مطلوبة')}
                 </strong>
                 {readiness.missing.length > 0 && (
-                  <p>
-                    {tr('الناقص:')} {readiness.missing.join(', ')}
-                  </p>
+                  <ul className="cms-readiness-list">
+                    {readiness.missing.map((fieldKey) => {
+                      const info: Record<
+                        string,
+                        { ar: string; en: string; tab: 'content' | 'media' | 'seo' }
+                      > = {
+                        title: { ar: 'عنوان المقال', en: 'Title', tab: 'content' },
+                        summary: { ar: 'ملخص المقال', en: 'Summary', tab: 'content' },
+                        body: { ar: 'نص المحتوى', en: 'Content body', tab: 'content' },
+                        localizedSlug: { ar: 'الرابط المحلي', en: 'Localized slug', tab: 'content' },
+                        category: { ar: 'التصنيف', en: 'Category', tab: 'media' },
+                        'seo.title': { ar: 'عنوان SEO', en: 'SEO title', tab: 'seo' },
+                        'seo.description': { ar: 'وصف SEO', en: 'SEO description', tab: 'seo' },
+                      };
+                      const meta = info[fieldKey] ?? {
+                        ar: fieldKey,
+                        en: fieldKey,
+                        tab: 'content' as const,
+                      };
+                      return (
+                        <li key={fieldKey}>
+                          <span>{ar ? meta.ar : meta.en}</span>
+                          <button
+                            type="button"
+                            className="cms-mini-link"
+                            onClick={() => {
+                              setEditing(true);
+                              changeParam('section', meta.tab);
+                            }}
+                          >
+                            {ar ? 'إكمال الآن ←' : 'Fix now →'}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 )}
                 {readiness.warnings.length > 0 && (
                   <p>

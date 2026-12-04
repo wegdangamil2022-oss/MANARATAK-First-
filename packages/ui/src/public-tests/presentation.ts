@@ -47,6 +47,7 @@ export interface PublicExam {
   tags: string[];
 
   // Public presentation fields shared by API data and explicit preview examples.
+  abbreviation?: string;
   providerName?: string;
   testCode?: string;
   language?: string;
@@ -78,6 +79,7 @@ export interface PublicExam {
   relatedCountries?: ExamEntityRef[];
   comparisonCards?: Array<{ title: string; text: string }>;
   officialLinks?: ExamOfficialLink[];
+  contentSections?: Array<{ sectionKey: string; number: number; title: string; content: string }>;
 }
 
 
@@ -115,6 +117,7 @@ export interface InternationalTestPresentationInput {
   languageRelationships?: Array<{ canonicalReferenceId?: string; referenceCode?: string; relationshipType: string; notes?: string }>;
   availability?: { testingWindowsNotes?: string };
   preparationMaterials?: Array<{ title: string; description?: string; url?: string }>;
+  contentSections?: Array<{ sectionKey: string; number: number; title: string; content: string }>;
 }
 
 const categoryLabels: Record<string, string> = {
@@ -153,6 +156,7 @@ export function mapInternationalTestToExam(dto: InternationalTestPresentationInp
     locale, name: en?nonEmpty(dto.displayName,dto.localizedNameEn,dto.canonicalName):nonEmpty(dto.displayName,dto.localizedNameAr,dto.canonicalName), nameEn,
     category: dto.testCategory, categoryLabel: en?dto.testCategory.replace(/_/g,' '):categoryLabels[dto.testCategory] || dto.testCategory,
     description: dto.description?.trim() || '', tags: [dto.abbreviation, dto.testCode, dto.providerName].filter((value): value is string => !!value),
+    abbreviation: dto.abbreviation ?? undefined,
     providerName: dto.providerName, testCode: dto.testCode ?? undefined, status: dto.status,
     scoreRange, duration,
     language: dto.languageRelationships?.map(relation => relation.referenceCode || relation.notes).filter(Boolean).join('، ') || undefined,
@@ -175,5 +179,6 @@ export function mapInternationalTestToExam(dto: InternationalTestPresentationInp
     relatedUniversities:dto.relatedUniversities,relatedScholarships:dto.relatedScholarships,
     relatedCountries: dto.locations?.countries?.map(country=>({id:country.id,name:en?country.name:country.nameAr||country.name,meta:country.iso2Code}))??dto.countryRelationships?.map(relation => ({ id: relation.canonicalReferenceId, name: relation.referenceCode || relation.notes || relation.canonicalReferenceId || 'دولة مرتبطة', meta: relation.relationshipType })) ?? [],
     officialLinks: links,
+    contentSections: Array.isArray(dto.contentSections) && dto.contentSections.length ? dto.contentSections : undefined,
   };
 }
