@@ -7,6 +7,8 @@ export type { IdentityDto, ProvisionIdentityInput, UpdateProfileInput, UpdateCon
 export { IdentityDtoMapper } from './identity/mapper';
 export { ProvisionIdentityUseCase } from './identity/ProvisionIdentityUseCase';
 export { ActivateIdentityUseCase } from './identity/ActivateIdentityUseCase';
+export * from './identity/use-cases/EmailVerificationOtp';
+export * from './identity/use-cases/GoogleOAuthUseCase';
 export * from './identity/use-cases/RegisterUserUseCase';
 export * from './identity/use-cases/VerifyEmailUseCase';
 export * from './identity/use-cases/ResendVerificationUseCase';
@@ -281,3 +283,8 @@ export * from './academic-taxonomy/services/TaxonomyRevisionHash';
 export * from './courses/use-cases/CourseSourceReviewUseCases';
 export * from './study-destinations/StudyDestinationPublicEnrichment';
 export * from './courses/use-cases/CourseAdmissionUseCases';
+export {
+  UNIFIED_SERVICE_CATALOG_REGISTRY,
+  findUnifiedServiceRegistryEntry,
+  type UnifiedServiceRegistryEntry,
+} from '@manaratak/shared';

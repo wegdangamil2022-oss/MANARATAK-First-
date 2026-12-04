@@ -86,15 +86,49 @@ export class StudentWorkspaceRouter {
       Promise.resolve(fn(req, res, next)).catch(next);
     };
 
+    const FORBIDDEN_JSON_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+    const isSafeBoundedJson = (value: unknown, depth = 0): boolean => {
+      if (depth > 5) return false;
+      if (value === null || typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+        return typeof value !== 'string' || value.length <= 4000;
+      }
+      if (Array.isArray(value)) {
+        return value.length <= 50 && value.every((item) => isSafeBoundedJson(item, depth + 1));
+      }
+      if (typeof value === 'object') {
+        const entries = Object.entries(value as Record<string, unknown>);
+        if (entries.length > 30) return false;
+        return entries.every(
+          ([key, item]) => !FORBIDDEN_JSON_KEYS.has(key) && key.length <= 80 && isSafeBoundedJson(item, depth + 1),
+        );
+      }
+      return false;
+    };
+    const boundedJsonRecord = z
+      .record(z.string().max(80), z.unknown())
+      .refine((value) => isSafeBoundedJson(value) && JSON.stringify(value).length <= 16_384, {
+        message: 'STUDENT_JSON_PAYLOAD_INVALID',
+      });
+    const boundedIdParam = z.string().trim().min(1).max(160);
+
     const workspaceSchema = z
       .object({
         expectedVersion: z.number().int().positive(),
-        displayName: z.string().nullable().optional(),
-        preferredLanguage: z.string().nullable().optional(),
-        timezone: z.string().nullable().optional(),
+        displayName: z
+          .string()
+          .trim()
+          .min(1)
+          .max(120)
+          .refine((value) => !/[\u0000-\u001F\u007F<>]/.test(value), {
+            message: 'STUDENT_DISPLAY_NAME_INVALID',
+          })
+          .nullable()
+          .optional(),
+        preferredLanguage: z.string().trim().min(2).max(16).nullable().optional(),
+        timezone: z.string().trim().min(1).max(64).nullable().optional(),
         theme: z.enum(['LIGHT', 'DARK', 'SYSTEM']).nullable().optional(),
-        avatarAssetId: z.string().nullable().optional(),
-        layoutPreferences: z.record(z.string(), z.unknown()).nullable().optional(),
+        avatarAssetId: z.string().trim().min(1).max(160).nullable().optional(),
+        layoutPreferences: boundedJsonRecord.nullable().optional(),
         notificationMatrix: z
           .object({
             inApp: z.boolean(),
@@ -105,6 +139,7 @@ export class StudentWorkspaceRouter {
             scholarships: z.boolean(),
             payments: z.boolean(),
           })
+          .strict()
           .nullable()
           .optional(),
         accessibilityPreferences: z
@@ -113,32 +148,39 @@ export class StudentWorkspaceRouter {
             reduceMotion: z.boolean(),
             highContrast: z.boolean(),
           })
+          .strict()
           .nullable()
           .optional(),
-        metadata: z.record(z.string(), z.unknown()).nullable().optional(),
+        metadata: boundedJsonRecord.nullable().optional(),
       })
       .strict(); // privacyPreferences is intentionally rejected; use PUT /student/privacy-consent.
 
-    const privacyConsentSchema = z.object({
-      expectedVersion: z.number().int().positive(),
-      purpose: z.string().trim().min(1).max(200),
-      privacyPreferences: z.object({
-        retainSearchHistory: z.boolean(),
-        allowPersonalization: z.boolean(),
-        allowProductAnalytics: z.boolean(),
-        publicProfileEnabled: z.boolean(),
-      }),
-    });
+    const privacyConsentSchema = z
+      .object({
+        expectedVersion: z.number().int().positive(),
+        purpose: z.string().trim().min(1).max(200),
+        privacyPreferences: z
+          .object({
+            retainSearchHistory: z.boolean(),
+            allowPersonalization: z.boolean(),
+            allowProductAnalytics: z.boolean(),
+            publicProfileEnabled: z.boolean(),
+          })
+          .strict(),
+      })
+      .strict();
 
-    const savedItemSchema = z.object({
-      entityType: z.nativeEnum(StudentSavedItemType),
-      entityId: z.string().min(1),
-      collectionId: z.string().uuid().nullable().optional(),
-      entitySlug: z.string().nullable().optional(),
-      displayName: z.string().nullable().optional(),
-      notes: z.string().nullable().optional(),
-      metadata: z.record(z.string(), z.unknown()).nullable().optional(),
-    });
+    const savedItemSchema = z
+      .object({
+        entityType: z.nativeEnum(StudentSavedItemType),
+        entityId: z.string().trim().min(1).max(160),
+        collectionId: z.string().uuid().nullable().optional(),
+        entitySlug: z.string().trim().max(160).nullable().optional(),
+        displayName: z.string().trim().max(240).nullable().optional(),
+        notes: z.string().trim().max(2000).nullable().optional(),
+        metadata: boundedJsonRecord.nullable().optional(),
+      })
+      .strict();
 
     const applicationTrackerCreateSchema = z
       .object({
@@ -287,16 +329,22 @@ export class StudentWorkspaceRouter {
       '/assets',
       asyncHandler(async (req: Request, res: Response) => {
         const ownerId = ownStudent(req);
-        const limit = Math.min(100, Math.max(1, Number(req.query.limit ?? 50) || 50));
+        const query = z
+          .object({
+            limit: z.coerce.number().int().min(1).max(100).default(50),
+            mimeTypePrefix: z.enum(['image/', 'application/pdf']).default('image/'),
+            cursor: z.string().trim().min(1).max(256).optional(),
+          })
+          .strict()
+          .parse(req.query);
         const result = await assetRecordRepository.queryAdmin({
           lifecycleState: AssetLifecycleState.ACTIVE,
           ownerType: 'STUDENT',
           privateOwnerScope: true,
           ownerId,
-          mimeTypePrefix:
-            typeof req.query.mimeTypePrefix === 'string' ? req.query.mimeTypePrefix : 'image/',
-          limit,
-          cursor: typeof req.query.cursor === 'string' ? req.query.cursor : undefined,
+          mimeTypePrefix: query.mimeTypePrefix,
+          limit: query.limit,
+          cursor: query.cursor,
         });
         res.json(result);
       }),
@@ -465,11 +513,11 @@ export class StudentWorkspaceRouter {
     router.post(
       '/saved-items/:itemId/move',
       asyncHandler(async (req: Request, res: Response) => {
-        const body = z.object({ collectionId: z.string().uuid().nullable() }).parse(req.body);
+        const body = z.object({ collectionId: z.string().uuid().nullable() }).strict().parse(req.body);
         res.json(
           await studentWorkspaceUseCases.moveSavedItem(
             ownStudent(req),
-            req.params.itemId,
+            boundedIdParam.parse(req.params.itemId),
             body.collectionId,
           ),
         );
@@ -486,6 +534,7 @@ export class StudentWorkspaceRouter {
       asyncHandler(async (req: Request, res: Response) => {
         const body = savedItemSchema
           .pick({ entityType: true, entityId: true, entitySlug: true })
+          .strict()
           .parse(req.body);
         res.status(201).json(
           await studentWorkspaceUseCases.recordRecentlyViewed({
@@ -511,7 +560,7 @@ export class StudentWorkspaceRouter {
     router.post(
       '/snapshots',
       asyncHandler(async (req: Request, res: Response) => {
-        const body = z.object({ label: z.string().max(80).nullable().optional() }).parse(req.body);
+        const body = z.object({ label: z.string().trim().max(80).nullable().optional() }).strict().parse(req.body ?? {});
         res
           .status(201)
           .json(await studentWorkspaceUseCases.createSnapshot(ownStudent(req), body.label));
@@ -520,11 +569,11 @@ export class StudentWorkspaceRouter {
     router.post(
       '/snapshots/:snapshotId/restore',
       asyncHandler(async (req: Request, res: Response) => {
-        const body = z.object({ expectedVersion: z.number().int().positive() }).parse(req.body);
+        const body = z.object({ expectedVersion: z.number().int().positive() }).strict().parse(req.body);
         res.json(
           await studentWorkspaceUseCases.restoreSnapshot(
             ownStudent(req),
-            req.params.snapshotId,
+            boundedIdParam.parse(req.params.snapshotId),
             body.expectedVersion,
           ),
         );
@@ -533,7 +582,7 @@ export class StudentWorkspaceRouter {
     router.post(
       '/dashboard/layout/reset',
       asyncHandler(async (req: Request, res: Response) => {
-        const body = z.object({ expectedVersion: z.number().int().positive() }).parse(req.body);
+        const body = z.object({ expectedVersion: z.number().int().positive() }).strict().parse(req.body);
         res.json(await studentWorkspaceUseCases.resetLayout(ownStudent(req), body.expectedVersion));
       }),
     );
@@ -1032,8 +1081,9 @@ export class StudentWorkspaceRouter {
             entityType: z.string().trim().max(60).nullable().optional(),
             entityId: z.string().trim().max(160).nullable().optional(),
             entitySlug: z.string().trim().max(160).nullable().optional(),
-            metadata: z.record(z.string(), z.unknown()).nullable().optional(),
+            metadata: boundedJsonRecord.nullable().optional(),
           })
+          .strict()
           .parse(req.body);
         res.status(201).json(
           await studentWorkspaceUseCases.recordActivity({
@@ -1047,7 +1097,7 @@ export class StudentWorkspaceRouter {
     router.post(
       '/:studentReferenceId/search-history',
       asyncHandler(async (req: Request, res: Response) => {
-        const { query } = z.object({ query: z.string().trim().min(1).max(160) }).parse(req.body);
+        const { query } = z.object({ query: z.string().trim().min(1).max(160) }).strict().parse(req.body);
         await studentWorkspaceUseCases.recordSearch(req.params.studentReferenceId, query);
         res.status(204).send();
       }),
@@ -1066,6 +1116,7 @@ export class StudentWorkspaceRouter {
       asyncHandler(async (req: Request, res: Response) => {
         const { label } = z
           .object({ label: z.string().trim().max(80).nullable().optional() })
+          .strict()
           .parse(req.body ?? {});
         res
           .status(201)
@@ -1224,24 +1275,26 @@ export class StudentWorkspaceRouter {
     });
     router.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
       if (err instanceof z.ZodError) {
-        return res.status(400).json({ error: 'Validation Error', details: err.issues });
+        return res.status(400).json({ error: 'VALIDATION_ERROR' });
       }
-      const code = err.message || 'An error occurred';
+      const rawMessage = typeof err?.message === 'string' ? err.message.trim() : '';
+      const isCanonicalDomainCode = /^[A-Z][A-Z0-9_]{2,80}$/.test(rawMessage);
+      const safeCode = isCanonicalDomainCode ? rawMessage : 'STUDENT_REQUEST_FAILED';
       const status =
-        code.includes('NOT_CONFIGURED') ||
-        code.includes('RUNTIME_PENDING') ||
-        code.includes('runtime transport is pending')
+        safeCode.includes('NOT_CONFIGURED') || safeCode.includes('RUNTIME_PENDING')
           ? 503
-          : code.includes('STUDENT_ROUTE_OWNERSHIP_MISMATCH')
+          : safeCode.includes('STUDENT_ROUTE_OWNERSHIP_MISMATCH')
             ? 404
-            : code.includes('VERSION_CONFLICT')
+            : safeCode.includes('VERSION_CONFLICT')
               ? 409
-              : code.includes('SUSPENDED') || code.includes('ARCHIVED')
+              : safeCode.includes('SUSPENDED') || safeCode.includes('ARCHIVED')
                 ? 423
-                : code.includes('NOT_FOUND')
+                : safeCode.includes('NOT_FOUND')
                   ? 404
-                  : 400;
-      res.status(status).json({ error: code });
+                  : safeCode === 'STUDENT_REQUEST_FAILED'
+                    ? 500
+                    : 400;
+      res.status(status).json({ error: safeCode });
     });
 
     return router;

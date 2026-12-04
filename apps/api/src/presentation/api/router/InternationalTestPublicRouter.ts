@@ -4,6 +4,27 @@ import { z } from 'zod';
 import { LocalizedInternationalTestPublicUseCases } from '@manaratak/application';
 import { IInternationalTestRepository, InternationalTestCategory, InternationalTestCompletenessStatus } from '@manaratak/domain';
 import { localeQuerySchema, parseRequestLocale, toApiValidationErrorPayload } from '../locale/LocaleQueryContract.js';
+import { getOrLoadPublicCache } from '../cache/PublicCatalogResponseCache.js';
+
+function stripInternationalTestSummary(dto: any) {
+  if (!dto || typeof dto !== 'object') return dto;
+  const {
+    contentSections: _contentSections,
+    sections: _sections,
+    scoreScales: _scoreScales,
+    faqs: _faqs,
+    officialLinks: _officialLinks,
+    preparationGuides: _preparationGuides,
+    sampleQuestions: _sampleQuestions,
+    detailedOverview: _detailedOverview,
+    recognitionNotes: _recognitionNotes,
+    retakePolicy: _retakePolicy,
+    registrationSteps: _registrationSteps,
+    variants: _variants,
+    ...rest
+  } = dto;
+  return rest;
+}
 
 export class InternationalTestPublicRouter {
   public static create(cradle: { studentToolTestDiscovery?:TestDiscoveryOwnerUseCases;serviceTestDiscovery?:TestDiscoveryOwnerUseCases;internationalTestRepository: IInternationalTestRepository; internationalTestConsumerReadGateway?: {usage(id:string,page:number,publishedOnly:boolean):Promise<{data:Array<{slug:string;name:string;universityId:string;programName:string}>}>} }): Router {
@@ -18,12 +39,22 @@ export class InternationalTestPublicRouter {
       countryIso2Code:z.string().regex(/^[A-Z]{2}$/).optional(),
       providerName: z.string().optional(),
       page: z.coerce.number().int().min(1).max(1000000).default(1),
-      pageSize: z.coerce.number().int().min(1).max(50).default(20),
-    }).merge(localeQuerySchema);
+      pageSize: z.coerce.number().int().min(1).max(250).default(20),
+      summary: z.coerce.boolean().optional(),
+    }).merge(localeQuerySchema).refine(
+      (data) => data.pageSize <= 50 || data.summary === true,
+      { message: 'pageSize greater than 50 requires summary=true', path: ['pageSize'] },
+    );
 
     router.get('/', asyncHandler(async (req: Request, res: Response) => {
-      const { locale, ...filters } = querySchema.parse(req.query);
-      res.json(await localized.listPublished(filters, locale));
+      const { locale, summary, ...filters } = querySchema.parse(req.query);
+      const cacheKey = `tests:list:${locale}:${summary ? 'sum' : 'full'}:${JSON.stringify(filters)}`;
+      const payload = await getOrLoadPublicCache(cacheKey, 300_000, async () => {
+        const result = await localized.listPublished(filters, locale);
+        return summary ? { ...result, data: result.data.map(stripInternationalTestSummary) } : result;
+      });
+      res.setHeader('Cache-Control', 'public, max-age=180, stale-while-revalidate=600');
+      res.json(payload);
     }));
 
     router.get('/id/:id/admission-score-scales',asyncHandler(async(req:Request,res:Response)=>{const {versionId}=z.object({versionId:z.string().trim().min(1).max(160).optional()}).strict().parse(req.query);res.setHeader('Cache-Control','no-store');const data=await cradle.internationalTestRepository.getPublishedAdmissionScoreContract?.(z.string().trim().min(1).max(160).parse(req.params.id),versionId);if(!data)return void res.status(404).json({error:'PUBLISHED_SCORE_CONTRACT_UNAVAILABLE'});res.json({data});}));
@@ -50,9 +81,15 @@ export class InternationalTestPublicRouter {
       try{res.json({data:await owner.publicPage(test.id,query.locale,query.after,query.limit)});}catch(error){if(error instanceof Error&&error.message==='TEST_DISCOVERY_CURSOR_INVALID')return void res.status(400).json({error:error.message});res.status(503).json({error:'TEST_DISCOVERY_UNAVAILABLE'});}
     }));
     router.get('/:slug', asyncHandler(async (req: Request, res: Response) => {
-      const test=await localized.getPublishedBySlug(req.params.slug,parseRequestLocale(req.query));
-      const links=await cradle.internationalTestConsumerReadGateway?.usage(test.id,1,true);
-      res.json({...test,relatedUniversities:links?.data.map(row=>({id:row.slug,name:row.name,meta:row.programName}))??[]});
+      const locale = parseRequestLocale(req.query);
+      const cacheKey = `tests:detail:${locale}:${req.params.slug}`;
+      const payload = await getOrLoadPublicCache(cacheKey, 300_000, async () => {
+        const test = await localized.getPublishedBySlug(req.params.slug, locale);
+        const links = await cradle.internationalTestConsumerReadGateway?.usage(test.id, 1, true);
+        return { ...test, relatedUniversities: links?.data.map(row => ({ id: row.slug, name: row.name, meta: row.programName })) ?? [] };
+      });
+      res.setHeader('Cache-Control', 'public, max-age=180, stale-while-revalidate=600');
+      res.json(payload);
     }));
 
     router.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {

@@ -1,20 +1,32 @@
-import { createConnection } from 'node:net';
-import { connect as connectTls } from 'node:tls';
+import { createConnection, type Socket } from 'node:net';
+import { connect as connectTls, type TLSSocket } from 'node:tls';
 import { createInterface } from 'node:readline';
 import type { IEmailDeliveryGateway, SendVerificationEmailInput, SendPasswordResetEmailInput } from '@manaratak/domain';
 
-export interface SmtpEmailConfig { host: string; port: number; secure: boolean; from: string; username?: string; password?: string; publicWebUrl?: string; }
+export interface SmtpEmailConfig {
+  host: string;
+  port: number;
+  secure: boolean;
+  starttls?: boolean;
+  from: string;
+  username?: string;
+  password?: string;
+  publicWebUrl?: string;
+}
 
 function safeHeader(value: string): string { return value.replace(/[\r\n]/g, ' ').trim(); }
 
 export class SmtpEmailDeliveryGateway implements IEmailDeliveryGateway {
+  private readonly useStartTls: boolean;
+
   constructor(private readonly config: SmtpEmailConfig) {
     if (!config.host || !config.from || !Number.isInteger(config.port) || config.port < 1 || config.port > 65535) {
       throw new Error('Test SMTP configuration is incomplete');
     }
     if (Boolean(config.username) !== Boolean(config.password)) throw new Error('Test SMTP credentials must be supplied together');
-    if (!config.secure && config.username) throw new Error('Test SMTP authentication requires TLS');
-    if (!config.secure && !['localhost', '127.0.0.1', '::1', 'mailpit'].includes(config.host.toLowerCase())) {
+    this.useStartTls = !config.secure && (config.starttls === true || config.port === 587);
+    if (!config.secure && !this.useStartTls && config.username) throw new Error('Test SMTP authentication requires TLS');
+    if (!config.secure && !this.useStartTls && !['localhost', '127.0.0.1', '::1', 'mailpit'].includes(config.host.toLowerCase())) {
       throw new Error('Unencrypted test SMTP is allowed only on the local development network');
     }
   }
@@ -26,13 +38,16 @@ export class SmtpEmailDeliveryGateway implements IEmailDeliveryGateway {
     const linkSection = verificationUrl
       ? `\nVerification link (click to verify directly):\n${verificationUrl}\n`
       : '';
-    const body = `Hello ${input.displayName},\n\n` +
+    const body = `مرحباً ${input.displayName}،\n\n` +
+      `شكراً لتسجيلك في منصة منارتك.\n` +
+      `رمز التحقق الخاص بحسابك (صالح لمدة 15 دقيقة): ${input.token}\n\n` +
+      `Hello ${input.displayName},\n\n` +
       `Thank you for registering with MANARATAK.\n\n` +
       `Verification token:\n${input.token}\n` +
       linkSection +
       `\nYou can also verify your account by visiting the verification page and entering your token:\n` +
       `${baseUrl ? `${baseUrl}/verify-email` : '/verify-email'}\n`;
-    return this.deliver(input.email, 'Verify your MANARATAK email', body);
+    return this.deliver(input.email, 'رمز التحقق من بريدك الإلكتروني - منارتك | Verify your MANARATAK email', body);
   }
 
   sendPasswordResetEmail(input: SendPasswordResetEmailInput): Promise<void> {
@@ -50,13 +65,19 @@ export class SmtpEmailDeliveryGateway implements IEmailDeliveryGateway {
 
   private async deliver(to: string, subject: string, body: string): Promise<void> {
     const { host, port, secure, from } = this.config;
-    const socket = secure ? connectTls({ host, port, servername: host, rejectUnauthorized: true }) : createConnection({ host, port });
-    socket.setTimeout(5000, () => socket.destroy(new Error('SMTP timeout')));
-    const lines = createInterface({ input: socket, crlfDelay: Infinity })[Symbol.asyncIterator]();
+    const rawSocket: Socket | TLSSocket = secure
+      ? connectTls({ host, port, servername: host, rejectUnauthorized: true })
+      : createConnection({ host, port });
+    let activeSocket: Socket | TLSSocket = rawSocket;
+    let tlsSocket: TLSSocket | null = null;
+    rawSocket.setTimeout(5000, () => rawSocket.destroy(new Error('SMTP timeout')));
+    let rl = createInterface({ input: rawSocket, crlfDelay: Infinity });
+    let lines = rl[Symbol.asyncIterator]();
+
     try {
       await new Promise<void>((resolve, reject) => {
-        socket.once(secure ? 'secureConnect' : 'connect', resolve);
-        socket.once('error', reject);
+        rawSocket.once(secure ? 'secureConnect' : 'connect', resolve);
+        rawSocket.once('error', reject);
       });
       const response = async (expected: number) => {
         let code = 0;
@@ -70,9 +91,29 @@ export class SmtpEmailDeliveryGateway implements IEmailDeliveryGateway {
         }
         if (code !== expected) throw new Error(`SMTP rejected request (${code})`);
       };
-      const command = async (value: string, expected: number) => { socket.write(`${value}\r\n`); await response(expected); };
+      const command = async (value: string, expected: number) => {
+        activeSocket.write(`${value}\r\n`);
+        await response(expected);
+      };
+
       await response(220);
       await command('EHLO manaratak.local', 250);
+
+      if (this.useStartTls) {
+        await command('STARTTLS', 220);
+        rl.close();
+        tlsSocket = connectTls({ socket: rawSocket, servername: host, rejectUnauthorized: true });
+        tlsSocket.setTimeout(5000, () => tlsSocket?.destroy(new Error('SMTP timeout')));
+        await new Promise<void>((resolve, reject) => {
+          tlsSocket!.once('secureConnect', resolve);
+          tlsSocket!.once('error', reject);
+        });
+        activeSocket = tlsSocket;
+        rl = createInterface({ input: tlsSocket, crlfDelay: Infinity });
+        lines = rl[Symbol.asyncIterator]();
+        await command('EHLO manaratak.local', 250);
+      }
+
       if (this.config.username && this.config.password) {
         const credential = Buffer.from(`\0${this.config.username}\0${this.config.password}`, 'utf8').toString('base64');
         await command(`AUTH PLAIN ${credential}`, 235);
@@ -88,7 +129,9 @@ export class SmtpEmailDeliveryGateway implements IEmailDeliveryGateway {
     } catch {
       throw new Error('Test SMTP delivery failed');
     } finally {
-      socket.destroy();
+      rl.close();
+      tlsSocket?.destroy();
+      rawSocket.destroy();
     }
   }
 }

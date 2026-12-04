@@ -3,6 +3,7 @@ import { ManageSearchUseCase, INTERNAL_SEARCH_SCOPE, type IPublicSearchGateway, 
 import type { AuthorizationEvaluatorService } from '@manaratak/domain';
 import type { ITokenProvider, ISessionManager, IPrincipalAccessValidator } from '@manaratak/core';
 import { SecurityMiddlewareFactory } from '../../security/SecurityMiddlewareFactory.js';
+import { getOrLoadPublicCache } from '../cache/PublicCatalogResponseCache.js';
 import { z } from 'zod';
 
 const searchScalar = z.union([z.string().max(500), z.number().finite(), z.boolean(), z.null()]);
@@ -75,6 +76,7 @@ const publicSearchSchema = z
     q: z.string().trim().min(1).max(160),
     locale: z.enum(['ar', 'en']).default('ar'),
     limit: z.coerce.number().int().min(1).max(50).default(20),
+    page: z.coerce.number().int().min(1).max(500).optional(),
     cursor: z.string().trim().min(1).max(2048).optional(),
     kinds: z.preprocess(
       (value) => (typeof value === 'string' ? value.split(',').filter(Boolean) : value),
@@ -123,16 +125,26 @@ export class SearchRouter {
         if (typeof searchEngineGateway.searchPublic !== 'function')
           throw new Error('PUBLIC_SEARCH_ENGINE_UNAVAILABLE');
         const { q, ...options } = input;
-        const page = await searchEngineGateway.searchPublic({ ...options, query: q });
-        res.status(200).json({
-          items: page.items.map((match) => ({
-            target: match.target,
-            score: match.score,
-            ...match.payload,
-          })),
-          hasMore: page.hasMore,
-          nextCursor: page.nextCursor,
+        const cacheKey = `search:public:${input.locale}:${q.toLowerCase()}:${input.limit}:p${input.page ?? 1}:${input.cursor ?? ''}:${(input.kinds ?? []).join(',')}`;
+        const responsePayload = await getOrLoadPublicCache(cacheKey, 45_000, async () => {
+          const page = await searchEngineGateway.searchPublic({ ...options, query: q });
+          return {
+            items: page.items.map((match) => ({
+              target: match.target,
+              score: match.score,
+              ...match.payload,
+            })),
+            hasMore: page.hasMore,
+            nextCursor: page.nextCursor,
+            total: page.total ?? page.items.length,
+            allTotal: page.allTotal ?? page.total ?? page.items.length,
+            page: page.page ?? input.page ?? 1,
+            totalPages: page.totalPages ?? 1,
+            countsByKind: page.countsByKind ?? {},
+          };
         });
+        res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=120');
+        res.status(200).json(responsePayload);
       } catch (error: unknown) {
         if (error instanceof z.ZodError)
           return res.status(400).json({ code: 'SEARCH_REQUEST_INVALID', issues: error.issues });

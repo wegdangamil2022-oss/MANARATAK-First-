@@ -54,6 +54,7 @@ export interface InternationalTestDto {
   availability?: InternationalTestAvailabilityDto;
   officialLinks?: InternationalTestOfficialLinkDto[];
   preparationMaterials?: InternationalTestPreparationMaterialDto[];
+  contentSections?: Array<{ sectionKey: string; number: number; title: string; content: string }>;
   
   crossPhaseReferences?: {
     /** @deprecated Compatibility navigation only; this is not University acceptance ownership. */

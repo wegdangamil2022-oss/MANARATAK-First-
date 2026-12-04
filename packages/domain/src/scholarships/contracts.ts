@@ -340,7 +340,9 @@ export interface PublicScholarshipFilters {
   /** Internal exact-owner parity probe; public HTTP filters do not accept this field. */
   ownerId?:string;
   search?:string;
-  fundingType?: 'FULL' | 'PARTIAL';
+  fundingType?: 'FULL' | 'PARTIAL' | 'MIXED';
+  degreeLevel?: 'BACHELOR' | 'MASTER' | 'DOCTORATE' | 'FELLOWSHIP';
+  majorName?: string;
   countryReferenceId?: string;
   studyLanguageReferenceId?: string;
   currencyReferenceId?: string;
@@ -355,6 +357,22 @@ export interface PublicScholarshipFilters {
   applicationDeadlineTo?: Date;
   cursor?: string;
   limit?: number;
+  summary?: boolean;
+}
+
+export interface PublicScholarshipMajorFacet {
+  id: string;
+  labelAr: string;
+  labelEn: string;
+  count: number;
+}
+
+export interface PublicScholarshipFacetsDto {
+  total: number;
+  countries: Array<{ id: string; labelAr: string; labelEn: string; count: number }>;
+  degrees: Array<{ code: string; count: number }>;
+  fundingTypes: Array<{ code: 'FULLY_FUNDED' | 'MIXED' | 'PARTIALLY_FUNDED'; count: number }>;
+  majorsByDegree: Record<string, PublicScholarshipMajorFacet[]>;
 }
 
 export interface ScholarshipPage<T> {
@@ -365,6 +383,12 @@ export interface ScholarshipPage<T> {
   totalPages: number;
   hasMore?: boolean;
   nextCursor?: string | null;
+}
+
+export interface PublicScholarshipStudyOption {
+  language: string;
+  programs: string[];
+  institution?: string;
 }
 
 export type PublicScholarshipDto = Omit<
@@ -388,6 +412,11 @@ export type PublicScholarshipDto = Omit<
 > & {
   /** Some owner-linked requirements are unavailable; no private target identities are exposed. */
   hasUnavailableRequirements?: boolean;
+  publishedStudyOptions?: PublicScholarshipStudyOption[];
+  officialEnglishName?: string | null;
+  applicationStatusLabel?: string | null;
+  deadlineText?: string | null;
+  importantNotes?: string[];
 };
 
 export interface PublishedProgramScholarshipIdentity {id:string;publicId:string;slug:string;displayName:string;localizedNames?:Record<string,string>;}
@@ -418,6 +447,7 @@ export interface IScholarshipRepository {
   }): Promise<void>;
   list(filters: ScholarshipFilters): Promise<ScholarshipPage<ScholarshipDto>>;
   listPublished(filters: PublicScholarshipFilters): Promise<ScholarshipPage<ScholarshipDto>>;
+  listPublishedFacets?(): Promise<PublicScholarshipFacetsDto>;
   findByPublicId?(publicId: string): Promise<ScholarshipDto | null>;
   updateImportLink?(id: string, sourceImportRecordId: string): Promise<void>;
   listByStatus?(status: ScholarshipStatus): Promise<ScholarshipDto[]>;

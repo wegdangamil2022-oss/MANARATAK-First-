@@ -103,11 +103,15 @@ export class StudentDashboardHydrationService {
   }
 
   async getDashboard(studentReferenceId: string): Promise<StudentDashboardSummaryDto> {
-    const base = await this.workspace.getDashboard(studentReferenceId);
-    const [learning, certificates] = await Promise.allSettled([
+    const [baseResult, learning, certificates] = await Promise.allSettled([
+      this.workspace.getDashboard(studentReferenceId),
       this.learning.listForStudent(studentReferenceId, 51),
       this.certificates.listForStudent(studentReferenceId, 51),
     ]);
+    if (baseResult.status === 'rejected') {
+      throw baseResult.reason;
+    }
+    const base = baseResult.value;
 
     const learningTruncated = learning.status === 'fulfilled' && learning.value.length > 50;
     const certificatesTruncated = certificates.status === 'fulfilled' && certificates.value.length > 50;

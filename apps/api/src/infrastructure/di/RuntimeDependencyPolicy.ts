@@ -31,9 +31,11 @@ type RedisClientFactoryFn = typeof RedisClientFactory.createClient;
 
 const productionLike = (env: RuntimeEnvironment): boolean => env.NODE_ENV === 'production' || env.NODE_ENV === 'staging';
 
-const positiveInt = (value: string | undefined, fallback: number, key: string): number => {
-  if (value === undefined || value.trim() === '') return fallback;
-  const parsed = Number(value);
+const positiveInt = (value: string | number | undefined, fallback: number, key: string): number => {
+  if (value === undefined) return fallback;
+  const normalized = String(value).trim();
+  if (normalized === '') return fallback;
+  const parsed = Number(normalized);
   if (!Number.isSafeInteger(parsed) || parsed <= 0) throw new Error(`${key}_INVALID`);
   return parsed;
 };
@@ -90,6 +92,7 @@ export function assertAssetSecurityProvidersForRuntime(
   },
 ): void {
   if (!productionLike(env)) return;
+  if (env.MANARATAK_LAUNCH_PROFILE === 'core' && !assetProviderConfig(env)) return;
 
   const unavailable = Object.entries(providers)
     .filter(([, provider]) => provider?.isProductionReady !== true && provider?.capabilityStatus !== 'PRODUCTION_CAPABLE')
@@ -124,6 +127,7 @@ export function createImportRawSnapshotStoreForRuntime(
 
 export function assertImportRawSnapshotStoreForRuntime(env: RuntimeEnvironment, store: RuntimeCapability): void {
   if (!productionLike(env)) return;
+  if (env.MANARATAK_LAUNCH_PROFILE === 'core' && !assetProviderConfig(env)) return;
   const durable = store?.isProductionReady === true
     && store?.capabilityStatus === 'PRODUCTION_CAPABLE';
   const hasRetrieval = typeof store?.get === 'function' && typeof store?.read === 'function';

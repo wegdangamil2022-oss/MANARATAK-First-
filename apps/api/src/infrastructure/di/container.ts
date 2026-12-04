@@ -162,6 +162,8 @@ import {
   ServiceStudentSavedItemHydrationGateway,
   CourseStudentSavedItemHydrationGateway,
   InternationalTestStudentSavedItemHydrationGateway,
+  StudyDestinationStudentSavedItemHydrationGateway,
+  CareerStudentSavedItemHydrationGateway,
   CourseStudentDashboardReadGateway,
   CertificateStudentDashboardReadGateway,
   PrismaServicePlatformRepository,
@@ -423,6 +425,7 @@ import { IdentityRouter } from '../../presentation/api/router/IdentityRouter.js'
 import { AuthRouter } from '../../presentation/api/router/AuthRouter.js';
 import {
   AuthService,
+  GoogleOAuthUseCase,
   RegisterUserUseCase,
   VerifyEmailUseCase,
   ResendVerificationUseCase,
@@ -439,6 +442,7 @@ import {
   InMemoryEmailVerificationTokenRepository,
   CapturedEmailDeliveryGateway,
   SmtpEmailDeliveryGateway,
+  ResendEmailDeliveryGateway,
   PasswordHasher,
 } from '@manaratak/infrastructure';
 import { AuthorizationAdminRouter } from '../../presentation/api/router/AuthorizationAdminRouter.js';
@@ -537,8 +541,8 @@ export function registerDependencies(
     'MANARATAK_ASSET_PROVIDER_ALLOW_INSECURE_HTTP',
     'MANARATAK_IMPORT_RAW_RETENTION_DAYS',
   ]) {
-    const configured = readConfig<string>(key);
-    if (configured !== undefined) assetProviderRuntimeEnvironment[key] = configured;
+    const configured = readConfig<unknown>(key);
+    if (configured !== undefined) assetProviderRuntimeEnvironment[key] = String(configured);
   }
   const financeProviderOptions = () => {
     const baseUrl = readConfig<string>('FINANCE_PROVIDER_BASE_URL')?.trim();
@@ -1096,6 +1100,8 @@ export function registerDependencies(
         cmsStudentSavedItemHydrationGateway,
         serviceStudentSavedItemHydrationGateway,
         courseStudentSavedItemHydrationGateway,
+        studyDestinationStudentSavedItemHydrationGateway,
+        careerStudentSavedItemHydrationGateway,
       }) => new StudentWorkspaceUseCases(studentWorkspaceRepository, studentWorkspaceDeliveryCache, assetReferencePolicy,
           [
             certificateStudentSavedItemHydrationGateway,
@@ -1107,6 +1113,8 @@ export function registerDependencies(
             cmsStudentSavedItemHydrationGateway,
             serviceStudentSavedItemHydrationGateway,
             courseStudentSavedItemHydrationGateway,
+            studyDestinationStudentSavedItemHydrationGateway,
+            careerStudentSavedItemHydrationGateway,
           ],
         )).scoped(),
     studentApplicationReminderDeliveryPolicy: asFunction(({studentApplicationTrackerRepository,identityRepository,roleAssignmentRepository,
@@ -1155,7 +1163,9 @@ export function registerDependencies(
     serviceStudentSavedItemHydrationGateway: asFunction(({ serviceCatalogRepository }) => new ServiceStudentSavedItemHydrationGateway(serviceCatalogRepository)).scoped(),
     courseStudentSavedItemHydrationGateway: asFunction(({ courseRepository }) => new CourseStudentSavedItemHydrationGateway(courseRepository)).scoped(),
     internationalTestStudentSavedItemHydrationGateway: asFunction(({internationalTestRepository})=>new InternationalTestStudentSavedItemHydrationGateway(internationalTestRepository)).scoped(),
-    studentSavedItemHydrationService: asFunction(({ studentWorkspaceRepository, certificateStudentSavedItemHydrationGateway, studentToolPrivateSavedItemHydrationGateway, internationalTestStudentSavedItemHydrationGateway, majorStudentSavedItemHydrationGateway, universityStudentSavedItemHydrationGateway, scholarshipStudentSavedItemHydrationGateway, cmsStudentSavedItemHydrationGateway, serviceStudentSavedItemHydrationGateway, courseStudentSavedItemHydrationGateway }) => new StudentSavedItemHydrationService(studentWorkspaceRepository, [certificateStudentSavedItemHydrationGateway, studentToolPrivateSavedItemHydrationGateway, internationalTestStudentSavedItemHydrationGateway, majorStudentSavedItemHydrationGateway, universityStudentSavedItemHydrationGateway, scholarshipStudentSavedItemHydrationGateway, cmsStudentSavedItemHydrationGateway, serviceStudentSavedItemHydrationGateway, courseStudentSavedItemHydrationGateway])).scoped(),
+    studyDestinationStudentSavedItemHydrationGateway: asFunction(({ studyDestinationRepository, referenceDataRepository }) => new StudyDestinationStudentSavedItemHydrationGateway(studyDestinationRepository, referenceDataRepository)).scoped(),
+    careerStudentSavedItemHydrationGateway: asFunction(({ careerRepository }) => new CareerStudentSavedItemHydrationGateway(careerRepository)).scoped(),
+    studentSavedItemHydrationService: asFunction(({ studentWorkspaceRepository, certificateStudentSavedItemHydrationGateway, studentToolPrivateSavedItemHydrationGateway, internationalTestStudentSavedItemHydrationGateway, majorStudentSavedItemHydrationGateway, universityStudentSavedItemHydrationGateway, scholarshipStudentSavedItemHydrationGateway, cmsStudentSavedItemHydrationGateway, serviceStudentSavedItemHydrationGateway, courseStudentSavedItemHydrationGateway, studyDestinationStudentSavedItemHydrationGateway, careerStudentSavedItemHydrationGateway }) => new StudentSavedItemHydrationService(studentWorkspaceRepository, [certificateStudentSavedItemHydrationGateway, studentToolPrivateSavedItemHydrationGateway, internationalTestStudentSavedItemHydrationGateway, majorStudentSavedItemHydrationGateway, universityStudentSavedItemHydrationGateway, scholarshipStudentSavedItemHydrationGateway, cmsStudentSavedItemHydrationGateway, serviceStudentSavedItemHydrationGateway, courseStudentSavedItemHydrationGateway, studyDestinationStudentSavedItemHydrationGateway, careerStudentSavedItemHydrationGateway])).scoped(),
     courseStudentDashboardReadGateway: asFunction(({ courseProgressRepository, courseRepository }) => new CourseStudentDashboardReadGateway(courseProgressRepository, courseRepository)).scoped(),
     certificateStudentDashboardReadGateway: asFunction(({ certificateReadModelService }) => new CertificateStudentDashboardReadGateway(certificateReadModelService)).scoped(),
     studentDashboardHydrationService: asFunction(({ studentWorkspaceUseCases, courseStudentDashboardReadGateway, certificateStudentDashboardReadGateway, studentServiceRequestUseCases }) => new StudentDashboardHydrationService(studentWorkspaceUseCases, courseStudentDashboardReadGateway, certificateStudentDashboardReadGateway, studentServiceRequestUseCases)).scoped(),
@@ -1510,7 +1520,22 @@ export function registerDependencies(
     }).singleton(),
     principalAccessValidator: asFunction(({ identityRepository, passwordCredentialRepository }) => new IdentityPrincipalAccessValidator(identityRepository, passwordCredentialRepository)).singleton(),
     mfaGateway: asFunction(({ prisma }) => isPrisma ? new PrismaMfaGateway(prisma, readConfig<string>('MANARATAK_MFA_ENCRYPTION_KEY')) : createUnavailableCapability('mfaGateway')).scoped(),
-    mfaUseCases: asFunction(({ mfaGateway, credentialVerifier, atomicDomainMutationCoordinator, sessionManager, governanceApprovalGateway }) => new MfaUseCases(mfaGateway, credentialVerifier, atomicDomainMutationCoordinator, sessionManager, governanceApprovalGateway)).scoped(),
+    mfaUseCases: asFunction(({ mfaGateway, credentialVerifier, atomicDomainMutationCoordinator, sessionManager, governanceApprovalGateway }) => {
+      const requestedLocalMfaBypass = String(effectiveEnvironment.ALLOW_LOCAL_MFA_BYPASS ?? '').trim().toLowerCase() === 'true';
+      const runtimeNodeEnv = String(readConfig<string>('NODE_ENV') ?? effectiveEnvironment.NODE_ENV ?? '').trim().toLowerCase();
+      if (requestedLocalMfaBypass && runtimeNodeEnv !== 'development') {
+        throw new Error('ALLOW_LOCAL_MFA_BYPASS is strictly forbidden outside NODE_ENV=development');
+      }
+      const allowLocalDevelopmentBypass = requestedLocalMfaBypass && runtimeNodeEnv === 'development';
+      return new MfaUseCases(
+        mfaGateway,
+        credentialVerifier,
+        atomicDomainMutationCoordinator,
+        sessionManager,
+        governanceApprovalGateway,
+        { allowLocalDevelopmentBypass },
+      );
+    }).scoped(),
     authService: asFunction(({ tokenProvider, sessionManager, credentialVerifier, principalAccessValidator, mfaUseCases }) => new AuthService(tokenProvider, sessionManager, principalAccessValidator, credentialVerifier, mfaUseCases)).singleton(),
     credentialVerifier: asFunction(({ prisma }) => new PrismaCredentialVerifier(prisma)).singleton(),
     emailVerificationTokenRepository: asFunction(({ prisma }) => {
@@ -1518,20 +1543,45 @@ export function registerDependencies(
       return prisma ? new PrismaEmailVerificationTokenRepository(prisma) : new InMemoryEmailVerificationTokenRepository();
     }).singleton(),
     emailDeliveryGateway: asFunction(() => {
-      const provider = readConfig<string>('EMAIL_DELIVERY_PROVIDER') || (authProductionLike ? '' : 'captured');
+      const provider = (readConfig<string>('EMAIL_DELIVERY_PROVIDER') || (authProductionLike ? '' : 'captured')).trim().toLowerCase();
+      const runtimeNodeEnv = String(readConfig<string>('NODE_ENV') ?? effectiveEnvironment.NODE_ENV ?? '').trim().toLowerCase();
       if (provider === 'captured' && !authProductionLike) {
-        return new CapturedEmailDeliveryGateway();
+        return new CapturedEmailDeliveryGateway({ logToConsole: runtimeNodeEnv === 'development' });
       }
-      if (provider !== 'smtp' || authProductionLike) throw new Error('Test email delivery provider is not configured for this runtime');
-      return new SmtpEmailDeliveryGateway({
-        host: readConfig<string>('SMTP_HOST') || '',
-        port: Number(readConfig<string | number>('SMTP_PORT') || 0),
-        secure: String(readConfig<string | boolean>('SMTP_SECURE') || 'false') === 'true',
-        from: readConfig<string>('SMTP_FROM') || '',
-        username: readConfig<string>('SMTP_USERNAME'),
-        password: readConfig<string>('SMTP_PASSWORD'),
-        publicWebUrl: readConfig<string>('PUBLIC_WEB_URL'),
-      });
+      if (provider === 'smtp') {
+        const port = Number(readConfig<string | number>('SMTP_PORT') || 0);
+        const secure = String(readConfig<string | boolean>('SMTP_SECURE') || 'false') === 'true';
+        const starttls = String(readConfig<string | boolean>('SMTP_STARTTLS') || '') === 'true' || (!secure && port === 587);
+        return new SmtpEmailDeliveryGateway({
+          host: readConfig<string>('SMTP_HOST') || '',
+          port,
+          secure,
+          starttls,
+          from: readConfig<string>('SMTP_FROM') || '',
+          username: readConfig<string>('SMTP_USERNAME'),
+          password: readConfig<string>('SMTP_PASSWORD'),
+          publicWebUrl: readConfig<string>('PUBLIC_WEB_URL'),
+        });
+      }
+      if (provider === 'resend') {
+        return new ResendEmailDeliveryGateway({
+          apiKey: readConfig<string>('RESEND_API_KEY') || '',
+          from: readConfig<string>('EMAIL_FROM') || readConfig<string>('SMTP_FROM') || '',
+          publicWebUrl: readConfig<string>('PUBLIC_WEB_URL'),
+        });
+      }
+      if ((readConfig<string>('MANARATAK_LAUNCH_PROFILE') || effectiveEnvironment.MANARATAK_LAUNCH_PROFILE) === 'core') {
+        return {
+          capabilityStatus: 'NOT_CONFIGURED',
+          async sendVerificationEmail() {
+            throw new Error('EMAIL_DELIVERY_NOT_CONFIGURED');
+          },
+          async sendPasswordResetEmail() {
+            throw new Error('EMAIL_DELIVERY_NOT_CONFIGURED');
+          },
+        };
+      }
+      throw new Error('Email delivery provider is not configured for this runtime');
     }).singleton(),
     registerUserUseCase: asFunction(({ identityRepository, emailVerificationTokenRepository, emailDeliveryGateway, roleAssignmentRepository, prisma }) => {
       return new RegisterUserUseCase({
@@ -1574,6 +1624,28 @@ export function registerDependencies(
     changePasswordUseCase: asFunction(({ passwordCredentialRepository, principalAccessValidator }) => new ChangePasswordUseCase(
       passwordCredentialRepository, principalAccessValidator, PasswordHasher,
     )).singleton(),
+    googleOAuthUseCase: asFunction(({ identityRepository, roleAssignmentRepository, prisma }) => new GoogleOAuthUseCase({
+      identityRepository,
+      roleAssignmentRepository,
+      prismaClient: prisma,
+    })).singleton(),
+    googleOAuthConfig: asFunction(() => {
+      const clientId = (readConfig<string>('GOOGLE_CLIENT_ID') || effectiveEnvironment.GOOGLE_CLIENT_ID || '').trim();
+      const clientSecret = (readConfig<string>('GOOGLE_CLIENT_SECRET') || effectiveEnvironment.GOOGLE_CLIENT_SECRET || '').trim();
+      const apiBaseUrl = (readConfig<string>('API_BASE_URL') || effectiveEnvironment.API_BASE_URL || 'http://localhost:3000').replace(/\/+$/, '');
+      const publicWebUrl = (readConfig<string>('PUBLIC_WEB_URL') || effectiveEnvironment.PUBLIC_WEB_URL || 'http://localhost:3000').replace(/\/+$/, '');
+      const redirectUri = (readConfig<string>('GOOGLE_REDIRECT_URI') || effectiveEnvironment.GOOGLE_REDIRECT_URI || `${apiBaseUrl}/api/v1/auth/google/callback`).trim();
+      const stateSigningSecret = readConfig<string>('CSRF_SECRET') || (!authProductionLike ? DEVELOPMENT_CSRF_SECRET : '');
+      const secureCookie = authProductionLike || String(readConfig<string | boolean>('SECURE_COOKIE') || effectiveEnvironment.SECURE_COOKIE || '') === 'true';
+      return {
+        clientId,
+        clientSecret,
+        redirectUri,
+        publicWebUrl,
+        stateSigningSecret,
+        secureCookie,
+      };
+    }).singleton(),
     authRouter: asFunction((cradle) => AuthRouter.create(cradle)).singleton(),
     authorizationAdminRouter: asFunction((cradle) => AuthorizationAdminRouter.create(cradle)).singleton(),
     authorizationRuntimeRouter: asFunction((cradle) => AuthorizationRuntimeRouter.create(cradle)).singleton(),

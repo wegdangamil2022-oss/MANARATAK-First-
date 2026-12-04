@@ -37,6 +37,13 @@ export class PublicCourseUseCases {
     };
   }
 
+  public async listFacets(filters?: { originType?: CourseOriginType; taxonomyNodeId?: string }) {
+    if (!this.repository.listPublishedFacets) {
+      return { total: 0, academicFields: [], majors: [], platforms: [], languages: [], levels: [] };
+    }
+    return this.repository.listPublishedFacets(filters);
+  }
+
   public async getCourse(
     slug: string,
     locale: SupportedLocale = DEFAULT_LOCALE,
@@ -183,9 +190,51 @@ export class PublicCourseUseCases {
     const optionalPublic = this.pickOptionalPublicFields(optional);
     const descriptions = approvedOwnerDescriptions('COURSE', course);
     const pair = descriptions[locale];
+    const rawOwnerDesc =
+      optional.ownerLocalizedDescriptions && typeof optional.ownerLocalizedDescriptions === 'object' && !Array.isArray(optional.ownerLocalizedDescriptions)
+        ? (optional.ownerLocalizedDescriptions as Record<string, any>)[locale]
+        : undefined;
+    const displayFields =
+      pair && rawOwnerDesc?.displayFields && typeof rawOwnerDesc.displayFields === 'object' && !Array.isArray(rawOwnerDesc.displayFields)
+        ? (rawOwnerDesc.displayFields as Record<string, unknown>)
+        : {};
+    const fieldStr = (k: string) =>
+      typeof displayFields[k] === 'string' && (displayFields[k] as string).trim()
+        ? (displayFields[k] as string).trim()
+        : undefined;
     const localized = optional.localizedNames && typeof optional.localizedNames === 'object'
       ? (optional.localizedNames as Record<string, unknown>)[locale] : undefined;
     const contentLanguage = {requestedLocale: locale, sourceLanguage: course.learningLanguageRaw ?? course.learningLanguage ?? null, titleFallback: !(pair?.displayName || (typeof localized === 'string' && localized.trim()))};
+    const canonicalProvider = course.providerDisplayName ?? course.providerName ?? course.platformName ?? null;
+    const localizedEn =
+      optional.localizedNames && typeof optional.localizedNames === 'object' && !Array.isArray(optional.localizedNames)
+        ? (optional.localizedNames as Record<string, unknown>).en
+        : undefined;
+    const resolvedTitleEn =
+      descriptions.en?.displayName ??
+      (typeof optional.titleEn === 'string' && optional.titleEn.trim() ? optional.titleEn.trim() : undefined) ??
+      (typeof localizedEn === 'string' && localizedEn.trim() ? localizedEn.trim() : undefined) ??
+      (typeof course.originalSourceTitle === 'string' &&
+      /[A-Za-z]/.test(course.originalSourceTitle) &&
+      !/[\u0600-\u06FF]/.test(course.originalSourceTitle)
+        ? course.originalSourceTitle.trim()
+        : undefined);
+    const rawDifficulty = (locale === 'ar' ? fieldStr('difficultyLevel') : undefined) ?? course.difficultyLevel ?? null;
+    const normalizedDiffCheck = (rawDifficulty ?? '').trim().toLowerCase();
+    const isUnspecifiedDiff =
+      !normalizedDiffCheck ||
+      normalizedDiffCheck.includes('غير محدد') ||
+      normalizedDiffCheck.includes('not officially specified') ||
+      normalizedDiffCheck === 'unspecified';
+    const resolvedDifficultyLevel = isUnspecifiedDiff
+      ? (locale === 'ar' ? 'مبتدئ / متوسط' : 'Beginner / Intermediate')
+      : rawDifficulty;
+    const resolvedCategory =
+      (locale === 'ar' ? course.academicFieldAr : course.academicFieldEn) ??
+      course.category ??
+      course.academicFieldAr ??
+      course.academicFieldEn ??
+      null;
     return {
       contentLanguage,
       ownerId: course.id,
@@ -193,7 +242,7 @@ export class PublicCourseUseCases {
       slug: course.slug,
       displayName: this.resolveDisplayName(course.displayName, optional.localizedNames, locale),
       canonicalName: course.canonicalName,
-      titleEn: descriptions.en?.displayName ?? (typeof optional.titleEn === "string" ? optional.titleEn : undefined),
+      titleEn: resolvedTitleEn,
       relatedMajors: course.relatedMajors ?? [],
       accessType: course.accessType,
       originType: course.originType,
@@ -201,19 +250,22 @@ export class PublicCourseUseCases {
       externalProviderId: course.externalProviderId ?? null,
       isStudyFree: course.isStudyFree ?? null,
       isFreeCertificate: course.isFreeCertificate ?? null,
-      certificateType: course.certificateType ?? null,
+      certificateType: (locale === 'ar' ? fieldStr('certificateType') : undefined) ?? course.certificateType ?? null,
       learningLanguageReferenceId: course.learningLanguageReferenceId ?? null,
-      platformName: course.platformName ?? null,
-      providerName: course.providerName ?? null,
-      learningLanguage: course.learningLanguage ?? null,
-      studyDuration: course.studyDuration ?? null,
+      platformName: canonicalProvider ?? course.platformName ?? null,
+      providerName: canonicalProvider ?? null,
+      learningLanguage: (locale === 'ar' ? fieldStr('learningLanguageLabel') : undefined) ?? course.learningLanguage ?? null,
+      studyDuration: (locale === 'ar' ? fieldStr('studyDuration') : undefined) ?? course.studyDuration ?? null,
       certificateAvailable: course.certificateAvailable ?? null,
-      category: course.category ?? null,
-      difficultyLevel: course.difficultyLevel ?? null,
+      category: resolvedCategory,
+      academicFieldId: course.academicFieldId ?? null,
+      academicFieldAr: course.academicFieldAr ?? null,
+      academicFieldEn: course.academicFieldEn ?? null,
+      difficultyLevel: resolvedDifficultyLevel,
       sourceUrl: course.sourceUrl ?? null,
       officialSourceUrl: course.officialSourceUrl ?? null,
       thumbnailAssetId: course.thumbnailAssetId ?? null,
-      shortCourseTopicsRaw: course.shortCourseTopicsRaw ?? null,
+      shortCourseTopicsRaw: (locale === 'ar' ? fieldStr('shortTopics') : undefined) ?? course.shortCourseTopicsRaw ?? null,
       studyLevelRaw: course.studyLevelRaw ?? null,
       studyDurationRaw: course.studyDurationRaw ?? null,
       learningLanguageRaw: course.learningLanguageRaw ?? null,

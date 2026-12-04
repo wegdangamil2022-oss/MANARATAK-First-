@@ -50,6 +50,7 @@ export class ProductionReadinessValidator {
     this.validateObservability(config, findings, isProduction);
 
     if (isProduction) {
+      const isCoreProfile = this.asString(config.MANARATAK_LAUNCH_PROFILE) === 'core';
       if (!this.asString(config.HEALTH_DEPLOYMENT_REVISION)) findings.push({
         id: 'launch.worker_revision_missing', severity: 'BLOCKER', area: 'Workers',
         message: 'The deployment revision for cluster worker evidence is missing.', recommendation: 'Set HEALTH_DEPLOYMENT_REVISION identically on API and workers for this release.' });
@@ -59,8 +60,12 @@ export class ProductionReadinessValidator {
           'payment-gateway': ['FINANCE_PROVIDER_BASE_URL', 'FINANCE_PROVIDER_API_KEY', 'FINANCE_PROVIDER_SIGNING_SECRET', 'FINANCE_PAYMENT_PROVIDER_KEY'],
           notifications: ['NOTIFICATION_PROVIDER_BASE_URL', 'NOTIFICATION_PROVIDER_API_KEY', 'NOTIFICATION_PROVIDER_SIGNING_SECRET', 'NOTIFICATION_PAYLOAD_KEY', 'BACKGROUND_NOTIFICATION_CRON'],
         };
+        const severity: ProductionReadinessSeverity =
+          isCoreProfile && (dependency.id === 'payment-gateway' || dependency.id === 'notifications')
+            ? 'WARNING'
+            : 'BLOCKER';
         for (const key of requiredKeys[dependency.id] ?? []) if (!this.asString(config[key])) findings.push({
-          id: `launch.${dependency.id}.${key}`, severity: 'BLOCKER', area: 'Launch Dependencies',
+          id: `launch.${dependency.id}.${key}`, severity, area: 'Launch Dependencies',
           message: `${dependency.id} requires ${key}.`, recommendation: 'Configure the owner dependency; configuration does not prove runtime readiness.' });
       }
     }
@@ -179,28 +184,31 @@ export class ProductionReadinessValidator {
 
   private static validateProviderDependencies(config: RuntimeConfig, findings: ProductionReadinessFinding[], isProduction: boolean): void {
     if (!isProduction) return;
+    const isCoreProfile = this.asString(config.MANARATAK_LAUNCH_PROFILE) === 'core';
+    const severity: ProductionReadinessSeverity = isCoreProfile ? 'WARNING' : 'BLOCKER';
     if (!this.isHttpsUrl(config.MANARATAK_ASSET_PROVIDER_BASE_URL)) {
-      findings.push({ id: 'provider.asset_https_required', severity: 'BLOCKER', area: 'Providers', message: 'The mandatory asset/import provider base URL is missing or is not HTTPS.', recommendation: 'Configure MANARATAK_ASSET_PROVIDER_BASE_URL with the authorized HTTPS provider endpoint.' });
+      findings.push({ id: 'provider.asset_https_required', severity, area: 'Providers', message: 'The mandatory asset/import provider base URL is missing or is not HTTPS.', recommendation: 'Configure MANARATAK_ASSET_PROVIDER_BASE_URL with the authorized HTTPS provider endpoint.' });
     }
     if (!this.asString(config.MANARATAK_ASSET_PROVIDER_API_KEY)) {
-      findings.push({ id: 'provider.asset_api_key_required', severity: 'BLOCKER', area: 'Providers', message: 'The mandatory asset/import provider API key is missing.', recommendation: 'Inject MANARATAK_ASSET_PROVIDER_API_KEY from deployment-managed secret custody.' });
+      findings.push({ id: 'provider.asset_api_key_required', severity, area: 'Providers', message: 'The mandatory asset/import provider API key is missing.', recommendation: 'Inject MANARATAK_ASSET_PROVIDER_API_KEY from deployment-managed secret custody.' });
     }
     if (!this.isStrongSecret(config.MANARATAK_ASSET_PROVIDER_SIGNING_SECRET)) {
-      findings.push({ id: 'provider.asset_signing_secret_required', severity: 'BLOCKER', area: 'Providers', message: 'The provider signing secret is missing or weak.', recommendation: 'Inject a high-entropy MANARATAK_ASSET_PROVIDER_SIGNING_SECRET of at least 32 characters.' });
+      findings.push({ id: 'provider.asset_signing_secret_required', severity, area: 'Providers', message: 'The provider signing secret is missing or weak.', recommendation: 'Inject a high-entropy MANARATAK_ASSET_PROVIDER_SIGNING_SECRET of at least 32 characters.' });
     }
     const retentionDays = this.asNumber(config.MANARATAK_IMPORT_RAW_RETENTION_DAYS);
     if (!Number.isInteger(retentionDays) || retentionDays! < 1 || retentionDays! > 3650) {
-      findings.push({ id: 'provider.import_raw_retention_invalid', severity: 'BLOCKER', area: 'Providers', message: 'Import raw snapshot retention is not explicitly configured.', recommendation: 'Set MANARATAK_IMPORT_RAW_RETENTION_DAYS to the approved policy value (1-3650).' });
+      findings.push({ id: 'provider.import_raw_retention_invalid', severity, area: 'Providers', message: 'Import raw snapshot retention is not explicitly configured.', recommendation: 'Set MANARATAK_IMPORT_RAW_RETENTION_DAYS to the approved policy value (1-3650).' });
     }
   }
 
   private static validateObservability(config: RuntimeConfig, findings: ProductionReadinessFinding[], isProduction: boolean): void {
     if (!isProduction) return;
+    const isCoreProfile = this.asString(config.MANARATAK_LAUNCH_PROFILE) === 'core';
     if (!this.asString(config.OTEL_SERVICE_NAME)) {
       findings.push({ id: 'observability.service_name_missing', severity: 'BLOCKER', area: 'Observability', message: 'OTEL_SERVICE_NAME is not configured.', recommendation: 'Set OTEL_SERVICE_NAME to a stable service name for traces and metrics.' });
     }
     if (!this.isHttpsUrl(config.OTEL_EXPORTER_OTLP_ENDPOINT)) {
-      findings.push({ id: 'observability.otlp_exporter_required', severity: 'BLOCKER', area: 'Observability', message: 'A production OTLP exporter endpoint is not configured over HTTPS.', recommendation: 'Set OTEL_EXPORTER_OTLP_ENDPOINT to the approved OpenTelemetry collector or managed telemetry gateway.' });
+      findings.push({ id: 'observability.otlp_exporter_required', severity: isCoreProfile ? 'WARNING' : 'BLOCKER', area: 'Observability', message: 'A production OTLP exporter endpoint is not configured over HTTPS.', recommendation: 'Set OTEL_EXPORTER_OTLP_ENDPOINT to the approved OpenTelemetry collector or managed telemetry gateway.' });
     }
     const logLevel = this.asString(config.LOG_LEVEL);
     if (logLevel === 'trace' || logLevel === 'debug') {

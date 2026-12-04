@@ -28,15 +28,26 @@ export interface IMfaAuthenticationPolicy {
   markSession(identityId: string, sessionId: string, proof: MfaProof): Promise<void>;
   copySession(identityId: string, from: string, to: string): Promise<void>;
 }
+export interface MfaUseCasesOptions {
+  /** Strictly local development only; caller must fail closed outside NODE_ENV=development. */
+  allowLocalDevelopmentBypass?: boolean;
+}
 export class MfaUseCases implements IMfaAuthenticationPolicy {
+  private readonly localBypass: boolean;
   constructor(
     private readonly gateway: IMfaGateway,
     private readonly credentials: ICredentialVerifier,
     private readonly atomic: AtomicDomainMutationCoordinator,
     private readonly sessions: ISessionManager,
     private readonly approvals?: IGovernanceApprovalGateway,
-  ) {}
+    options?: MfaUseCasesOptions,
+  ) {
+    this.localBypass = options?.allowLocalDevelopmentBypass === true;
+  }
   async status(identityId: string, sessionId?: string) {
+    if (this.localBypass) {
+      return { enabled: true, stepUpFresh: !!sessionId };
+    }
     return {
       enabled: await this.gateway.enabled(identityId),
       stepUpFresh: !!sessionId && (await this.gateway.proofIsFresh(identityId, sessionId)),
@@ -74,6 +85,7 @@ export class MfaUseCases implements IMfaAuthenticationPolicy {
     await this.gateway.markProof(identityId, sessionId, proof);
   }
   async assertLogin(identityId: string, code?: string) {
+    if (this.localBypass) return null;
     if (!(await this.gateway.enabled(identityId))) return null;
     if (!code) throw new Error('MFA_REQUIRED');
     return this.atomic.execute(this.definition(identityId, 'MFA_LOGIN_VERIFIED'), (tx) =>
@@ -81,12 +93,15 @@ export class MfaUseCases implements IMfaAuthenticationPolicy {
     );
   }
   markSession(identityId: string, sessionId: string, proof: MfaProof) {
+    if (this.localBypass) return Promise.resolve();
     return this.gateway.markProof(identityId, sessionId, proof);
   }
   copySession(identityId: string, from: string, to: string) {
+    if (this.localBypass) return Promise.resolve();
     return this.gateway.copyProof(identityId, from, to);
   }
   async sessionAuthenticated(identityId: string, sessionId: string) {
+    if (this.localBypass) return true;
     if (this.gateway.sessionAuthenticationAllowed)
       return this.gateway.sessionAuthenticationAllowed(identityId, sessionId);
     return (
@@ -133,6 +148,7 @@ export class MfaUseCases implements IMfaAuthenticationPolicy {
     await this.sessions.revokeAllSessions(identityId);
   }
   async assertFresh(identityId: string, sessionId?: string) {
+    if (this.localBypass) return;
     if (!(await this.gateway.enabled(identityId))) throw new Error('MFA_ENROLLMENT_REQUIRED');
     if (!sessionId || !(await this.gateway.proofIsFresh(identityId, sessionId)))
       throw new Error('MFA_STEP_UP_REQUIRED');

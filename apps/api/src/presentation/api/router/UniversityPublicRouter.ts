@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { LocalizedPublicUniversityUseCases } from '@manaratak/application';
 import { IReferenceDataRepository, IUniversityRepository, PublicUniversityFilters } from '@manaratak/domain';
 import { localeQuerySchema, parseRequestLocale, toApiValidationErrorPayload } from '../locale/LocaleQueryContract.js';
+import { getOrLoadPublicCache } from '../cache/PublicCatalogResponseCache.js';
 
 export class UniversityPublicRouter {
   public static create(cradle: PublishedCatalogImageServices & { universityRepository: IUniversityRepository; referenceDataRepository: IReferenceDataRepository }): Router {
@@ -19,12 +20,23 @@ export class UniversityPublicRouter {
       countryIso2Code: z.string().trim().length(2).transform((value) => value.toUpperCase()).optional(),
       regionReferenceId: z.string().trim().min(1).optional(),
       cityReferenceId: z.string().trim().min(1).optional(),
+      continent: z.string().trim().min(1).max(80).optional(),
+      countryName: z.string().trim().min(1).max(120).optional(),
+      cityName: z.string().trim().min(1).max(120).optional(),
       institutionType: z.string().optional(),
       majorId: z.string().trim().min(1).optional(),
       search: z.string().trim().min(1).max(200).optional(),
       cursor: z.string().trim().min(1).max(2048).optional(),
+      page: z.coerce.number().int().min(1).max(2000).optional(),
+      summary: z.coerce.boolean().optional(),
       limit: z.coerce.number().int().min(1).max(100).default(20),
     }).merge(localeQuerySchema).strict();
+
+    router.get('/facets', asyncHandler(async (_req: Request, res: Response) => {
+      const facets = await getOrLoadPublicCache('universities:facets', 300_000, () => localized.listFacets());
+      res.setHeader('Cache-Control', 'public, max-age=300');
+      res.json(facets);
+    }));
 
     router.get('/', asyncHandler(async (req: Request, res: Response) => {
       const { locale, ...filters } = listQuerySchema.parse(req.query);
@@ -38,16 +50,46 @@ export class UniversityPublicRouter {
         const { countryIso2Code: _countryIso2Code, ...rest } = filters;
         resolvedFilters = { ...rest, countryReferenceId: country.id };
       }
-      const result = await localized.listUniversities(resolvedFilters, locale);
+      const cacheKey = `universities:list:${locale}:${JSON.stringify(resolvedFilters)}`;
+      const payload = await getOrLoadPublicCache(
+        cacheKey,
+        180_000,
+        async () => {
+          const result = await localized.listUniversities(resolvedFilters, locale);
+          return {
+            ...result,
+            data: await Promise.all(
+              result.data.map(async (dto) => ({
+                ...dto,
+                image: dto.logoAssetId ? await publishedCatalogImage(dto.logoAssetId, 'UNIVERSITY_LOGO', cradle) : null,
+              })),
+            ),
+          };
+        },
+        (val) => Array.isArray(val.data) && val.data.every((item: any) => !item.image),
+      );
       res.setHeader('Cache-Control', 'no-store');
-      res.json({ ...result, data: await Promise.all(result.data.map(async dto => ({ ...dto, image: await publishedCatalogImage(dto.logoAssetId, 'UNIVERSITY_LOGO', cradle) }))) });
+      res.json(payload);
     }));
 
     router.get('/:slug', asyncHandler(async (req: Request, res: Response) => {
       try {
-        const dto = await localized.getUniversity(req.params.slug, parseRequestLocale(req.query));
+        const locale = parseRequestLocale(req.query);
+        const cacheKey = `universities:detail:${locale}:${req.params.slug}`;
+        const payload = await getOrLoadPublicCache(
+          cacheKey,
+          180_000,
+          async () => {
+            const dto = await localized.getUniversity(req.params.slug, locale);
+            return {
+              ...dto,
+              image: dto.logoAssetId ? await publishedCatalogImage(dto.logoAssetId, 'UNIVERSITY_LOGO', cradle) : null,
+            };
+          },
+          (val: any) => !val.image,
+        );
         res.setHeader('Cache-Control', 'no-store');
-        res.json({ ...dto, image: await publishedCatalogImage(dto.logoAssetId, 'UNIVERSITY_LOGO', cradle) });
+        res.json(payload);
       } catch (err: any) {
         if (err.message === 'University not found') return res.status(404).json({ error: 'Not found' });
         throw err;

@@ -113,6 +113,7 @@ export interface ICourseRepository {
   list(filters: CourseFilters): Promise<PaginatedCourseResult<CourseDto>>;
   catalogOptions?(input: { field: 'learningLanguage' | 'difficultyLevel'; originType?: CourseOriginType; search?: string; page: number }): Promise<{ data: string[]; hasMore: boolean }>;
   listPublished(filters: PublicCourseFilters): Promise<PaginatedCourseResult<CourseDto>>;
+  listPublishedFacets?(filters?: { originType?: CourseOriginType; taxonomyNodeId?: string }): Promise<import('./PublicCourseFilters').PublicCourseFacetsDto>;
 }
 
 export interface ITransactionalCourseRepository extends ICourseRepository {

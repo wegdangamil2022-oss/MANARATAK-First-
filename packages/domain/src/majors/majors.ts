@@ -202,6 +202,7 @@ export interface MajorDto {
   sourceClassificationSystem?: string;
   academicFieldOrDiscipline?: string;
   collegeOrFaculty?: string;
+  studyDuration?: string;
   classificationCode?: string;
   sourceUrl?: string | null;
   officialSourceUrl?: string | null;
@@ -434,6 +435,12 @@ export interface MajorFilters {
 
 export type PublicMajorFilters = Omit<MajorFilters, 'summary' | 'countOnly' | 'status' | 'completenessStatus' | 'page' | 'pageSize'> & { cursor?: string; limit?: number };
 
+export interface PublicMajorFacetsDto {
+  academicFields: Array<{ value: string; count: number }>;
+  degreeLevels: Array<{ code: string; count: number }>;
+  total: number;
+}
+
 export interface PaginatedMajorResult<T = MajorDto> {
   data: T[];
   total: number;
@@ -498,6 +505,7 @@ export interface IMajorRepository {
   updateImportLink?(id: string, sourceImportRecordId: string): Promise<void>;
   list(filters: MajorFilters): Promise<PaginatedMajorResult<MajorDto>>;
   listPublished(filters: PublicMajorFilters): Promise<PaginatedMajorResult<MajorDto>>;
+  listPublishedFacets?(filters?: { degreeLevel?: string }): Promise<PublicMajorFacetsDto>;
   createVersion?(data: Omit<MajorVersionDto, 'id' | 'createdAt' | 'updatedAt'>): Promise<MajorVersionDto>;
   /** Serializes version-number allocation for one Major inside the active transaction. */
   acquireVersionAllocationLock?(majorId: string): Promise<void>;

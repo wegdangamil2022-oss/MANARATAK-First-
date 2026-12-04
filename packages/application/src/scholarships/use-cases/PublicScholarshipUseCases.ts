@@ -2,6 +2,7 @@ import {approvedOwnerDescriptions} from '../../localization/OwnerLocalizedDescri
 import {
   IScholarshipRepository,
   PublicScholarshipFilters,
+  PublicScholarshipFacetsDto,
   PublicScholarshipDto,
   PaginatedResult,
 } from '@manaratak/domain';
@@ -25,6 +26,13 @@ export class PublicScholarshipUseCases {
       ...paginated,
       data: paginated.data.map((scholarship) => this.mapToPublicDto(scholarship, locale)),
     };
+  }
+
+  public async listFacets(): Promise<PublicScholarshipFacetsDto> {
+    if (!this.repository.listPublishedFacets) {
+      return { total: 0, countries: [], degrees: [], fundingTypes: [], majorsByDegree: {} };
+    }
+    return this.repository.listPublishedFacets();
   }
 
   public async getScholarship(

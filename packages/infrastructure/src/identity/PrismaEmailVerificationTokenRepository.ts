@@ -53,9 +53,30 @@ export class PrismaEmailVerificationTokenRepository implements IEmailVerificatio
     });
   }
 
+  public async consumeIfValid(id: string, consumedAt = new Date()): Promise<boolean> {
+    const result = await this.delegate.updateMany({
+      where: {
+        id,
+        consumedAt: null,
+        expiresAt: { gt: consumedAt },
+      },
+      data: { consumedAt },
+    });
+    return result.count === 1;
+  }
+
   public async invalidatePendingForIdentity(identityId: string): Promise<void> {
     await this.delegate.updateMany({
       where: { identityId, consumedAt: null },
+      data: { consumedAt: new Date() },
+    });
+  }
+
+  public async invalidatePendingForEmail(email: string): Promise<void> {
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail) return;
+    await this.delegate.updateMany({
+      where: { email: normalizedEmail, consumedAt: null },
       data: { consumedAt: new Date() },
     });
   }

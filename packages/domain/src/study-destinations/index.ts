@@ -61,6 +61,106 @@ export interface StudyDestinationCostHighlight {
   value: string;
 }
 
+export interface StudyDestinationDegreeTrackRow {
+  track: string;
+  duration: string;
+  language: string;
+  tuition: string;
+}
+
+export interface StudyDestinationTuitionFieldRow {
+  field: string;
+  cost: string;
+  note?: string;
+}
+
+export interface StudyDestinationLivingBudgetRow {
+  item: string;
+  monthlyCost: string;
+}
+
+export interface StudyDestinationStudentCityItem {
+  nameAr: string;
+  regionAr?: string;
+  summaryAr: string;
+}
+
+export interface StudyDestinationApplicationStep {
+  stepNumber: number;
+  titleAr: string;
+  detailAr: string;
+}
+
+export interface StudyDestinationFaqItem {
+  questionAr: string;
+  answerAr: string;
+}
+
+export interface StudyDestinationOfficialSourceGroup {
+  categoryAr: string;
+  links: Array<{ labelAr: string; url: string }>;
+}
+
+export interface StudyDestinationGuideSections {
+  templateVersion?: string;
+  countryIdentity?: {
+    officialNameAr?: string;
+    officialNameEn?: string;
+    capitalAr?: string;
+    locationAr?: string;
+    currencyLabelAr?: string;
+    officialLanguageAr?: string;
+    studyLanguageLabelAr?: string;
+    lastReviewedLabelAr?: string;
+  };
+  degreeTracks?: {
+    introAr?: string;
+    rows: StudyDestinationDegreeTrackRow[];
+    notableFieldsAr?: string;
+    extraNotesAr?: string;
+  };
+  admissionDetails?: {
+    introAr?: string;
+    documentsAr: string[];
+    deadlinesNoteAr?: string;
+    extraNotesAr?: string;
+  };
+  tuitionByField?: {
+    introAr?: string;
+    currencyHeaderAr?: string;
+    rows: StudyDestinationTuitionFieldRow[];
+    footerNoteAr?: string;
+  };
+  livingBudget?: {
+    introAr?: string;
+    rows: StudyDestinationLivingBudgetRow[];
+    footerNoteAr?: string;
+  };
+  visaDetails?: {
+    summaryAr?: string;
+    requirementsAr?: string[];
+    extraNotesAr?: string;
+  };
+  studentCities?: StudyDestinationStudentCityItem[];
+  studentLifeAndWork?: {
+    lifeSummaryAr?: string;
+    workRulesAr?: string;
+    extraNotesAr?: string;
+  };
+  recognitionAndPostGrad?: {
+    recognitionAr?: string;
+    postGradWorkAr?: string;
+    extraNotesAr?: string;
+  };
+  applicationRoadmap?: {
+    steps: StudyDestinationApplicationStep[];
+    timelineNoteAr?: string;
+  };
+  faqItems?: StudyDestinationFaqItem[];
+  officialSourceGroups?: StudyDestinationOfficialSourceGroup[];
+  lastReviewedNoteAr?: string;
+}
+
 export interface StudyDestinationSourceReviewProof {
   actorId: string; reviewedAt: string; fingerprint: string; reason: string; approvedOrigins: string[];
 }
@@ -143,6 +243,7 @@ export interface StudyDestinationProfileDto {
   studentLifeHighlightsAr: string[];
   studentLifeHighlightsEn: string[];
   officialLinks: StudyDestinationOfficialLink[];
+  guideSections?: StudyDestinationGuideSections | null;
   sourceVerificationStatus: StudyDestinationVerificationStatus;
   sourceAuditDate?: string | null;
   evidenceSources: StudyDestinationEvidenceSource[];
@@ -176,6 +277,7 @@ export interface StudyDestinationProfileInput {
   studentLifeHighlightsAr?: string[];
   studentLifeHighlightsEn?: string[];
   officialLinks?: StudyDestinationOfficialLink[];
+  guideSections?: StudyDestinationGuideSections | null;
   sourceVerificationStatus?: StudyDestinationVerificationStatus;
   sourceAuditDate?: string | null;
   evidenceSources?: StudyDestinationEvidenceSource[];
@@ -269,6 +371,9 @@ export interface IStudyDestinationRepository {
   revisionPage?(profileId:string,page:number):Promise<DestinationRevisionPage>;
 
   findByCountryReferenceIds?(ids: string[]): Promise<StudyDestinationProfileDto[]>;
+  countPublishedLinkedEntities?(
+    countryReferenceIds: string[],
+  ): Promise<Record<string, { scholarshipsCount: number; universitiesCount: number }>>;
   findById(id: string): Promise<StudyDestinationProfileDto | null>;
   findBySlug(slug: string): Promise<StudyDestinationProfileDto | null>;
   findByCountryReferenceId(countryReferenceId: string): Promise<StudyDestinationProfileDto | null>;

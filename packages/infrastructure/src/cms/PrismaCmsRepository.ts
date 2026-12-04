@@ -64,6 +64,8 @@ export class PrismaCmsRepository implements ICmsRepository {
     try {
       return await this.db.$transaction(action, {
         isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+        maxWait: 10_000,
+        timeout: 25_000,
       });
     } catch (cause) {
       if (
@@ -1017,6 +1019,31 @@ export class PrismaCmsRepository implements ICmsRepository {
               { title: { contains: q, mode: 'insensitive' } },
               { summary: { contains: q, mode: 'insensitive' } },
               { body: { contains: q, mode: 'insensitive' } },
+              { slug: { contains: q, mode: 'insensitive' } },
+              { publicId: { contains: q, mode: 'insensitive' } },
+              { categorySlug: { contains: q, mode: 'insensitive' } },
+              {
+                content: {
+                  is: {
+                    OR: [
+                      { title: { contains: q, mode: 'insensitive' } },
+                      { summary: { contains: q, mode: 'insensitive' } },
+                      { slug: { contains: q, mode: 'insensitive' } },
+                      {
+                        localizedPayloads: {
+                          some: {
+                            OR: [
+                              { title: { contains: q, mode: 'insensitive' } },
+                              { summary: { contains: q, mode: 'insensitive' } },
+                              { localizedSlug: { contains: q, mode: 'insensitive' } },
+                            ],
+                          },
+                        },
+                      },
+                    ],
+                  },
+                },
+              },
             ],
           }
         : {}),

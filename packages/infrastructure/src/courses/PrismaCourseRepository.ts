@@ -1,6 +1,21 @@
-import { queryStableCursorPage } from '../api-foundation/StableCursor';
+import { boundedCursorLimit } from '../api-foundation/StableCursor';
+import {
+  academicFieldPrestigeRank,
+  cleanFacetText,
+  coursePlatformPrestigeRank,
+  coursePlatformRankSql,
+  coursePlatformTierSql,
+  decodeOffsetCursor,
+  encodeOffsetCursor,
+  isCleanFacetValue,
+  majorPrestigeRank,
+} from '../catalog-ranking/CatalogPrestigeRanking';
 import { coursePublicTrustPredicate } from './CoursePublicTrustPredicate';
-import { currentPublicCourseEligibility } from './CoursePublicEligibility';
+import {
+  currentPublicCourseEligibility,
+  invalidateExternalCourseEligibilityCache,
+  listIneligiblePublishedExternalCourseIds,
+} from './CoursePublicEligibility';
 import { nativeCourseLearningReport } from './CourseNativeLearningReport';
 import { courseCatalogOrder, courseCatalogWhere, courseLinkHealthWhere } from './CourseCatalogQuery';
 import { Prisma, PrismaClient } from '@prisma/client';
@@ -16,6 +31,7 @@ import {
   ICourseRepository,
   ITransactionalCourseRepository,
   PaginatedCourseResult,
+  PublicCourseFacetsDto,
   PublicCourseFilters,
   UpdateCourseDto,
 } from '@manaratak/domain';
@@ -26,7 +42,8 @@ interface CourseTransactionContext extends AtomicPersistenceContext {
 
 interface CourseRecord {
   externalProvider?: { displayName: string } | null;
-  majorProjections?: Array<{major:{id:string;displayName:string}}> ;
+  majorProjections?: Array<{major:{id:string;publicId?:string;slug?:string;displayName:string;localizedNameAr?:string|null;localizedNameEn?:string|null}}>;
+  academicTaxonomyLinks?: Array<{taxonomyNode:{id:string;canonicalName:string;localizedNames:Prisma.JsonValue|null}}>;
   id: string;
   publicId: string;
   slug: string;
@@ -239,6 +256,7 @@ export class PrismaCourseRepository implements ITransactionalCourseRepository {
         },
       });
       await this.captureVersion(db, record, 'COURSE_CREATED');
+      invalidateExternalCourseEligibilityCache();
       return this.mapToDto(record as CourseRecord);
     });
   }
@@ -293,6 +311,7 @@ export class PrismaCourseRepository implements ITransactionalCourseRepository {
         },
       });
       await this.captureVersion(db, record, 'COURSE_UPDATED');
+      invalidateExternalCourseEligibilityCache();
       return this.mapToDto(record as CourseRecord);
     });
   }
@@ -321,6 +340,7 @@ export class PrismaCourseRepository implements ITransactionalCourseRepository {
     await this.withVersionTransaction(async db => {
       const record = await db.course.update({ where: { id }, data: { status, version: { increment: 1 } } });
       await this.captureVersion(db, record, `COURSE_STATUS_${status}`);
+      invalidateExternalCourseEligibilityCache();
     });
   }
 
@@ -357,7 +377,7 @@ export class PrismaCourseRepository implements ITransactionalCourseRepository {
     const nativeMetrics = filters.includeStatistics && filters.originType === CourseOriginType.NATIVE_MANARATAK_COURSE;
     if (filters.includeStatistics && !this.transactionBound) return this.prisma.$transaction(
       tx => new PrismaCourseRepository(tx as unknown as PrismaClient, true).list(filters),
-      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead, maxWait: 15_000, timeout: 25_000 },
     );
     const page = Math.max(1, filters.page ?? 1);
     const pageSize = Math.min(100, Math.max(1, filters.pageSize ?? 20));
@@ -412,9 +432,13 @@ export class PrismaCourseRepository implements ITransactionalCourseRepository {
       { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
     );
     const record = await this.prisma.course.findFirst({ where: await this.publishedWhere({ slug }),
-      include: {majorProjections:{where:{projectionState:'APPROVED',major:{status:'PUBLISHED'}},select:{major:{select:{id:true,displayName:true}}}}},
+      include: {
+        externalProvider: { select: { displayName: true } },
+        majorProjections: { where: { projectionState: 'APPROVED', major: { status: 'PUBLISHED' } }, select: { major: { select: { id: true, publicId: true, slug: true, displayName: true, localizedNameAr: true, localizedNameEn: true } } } },
+        academicTaxonomyLinks: { where: { reviewState: 'APPROVED', taxonomyNode: { status: 'ACTIVE' } }, take: 3, select: { taxonomyNode: { select: { id: true, canonicalName: true, localizedNames: true } } } },
+      },
     });
-    return record ? this.mapToDto(record) : null;
+    return record ? this.mapToDto(record as CourseRecord) : null;
   }
 
   public async stampVersionActor(id:string,version:number,actorId:string):Promise<void> {
@@ -425,25 +449,454 @@ export class PrismaCourseRepository implements ITransactionalCourseRepository {
     const rows=await this.prisma.$queryRaw<Array<{id:string}>>(Prisma.sql`SELECT c.id FROM "Course" c WHERE c.id=${id} AND c.status='PUBLISHED' AND c."completenessStatus"='COMPLETE' AND ${coursePublicTrustPredicate()} LIMIT 1`);
     return rows.length===1;
   }
+  private async taxonomyDescendants(nodeId: string): Promise<string[]> {
+    const rows = await this.prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+      WITH RECURSIVE field_nodes(id) AS (
+        SELECT id FROM "AcademicTaxonomyNode" WHERE id=${nodeId} AND status='ACTIVE'
+        UNION
+        SELECT n.id FROM "AcademicTaxonomyEdge" e JOIN field_nodes p ON p.id=e."parentNodeId"
+        JOIN "AcademicTaxonomyNode" n ON n.id=e."childNodeId" WHERE n.status='ACTIVE'
+      ) SELECT id FROM field_nodes
+    `);
+    return rows.map((r) => r.id);
+  }
   public async listPublished(filters: PublicCourseFilters): Promise<PaginatedCourseResult<CourseDto>> {
     if (!this.transactionBound) return this.prisma.$transaction(
       tx => new PrismaCourseRepository(tx as unknown as PrismaClient, true).listPublished(filters),
-      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead, maxWait: 15000, timeout: 45000 },
     );
     const filtersWhere: Prisma.CourseWhereInput = {};
+    const andFilters: Prisma.CourseWhereInput[] = [];
 
     if (filters.accessType) filtersWhere.accessType = filters.accessType;
     if (filters.originType) filtersWhere.originType = filters.originType;
-    if (filters.platformName) filtersWhere.platformName = {contains:filters.platformName,mode:"insensitive"};
+    if (filters.platformName) {
+      andFilters.push({
+        OR: [
+          { platformName: { contains: filters.platformName, mode: 'insensitive' } },
+          { providerName: { contains: filters.platformName, mode: 'insensitive' } },
+          { externalProvider: { is: { displayName: { contains: filters.platformName, mode: 'insensitive' } } } },
+        ],
+      });
+    }
     if (filters.category) filtersWhere.category = filters.category;
-    if (filters.learningLanguage) filtersWhere.learningLanguage = filters.learningLanguage;
+    if (filters.learningLanguage) {
+      andFilters.push({
+        OR: [
+          { learningLanguage: { contains: filters.learningLanguage, mode: 'insensitive' } },
+          { learningLanguageRaw: { contains: filters.learningLanguage, mode: 'insensitive' } },
+          { optionalFields: { path: ['ownerLocalizedDescriptions', 'ar', 'displayFields', 'learningLanguageLabel'], string_contains: filters.learningLanguage } },
+        ],
+      });
+    }
+    if (filters.difficultyLevel) {
+      if (filters.difficultyLevel.trim() === 'مبتدئ / متوسط') {
+        andFilters.push({
+          OR: [
+            { difficultyLevel: { contains: 'مبتدئ / متوسط', mode: 'insensitive' } },
+            { difficultyLevel: null },
+            { difficultyLevel: '' },
+            { studyLevelRaw: { contains: 'Not officially specified', mode: 'insensitive' } },
+            { optionalFields: { path: ['ownerLocalizedDescriptions', 'ar', 'displayFields', 'difficultyLevel'], string_contains: 'غير محدد' } },
+          ],
+        });
+      } else {
+        andFilters.push({
+          OR: [
+            { difficultyLevel: { contains: filters.difficultyLevel, mode: 'insensitive' } },
+            { studyLevelRaw: { contains: filters.difficultyLevel, mode: 'insensitive' } },
+            { optionalFields: { path: ['ownerLocalizedDescriptions', 'ar', 'displayFields', 'difficultyLevel'], string_contains: filters.difficultyLevel } },
+          ],
+        });
+      }
+    }
+    if (filters.isFreeCertificate !== undefined) {
+      filtersWhere.isFreeCertificate = filters.isFreeCertificate;
+    }
+    if (filters.taxonomyNodeId) {
+      const descendants = await this.taxonomyDescendants(filters.taxonomyNodeId);
+      filtersWhere.academicTaxonomyLinks = {
+        some: {
+          taxonomyNodeId: { in: descendants.length ? descendants : [filters.taxonomyNodeId] },
+          reviewState: 'APPROVED',
+          taxonomyNode: { status: 'ACTIVE' },
+        },
+      };
+    }
+    if (filters.majorId) {
+      filtersWhere.majorProjections = {
+        some: { majorId: filters.majorId, projectionState: 'APPROVED', major: { status: 'PUBLISHED' } },
+      };
+    }
+    if (filters.search?.trim()) {
+      const q = filters.search.trim();
+      andFilters.push({
+        OR: [
+          { displayName: { contains: q, mode: 'insensitive' } },
+          { canonicalName: { contains: q, mode: 'insensitive' } },
+          { originalSourceTitle: { contains: q, mode: 'insensitive' } },
+          { slug: { contains: q, mode: 'insensitive' } },
+          { publicId: { contains: q, mode: 'insensitive' } },
+          { category: { contains: q, mode: 'insensitive' } },
+          { platformName: { contains: q, mode: 'insensitive' } },
+          { providerName: { contains: q, mode: 'insensitive' } },
+          { shortCourseTopicsRaw: { contains: q, mode: 'insensitive' } },
+          { optionalFields: { path: ['ownerLocalizedDescriptions', 'ar', 'displayName'], string_contains: q } },
+          { optionalFields: { path: ['ownerLocalizedDescriptions', 'en', 'displayName'], string_contains: q } },
+          { optionalFields: { path: ['ownerLocalizedDescriptions', 'ar', 'displayFields', 'platformName'], string_contains: q } },
+          { optionalFields: { path: ['ownerLocalizedDescriptions', 'ar', 'displayFields', 'shortTopics'], string_contains: q } },
+          { externalProvider: { is: { OR: [
+            { displayName: { contains: q, mode: 'insensitive' } },
+            { canonicalName: { contains: q, mode: 'insensitive' } },
+          ] } } },
+        ],
+      });
+    }
+    if (andFilters.length) filtersWhere.AND = andFilters;
     const where = await this.publishedWhere(filtersWhere);
 
-    return queryStableCursorPage({
-      delegate: this.prisma.course as any, where, cursor: filters.cursor, limit: filters.limit,
-      include: {majorProjections:{where:{projectionState:"APPROVED",major:{status:"PUBLISHED"}},select:{major:{select:{id:true,displayName:true}}}}},
-      map: (record: any) => this.mapToDto(record),
+    const includeRelations = {
+      externalProvider: { select: { displayName: true } },
+      majorProjections: { where: { projectionState: 'APPROVED', major: { status: 'PUBLISHED' } }, select: { major: { select: { id: true, publicId: true, slug: true, displayName: true, localizedNameAr: true, localizedNameEn: true } } } },
+      academicTaxonomyLinks: { where: { reviewState: 'APPROVED', taxonomyNode: { status: 'ACTIVE' } }, take: 3, select: { taxonomyNode: { select: { id: true, canonicalName: true, localizedNames: true } } } },
+    };
+
+    const matchingRows = await this.prisma.course.findMany({ where, select: { id: true } });
+    const total = matchingRows.length;
+    const isPageMode = Boolean(filters.page && filters.page >= 1 && !filters.cursor);
+    const pageSize = isPageMode
+      ? Math.min(Math.max(filters.limit ?? 50, 1), 100)
+      : boundedCursorLimit(filters.limit, 20, 100);
+    const page = isPageMode ? Math.floor(filters.page!) : 1;
+
+    if (total === 0) {
+      return {
+        data: [],
+        total: 0,
+        page,
+        pageSize,
+        totalPages: isPageMode ? 1 : 0,
+        ...(isPageMode ? {} : { hasMore: false, nextCursor: null }),
+      };
+    }
+
+    const candidateIds = matchingRows.map((row) => row.id);
+    const platExpr = Prisma.sql`COALESCE(NULLIF(ep."displayName", ''), NULLIF(c."providerName", ''), NULLIF(c."platformName", ''), '')`;
+    const platTierExpr = coursePlatformTierSql(platExpr);
+    const platRankExpr = coursePlatformRankSql(platExpr);
+
+    const cursorState = isPageMode ? { mode: 'offset' as const, offset: (page - 1) * pageSize } : decodeOffsetCursor(filters.cursor);
+    const startOffset = cursorState.mode === 'offset' ? cursorState.offset : 0;
+
+    const rankedIdsRows = await this.prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+      WITH ranked AS (
+        SELECT
+          c.id,
+          ${platTierExpr} AS plat_tier,
+          ${platRankExpr} AS plat_rank,
+          ROW_NUMBER() OVER (
+            PARTITION BY ${platExpr}
+            ORDER BY CASE WHEN c."isFreeCertificate" = TRUE THEN 0 ELSE 1 END ASC, c.id ASC
+          ) AS plat_seq
+        FROM "Course" c
+        LEFT JOIN "ExternalCourseProvider" ep ON ep.id = c."externalProviderId"
+        WHERE c.id = ANY(${candidateIds}::text[])
+      )
+      SELECT id
+      FROM ranked
+      ORDER BY
+        plat_tier ASC,
+        CASE WHEN plat_tier = 1 THEN FLOOR((plat_seq - 1) / 2) ELSE 0 END ASC,
+        plat_rank ASC,
+        plat_seq ASC,
+        id ASC
+      LIMIT ${isPageMode ? pageSize : pageSize + 1} OFFSET ${startOffset}
+    `);
+
+    const hasMore = isPageMode ? page * pageSize < total : rankedIdsRows.length > pageSize;
+    const pageIds = (isPageMode ? rankedIdsRows : rankedIdsRows.slice(0, pageSize)).map((r) => r.id);
+    if (!pageIds.length) {
+      return {
+        data: [],
+        total,
+        page,
+        pageSize,
+        totalPages: Math.max(1, Math.ceil(total / pageSize)),
+        ...(isPageMode ? {} : { hasMore: false, nextCursor: null }),
+      };
+    }
+
+    const hydratedRows = await this.prisma.course.findMany({
+      where: { id: { in: pageIds } },
+      include: includeRelations,
     });
+    const byId = new Map(hydratedRows.map((row: any) => [String(row.id), this.mapToDto(row as CourseRecord)]));
+    const orderedData = pageIds.map((id) => byId.get(id)).filter((item): item is CourseDto => Boolean(item));
+
+    if (isPageMode) {
+      return {
+        data: orderedData,
+        total,
+        page,
+        pageSize,
+        totalPages: Math.max(1, Math.ceil(total / pageSize)),
+      };
+    }
+
+    return {
+      data: orderedData,
+      total,
+      page: Math.floor(startOffset / pageSize) + 1,
+      pageSize,
+      totalPages: Math.ceil(total / pageSize),
+      hasMore,
+      nextCursor: hasMore ? encodeOffsetCursor(startOffset + pageSize) : null,
+    };
+  }
+
+  public async listPublishedFacets(filters?: { originType?: CourseOriginType; taxonomyNodeId?: string }): Promise<PublicCourseFacetsDto> {
+    if (!this.transactionBound) return this.prisma.$transaction(
+      tx => new PrismaCourseRepository(tx as unknown as PrismaClient, true).listPublishedFacets(filters),
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead, maxWait: 15000, timeout: 45000 },
+    );
+
+    const excludedExternalIds = await listIneligiblePublishedExternalCourseIds(this.prisma);
+    const originCondition = filters?.originType
+      ? Prisma.sql`AND c."originType" = ${filters.originType}`
+      : Prisma.empty;
+    const excludedCondition = excludedExternalIds.length
+      ? Prisma.sql`AND NOT (c."originType" = 'EXTERNAL_LINKED_COURSE' AND c.id = ANY(${excludedExternalIds}::text[]))`
+      : Prisma.empty;
+    const baseEligibleSql = Prisma.sql`
+      c.status = 'PUBLISHED'
+      AND c."completenessStatus" = 'COMPLETE'
+      ${originCondition}
+      AND (
+        c."originType" <> 'EXTERNAL_LINKED_COURSE'
+        OR (
+          c."isStudyFree" = TRUE
+          AND c."accessType" IN ('FREE_STUDY', 'FREE_STUDY_AND_CERTIFICATE')
+          AND EXISTS (SELECT 1 FROM "ExternalCourseProvider" p WHERE p.id = c."externalProviderId" AND p.status = 'APPROVED')
+        )
+      )
+      AND (
+        (c."learningLanguageReferenceId" IS NULL AND COALESCE(c."learningLanguageRaw", '') = '' AND COALESCE(c."learningLanguage", '') = '')
+        OR (
+          c."learningLanguageResolutionState" = 'RESOLVED'
+          AND EXISTS (SELECT 1 FROM "ReferenceLanguage" rl WHERE rl.id = c."learningLanguageReferenceId" AND rl."isActive" = TRUE AND rl."lifecycleState" = 'ACTIVE')
+        )
+      )
+      ${excludedCondition}
+    `;
+
+    const metaQuery = this.prisma.$queryRaw<Array<{ plat: string; lang: string; raw_lvl: string }>>(Prisma.sql`
+      SELECT
+        COALESCE(NULLIF(ep."displayName", ''), NULLIF(c."providerName", ''), NULLIF(c."platformName", ''), '') AS plat,
+        COALESCE(NULLIF(c."optionalFields"->'ownerLocalizedDescriptions'->'ar'->'displayFields'->>'learningLanguageLabel', ''), NULLIF(c."learningLanguage", ''), '') AS lang,
+        COALESCE(NULLIF(c."optionalFields"->'ownerLocalizedDescriptions'->'ar'->'displayFields'->>'difficultyLevel', ''), NULLIF(c."difficultyLevel", ''), NULLIF(c."studyLevelRaw", ''), '') AS raw_lvl
+      FROM "Course" c
+      LEFT JOIN "ExternalCourseProvider" ep ON ep.id = c."externalProviderId"
+      WHERE ${baseEligibleSql}
+    `);
+
+    const fieldQuery = this.prisma.$queryRaw<Array<{ id: string; label_ar: string | null; label_en: string; cnt: number }>>(Prisma.sql`
+      WITH RECURSIVE eligible_courses(id) AS (
+        SELECT c.id FROM "Course" c WHERE ${baseEligibleSql}
+      ),
+      tree(course_id, node_id) AS (
+        SELECT l."courseId", l."taxonomyNodeId"
+        FROM "CourseAcademicTaxonomyLink" l
+        JOIN eligible_courses ec ON ec.id = l."courseId"
+        JOIN "AcademicTaxonomyNode" n ON n.id = l."taxonomyNodeId" AND n.status = 'ACTIVE'
+        WHERE l."reviewState" = 'APPROVED'
+        UNION
+        SELECT t.course_id, e."parentNodeId"
+        FROM tree t
+        JOIN "AcademicTaxonomyEdge" e ON e."childNodeId" = t.node_id
+      )
+      SELECT n.id, n."localizedNames"->>'ar' AS label_ar, COALESCE(n."localizedNames"->>'en', n."canonicalName") AS label_en,
+             count(DISTINCT t.course_id)::int AS cnt
+      FROM tree t
+      JOIN "AcademicTaxonomyNode" n ON n.id = t.node_id
+      WHERE n."nodeType" = 'ACADEMIC_FIELD' AND n.status = 'ACTIVE'
+      GROUP BY n.id, n."localizedNames", n."canonicalName"
+      ORDER BY cnt DESC, label_ar ASC
+    `);
+
+    let majorQuery: Promise<Array<{ id: string; label_ar: string | null; label_en: string; degree_level: string | null; cnt: number }>>;
+    if (filters?.taxonomyNodeId) {
+      const descendants = await this.taxonomyDescendants(filters.taxonomyNodeId);
+      const targetNodes = descendants.length ? descendants : [filters.taxonomyNodeId];
+      majorQuery = this.prisma.$queryRaw<Array<{ id: string; label_ar: string | null; label_en: string; degree_level: string | null; cnt: number }>>(Prisma.sql`
+        WITH scoped_courses(id) AS (
+          SELECT DISTINCT l."courseId"
+          FROM "CourseAcademicTaxonomyLink" l
+          JOIN "Course" c ON c.id = l."courseId"
+          WHERE ${baseEligibleSql}
+            AND l."reviewState" = 'APPROVED'
+            AND l."taxonomyNodeId" = ANY(${targetNodes}::text[])
+        )
+        SELECT m.id,
+               COALESCE(NULLIF(m."localizedNameAr", ''), m."displayName") AS label_ar,
+               COALESCE(NULLIF(m."localizedNameEn", ''), m."displayName") AS label_en,
+               CASE
+                 WHEN m."publicId" LIKE 'MJR-%' THEN 'BACHELOR'
+                 WHEN m."publicId" LIKE 'MAS-%' THEN 'MASTER'
+                 WHEN m."publicId" LIKE 'DOC-%' THEN 'DOCTORATE'
+                 WHEN m."publicId" LIKE 'FEL-%' THEN 'FELLOWSHIP'
+                 ELSE NULL
+               END AS degree_level,
+               count(DISTINCT p."courseId")::int AS cnt
+        FROM "CourseMajorProjection" p
+        JOIN scoped_courses sc ON sc.id = p."courseId"
+        JOIN "Major" m ON m.id = p."majorId" AND m.status = 'PUBLISHED'
+        WHERE p."projectionState" = 'APPROVED'
+        GROUP BY m.id, m."publicId", m."localizedNameAr", m."localizedNameEn", m."displayName"
+        ORDER BY cnt DESC,
+          CASE
+            WHEN m."publicId" LIKE 'MJR-%' THEN 1
+            WHEN m."publicId" LIKE 'MAS-%' THEN 2
+            WHEN m."publicId" LIKE 'DOC-%' THEN 3
+            WHEN m."publicId" LIKE 'FEL-%' THEN 4
+            ELSE 5
+          END ASC,
+          label_ar ASC
+        LIMIT 200
+      `);
+    } else {
+      majorQuery = this.prisma.$queryRaw<Array<{ id: string; label_ar: string | null; label_en: string; degree_level: string | null; cnt: number }>>(Prisma.sql`
+        WITH eligible_courses(id) AS (
+          SELECT c.id FROM "Course" c WHERE ${baseEligibleSql}
+        )
+        SELECT m.id,
+               COALESCE(NULLIF(m."localizedNameAr", ''), m."displayName") AS label_ar,
+               COALESCE(NULLIF(m."localizedNameEn", ''), m."displayName") AS label_en,
+               CASE
+                 WHEN m."publicId" LIKE 'MJR-%' THEN 'BACHELOR'
+                 WHEN m."publicId" LIKE 'MAS-%' THEN 'MASTER'
+                 WHEN m."publicId" LIKE 'DOC-%' THEN 'DOCTORATE'
+                 WHEN m."publicId" LIKE 'FEL-%' THEN 'FELLOWSHIP'
+                 ELSE NULL
+               END AS degree_level,
+               count(DISTINCT p."courseId")::int AS cnt
+        FROM "CourseMajorProjection" p
+        JOIN eligible_courses ec ON ec.id = p."courseId"
+        JOIN "Major" m ON m.id = p."majorId" AND m.status = 'PUBLISHED'
+        WHERE p."projectionState" = 'APPROVED'
+        GROUP BY m.id, m."publicId", m."localizedNameAr", m."localizedNameEn", m."displayName"
+        ORDER BY cnt DESC,
+          CASE
+            WHEN m."publicId" LIKE 'MJR-%' THEN 1
+            WHEN m."publicId" LIKE 'MAS-%' THEN 2
+            WHEN m."publicId" LIKE 'DOC-%' THEN 3
+            WHEN m."publicId" LIKE 'FEL-%' THEN 4
+            ELSE 5
+          END ASC,
+          label_ar ASC
+        LIMIT 200
+      `);
+    }
+
+    const [metaRows, fieldRows, majorRows] = await Promise.all([metaQuery, fieldQuery, majorQuery]);
+    if (!metaRows.length) {
+      return { total: 0, academicFields: [], majors: [], platforms: [], languages: [], levels: [] };
+    }
+
+    const platformMap = new Map<string, number>();
+    const langMap = new Map<string, number>();
+    const levelMap = new Map<string, number>();
+    for (const r of metaRows) {
+      const plat = cleanFacetText(r.plat);
+      if (plat && isCleanFacetValue(plat, 60)) platformMap.set(plat, (platformMap.get(plat) ?? 0) + 1);
+      let lang = cleanFacetText(r.lang);
+      if (lang === 'الماليزية') lang = 'الملايوية';
+      if (lang && isCleanFacetValue(lang, 36)) langMap.set(lang, (langMap.get(lang) ?? 0) + 1);
+      const lvlNorm = (r.raw_lvl || '').trim().toLowerCase();
+      const canonicalLvl =
+        /advanced|متقدم/.test(lvlNorm)
+          ? 'متقدم'
+          : /intermediate|متوسط/.test(lvlNorm) && !/beginner|مبتدئ/.test(lvlNorm)
+            ? 'متوسط'
+            : /beginner|entry|intro|سهل|تمهيد|مبتدئ|مستوى الدخول/.test(lvlNorm) && !/intermediate|متوسط/.test(lvlNorm)
+              ? 'مبتدئ'
+              : /all|جميع/.test(lvlNorm)
+                ? 'جميع المستويات'
+                : 'مبتدئ / متوسط';
+      levelMap.set(canonicalLvl, (levelMap.get(canonicalLvl) ?? 0) + 1);
+    }
+
+    const degreeArMap: Record<string, string> = {
+      BACHELOR: 'بكالوريوس',
+      MASTER: 'ماجستير',
+      DOCTORATE: 'دكتوراه',
+      FELLOWSHIP: 'زمالة',
+      DIPLOMA: 'دبلوم',
+    };
+    const degreeEnMap: Record<string, string> = {
+      BACHELOR: 'Bachelor',
+      MASTER: 'Master',
+      DOCTORATE: 'Doctorate',
+      FELLOWSHIP: 'Fellowship',
+      DIPLOMA: 'Diploma',
+    };
+    const nameCounts = new Map<string, number>();
+    for (const r of majorRows) {
+      const k = cleanFacetText(r.label_ar || r.label_en);
+      if (!k || !isCleanFacetValue(k, 52)) continue;
+      nameCounts.set(k, (nameCounts.get(k) ?? 0) + 1);
+    }
+
+    const dedupedMajors = [...new Map(
+      majorRows
+        .filter((r) => isCleanFacetValue(cleanFacetText(r.label_ar || r.label_en), 52))
+        .map((r) => {
+          const baseAr = cleanFacetText(r.label_ar || r.label_en);
+          const baseEn = cleanFacetText(r.label_en);
+          const dup = (nameCounts.get(baseAr) ?? 0) > 1;
+          const degKey = (r.degree_level || '').toUpperCase();
+          const labelAr = dup && degreeArMap[degKey] ? `${baseAr} (${degreeArMap[degKey]})` : baseAr;
+          const labelEn = dup && degreeEnMap[degKey] ? `${baseEn} (${degreeEnMap[degKey]})` : baseEn;
+          return [labelAr, { id: r.id, labelAr, labelEn, count: r.cnt }] as const;
+        }),
+    ).values()].sort(
+      (a, b) =>
+        majorPrestigeRank(a.labelAr, a.labelEn) - majorPrestigeRank(b.labelAr, b.labelEn) ||
+        b.count - a.count ||
+        a.labelAr.localeCompare(b.labelAr, 'ar'),
+    );
+
+    const orderedFields = fieldRows
+      .map((r) => ({
+        id: r.id,
+        labelAr: cleanFacetText(r.label_ar || r.label_en),
+        labelEn: cleanFacetText(r.label_en),
+        count: r.cnt,
+      }))
+      .filter((item) => isCleanFacetValue(item.labelAr, 60))
+      .sort(
+        (a, b) =>
+          academicFieldPrestigeRank(a.labelAr, a.labelEn) - academicFieldPrestigeRank(b.labelAr, b.labelEn) ||
+          b.count - a.count ||
+          a.labelAr.localeCompare(b.labelAr, 'ar'),
+      );
+
+    const orderedPlatforms = [...platformMap.entries()]
+      .sort(
+        (a, b) =>
+          coursePlatformPrestigeRank(a[0]) - coursePlatformPrestigeRank(b[0]) ||
+          b[1] - a[1] ||
+          a[0].localeCompare(b[0]),
+      )
+      .map(([value, count]) => ({ value, count }));
+
+    return {
+      total: metaRows.length,
+      academicFields: orderedFields,
+      majors: dedupedMajors,
+      platforms: orderedPlatforms,
+      languages: [...langMap.entries()].sort((a, b) => b[1] - a[1]).map(([value, count]) => ({ value, count })),
+      levels: [...levelMap.entries()].sort((a, b) => b[1] - a[1]).map(([value, count]) => ({ value, count })),
+    };
   }
 
   private async listPage(
@@ -505,10 +958,41 @@ export class PrismaCourseRepository implements ITransactionalCourseRepository {
   }
 
   private mapToDto(record: CourseRecord): CourseDto {
+    const firstTax = record.academicTaxonomyLinks?.[0]?.taxonomyNode;
+    const taxNames = firstTax?.localizedNames && typeof firstTax.localizedNames === 'object' && !Array.isArray(firstTax.localizedNames)
+      ? (firstTax.localizedNames as Record<string, unknown>)
+      : {};
+    const academicFieldAr = typeof taxNames.ar === 'string' && taxNames.ar.trim() ? taxNames.ar.trim() : undefined;
+    const academicFieldEn = (typeof taxNames.en === 'string' && taxNames.en.trim() ? taxNames.en.trim() : firstTax?.canonicalName) || undefined;
     return {
       id: record.id,
       providerDisplayName: record.externalProvider?.displayName,
-      relatedMajors: [...new Map((record.majorProjections ?? []).map(row=>[row.major.id,{id:row.major.id,name:row.major.displayName}])).values()],
+      academicFieldId: firstTax?.id,
+      academicFieldAr,
+      academicFieldEn,
+      relatedMajors: (() => {
+        const degreeRank = (publicId?: string): number => {
+          const code = (publicId || '').toUpperCase();
+          if (code.startsWith('MJR-')) return 1; // Bachelor first
+          if (code.startsWith('MAS-')) return 2; // Master second
+          if (code.startsWith('DOC-')) return 3; // Doctorate third
+          if (code.startsWith('FEL-')) return 4; // Fellowship fourth
+          return 5;
+        };
+        const sorted = [...(record.majorProjections ?? [])].sort(
+          (a, b) => degreeRank(a.major.publicId) - degreeRank(b.major.publicId),
+        );
+        const byName = new Map<string, { id: string; slug?: string; name: string }>();
+        for (const row of sorted) {
+          const nameAr = (row.major.localizedNameAr || row.major.displayName || '').trim();
+          const key = nameAr || row.major.id;
+          // Keep the first (highest degree priority: Bachelor -> Master -> Doctorate)
+          if (!byName.has(key)) {
+            byName.set(key, { id: row.major.id, slug: row.major.slug, name: nameAr || row.major.displayName });
+          }
+        }
+        return [...byName.values()];
+      })(),
       publicId: record.publicId,
       slug: record.slug,
       canonicalName: record.canonicalName,

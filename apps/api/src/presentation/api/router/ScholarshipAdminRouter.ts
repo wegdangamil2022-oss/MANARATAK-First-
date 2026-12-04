@@ -1,6 +1,7 @@
 import { SecurityMiddlewareFactory } from '../../security/SecurityMiddlewareFactory.js';
 import { Router, Request, Response, NextFunction } from 'express';
 import { z } from 'zod';
+import { readReviewReasonHeader } from '@manaratak/shared';
 import {
   ScholarshipStatus,
   ScholarshipCompletenessState,
@@ -402,6 +403,44 @@ export class ScholarshipAdminRouter {
       '/summary',
       asyncHandler(async (_req: Request, res: Response) => {
         res.json(await adminScholarshipUseCases.getScholarshipSummary());
+      }),
+    );
+
+    const bulkPublishBodySchema = z
+      .object({
+        scholarshipIds: z.array(z.string().trim().min(1)).max(100).optional(),
+        scope: z.enum(['READY_TO_PUBLISH', 'READY_TO_REVIEW', 'ALL_ELIGIBLE']).optional(),
+        dryRun: z.boolean().default(true),
+        limit: z.number().int().min(1).max(100).optional(),
+        reason: z.string().optional(),
+      })
+      .strict();
+
+    router.post(
+      '/bulk-publish',
+      asyncHandler(async (req: Request, res: Response) => {
+        const input = bulkPublishBodySchema.parse(req.body ?? {});
+        const rawReason =
+          readReviewReasonHeader(
+            req.get('X-Review-Reason'),
+            req.get('X-Review-Reason-Encoding'),
+          ) ?? input.reason;
+        const context = input.dryRun
+          ? mutationContext(req)
+          : {
+              ...mutationContext(req),
+              reason: reviewReasonSchema.parse(rawReason),
+            };
+        const result = await adminScholarshipUseCases.bulkPublish(
+          {
+            scholarshipIds: input.scholarshipIds,
+            scope: input.scope,
+            dryRun: input.dryRun,
+            limit: input.limit,
+          },
+          context,
+        );
+        res.status(200).json(result);
       }),
     );
 

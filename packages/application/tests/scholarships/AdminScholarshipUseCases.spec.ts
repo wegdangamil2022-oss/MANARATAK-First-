@@ -170,4 +170,61 @@ describe('AdminScholarshipUseCases', () => {
       publicationStatus: ScholarshipPublicationStatus.PUBLISHED,
     });
   });
+
+  it('bulkPublish previews eligible vs blocked scholarships without mutating in dryRun mode', async () => {
+    mockRepo.list = vi.fn().mockImplementation(async (filters) => {
+      if (filters.status === ScholarshipStatus.READY_TO_PUBLISH) {
+        return {
+          data: [{ id: 'ready-1', displayName: 'Ready 1', status: ScholarshipStatus.READY_TO_PUBLISH, revision: 1, ...publicationReady }],
+          total: 1,
+        };
+      }
+      if (filters.status === ScholarshipStatus.READY_TO_REVIEW) {
+        return {
+          data: [{ id: 'unverified-1', displayName: 'Unverified 1', status: ScholarshipStatus.READY_TO_REVIEW, revision: 1, ...publicationReady, verificationStatus: 'PENDING' }],
+          total: 1,
+        };
+      }
+      return { data: [], total: 0 };
+    });
+
+    const preview = await useCases.bulkPublish({ scope: 'ALL_ELIGIBLE', dryRun: true }, { actorId: 'reviewer-1' });
+    expect(preview.eligibleCount).toBe(1);
+    expect(preview.blockedCount).toBe(1);
+    expect(preview.publishedCount).toBe(0);
+    expect(preview.items.find((i) => i.id === 'ready-1')?.outcome).toBe('ELIGIBLE');
+    expect(preview.items.find((i) => i.id === 'unverified-1')?.blocker).toBe('SCHOLARSHIP_SOURCE_NOT_VERIFIED');
+    expect(mockRepo.updateStatus).not.toHaveBeenCalled();
+  });
+
+  it('bulkPublish advances eligible READY_TO_REVIEW and READY_TO_PUBLISH scholarships sequentially with fresh revisions', async () => {
+    const store = new Map<string, any>([
+      ['review-ready', { id: 'review-ready', displayName: 'Review Ready', status: ScholarshipStatus.READY_TO_REVIEW, revision: 1, ...publicationReady }],
+      ['blocked-inc', { id: 'blocked-inc', displayName: 'Blocked Incomplete', status: ScholarshipStatus.READY_TO_REVIEW, revision: 1, completenessStatus: ScholarshipCompletenessState.INCOMPLETE }],
+    ]);
+    mockRepo.findById = vi.fn().mockImplementation(async (id) => ({ ...store.get(id) }));
+    mockRepo.updateLifecycle = vi.fn().mockImplementation(async (id, lifecycle) => {
+      const current = store.get(id);
+      store.set(id, {
+        ...current,
+        status: lifecycle.workflowStatus ?? current.status,
+        publicationStatus: lifecycle.publicationStatus ?? current.publicationStatus,
+        revision: (current.revision ?? 1) + 1,
+      });
+    });
+
+    const result = await useCases.bulkPublish(
+      { scholarshipIds: ['review-ready', 'blocked-inc'], dryRun: false },
+      { actorId: 'reviewer-1', reason: 'Batch publish approved scholarships' },
+    );
+
+    expect(result.eligibleCount).toBe(1);
+    expect(result.publishedCount).toBe(1);
+    expect(result.blockedCount).toBe(1);
+    expect(result.items.find((i) => i.id === 'review-ready')).toMatchObject({
+      outcome: 'PUBLISHED',
+      status: ScholarshipStatus.PUBLISHED,
+    });
+    expect(store.get('review-ready').publicationStatus).toBe(ScholarshipPublicationStatus.PUBLISHED);
+  });
 });

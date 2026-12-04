@@ -29,6 +29,7 @@ export function publicInternationalTest(test: InternationalTestDto): Internation
     sessions: ['id','title','registrationOpensAt','registrationClosesAt','startsAt','endsAt','timezone','status'], centers: ['id','displayName','countryIso2Code','cityName','address','officialUrl','status'],
     requirements: ['id','requirementType','title','description','isMandatory'], policies: ['id','policyType','title','description','sourceUrl','effectiveFrom','effectiveTo'],
     equivalencyMappings: ['id','sourceScale','sourceValue','targetScale','targetValue','confidence'],
+    contentSections: ['sectionKey','number','title','content'],
   };
   for (const [key,keys] of Object.entries(arrays)) if (Array.isArray(test[key])) result[key] = (test[key] as object[]).map(item => pick(item,keys));
   const locations=test.locations as {countries?:object[];cities?:object[]}|undefined;

@@ -1,8 +1,15 @@
 import { PrismaUniversityProgramReadPort } from '../universities/PrismaUniversityProgramReadPort';
 import type { IUniversityProgramReadPort, UniversityProgramReferenceV1 } from '@manaratak/domain';
 import {ScholarshipReferenceLifecycle} from './ScholarshipReferenceLifecycle';
-import {encodeStableCursor} from '../api-foundation/StableCursor';
-import type {PublishedProgramScholarshipPage} from '@manaratak/domain';
+import {boundedCursorLimit, encodeStableCursor} from '../api-foundation/StableCursor';
+import {
+  cleanFacetText,
+  decodeOffsetCursor,
+  encodeOffsetCursor,
+  isCleanFacetValue,
+  majorPrestigeRank,
+} from '../catalog-ranking/CatalogPrestigeRanking';
+import type {PublishedProgramScholarshipPage, PublicScholarshipFacetsDto, PublicScholarshipMajorFacet} from '@manaratak/domain';
 import { Prisma, PrismaClient } from '@prisma/client';
 import {
   AtomicPersistenceContext,
@@ -33,7 +40,6 @@ type AdminScholarshipFilters = ScholarshipFilters & {
   sourceType?: string; query?: string; translationLocale?:'ar'|'en';sort?:'CREATED_DESC'|'UPDATED_DESC'|'DEADLINE_ASC'|'COMPLETENESS_ASC';
 };
 
-import { queryStableCursorPage } from '../api-foundation/StableCursor';
 
 const LEGACY_COMPATIBILITY_KEYS = [
   'description',
@@ -111,9 +117,9 @@ export class PrismaScholarshipRepository implements ITransactionalScholarshipRep
     degreeTargets: { include: { degreeLevel: { select: { canonicalCode: true, nameEn: true, nameAr: true } } } },
     majorTargets: { include: { major: { select: { status: true } } } },
     eligibilityItems: { include: { country:{select:{id:true,name:true,nameAr:true,isActive:true,lifecycleState:true}}, major: { select: { status: true } },
-        internationalTest: { select: { id: true, status: true, isPubliclyVisible: true, currentPublishedVersionId: true, currentPublishedVersion: { select: { id: true, testId: true, status: true } } } },
+        internationalTest: { select: { id: true, slug: true, abbreviation: true, displayName: true, status: true, isPubliclyVisible: true, currentPublishedVersionId: true, currentPublishedVersion: { select: { id: true, testId: true, status: true } } } },
       } },
-    requiredDocuments: { include: { internationalTest: { select: { id: true, status: true, isPubliclyVisible: true, currentPublishedVersionId: true, currentPublishedVersion: { select: { id: true, testId: true, status: true } } } } } },
+    requiredDocuments: { include: { internationalTest: { select: { id: true, slug: true, abbreviation: true, displayName: true, status: true, isPubliclyVisible: true, currentPublishedVersionId: true, currentPublishedVersion: { select: { id: true, testId: true, status: true } } } } } },
     sourceEvidence: true,
     universityLinks: { include: { university: { select: { id: true, status: true, displayName: true } } } },
     versions: { orderBy: { versionNumber: 'asc' as const } },
@@ -614,7 +620,57 @@ export class PrismaScholarshipRepository implements ITransactionalScholarshipRep
       constraints.push({eligibilityItems:{none:{itemTypeCode:'NATIONALITY',OR:[{resolutionStatus:{not:'RESOLVED'}},{countryReferenceId:null},{operatorCode:null},{operatorCode:{notIn:['IN','NOT_IN']}}]}}});
     }
     if(filters.ownerId)where.id=filters.ownerId;
-    if(filters.search)constraints.push({OR:[{displayName:{contains:filters.search,mode:'insensitive'}},{publicId:{contains:filters.search,mode:'insensitive'}}]});
+    if (filters.search) {
+      const rawQuery = filters.search.trim();
+      const tokens = rawQuery.split(/\s+/).filter(Boolean).slice(0, 6);
+      if (tokens.length > 0) {
+        const tokenClauses = tokens.map((token) => {
+          const pattern = `%${token.replace(/[\\%_]/g, (ch) => `\\${ch}`)}%`;
+          return Prisma.sql`(
+            s."displayName" ILIKE ${pattern}
+            OR s."canonicalName" ILIKE ${pattern}
+            OR s."publicId" ILIKE ${pattern}
+            OR s.slug ILIKE ${pattern}
+            OR COALESCE(s."providerName", '') ILIKE ${pattern}
+            OR COALESCE(s."countrySourceLabel", '') ILIKE ${pattern}
+            OR COALESCE(c.name, '') ILIKE ${pattern}
+            OR COALESCE(c."nameAr", '') ILIKE ${pattern}
+            OR COALESCE(s."optionalFields"->>'studyCountry', '') ILIKE ${pattern}
+            OR COALESCE(s."optionalFields"->>'sponsorName', '') ILIKE ${pattern}
+            OR COALESCE(s."optionalFields"->>'eligibleMajorsOrFields', '') ILIKE ${pattern}
+            OR COALESCE(s."optionalFields"->>'targetUniversities', '') ILIKE ${pattern}
+            OR COALESCE(s."optionalFields"->'localizedNames'->>'ar', '') ILIKE ${pattern}
+            OR COALESCE(s."optionalFields"->'localizedNames'->>'en', '') ILIKE ${pattern}
+            OR COALESCE(s."optionalFields"#>>'{metadata,sourcePresentation,officialEnglishName}', '') ILIKE ${pattern}
+            OR EXISTS (
+              SELECT 1
+              FROM "ScholarshipUniversityLink" sul
+              LEFT JOIN "University" u ON u.id = sul."universityId"
+              LEFT JOIN "UniversityTranslation" ut ON ut."universityId" = u.id AND ut."reviewStatus" = 'PUBLISHED'
+              WHERE sul."scholarshipId" = s.id
+                AND (
+                  COALESCE(sul."sourceLabel", '') ILIKE ${pattern}
+                  OR COALESCE(u."displayName", '') ILIKE ${pattern}
+                  OR COALESCE(u."canonicalName", '') ILIKE ${pattern}
+                  OR COALESCE(ut."displayName", '') ILIKE ${pattern}
+                )
+            )
+          )`;
+        });
+        const matched = await this.prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+          SELECT s.id
+          FROM "Scholarship" s
+          LEFT JOIN "ReferenceCountry" c ON c.id = s."countryReferenceId"
+          WHERE s."publicationStatus" = 'PUBLISHED'
+            AND s.status = 'PUBLISHED'
+            AND s."verificationStatus" = 'VERIFIED'
+            AND s."completenessStatus" = 'COMPLETE'
+            AND ${Prisma.join(tokenClauses, ' AND ')}
+        `);
+        const matchedIds = matched.map((row) => row.id);
+        constraints.push({ id: { in: matchedIds } });
+      }
+    }
     if (filters.countryReferenceId) where.countryReferenceId = filters.countryReferenceId;
 
     if (filters.currencyReferenceId) constraints.push({ benefits: { some: { currencyReferenceId: filters.currencyReferenceId } } });
@@ -649,6 +705,45 @@ export class PrismaScholarshipRepository implements ITransactionalScholarshipRep
       });
     if (filters.fundingType === 'PARTIAL')
       constraints.push({ fundingTypeCode: { in: ['PARTIAL', 'PARTIALLY_FUNDED'] } });
+    if (filters.fundingType === 'MIXED')
+      constraints.push({ fundingTypeCode: { equals: 'MIXED', mode: 'insensitive' } });
+    if (filters.degreeLevel) {
+      const targetCode = filters.degreeLevel.toUpperCase();
+      const arMap: Record<string, string> = {
+        BACHELOR: 'بكالوريوس',
+        MASTER: 'ماجستير',
+        DOCTORATE: 'دكتوراه',
+        FELLOWSHIP: 'زمال',
+      };
+      const arToken = arMap[targetCode] ?? targetCode;
+      constraints.push({
+        OR: [
+          { degreeTargets: { some: { degreeLevel: { is: { canonicalCode: { equals: targetCode, mode: 'insensitive' } } } } } },
+          { optionalFields: { path: ['degreeLevel'], string_contains: arToken } },
+        ],
+      });
+    }
+    if (filters.majorName?.trim()) {
+      const targetMajor = filters.majorName.trim();
+      const matchedMajorIds = await this.prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+        SELECT DISTINCT s.id
+        FROM "Scholarship" s
+        LEFT JOIN "ScholarshipMajorTarget" smt ON smt."scholarshipId" = s.id
+        LEFT JOIN "Major" m ON m.id = smt."majorId" AND m.status = 'PUBLISHED'
+        WHERE s."publicationStatus" = 'PUBLISHED'
+          AND s.status = 'PUBLISHED'
+          AND s."verificationStatus" = 'VERIFIED'
+          AND s."completenessStatus" = 'COMPLETE'
+          AND (
+            COALESCE(m."localizedNameAr", '') ILIKE ${`%${targetMajor}%`}
+            OR COALESCE(m."localizedNameEn", '') ILIKE ${`%${targetMajor}%`}
+            OR COALESCE(m."canonicalName", '') ILIKE ${`%${targetMajor}%`}
+            OR COALESCE(m."displayName", '') ILIKE ${`%${targetMajor}%`}
+            OR COALESCE(s."optionalFields"->>'eligibleMajorsOrFields', '') ILIKE ${`%${targetMajor}%`}
+          )
+      `);
+      constraints.push({ id: { in: matchedMajorIds.map((r) => r.id) } });
+    }
     if (filters.fundingCoverage)
       constraints.push({
         OR: [
@@ -668,18 +763,268 @@ export class PrismaScholarshipRepository implements ITransactionalScholarshipRep
         lte: filters.applicationDeadlineTo,
       };
     if (constraints.length) where.AND = constraints;
-    const page = await queryStableCursorPage({
-      delegate: this.prisma.scholarship as any, where, include: this.normalizedInclude,
-      cursor: filters.cursor, limit: filters.limit, map: (record: any) => this.mapToDto(record),
+
+    const limit = boundedCursorLimit(filters.limit, 20, 100);
+    const cursorState = decodeOffsetCursor(filters.cursor);
+    const matchingRows = await this.prisma.scholarship.findMany({ where, select: { id: true } });
+    const total = matchingRows.length;
+    if (total === 0) {
+      return { data: [], total: 0, page: 1, pageSize: limit, totalPages: 0, hasMore: false, nextCursor: null };
+    }
+
+    const candidateIds = matchingRows.map((row) => row.id);
+    const orderedIdsRows = await this.prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+      SELECT s.id
+      FROM "Scholarship" s
+      WHERE s.id IN (${Prisma.join(candidateIds)})
+      ORDER BY
+        CASE
+          WHEN s."applicationDeadline" < CURRENT_DATE THEN 2
+          WHEN COALESCE(s."optionalFields"#>>'{metadata,sourcePresentation,applicationStatus}', '') ~* '(مغلق|منته|أُغلق|closed|ended|expired)' THEN 2
+          WHEN s."applicationDeadline" IS NULL AND COALESCE(s."optionalFields"#>>'{metadata,sourcePresentation,applicationStatus}', '') ~* '(لم تُفتح|قريب|upcoming|not yet)' THEN 1
+          ELSE 0
+        END ASC,
+        CASE
+          WHEN s."isFullyFunded" = TRUE OR UPPER(COALESCE(s."fundingTypeCode", '')) IN ('FULL', 'FULLY_FUNDED') THEN 0
+          WHEN UPPER(COALESCE(s."fundingTypeCode", '')) IN ('MIXED', 'PARTIAL', 'PARTIALLY_FUNDED') THEN 1
+          ELSE 2
+        END ASC,
+        CASE
+          WHEN EXISTS (
+            SELECT 1 FROM "ScholarshipDegreeTarget" sdt
+            JOIN "DegreeLevel" dl ON dl.id = sdt."degreeLevelId"
+            WHERE sdt."scholarshipId" = s.id AND UPPER(dl."canonicalCode") = 'BACHELOR'
+          ) OR COALESCE(s."optionalFields"->>'degreeLevel', '') ~* '(بكالوريوس|bachelor)' THEN 0
+          ELSE 1
+        END ASC,
+        CASE WHEN s."applicationDeadline" >= CURRENT_DATE THEN 0 ELSE 1 END ASC,
+        s."applicationDeadline" ASC NULLS LAST,
+        CASE WHEN UPPER(COALESCE(s."fundingTypeCode", '')) = 'MIXED' THEN 0 ELSE 1 END ASC,
+        s.id ASC
+    `);
+
+    const orderedAllIds = orderedIdsRows.map((r) => r.id);
+    let startOffset = 0;
+    if (cursorState.mode === 'offset') {
+      startOffset = cursorState.offset;
+    } else {
+      const legacyIdx = orderedAllIds.indexOf(cursorState.id);
+      startOffset = legacyIdx >= 0 ? legacyIdx + 1 : orderedAllIds.length;
+    }
+    const pageIds = orderedAllIds.slice(startOffset, startOffset + limit);
+    const hasMore = startOffset + limit < orderedAllIds.length;
+    const nextCursor = hasMore ? encodeOffsetCursor(startOffset + limit) : null;
+    const basePage = {
+      total,
+      page: Math.floor(startOffset / limit) + 1,
+      pageSize: limit,
+      totalPages: Math.ceil(total / limit),
+      hasMore,
+      nextCursor,
+    };
+
+    if (!pageIds.length) return { ...basePage, data: [] };
+
+    if (filters.summary) {
+      const rows = await this.prisma.$queryRaw<Array<{ record: Record<string, unknown> }>>(Prisma.sql`
+        SELECT (to_jsonb(s) - 'optionalFields') || jsonb_build_object(
+          'optionalFields', jsonb_strip_nulls(jsonb_build_object(
+            'localizedNames', s."optionalFields"->'localizedNames',
+            'degreeLevel', s."optionalFields"->'degreeLevel',
+            'fundingCoverage', s."optionalFields"->'fundingCoverage',
+            'studyCountry', s."optionalFields"->'studyCountry',
+            'studyLanguage', s."optionalFields"->'studyLanguage',
+            'eligibleMajorsOrFields', s."optionalFields"->'eligibleMajorsOrFields',
+            'metadata', jsonb_strip_nulls(jsonb_build_object(
+              'sourcePresentation', jsonb_strip_nulls(jsonb_build_object(
+                'officialEnglishName', s."optionalFields"#>>'{metadata,sourcePresentation,officialEnglishName}',
+                'deadlineText', s."optionalFields"#>>'{metadata,sourcePresentation,deadlineText}',
+                'applicationStatus', s."optionalFields"#>>'{metadata,sourcePresentation,applicationStatus}'
+              ))
+            ))
+          )),
+          'primaryCountry', CASE WHEN c.id IS NULL THEN NULL ELSE jsonb_build_object('id', c.id, 'name', c.name, 'nameAr', c."nameAr", 'isActive', c."isActive", 'lifecycleState', c."lifecycleState") END,
+          'degreeTargets', COALESCE((
+            SELECT jsonb_agg(jsonb_build_object(
+              'id', d.id, 'targetKey', d."targetKey", 'sourceLabel', d."sourceLabel",
+              'degreeLevelId', d."degreeLevelId", 'resolutionStatus', d."resolutionStatus",
+              'degreeLevel', jsonb_build_object('canonicalCode', l."canonicalCode", 'nameAr', l."nameAr", 'nameEn', l."nameEn")
+            ))
+            FROM "ScholarshipDegreeTarget" d
+            LEFT JOIN "DegreeLevel" l ON l.id = d."degreeLevelId"
+            WHERE d."scholarshipId" = s.id
+          ), '[]'::jsonb),
+          'benefits', '[]'::jsonb,
+          'majorTargets', '[]'::jsonb,
+          'eligibilityItems', '[]'::jsonb,
+          'requiredDocuments', '[]'::jsonb,
+          'universityLinks', '[]'::jsonb,
+          'versions', '[]'::jsonb
+        ) AS record
+        FROM "Scholarship" s
+        LEFT JOIN "ReferenceCountry" c ON c.id = s."countryReferenceId"
+        WHERE s.id IN (${Prisma.join(pageIds)})
+      `);
+      const indexed = new Map(rows.map(({ record }) => [String(record.id), record]));
+      const mapped = pageIds
+        .map((id) => {
+          const row = indexed.get(id);
+          if (!row) return null;
+          for (const key of ['createdAt', 'updatedAt', 'applicationDeadline', 'lastVerifiedAt']) {
+            if (typeof row[key] === 'string') {
+              row[key] = new Date(/[zZ]|[+-]\d\d:\d\d$/.test(row[key] as string) ? (row[key] as string) : `${row[key]}Z`);
+            }
+          }
+          const dto: ScholarshipDto = { ...this.mapToDto(row), fundedProgramPairs: [] };
+          return dto;
+        })
+        .filter((item): item is ScholarshipDto => item !== null);
+      return { ...basePage, data: mapped };
+    }
+
+    const fullRows = await this.prisma.scholarship.findMany({
+      where: { id: { in: pageIds } },
+      include: this.normalizedInclude,
     });
-    return {...page, data: await this.hydrateProgramOwners(page.data)};
+    const fullMap = new Map(fullRows.map((record: any) => [String(record.id), this.mapToDto(record)]));
+    const orderedDtos = pageIds.map((id) => fullMap.get(id)).filter((item): item is ScholarshipDto => Boolean(item));
+    return { ...basePage, data: await this.hydrateProgramOwners(orderedDtos) };
+  }
+
+  async listPublishedFacets(): Promise<PublicScholarshipFacetsDto> {
+    if (!this.transactionBound) return this.readSnapshot((repository) => repository.listPublishedFacets());
+    const baseSchWhere = Prisma.sql`
+      s."publicationStatus" = 'PUBLISHED'
+      AND s.status = 'PUBLISHED'
+      AND s."verificationStatus" = 'VERIFIED'
+      AND s."completenessStatus" = 'COMPLETE'
+      AND EXISTS (SELECT 1 FROM "ScholarshipVersion" sv WHERE sv."scholarshipId" = s.id AND sv.status = 'PUBLISHED')
+    `;
+
+    const [totalRows, countryRows, degreeRows, fundingRows, degreeMajorRows] = await Promise.all([
+      this.prisma.$queryRaw<Array<{ total: bigint }>>(Prisma.sql`SELECT count(*) AS total FROM "Scholarship" s WHERE ${baseSchWhere}`),
+      this.prisma.$queryRaw<Array<{ id: string; label_ar: string | null; label_en: string; cnt: number }>>(Prisma.sql`
+        SELECT c.id, c."nameAr" AS label_ar, c.name AS label_en, count(DISTINCT s.id)::int AS cnt
+        FROM "Scholarship" s
+        JOIN "ReferenceCountry" c ON c.id = s."countryReferenceId"
+        WHERE ${baseSchWhere} AND c."isActive" = TRUE AND c."lifecycleState" = 'ACTIVE'
+        GROUP BY c.id, c."nameAr", c.name
+        ORDER BY cnt DESC, COALESCE(c."nameAr", c.name) ASC
+      `),
+      this.prisma.$queryRaw<Array<{ code: string; cnt: number }>>(Prisma.sql`
+        SELECT UPPER(dl."canonicalCode") AS code, count(DISTINCT s.id)::int AS cnt
+        FROM "Scholarship" s
+        JOIN "ScholarshipDegreeTarget" sdt ON sdt."scholarshipId" = s.id
+        JOIN "DegreeLevel" dl ON dl.id = sdt."degreeLevelId"
+        WHERE ${baseSchWhere}
+        GROUP BY UPPER(dl."canonicalCode")
+        ORDER BY CASE UPPER(dl."canonicalCode")
+          WHEN 'BACHELOR' THEN 1
+          WHEN 'MASTER' THEN 2
+          WHEN 'DOCTORATE' THEN 3
+          WHEN 'FELLOWSHIP' THEN 4
+          ELSE 5
+        END ASC
+      `),
+      this.prisma.$queryRaw<Array<{ code: string; cnt: number }>>(Prisma.sql`
+        SELECT
+          CASE
+            WHEN s."isFullyFunded" = TRUE OR UPPER(COALESCE(s."fundingTypeCode", '')) IN ('FULL', 'FULLY_FUNDED') THEN 'FULLY_FUNDED'
+            WHEN UPPER(COALESCE(s."fundingTypeCode", '')) = 'MIXED' THEN 'MIXED'
+            ELSE 'PARTIALLY_FUNDED'
+          END AS code,
+          count(*)::int AS cnt
+        FROM "Scholarship" s
+        WHERE ${baseSchWhere}
+        GROUP BY 1
+      `),
+      this.prisma.$queryRaw<Array<{ degree_code: string; major_id: string; label_ar: string | null; label_en: string | null; cnt: number }>>(Prisma.sql`
+        SELECT
+          UPPER(COALESCE(dl."canonicalCode", 'ALL')) AS degree_code,
+          m.id AS major_id,
+          COALESCE(NULLIF(m."localizedNameAr", ''), m."displayName") AS label_ar,
+          COALESCE(NULLIF(m."localizedNameEn", ''), m."canonicalName") AS label_en,
+          count(DISTINCT s.id)::int AS cnt
+        FROM "Scholarship" s
+        JOIN "ScholarshipMajorTarget" smt ON smt."scholarshipId" = s.id
+        JOIN "Major" m ON m.id = smt."majorId" AND m.status = 'PUBLISHED'
+        LEFT JOIN "ScholarshipDegreeTarget" sdt ON sdt."scholarshipId" = s.id
+        LEFT JOIN "DegreeLevel" dl ON dl.id = sdt."degreeLevelId"
+        WHERE ${baseSchWhere}
+        GROUP BY 1, m.id, m."localizedNameAr", m."displayName", m."localizedNameEn", m."canonicalName"
+      `),
+    ]);
+
+    const countries = countryRows
+      .map((r) => ({
+        id: r.id,
+        labelAr: cleanFacetText(r.label_ar || r.label_en),
+        labelEn: cleanFacetText(r.label_en),
+        count: r.cnt,
+      }))
+      .filter((c) => isCleanFacetValue(c.labelAr));
+
+    const fundingOrder: Record<string, number> = { FULLY_FUNDED: 1, MIXED: 2, PARTIALLY_FUNDED: 3 };
+    const fundingTypes = fundingRows
+      .filter((r): r is { code: 'FULLY_FUNDED' | 'MIXED' | 'PARTIALLY_FUNDED'; cnt: number } =>
+        r.code === 'FULLY_FUNDED' || r.code === 'MIXED' || r.code === 'PARTIALLY_FUNDED',
+      )
+      .sort((a, b) => (fundingOrder[a.code] ?? 9) - (fundingOrder[b.code] ?? 9))
+      .map((r) => ({ code: r.code, count: r.cnt }));
+
+    const majorsByDegreeMap = new Map<string, Map<string, PublicScholarshipMajorFacet>>();
+    const addMajor = (bucket: string, row: { major_id: string; label_ar: string | null; label_en: string | null; cnt: number }) => {
+      const labelAr = cleanFacetText(row.label_ar || row.label_en);
+      const labelEn = cleanFacetText(row.label_en || row.label_ar);
+      if (!isCleanFacetValue(labelAr, 52)) return;
+      if (!majorsByDegreeMap.has(bucket)) majorsByDegreeMap.set(bucket, new Map());
+      const bucketMap = majorsByDegreeMap.get(bucket)!;
+      const existing = bucketMap.get(labelAr.toLowerCase());
+      if (existing) {
+        existing.count = Math.max(existing.count, row.cnt);
+      } else {
+        bucketMap.set(labelAr.toLowerCase(), {
+          id: row.major_id,
+          labelAr,
+          labelEn,
+          count: row.cnt,
+        });
+      }
+    };
+
+    for (const row of degreeMajorRows) {
+      addMajor('ALL', row);
+      if (row.degree_code && row.degree_code !== 'ALL') {
+        addMajor(row.degree_code, row);
+      }
+    }
+
+    const majorsByDegree: Record<string, PublicScholarshipMajorFacet[]> = {};
+    for (const [bucket, map] of majorsByDegreeMap.entries()) {
+      majorsByDegree[bucket] = [...map.values()]
+        .sort(
+          (a, b) =>
+            majorPrestigeRank(a.labelAr, a.labelEn) - majorPrestigeRank(b.labelAr, b.labelEn) ||
+            b.count - a.count ||
+            a.labelAr.localeCompare(b.labelAr, 'ar'),
+        )
+        .slice(0, 60);
+    }
+
+    return {
+      total: Number(totalRows[0]?.total ?? 0),
+      countries,
+      degrees: degreeRows.map((r) => ({ code: r.code, count: r.cnt })),
+      fundingTypes,
+      majorsByDegree,
+    };
   }
 
   private async readSnapshot<T>(work:(repository:PrismaScholarshipRepository)=>Promise<T>):Promise<T> {
     return this.prisma.$transaction(async transactionClient=> {
       const context={boundaryId:'scholarship-public-read-snapshot-v1',transactionClient};
       return work(new PrismaScholarshipRepository(transactionClient as PrismaClient,true,this.programReads.withTransaction(context)));
-    },{isolationLevel:Prisma.TransactionIsolationLevel.RepeatableRead});
+    },{isolationLevel:Prisma.TransactionIsolationLevel.RepeatableRead,maxWait:10_000,timeout:25_000});
   }
 
   private async hydrateProgramOwners(records: ScholarshipDto[]): Promise<ScholarshipDto[]> {

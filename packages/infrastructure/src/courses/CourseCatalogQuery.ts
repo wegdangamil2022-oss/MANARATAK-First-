@@ -53,6 +53,7 @@ export function courseCatalogWhere(filters: CourseFilters): Prisma.CourseWhereIn
   if (filters.category) and.push({ OR: [
     { category: { contains: filters.category, mode: 'insensitive' } },
     { ...external, shortCourseTopicsRaw: { contains: filters.category, mode: 'insensitive' } },
+    { ...external, optionalFields: { path: ['ownerLocalizedDescriptions', 'ar', 'displayFields', 'shortTopics'], string_contains: filters.category } },
   ] });
   if (filters.learningLanguage) and.push({ OR: [
     { learningLanguage: { contains: filters.learningLanguage, mode: 'insensitive' } },
@@ -74,6 +75,9 @@ export function courseCatalogWhere(filters: CourseFilters): Prisma.CourseWhereIn
   if (filters.search) and.push({ OR: [
     ...['displayName', 'canonicalName', 'publicId', 'platformName', 'providerName', 'originalSourceTitle', 'shortCourseTopicsRaw']
       .map(key => ({ [key]: { contains: filters.search, mode: 'insensitive' as const } })),
+    { optionalFields: { path: ['ownerLocalizedDescriptions', 'ar', 'displayName'], string_contains: filters.search } },
+    { optionalFields: { path: ['ownerLocalizedDescriptions', 'ar', 'displayFields', 'platformName'], string_contains: filters.search } },
+    { optionalFields: { path: ['ownerLocalizedDescriptions', 'ar', 'displayFields', 'shortTopics'], string_contains: filters.search } },
     { externalProvider: { is: { OR: [
       { displayName: { contains: filters.search, mode: 'insensitive' } },
       { canonicalName: { contains: filters.search, mode: 'insensitive' } },

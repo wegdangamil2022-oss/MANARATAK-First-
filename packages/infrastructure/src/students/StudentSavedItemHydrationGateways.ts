@@ -1,11 +1,15 @@
 import {
+  CareerJobStatus,
+  ICareerRepository,
   ICmsRepository,
   ICourseRepository,
   IInternationalTestRepository,
   IMajorRepository,
+  IReferenceDataRepository,
   IScholarshipRepository,
   IServiceCatalogRepository,
   IStudentSavedItemHydrationGateway,
+  IStudyDestinationRepository,
   IUniversityRepository,
   MajorStatus,
   isPublicScholarshipOwner,
@@ -13,8 +17,10 @@ import {
   CourseStatus,
   StudentSavedItemDto,
   StudentSavedItemType,
+  StudyDestinationStatus,
   UniversityStatus,
 } from '@manaratak/domain';
+import { findUnifiedServiceRegistryEntry } from '@manaratak/application';
 
 /** Existing private history may only resolve the same immutable owner identity. Slug resolution is explicit for a new save. */
 function matchesSavedIdentity(item:StudentSavedItemDto,owner:{id:string;publicId?:unknown},context?:'CANONICALIZE_NEW_SAVE'){
@@ -145,20 +151,46 @@ export class ServiceStudentSavedItemHydrationGateway implements IStudentSavedIte
   supports(entityType: StudentSavedItemType): boolean {
     return entityType === StudentSavedItemType.SERVICE;
   }
-  async hydrate(item: StudentSavedItemDto,context?:'CANONICALIZE_NEW_SAVE') {
+  async hydrate(item: StudentSavedItemDto, context?: 'CANONICALIZE_NEW_SAVE') {
     const service =
       (await this.services.findById(item.entityId)) ??
       (await this.services.findBySlug(item.entitySlug ?? item.entityId));
-    if (!service||!matchesSavedIdentity(item,service,context)) return { ownerType: item.entityType, ownerId: item.entityId, available: false };
-    return {
-      ownerType: item.entityType,
-      ownerId: service.id,
-      publicId: service.publicId,
-      slug: service.slug,
-      displayName: service.displayName,
-      lifecycleStatus: service.status,
-      available: service.status === ServiceStatus.PUBLISHED,
-    };
+    if (service) {
+      if (!matchesSavedIdentity(item, service, context)) {
+        return { ownerType: item.entityType, ownerId: item.entityId, available: false };
+      }
+      return {
+        ownerType: item.entityType,
+        ownerId: service.id,
+        publicId: service.publicId,
+        slug: service.slug,
+        displayName: service.displayName,
+        lifecycleStatus: service.status,
+        available: service.status === ServiceStatus.PUBLISHED,
+      };
+    }
+
+    // Fallback to the canonical 166-service V5.0 storefront catalog so all audited
+    // services can be bookmarked, displayed, and removed reliably in student accounts.
+    const catalogEntry =
+      findUnifiedServiceRegistryEntry(item.entityId) ??
+      findUnifiedServiceRegistryEntry(item.entitySlug);
+    if (
+      catalogEntry &&
+      matchesSavedIdentity(item, { id: catalogEntry.slug, publicId: catalogEntry.code }, context)
+    ) {
+      return {
+        ownerType: item.entityType,
+        ownerId: catalogEntry.slug,
+        publicId: catalogEntry.code,
+        slug: catalogEntry.slug,
+        displayName: catalogEntry.title,
+        lifecycleStatus: ServiceStatus.PUBLISHED,
+        available: true,
+      };
+    }
+
+    return { ownerType: item.entityType, ownerId: item.entityId, available: false };
   }
 }
 
@@ -204,6 +236,104 @@ export class InternationalTestStudentSavedItemHydrationGateway implements IStude
       displayName: test.localizedNameAr || test.canonicalName,
       lifecycleStatus: test.status,
       available: true,
+    };
+  }
+}
+
+export class StudyDestinationStudentSavedItemHydrationGateway implements IStudentSavedItemHydrationGateway {
+  constructor(
+    private readonly destinations: IStudyDestinationRepository,
+    private readonly referenceData?: IReferenceDataRepository,
+  ) {}
+  supports(entityType: StudentSavedItemType): boolean {
+    return entityType === StudentSavedItemType.STUDY_DESTINATION;
+  }
+  async hydrate(item: StudentSavedItemDto, context?: 'CANONICALIZE_NEW_SAVE') {
+    const candidateKey = (item.entitySlug ?? item.entityId).trim();
+    const profile =
+      (await this.destinations.findById(item.entityId)) ??
+      (await this.destinations.findByCountryReferenceId(item.entityId)) ??
+      (await this.destinations.findBySlug(candidateKey));
+
+    if (profile && matchesSavedIdentity(item, profile, context)) {
+      const country = await this.referenceData?.getCountryById?.(profile.countryReferenceId).catch(() => null);
+      const meta = (country?.metadata && typeof country.metadata === 'object' ? country.metadata : {}) as Record<string, unknown>;
+      const localizedAr = typeof meta.nameAr === 'string' && meta.nameAr.trim() ? meta.nameAr.trim() : null;
+      return {
+        ownerType: item.entityType,
+        ownerId: profile.id,
+        publicId: profile.publicId,
+        slug: profile.slug,
+        displayName: localizedAr || country?.name || item.displayName || profile.slug,
+        lifecycleStatus: profile.status,
+        available: profile.status === StudyDestinationStatus.PUBLISHED,
+      };
+    }
+
+    // Fallback to active ReferenceCountry so all 80+ countries in the directory can be favorited cleanly
+    if (this.referenceData) {
+      const normalized = candidateKey.toLowerCase();
+      let country = (await this.referenceData.getCountryById?.(item.entityId).catch(() => null)) ?? null;
+      if (!country && /^[a-z]{2}$/i.test(normalized)) {
+        country = (await this.referenceData.getCountry(normalized.toUpperCase()).catch(() => null)) ?? null;
+      }
+      if (!country) {
+        const list = await this.referenceData.listCountries({ activeOnly: true }).catch(() => []);
+        country =
+          list.find((c) => {
+            const cMeta = (c.metadata && typeof c.metadata === 'object' ? c.metadata : {}) as Record<string, unknown>;
+            const cSlug = typeof cMeta.slug === 'string' ? cMeta.slug.toLowerCase() : c.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+            return (
+              c.id === item.entityId ||
+              c.iso2Code.toLowerCase() === normalized ||
+              cSlug === normalized ||
+              c.name.toLowerCase() === normalized
+            );
+          }) ?? null;
+      }
+      if (country && country.isActive && matchesSavedIdentity(item, country, context)) {
+        const cMeta = (country.metadata && typeof country.metadata === 'object' ? country.metadata : {}) as Record<string, unknown>;
+        const slug =
+          (typeof cMeta.slug === 'string' && cMeta.slug.trim()) ||
+          country.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') ||
+          country.iso2Code.toLowerCase();
+        const nameAr = typeof cMeta.nameAr === 'string' && cMeta.nameAr.trim() ? cMeta.nameAr.trim() : null;
+        return {
+          ownerType: item.entityType,
+          ownerId: country.id,
+          publicId: country.iso2Code,
+          slug,
+          displayName: nameAr || item.displayName || country.name,
+          lifecycleStatus: 'PUBLISHED',
+          available: true,
+        };
+      }
+    }
+
+    return { ownerType: item.entityType, ownerId: item.entityId, available: false };
+  }
+}
+
+export class CareerStudentSavedItemHydrationGateway implements IStudentSavedItemHydrationGateway {
+  constructor(private readonly careers: ICareerRepository) {}
+  supports(entityType: StudentSavedItemType): boolean {
+    return entityType === StudentSavedItemType.CAREER;
+  }
+  async hydrate(item: StudentSavedItemDto, context?: 'CANONICALIZE_NEW_SAVE') {
+    const job =
+      (await this.careers.findJobById(item.entityId)) ??
+      (await this.careers.findJobBySlug(item.entitySlug ?? item.entityId));
+    if (!job || !matchesSavedIdentity(item, job, context)) {
+      return { ownerType: item.entityType, ownerId: item.entityId, available: false };
+    }
+    return {
+      ownerType: item.entityType,
+      ownerId: job.id,
+      publicId: job.publicId,
+      slug: job.slug,
+      displayName: job.title,
+      lifecycleStatus: job.status,
+      available: job.status === CareerJobStatus.PUBLISHED,
     };
   }
 }

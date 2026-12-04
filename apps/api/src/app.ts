@@ -1,3 +1,4 @@
+import zlib from 'node:zlib';
 import { createCourseAccessGuard } from './presentation/security/CourseAccessGuard.js';
 import { createTranslationWorkspaceRouter } from './presentation/api/router/TranslationWorkspaceRouter.js';
 import { PrismaTranslationWorkspaceReadGateway, PrismaTranslationImportGateway } from '@manaratak/infrastructure';
@@ -104,6 +105,8 @@ export async function createApiApp(options?: CreateApiAppOptions): Promise<Expre
 
       const nodeEnv = config.getOptional<string>('NODE_ENV') || currentEnv.NODE_ENV;
       const isProductionOrStaging = nodeEnv === 'production' || nodeEnv === 'staging';
+      const isCoreLaunchProfile =
+        (config.getOptional<string>('MANARATAK_LAUNCH_PROFILE') || currentEnv.MANARATAK_LAUNCH_PROFILE) === 'core';
       const databaseRequired = isDatabaseRequiredForRuntime(currentEnv);
 
       if (databaseRequired && !currentEnv.DATABASE_URL) {
@@ -190,7 +193,7 @@ export async function createApiApp(options?: CreateApiAppOptions): Promise<Expre
       additionalOrigins: config.getOptional<string>('SECURITY_CORS_ORIGINS') || currentEnv.SECURITY_CORS_ORIGINS,
     });
       if (corsOrigins.length === 0) corsOrigins.push('http://localhost:3000');
-    const rateLimitMax = parseInt(config.getOptional<string>('SECURITY_RATE_LIMIT_MAX') || '100', 10);
+    const rateLimitMax = parseInt(config.getOptional<string>('SECURITY_RATE_LIMIT_MAX') || '600', 10);
     const rateLimitWindow = parseInt(config.getOptional<string>('SECURITY_RATE_LIMIT_WINDOW_MS') || '60000', 10);
     const adminAuthMode = SecurityMiddlewareFactory.resolveAdminAuthMode({
       NODE_ENV: config.getOptional<string>('NODE_ENV') || currentEnv.NODE_ENV,
@@ -207,6 +210,84 @@ export async function createApiApp(options?: CreateApiAppOptions): Promise<Expre
     app.use(SecurityMiddlewareFactory.createRateLimiter(securityService, { limit: rateLimitMax, windowMs: rateLimitWindow }));
       app.use(express.json({ limit: '256kb', strict: true }));
       app.use(SecurityMiddlewareFactory.createCsrfGuard(securityService, { allowedOrigins: corsOrigins }));
+
+    // Fast in-memory LRU cache + gzip compression for anonymous read-only public catalog GET endpoints.
+    // Automatically invalidated on any admin mutation so freshly published content appears immediately.
+    const publicResponseCache = new Map<string, { raw: Buffer; gzip: Buffer; expiresAt: number }>();
+    const PUBLIC_CACHE_TTL_MS = 120_000;
+    const PUBLIC_CACHE_MAX_ENTRIES = 350;
+    const PUBLIC_CACHE_MAX_BYTES = 4 * 1024 * 1024;
+    app.use((req, res, next) => {
+      if (req.method !== 'GET' && req.path.startsWith('/api/v1/admin/')) {
+        publicResponseCache.clear();
+        return next();
+      }
+      if (
+        req.method !== 'GET' ||
+        !req.path.startsWith('/api/v1/public/') ||
+        req.path.endsWith('/reference') ||
+        Boolean(req.headers.authorization)
+      ) {
+        return next();
+      }
+
+      const cacheKey = req.originalUrl;
+      const acceptsGzip = /\bgzip\b/i.test(String(req.headers['accept-encoding'] || ''));
+      const now = Date.now();
+      const cached = publicResponseCache.get(cacheKey);
+      if (cached && cached.expiresAt > now) {
+        // Refresh LRU order
+        publicResponseCache.delete(cacheKey);
+        publicResponseCache.set(cacheKey, cached);
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+        res.setHeader('Vary', 'Accept-Encoding');
+        res.setHeader('X-Public-Cache', 'HIT');
+        if (acceptsGzip) {
+          res.setHeader('Content-Encoding', 'gzip');
+          res.setHeader('Content-Length', String(cached.gzip.byteLength));
+          return res.status(200).send(cached.gzip);
+        }
+        res.setHeader('Content-Length', String(cached.raw.byteLength));
+        return res.status(200).send(cached.raw);
+      }
+
+      const originalJson = res.json.bind(res);
+      res.json = ((body: unknown) => {
+        if (res.statusCode === 200 && !res.headersSent) {
+          const existingCc = String(res.getHeader('Cache-Control') || '');
+          if (!existingCc.includes('no-store')) {
+            try {
+              const raw = Buffer.from(JSON.stringify(body), 'utf8');
+              const gzip = zlib.gzipSync(raw, { level: 6 });
+              if (raw.byteLength <= PUBLIC_CACHE_MAX_BYTES) {
+                if (publicResponseCache.size >= PUBLIC_CACHE_MAX_ENTRIES) {
+                  const oldestKey = publicResponseCache.keys().next().value;
+                  if (oldestKey) publicResponseCache.delete(oldestKey);
+                }
+                publicResponseCache.set(cacheKey, { raw, gzip, expiresAt: Date.now() + PUBLIC_CACHE_TTL_MS });
+              }
+              res.setHeader('Content-Type', 'application/json; charset=utf-8');
+              res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+              res.setHeader('Vary', 'Accept-Encoding');
+              res.setHeader('X-Public-Cache', 'MISS');
+              if (acceptsGzip) {
+                res.setHeader('Content-Encoding', 'gzip');
+                res.setHeader('Content-Length', String(gzip.byteLength));
+                return res.send(gzip);
+              }
+              res.setHeader('Content-Length', String(raw.byteLength));
+              return res.send(raw);
+            } catch {
+              // Fallback to standard JSON response if compression fails
+            }
+          }
+        }
+        return originalJson(body);
+      }) as typeof res.json;
+
+      return next();
+    });
 
     // Monitoring Middleware
     const monitoringMiddleware = new MonitoringMiddleware(monitoringService);
@@ -238,7 +319,7 @@ export async function createApiApp(options?: CreateApiAppOptions): Promise<Expre
         name: 'telemetry-exporter',
       evidenceKind: 'OBSERVED_RUNTIME',
       probeVersion: 1,
-        isOptional: !isProductionOrStaging,
+        isOptional: !isProductionOrStaging || isCoreLaunchProfile,
         checkHealth: async () =>
           monitoringProvider
             ? monitoringProvider.getReadiness()
@@ -383,7 +464,7 @@ export async function createApiApp(options?: CreateApiAppOptions): Promise<Expre
         name: 'asset-platform',
       evidenceKind: 'READ_ONLY_OPERATION',
       probeVersion: 1,
-        isOptional: !isProductionOrStaging,
+        isOptional: !isProductionOrStaging || isCoreLaunchProfile,
         checkHealth: async (signal) => {
         const capabilities = {
           storage: describeRuntimeCapability(assetRuntimeProviders.storage),
@@ -487,7 +568,7 @@ export async function createApiApp(options?: CreateApiAppOptions): Promise<Expre
         name: 'import-foundation',
       evidenceKind: 'READ_ONLY_OPERATION',
       probeVersion: 1,
-        isOptional: !isProductionOrStaging,
+        isOptional: !isProductionOrStaging || isCoreLaunchProfile,
         checkHealth: async (signal) => {
         const queuePersistence = String(importQueueGateway?.persistenceClassification || describeRuntimeCapability(importQueueGateway));
           const snapshotCapability = describeRuntimeCapability(importRawSnapshotStore);
@@ -598,7 +679,7 @@ export async function createApiApp(options?: CreateApiAppOptions): Promise<Expre
         name: 'payment-gateway',
       evidenceKind: 'READ_ONLY_OPERATION',
       probeVersion: 1,
-        isOptional: !isProductionOrStaging,
+        isOptional: !isProductionOrStaging || isCoreLaunchProfile,
         checkHealth: async (signal) => {
         const providerKey = String(currentEnv.FINANCE_PAYMENT_PROVIDER_KEY || 'PRIMARY_PAYMENT').trim();
           const registry = container.resolve<any>('financePaymentGatewayRegistry');
@@ -629,7 +710,7 @@ export async function createApiApp(options?: CreateApiAppOptions): Promise<Expre
         name: 'notifications',
       evidenceKind: 'READ_ONLY_OPERATION',
       probeVersion: 1,
-        isOptional: !isProductionOrStaging,
+        isOptional: !isProductionOrStaging || isCoreLaunchProfile,
         checkHealth: async (signal) => {
           const intentRepo = container.resolve<any>('notificationIntentRepo');
           const templateRepo = container.resolve<any>('notificationTemplateRepo');

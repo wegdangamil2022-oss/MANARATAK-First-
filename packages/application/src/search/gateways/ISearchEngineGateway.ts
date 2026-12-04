@@ -16,6 +16,7 @@ export interface PublicSearchInput {
   query: string;
   locale: 'ar' | 'en';
   limit: number;
+  page?: number;
   cursor?: string;
   kinds?: PublicSearchKind[];
 }
@@ -24,6 +25,11 @@ export interface PublicSearchCursorPage {
   items: SearchMatch[];
   hasMore: boolean;
   nextCursor: string | null;
+  total?: number;
+  allTotal?: number;
+  page?: number;
+  totalPages?: number;
+  countsByKind?: Partial<Record<PublicSearchKind, number>>;
 }
 
 export interface ISearchEngineGateway {

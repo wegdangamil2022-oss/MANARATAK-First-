@@ -121,6 +121,7 @@ export * from './identity/InMemoryPasswordResetTokenRepository';
 export * from './identity/PrismaPasswordResetTokenRepository';
 export * from './identity/CapturedEmailDeliveryGateway';
 export * from './identity/SmtpEmailDeliveryGateway';
+export * from './identity/ResendEmailDeliveryGateway';
 export * from './identity/IdentityMapper';
 export * from './auth/PrismaSessionManager';
 export * from './auth/PasswordHasher';

@@ -9,6 +9,7 @@ import {
   StudyDestinationMissingCheck,
   StudyDestinationLivingCostTier,
   StudyDestinationOfficialLink,
+  StudyDestinationGuideSections,
   StudyDestinationEvidenceSource,
   StudyDestinationCostHighlight,
   StudyDestinationGovernance,
@@ -121,8 +122,59 @@ export class PrismaStudyDestinationRepository implements IStudyDestinationReposi
     return row ? this.map(row) : null;
   }
   async findBySlug(slug: string) {
-    const row = await this.prisma.studyDestinationProfile.findUnique({ where: { slug }, include });
+    const normalized = slug.trim().toLowerCase();
+    let row = await this.prisma.studyDestinationProfile.findUnique({ where: { slug: normalized }, include });
+    if (!row && /^[a-z]{2}$/i.test(normalized)) {
+      row = await this.prisma.studyDestinationProfile.findFirst({
+        where: { countryReference: { iso2Code: normalized.toUpperCase() } },
+        include,
+      });
+    }
+    if (!row) {
+      row = await this.prisma.studyDestinationProfile.findFirst({
+        where: {
+          countryReference: {
+            OR: [
+              { name: { equals: normalized, mode: 'insensitive' } },
+              { metadata: { path: ['slug'], equals: normalized } },
+            ],
+          },
+        },
+        include,
+      });
+    }
     return row ? this.map(row) : null;
+  }
+  async countPublishedLinkedEntities(
+    countryReferenceIds: string[],
+  ): Promise<Record<string, { scholarshipsCount: number; universitiesCount: number }>> {
+    const ids = [...new Set(countryReferenceIds.filter(Boolean))];
+    if (!ids.length) return {};
+    const [scholarshipGroups, universityGroups] = await Promise.all([
+      this.prisma.scholarship.groupBy({
+        by: ['countryReferenceId'],
+        where: { countryReferenceId: { in: ids }, status: 'PUBLISHED' },
+        _count: { _all: true },
+      }),
+      this.prisma.university.groupBy({
+        by: ['countryReferenceId'],
+        where: { countryReferenceId: { in: ids }, status: 'PUBLISHED' },
+        _count: { _all: true },
+      }),
+    ]);
+    const counts: Record<string, { scholarshipsCount: number; universitiesCount: number }> = {};
+    for (const id of ids) counts[id] = { scholarshipsCount: 0, universitiesCount: 0 };
+    for (const group of scholarshipGroups) {
+      if (group.countryReferenceId && counts[group.countryReferenceId]) {
+        counts[group.countryReferenceId].scholarshipsCount = group._count._all;
+      }
+    }
+    for (const group of universityGroups) {
+      if (group.countryReferenceId && counts[group.countryReferenceId]) {
+        counts[group.countryReferenceId].universitiesCount = group._count._all;
+      }
+    }
+    return counts;
   }
   async findByCountryReferenceId(countryReferenceId: string) {
     const row = await this.prisma.studyDestinationProfile.findUnique({
@@ -141,16 +193,47 @@ export class PrismaStudyDestinationRepository implements IStudyDestinationReposi
     q?: string;
     region?: string;
   }): Prisma.ReferenceCountryWhereInput {
+    const rawQ = filters.q?.trim();
+    const aliasIso2: Record<string, string> = {
+      uk: 'GB',
+      britain: 'GB',
+      'great britain': 'GB',
+      england: 'GB',
+      'بريطانيا': 'GB',
+      'انجلترا': 'GB',
+      'إنجلترا': 'GB',
+      usa: 'US',
+      'u.s.a': 'US',
+      'u.s': 'US',
+      america: 'US',
+      'أمريكا': 'US',
+      'امريكا': 'US',
+      uae: 'AE',
+      'الإمارات': 'AE',
+      'الامارات': 'AE',
+      ksa: 'SA',
+      'السعودية': 'SA',
+      korea: 'KR',
+      'كوريا': 'KR',
+      holland: 'NL',
+      'هولندا': 'NL',
+    };
+    const mappedIso2 = rawQ ? aliasIso2[rawQ.toLowerCase()] : undefined;
     return {
       isActive: true,
       lifecycleState: 'ACTIVE',
       region: filters.region==='Americas'?{in:['Americas','North America','South America']}:filters.region,
-      ...(filters.q
+      ...(rawQ
         ? {
             OR: [
-              { name: { contains: filters.q, mode: 'insensitive' } },
-              { nameAr: { contains: filters.q, mode: 'insensitive' } },
-              { iso2Code: { equals: filters.q, mode: 'insensitive' } },
+              { name: { contains: rawQ, mode: 'insensitive' } },
+              { nameAr: { contains: rawQ, mode: 'insensitive' } },
+              { officialName: { contains: rawQ, mode: 'insensitive' } },
+              { iso2Code: { equals: rawQ, mode: 'insensitive' } },
+              { iso3Code: { equals: rawQ, mode: 'insensitive' } },
+              { region: { contains: rawQ, mode: 'insensitive' } },
+              { subregion: { contains: rawQ, mode: 'insensitive' } },
+              ...(mappedIso2 ? [{ iso2Code: { equals: mappedIso2, mode: 'insensitive' as const } }] : []),
             ],
           }
         : {}),
@@ -188,14 +271,16 @@ export class PrismaStudyDestinationRepository implements IStudyDestinationReposi
         : {}),
     };
     const run = async (tx: Prisma.TransactionClient) => {
-      const rows = await tx.studyDestinationProfile.findMany({
-        where,
-        include,
-        orderBy: [{ isFeatured: 'desc' }, { updatedAt: 'desc' }, { id: 'asc' }],
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-      });
-      const total = await tx.studyDestinationProfile.count({ where });
+      const [rows, total] = await Promise.all([
+        tx.studyDestinationProfile.findMany({
+          where,
+          include,
+          orderBy: [{ isFeatured: 'desc' }, { updatedAt: 'desc' }, { id: 'asc' }],
+          skip: (page - 1) * pageSize,
+          take: pageSize,
+        }),
+        tx.studyDestinationProfile.count({ where }),
+      ]);
       return {
         data: rows.map((row) => this.map(row)),
         total,
@@ -208,6 +293,8 @@ export class PrismaStudyDestinationRepository implements IStudyDestinationReposi
       ? run(this.prisma)
       : (this.prisma as PrismaClient).$transaction(run, {
           isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,
+          maxWait: 10_000,
+          timeout: 25_000,
         });
   }
   private missingWhere(
@@ -339,9 +426,13 @@ export class PrismaStudyDestinationRepository implements IStudyDestinationReposi
   }
   async create(data: StudyDestinationRepositoryCreateInput): Promise<StudyDestinationProfileDto> {
     this.assertBound();
+    const persistedGovernance = {
+      ...(data.governance ?? {}),
+      ...(data.guideSections !== undefined ? { guideSections: data.guideSections } : {}),
+    };
     const row = await this.prisma.studyDestinationProfile.create({
       data: {
-        ...this.persistence(data),
+        ...this.persistence({ ...data, governance: persistedGovernance as StudyDestinationGovernance }),
         publicId: data.publicId,
         slug: data.slug,
         countryReferenceId: data.countryReferenceId,
@@ -366,13 +457,36 @@ export class PrismaStudyDestinationRepository implements IStudyDestinationReposi
     this.assertBound();
     if (!Number.isSafeInteger(expectedRevision))
       throw new Error('STUDY_DESTINATION_PRECONDITION_REQUIRED');
+    let nextData: StudyDestinationRepositoryUpdateInput = data;
+    if (data.governance !== undefined || data.guideSections !== undefined) {
+      const current = await this.prisma.studyDestinationProfile.findUnique({
+        where: { id },
+        select: { governance: true },
+      });
+      const currentGov = (current?.governance ?? {}) as Record<string, unknown>;
+      const existingGuideSections =
+        'guideSections' in currentGov
+          ? (currentGov.guideSections as StudyDestinationGuideSections | null)
+          : undefined;
+      const baseGov: Record<string, unknown> =
+        data.governance !== undefined
+          ? { ...(data.governance as unknown as Record<string, unknown>) }
+          : { ...currentGov };
+      if (data.guideSections !== undefined) {
+        if (data.guideSections === null) delete baseGov.guideSections;
+        else baseGov.guideSections = data.guideSections;
+      } else if (existingGuideSections !== undefined && existingGuideSections !== null) {
+        baseGov.guideSections = existingGuideSections;
+      }
+      nextData = { ...data, governance: baseGov as unknown as StudyDestinationGovernance };
+    }
     const updated = await this.prisma.studyDestinationProfile.updateMany({
       where: {
         id,
         revision: expectedRevision,
         updatedAt: expectedUpdatedAt ? new Date(expectedUpdatedAt) : undefined,
       },
-      data: { ...this.persistence(data), revision: { increment: 1 } },
+      data: { ...this.persistence(nextData), revision: { increment: 1 } },
     });
     if (updated.count !== 1) throw new Error('STUDY_DESTINATION_VERSION_CONFLICT');
     if (data.studyLanguageReferenceIds !== undefined) {
@@ -437,9 +551,16 @@ export class PrismaStudyDestinationRepository implements IStudyDestinationReposi
   }
   /** Canonical persistence mapping shared with transaction-bound owner readers. */
   public static toProfile(row: ProfileRow): StudyDestinationProfileDto {
+    const rawGov =
+      row.governance && typeof row.governance === 'object' && !Array.isArray(row.governance)
+        ? { ...(row.governance as Record<string, unknown>) }
+        : {};
+    const extractedGuideSections =
+      (rawGov.guideSections as StudyDestinationGuideSections | null | undefined) ?? null;
+    delete rawGov.guideSections;
     return {
       revision: row.revision,
-      governance: (row.governance ?? {}) as unknown as StudyDestinationGovernance,
+      governance: rawGov as unknown as StudyDestinationGovernance,
       cityReferenceIds: array<string>(row.cityReferenceIds),
       id: row.id,
       publicId: row.publicId,
@@ -467,6 +588,7 @@ export class PrismaStudyDestinationRepository implements IStudyDestinationReposi
       studentLifeHighlightsAr: array<string>(row.studentLifeHighlightsAr),
       studentLifeHighlightsEn: array<string>(row.studentLifeHighlightsEn),
       officialLinks: array<StudyDestinationOfficialLink>(row.officialLinks),
+      guideSections: extractedGuideSections,
       sourceVerificationStatus: row.sourceVerificationStatus as StudyDestinationVerificationStatus,
       sourceAuditDate: iso(row.sourceAuditDate),
       evidenceSources: array<StudyDestinationEvidenceSource>(row.evidenceSources),

@@ -56,6 +56,175 @@ const evidenceSources = z
   )
   .max(50);
 
+const guideSectionsSchema = z
+  .object({
+    templateVersion: z.string().trim().max(80).optional(),
+    countryIdentity: z
+      .object({
+        officialNameAr: z.string().trim().max(300).optional(),
+        officialNameEn: z.string().trim().max(300).optional(),
+        capitalAr: z.string().trim().max(160).optional(),
+        locationAr: z.string().trim().max(240).optional(),
+        currencyLabelAr: z.string().trim().max(240).optional(),
+        officialLanguageAr: z.string().trim().max(300).optional(),
+        studyLanguageLabelAr: z.string().trim().max(300).optional(),
+        lastReviewedLabelAr: z.string().trim().max(160).optional(),
+      })
+      .strict()
+      .optional(),
+    degreeTracks: z
+      .object({
+        introAr: z.string().max(6000).optional(),
+        rows: z
+          .array(
+            z
+              .object({
+                track: z.string().trim().min(1).max(200),
+                duration: z.string().trim().max(300),
+                language: z.string().trim().max(400),
+                tuition: z.string().trim().max(500),
+              })
+              .strict(),
+          )
+          .max(20),
+        notableFieldsAr: z.string().max(4000).optional(),
+        extraNotesAr: z.string().max(6000).optional(),
+      })
+      .strict()
+      .optional(),
+    admissionDetails: z
+      .object({
+        introAr: z.string().max(6000).optional(),
+        documentsAr: z.array(z.string().trim().min(1).max(1500)).max(40),
+        deadlinesNoteAr: z.string().max(4000).optional(),
+        extraNotesAr: z.string().max(6000).optional(),
+      })
+      .strict()
+      .optional(),
+    tuitionByField: z
+      .object({
+        introAr: z.string().max(6000).optional(),
+        currencyHeaderAr: z.string().trim().max(240).optional(),
+        rows: z
+          .array(
+            z
+              .object({
+                field: z.string().trim().min(1).max(300),
+                cost: z.string().trim().min(1).max(500),
+                note: z.string().trim().max(500).optional(),
+              })
+              .strict(),
+          )
+          .max(40),
+        footerNoteAr: z.string().max(4000).optional(),
+      })
+      .strict()
+      .optional(),
+    livingBudget: z
+      .object({
+        introAr: z.string().max(6000).optional(),
+        rows: z
+          .array(
+            z
+              .object({
+                item: z.string().trim().min(1).max(300),
+                monthlyCost: z.string().trim().min(1).max(400),
+              })
+              .strict(),
+          )
+          .max(30),
+        footerNoteAr: z.string().max(4000).optional(),
+      })
+      .strict()
+      .optional(),
+    visaDetails: z
+      .object({
+        summaryAr: z.string().max(12000).optional(),
+        requirementsAr: z.array(z.string().trim().min(1).max(1500)).max(40).optional(),
+        extraNotesAr: z.string().max(12000).optional(),
+      })
+      .strict()
+      .optional(),
+    studentCities: z
+      .array(
+        z
+          .object({
+            nameAr: z.string().trim().min(1).max(160),
+            regionAr: z.string().trim().max(200).optional(),
+            summaryAr: z.string().trim().min(1).max(2500),
+          })
+          .strict(),
+      )
+      .max(20)
+      .optional(),
+    studentLifeAndWork: z
+      .object({
+        lifeSummaryAr: z.string().max(8000).optional(),
+        workRulesAr: z.string().max(8000).optional(),
+        extraNotesAr: z.string().max(8000).optional(),
+      })
+      .strict()
+      .optional(),
+    recognitionAndPostGrad: z
+      .object({
+        recognitionAr: z.string().max(8000).optional(),
+        postGradWorkAr: z.string().max(8000).optional(),
+        extraNotesAr: z.string().max(8000).optional(),
+      })
+      .strict()
+      .optional(),
+    applicationRoadmap: z
+      .object({
+        steps: z
+          .array(
+            z
+              .object({
+                stepNumber: z.number().int().min(1).max(30),
+                titleAr: z.string().trim().min(1).max(240),
+                detailAr: z.string().trim().max(2000),
+              })
+              .strict(),
+          )
+          .max(25),
+        timelineNoteAr: z.string().max(4000).optional(),
+      })
+      .strict()
+      .optional(),
+    faqItems: z
+      .array(
+        z
+          .object({
+            questionAr: z.string().trim().min(1).max(500),
+            answerAr: z.string().trim().min(1).max(3000),
+          })
+          .strict(),
+      )
+      .max(40)
+      .optional(),
+    officialSourceGroups: z
+      .array(
+        z
+          .object({
+            categoryAr: z.string().trim().min(1).max(200),
+            links: z
+              .array(
+                z
+                  .object({
+                    labelAr: z.string().trim().min(1).max(240),
+                    url: z.string().url().max(2000),
+                  })
+                  .strict(),
+              )
+              .max(30),
+          })
+          .strict(),
+      )
+      .max(20)
+      .optional(),
+    lastReviewedNoteAr: z.string().trim().max(300).optional(),
+  })
+  .strict();
+
 export class StudyDestinationAdminRouter {
   public static create(cradle: {
     studyDestinationUseCases: StudyDestinationUseCases;
@@ -161,6 +330,7 @@ export class StudyDestinationAdminRouter {
         studentLifeHighlightsAr: stringList.optional(),
         studentLifeHighlightsEn: z.array(z.string().min(1)).max(100).optional(),
         officialLinks: officialLinks.optional(),
+        guideSections: guideSectionsSchema.nullable().optional(),
         sourceAuditDate: z.string().datetime().nullable().optional(),
         evidenceSources: evidenceSources.optional(),
         imageAssetId: z.string().uuid().nullable().optional(),

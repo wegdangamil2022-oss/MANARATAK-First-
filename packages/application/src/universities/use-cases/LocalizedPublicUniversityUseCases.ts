@@ -35,4 +35,11 @@ export class LocalizedPublicUniversityUseCases {
     }
     return this.projection.projectUniversity(university, locale);
   }
+
+  public async listFacets() {
+    if (!this.repository.listPublishedFacets) {
+      return { continents: [], countries: [], citiesByCountry: {} };
+    }
+    return this.repository.listPublishedFacets();
+  }
 }

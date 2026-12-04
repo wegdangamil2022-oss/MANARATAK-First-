@@ -240,6 +240,31 @@ export class CourseAdminRouter {
         search: z.string().trim().max(200).optional(), page: z.coerce.number().int().min(1).max(1000).default(1) }).parse(req.query);
       res.json(await adminCourseUseCases.catalogOptions(query));
     }));
+    const extractArabicLocalization = (optionalFields?: Record<string, unknown>) => {
+      const descriptions = optionalFields?.ownerLocalizedDescriptions;
+      if (!descriptions || typeof descriptions !== 'object' || Array.isArray(descriptions)) return undefined;
+      const arEntry = (descriptions as Record<string, unknown>).ar;
+      if (!arEntry || typeof arEntry !== 'object' || Array.isArray(arEntry)) return undefined;
+      const ar = arEntry as Record<string, unknown>;
+      const fields = ar.displayFields && typeof ar.displayFields === 'object' && !Array.isArray(ar.displayFields)
+        ? (ar.displayFields as Record<string, unknown>)
+        : {};
+      const candidates: Array<[string, unknown]> = [
+        ['displayName', ar.displayName],
+        ['description', ar.description],
+        ['platformName', fields.platformName],
+        ['studyDuration', fields.studyDuration],
+        ['difficultyLevel', fields.difficultyLevel],
+        ['learningLanguageLabel', fields.learningLanguageLabel],
+        ['certificateType', fields.certificateType],
+        ['shortTopics', fields.shortTopics],
+      ];
+      const result: Record<string, string> = {};
+      for (const [key, raw] of candidates) {
+        if (typeof raw === 'string' && raw.trim()) result[key] = raw.trim();
+      }
+      return Object.keys(result).length > 0 ? result : undefined;
+    };
     for (const scope of ['all', 'native', 'external'] as const) {
       const path = scope === 'all' ? '/catalog' : `/catalog/${scope}`;
       router.get(path, asyncHandler(async (req, res, { adminCourseUseCases }) => {
@@ -260,6 +285,7 @@ export class CourseAdminRouter {
           learningLanguage: course.learningLanguage ?? course.learningLanguageRaw, studyDuration: course.studyDuration ?? course.studyDurationRaw, difficultyLevel: course.difficultyLevel ?? course.studyLevelRaw,
           isStudyFree: course.isStudyFree, isFreeCertificate: course.isFreeCertificate, certificateAvailable: course.certificateAvailable,
           certificateType: course.certificateType, category: course.category, relatedMajors: course.relatedMajors,
+          localizedAr: extractArabicLocalization(course.optionalFields),
           instructor: typeof course.optionalFields?.instructor === 'string' ? course.optionalFields.instructor : undefined,
           updatedAt: course.updatedAt, version: course.version,
         })) });

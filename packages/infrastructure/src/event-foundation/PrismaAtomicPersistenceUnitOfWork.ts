@@ -7,12 +7,15 @@ export class PrismaAtomicPersistenceUnitOfWork implements IAtomicPersistenceUnit
   public constructor(private readonly prisma: PrismaClient) {}
 
   public async execute<T>(work: (context: AtomicPersistenceContext) => Promise<T>): Promise<T> {
-    return this.prisma.$transaction(async transactionClient => {
-      const context: PrismaAtomicPersistenceContext = {
-        boundaryId: crypto.randomUUID(),
-        transactionClient,
-      };
-      return work(context);
-    });
+    return this.prisma.$transaction(
+      async transactionClient => {
+        const context: PrismaAtomicPersistenceContext = {
+          boundaryId: crypto.randomUUID(),
+          transactionClient,
+        };
+        return work(context);
+      },
+      { maxWait: 10000, timeout: 30000 },
+    );
   }
 }

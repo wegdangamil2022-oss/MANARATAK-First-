@@ -21,6 +21,7 @@ import {
   MajorSourceIdentityPrefix,
   MajorVersionDto,
   PaginatedMajorResult,
+  PublicMajorFacetsDto,
   PublicMajorFilters,
   UpdateMajorDto,
   AcademicTaxonomyNodeDto,
@@ -32,7 +33,14 @@ import {
   MajorNamingService,
 } from '@manaratak/domain';
 
-import { decodeStableCursor, encodeStableCursor, boundedCursorLimit } from '../api-foundation/StableCursor';
+import { boundedCursorLimit } from '../api-foundation/StableCursor';
+import {
+  academicFieldPrestigeRank,
+  cleanFacetText,
+  decodeOffsetCursor,
+  encodeOffsetCursor,
+  isCleanFacetValue,
+} from '../catalog-ranking/CatalogPrestigeRanking';
 
 const MAJOR_INCLUDE = {
   academicField: true,
@@ -251,8 +259,8 @@ export class PrismaMajorRepository implements ITransactionalMajorRepository {
   }
 
   async findBySlug(slug: string): Promise<MajorDto | null> {
-    const record = await this.prisma.major.findUnique({
-      where: { slug },
+    const record = await this.prisma.major.findFirst({
+      where: { OR: [{ slug }, { id: slug }] },
       include: MAJOR_INCLUDE
     });
     return record ? this.mapToDto(record) : null;
@@ -506,39 +514,181 @@ export class PrismaMajorRepository implements ITransactionalMajorRepository {
   }
 
   async findPublishedSnapshot(slug:string,options?:{degreeLevel?:string;profileCode?:string}):Promise<MajorDto|null> {
-    const rows=await this.prisma.$queryRaw<Array<{payload:Prisma.JsonValue}>>`SELECT s.payload FROM "MajorPublicationSnapshot" s
+    const rows=await this.prisma.$queryRaw<Array<{payload:Prisma.JsonValue;fieldAr:string|null;fieldEn:string|null;discAr:string|null;discEn:string|null;collegeCtx:string|null}>>`SELECT s.payload,
+      af."localizedNames"->>'ar' AS "fieldAr", af."canonicalName" AS "fieldEn",
+      disc."localizedNames"->>'ar' AS "discAr", disc."canonicalName" AS "discEn",
+      coalesce(nullif(btrim(p."collegeContext"),''), nullif(btrim(m."facultyName"),''), nullif(btrim(m."optionalFields"->>'academicFieldOrDiscipline'),''), nullif(btrim(m."optionalFields"->'metadata'->>'sourceAcademicContext'),'')) AS "collegeCtx"
+      FROM "MajorPublicationSnapshot" s
       JOIN "MajorLevelProfile" p ON p.id=s."profileId" AND p."majorId"=s."majorId" AND p."currentPublishedVersionId"=s."versionId"
       JOIN "MajorVersion" v ON v.id=s."versionId" AND v."majorId"=s."majorId" AND v."profileId"=p.id AND v.status='PUBLISHED'
-      JOIN "Major" m ON m.id=s."majorId" WHERE s.payload->>'slug'=${slug}
-      AND (${options?.degreeLevel ?? null}::text IS NULL OR s.payload->>'degreeLevel'=${options?.degreeLevel?.toUpperCase() ?? null})
+      JOIN "Major" m ON m.id=s."majorId"
+      LEFT JOIN "AcademicTaxonomyNode" af ON af.id=coalesce(p."academicFieldId",m."academicFieldId")
+      LEFT JOIN "AcademicTaxonomyNode" disc ON disc.id=coalesce(p."disciplineId",m."disciplineId")
+      WHERE (s.payload->>'slug'=${slug} OR m.id=${slug} OR m."publicId"=${slug})
       AND (${options?.profileCode ?? null}::text IS NULL OR s.payload->>'classificationCode'=${options?.profileCode ?? null})
-      ORDER BY s."publishedAt" DESC,s."versionId" LIMIT 1`;
-    return rows[0] ? this.snapshotDto(rows[0].payload) : null;
+      ORDER BY
+        CASE
+          WHEN ${options?.degreeLevel?.toUpperCase() ?? null}::text IS NOT NULL AND upper(s.payload->>'degreeLevel') = ${options?.degreeLevel?.toUpperCase() ?? null} THEN 0
+          WHEN upper(s.payload->>'degreeLevel') = 'BACHELOR' THEN 1
+          WHEN upper(s.payload->>'degreeLevel') = 'MASTER' THEN 2
+          WHEN upper(s.payload->>'degreeLevel') = 'DOCTORATE' THEN 3
+          WHEN upper(s.payload->>'degreeLevel') = 'FELLOWSHIP' THEN 4
+          ELSE 5
+        END ASC,
+        s."publishedAt" DESC, s."versionId" LIMIT 1`;
+    return rows[0] ? this.snapshotDto(rows[0].payload, rows[0]) : null;
   }
 
   async listPublished(filters:PublicMajorFilters):Promise<PaginatedMajorResult<MajorDto>> {
     const limit=boundedCursorLimit(filters.limit,20,50);
-    const after=decodeStableCursor(filters.cursor);
+    const cursorState = decodeOffsetCursor(filters.cursor);
+    const startOffset = cursorState.mode === 'offset' ? cursorState.offset : 0;
+    const fieldFilter = filters.academicFieldOrDiscipline?.trim() || filters.collegeOrFaculty?.trim() || '';
     const query=Prisma.sql`FROM "MajorPublicationSnapshot" s
       JOIN "MajorLevelProfile" p ON p.id=s."profileId" AND p."majorId"=s."majorId" AND p."currentPublishedVersionId"=s."versionId"
       JOIN "MajorVersion" v ON v.id=s."versionId" AND v."majorId"=s."majorId" AND v."profileId"=p.id AND v.status='PUBLISHED'
+      JOIN "Major" m ON m.id=s."majorId"
+      LEFT JOIN "AcademicTaxonomyNode" af ON af.id=coalesce(p."academicFieldId",m."academicFieldId")
+      LEFT JOIN "AcademicTaxonomyNode" disc ON disc.id=coalesce(p."disciplineId",m."disciplineId")
       WHERE (${filters.degreeLevel ?? null}::text IS NULL OR s.payload->>'degreeLevel'=${filters.degreeLevel?.toUpperCase() ?? null})
         AND (${filters.academicFieldId ?? null}::text IS NULL OR s.payload->>'academicFieldId'=${filters.academicFieldId ?? null})
         AND (${filters.disciplineId ?? null}::text IS NULL OR s.payload->>'disciplineId'=${filters.disciplineId ?? null})
         AND (${filters.taxonomyNodeId ?? null}::text IS NULL OR s.payload->>'academicFieldId'=${filters.taxonomyNodeId ?? null} OR s.payload->>'disciplineId'=${filters.taxonomyNodeId ?? null})
-        AND (${filters.search ?? ''}='' OR strpos(lower(s.payload->>'displayName'),lower(${filters.search ?? ''}))>0 OR strpos(lower(s.payload->>'canonicalName'),lower(${filters.search ?? ''}))>0 OR strpos(lower(s.payload->>'localizedNameAr'),lower(${filters.search ?? ''}))>0 OR strpos(lower(s.payload->>'localizedNameEn'),lower(${filters.search ?? ''}))>0)`;
+        AND (${fieldFilter}='' OR (
+          lower(btrim(coalesce(nullif(btrim(s.payload->>'academicFieldOrDiscipline'),''), nullif(btrim(disc."localizedNames"->>'ar'),''), nullif(btrim(af."localizedNames"->>'ar'),''), ''))) = lower(btrim(${fieldFilter}))
+          OR lower(btrim(regexp_replace(coalesce(nullif(btrim(s.payload->>'academicFieldOrDiscipline'),''), nullif(btrim(disc."localizedNames"->>'ar'),''), nullif(btrim(af."localizedNames"->>'ar'),''), ''), '^(كلي[ةه]\\s+|Faculty\\s+of\\s+|College\\s+of\\s+)', '', 'i'))) = lower(btrim(${fieldFilter}))
+          OR lower(btrim(coalesce(disc."localizedNames"->>'ar',''))) = lower(btrim(${fieldFilter}))
+          OR lower(btrim(coalesce(af."localizedNames"->>'ar',''))) = lower(btrim(${fieldFilter}))
+          OR lower(btrim(coalesce(s.payload->>'collegeOrFaculty',''))) = lower(btrim(${fieldFilter}))
+          OR strpos(lower(coalesce(s.payload->>'academicFieldOrDiscipline','')), lower(btrim(${fieldFilter}))) > 0
+          OR strpos(lower(coalesce(disc."localizedNames"->>'ar','')), lower(btrim(${fieldFilter}))) > 0
+          OR strpos(lower(coalesce(af."localizedNames"->>'ar','')), lower(btrim(${fieldFilter}))) > 0
+        ))
+        AND (${(filters.search ?? '').trim()}='' OR (
+          strpos(lower(coalesce(s.payload->>'displayName','')), lower(${(filters.search ?? '').trim()}))>0
+          OR strpos(lower(coalesce(s.payload->>'canonicalName','')), lower(${(filters.search ?? '').trim()}))>0
+          OR strpos(lower(coalesce(s.payload->>'localizedNameAr','')), lower(${(filters.search ?? '').trim()}))>0
+          OR strpos(lower(coalesce(s.payload->>'localizedNameEn','')), lower(${(filters.search ?? '').trim()}))>0
+          OR strpos(lower(coalesce(s.payload->>'slug','')), lower(${(filters.search ?? '').trim()}))>0
+          OR strpos(lower(coalesce(s.payload->>'publicId','')), lower(${(filters.search ?? '').trim()}))>0
+          OR strpos(lower(coalesce(s.payload->>'academicFieldOrDiscipline','')), lower(${(filters.search ?? '').trim()}))>0
+          OR strpos(lower(coalesce(af."canonicalName",'')), lower(${(filters.search ?? '').trim()}))>0
+          OR strpos(lower(coalesce(af."localizedNames"->>'ar','')), lower(${(filters.search ?? '').trim()}))>0
+          OR strpos(lower(coalesce(af."localizedNames"->>'en','')), lower(${(filters.search ?? '').trim()}))>0
+          OR strpos(lower(coalesce(disc."canonicalName",'')), lower(${(filters.search ?? '').trim()}))>0
+          OR strpos(lower(coalesce(disc."localizedNames"->>'ar','')), lower(${(filters.search ?? '').trim()}))>0
+          OR strpos(lower(coalesce(disc."localizedNames"->>'en','')), lower(${(filters.search ?? '').trim()}))>0
+          OR EXISTS(SELECT 1 FROM "MajorAlias" ma WHERE ma."majorId"=m.id AND strpos(lower(coalesce(ma.alias,'')), lower(${(filters.search ?? '').trim()}))>0)
+        ))`;
     const [rows,counts]=await Promise.all([
-      this.prisma.$queryRaw<Array<{versionId:string;payload:Prisma.JsonValue}>>(Prisma.sql`SELECT s."versionId",s.payload ${query} AND (${after}::text IS NULL OR s."versionId">${after}) ORDER BY s."versionId" LIMIT ${limit+1}`),
+      this.prisma.$queryRaw<Array<{versionId:string;payload:Prisma.JsonValue;fieldAr:string|null;fieldEn:string|null;discAr:string|null;discEn:string|null;collegeCtx:string|null}>>(Prisma.sql`SELECT s."versionId",s.payload,
+        af."localizedNames"->>'ar' AS "fieldAr", af."canonicalName" AS "fieldEn",
+        disc."localizedNames"->>'ar' AS "discAr", disc."canonicalName" AS "discEn",
+        coalesce(nullif(btrim(p."collegeContext"),''), nullif(btrim(m."facultyName"),''), nullif(btrim(m."optionalFields"->>'academicFieldOrDiscipline'),''), nullif(btrim(m."optionalFields"->'metadata'->>'sourceAcademicContext'),'')) AS "collegeCtx"
+        ${query}
+        ORDER BY
+          CASE UPPER(COALESCE(p.level::text, s.payload->>'degreeLevel', ''))
+            WHEN 'BACHELOR' THEN 1
+            WHEN 'MASTER' THEN 2
+            WHEN 'DOCTORATE' THEN 3
+            WHEN 'FELLOWSHIP' THEN 4
+            ELSE 5
+          END ASC,
+          p.code ASC,
+          s."versionId" ASC
+        LIMIT ${limit+1} OFFSET ${startOffset}`),
       this.prisma.$queryRaw<Array<{total:bigint}>>(Prisma.sql`SELECT count(*) AS total ${query}`),
     ]);
     const hasMore=rows.length>limit; const data=rows.slice(0,limit);const total=Number(counts[0]?.total ?? 0);
-    return {data:data.map(row=>this.snapshotDto(row.payload)),total,page:1,pageSize:limit,totalPages:Math.ceil(total/limit),hasMore,nextCursor:hasMore?encodeStableCursor(data.at(-1)!.versionId):null};
+    return {
+      data:data.map(row=>this.snapshotDto(row.payload, row)),
+      total,
+      page:Math.floor(startOffset/limit)+1,
+      pageSize:limit,
+      totalPages:Math.ceil(total/limit),
+      hasMore,
+      nextCursor:hasMore?encodeOffsetCursor(startOffset+limit):null,
+    };
   }
 
-  private snapshotDto(value:Prisma.JsonValue):MajorDto {
+  async listPublishedFacets(filters?: { degreeLevel?: string }): Promise<PublicMajorFacetsDto> {
+    const levelFilter = filters?.degreeLevel?.trim().toUpperCase() || null;
+    const [fieldRows, degreeRows] = await Promise.all([
+      this.prisma.$queryRaw<Array<{ value: string; count: bigint; min_code: string | null }>>(Prisma.sql`
+        SELECT field_val AS value, count(*) AS count, MIN(profile_code) AS min_code
+        FROM (
+          SELECT
+            p.code AS profile_code,
+            NULLIF(btrim(coalesce(
+              NULLIF(btrim(s.payload->>'academicFieldOrDiscipline'), ''),
+              NULLIF(btrim(disc."localizedNames"->>'ar'), ''),
+              NULLIF(btrim(af."localizedNames"->>'ar'), ''),
+              NULLIF(btrim(disc."canonicalName"), ''),
+              NULLIF(btrim(af."canonicalName"), '')
+            )), '') AS field_val
+          FROM "MajorPublicationSnapshot" s
+          JOIN "MajorLevelProfile" p ON p.id=s."profileId" AND p."majorId"=s."majorId" AND p."currentPublishedVersionId"=s."versionId"
+          JOIN "MajorVersion" v ON v.id=s."versionId" AND v."majorId"=s."majorId" AND v."profileId"=p.id AND v.status='PUBLISHED'
+          JOIN "Major" m ON m.id=s."majorId"
+          LEFT JOIN "AcademicTaxonomyNode" af ON af.id=coalesce(p."academicFieldId",m."academicFieldId")
+          LEFT JOIN "AcademicTaxonomyNode" disc ON disc.id=coalesce(p."disciplineId",m."disciplineId")
+          WHERE (${levelFilter}::text IS NULL OR s.payload->>'degreeLevel'=${levelFilter})
+        ) t
+        WHERE field_val IS NOT NULL
+        GROUP BY field_val
+      `),
+      this.prisma.$queryRaw<Array<{ code: string; count: bigint }>>(Prisma.sql`
+        SELECT s.payload->>'degreeLevel' AS code, count(*) AS count
+        FROM "MajorPublicationSnapshot" s
+        JOIN "MajorLevelProfile" p ON p.id=s."profileId" AND p."majorId"=s."majorId" AND p."currentPublishedVersionId"=s."versionId"
+        JOIN "MajorVersion" v ON v.id=s."versionId" AND v."majorId"=s."majorId" AND v."profileId"=p.id AND v.status='PUBLISHED'
+        GROUP BY s.payload->>'degreeLevel'
+        ORDER BY CASE s.payload->>'degreeLevel'
+          WHEN 'BACHELOR' THEN 1
+          WHEN 'MASTER' THEN 2
+          WHEN 'DOCTORATE' THEN 3
+          WHEN 'FELLOWSHIP' THEN 4
+          ELSE 5
+        END ASC
+      `),
+    ]);
+    const academicFields = fieldRows
+      .map((r) => ({ value: cleanFacetText(r.value), count: Number(r.count), minCode: r.min_code || 'ZZZ' }))
+      .filter((r) => isCleanFacetValue(r.value, 56))
+      .sort(
+        (a, b) =>
+          academicFieldPrestigeRank(a.value) - academicFieldPrestigeRank(b.value) ||
+          a.minCode.localeCompare(b.minCode) ||
+          b.count - a.count ||
+          a.value.localeCompare(b.value, 'ar'),
+      )
+      .map(({ value, count }) => ({ value, count }));
+    const degreeLevels = degreeRows
+      .filter((r) => r.code)
+      .map((r) => ({ code: r.code, count: Number(r.count) }));
+    const total = fieldRows.reduce((sum, r) => sum + Number(r.count), 0);
+    return { academicFields, degreeLevels, total };
+  }
+
+  private snapshotDto(value:Prisma.JsonValue, extra?: {fieldAr?:string|null;fieldEn?:string|null;discAr?:string|null;discEn?:string|null;collegeCtx?:string|null}):MajorDto {
     const payload=this.asRecord(value) as unknown as MajorDto;
     const content=this.asRecord(value).contentSections;
-    return {...payload,status:MajorStatus.PUBLISHED,completenessStatus:MajorImportCompletenessState.COMPLETE,
+    const fallbackField = payload.academicFieldOrDiscipline || extra?.discAr || extra?.fieldAr || extra?.collegeCtx || extra?.discEn || extra?.fieldEn || undefined;
+    const fallbackCollege = payload.collegeOrFaculty || extra?.collegeCtx || fallbackField || undefined;
+    const disciplineObj = payload.discipline ?? (extra?.discAr || extra?.discEn ? {
+      id: payload.disciplineId || '', canonicalName: extra.discEn || '', level: 'DISCIPLINE', status: 'ACTIVE',
+      localizedNames: { ...(extra.discAr ? { ar: extra.discAr } : {}), ...(extra.discEn ? { en: extra.discEn } : {}) },
+    } : undefined);
+    const academicFieldObj = payload.academicField ?? (extra?.fieldAr || extra?.fieldEn ? {
+      id: payload.academicFieldId || '', canonicalName: extra.fieldEn || '', level: 'ACADEMIC_FIELD', status: 'ACTIVE',
+      localizedNames: { ...(extra.fieldAr ? { ar: extra.fieldAr } : {}), ...(extra.fieldEn ? { en: extra.fieldEn } : {}) },
+    } : undefined);
+    return {...payload,
+      ...(fallbackField ? { academicFieldOrDiscipline: fallbackField } : {}),
+      ...(fallbackCollege ? { collegeOrFaculty: fallbackCollege } : {}),
+      ...(disciplineObj ? { discipline: disciplineObj as MajorDto['discipline'] } : {}),
+      ...(academicFieldObj ? { academicField: academicFieldObj as MajorDto['academicField'] } : {}),
+      status:MajorStatus.PUBLISHED,completenessStatus:MajorImportCompletenessState.COMPLETE,
       profiles:payload.profiles?.map(profile=>({...profile,contentSections:Array.isArray(content)?content as unknown as MajorContentSectionDto[]:[]}))};
   }
 

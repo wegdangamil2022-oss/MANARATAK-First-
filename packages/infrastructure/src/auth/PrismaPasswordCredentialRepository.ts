@@ -11,6 +11,14 @@ export class PrismaPasswordCredentialRepository implements IPasswordCredentialRe
     return rows[0] ?? null;
   }
 
+  async hasActiveCredential(identityId: string): Promise<boolean> {
+    const active = await this.prisma.credentialRecord.findFirst({
+      where: { identityId, type: { in: ['password', 'google'] }, disabled: false },
+      select: { id: true },
+    });
+    return Boolean(active);
+  }
+
   async disable(identityId: string, actorId: string, changeId: string): Promise<void> {
     await this.prisma.$transaction(async tx => {
       const updated = await tx.credentialRecord.updateMany({ where: { identityId, type: 'password' }, data: { disabled: true } });

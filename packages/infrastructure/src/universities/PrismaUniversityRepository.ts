@@ -42,10 +42,17 @@ import {
   decodeStableCursor,
   encodeStableCursor,
   boundedCursorLimit,
-  queryStableCursorPage,
 } from '../api-foundation/StableCursor';
+import {
+  cleanFacetText,
+  decodeOffsetCursor,
+  encodeOffsetCursor,
+  isCleanFacetValue,
+  universityGlobalFameRankSql,
+} from '../catalog-ranking/CatalogPrestigeRanking';
 
 const universityDetails = {
+  countryReference: { select: { name: true, nameAr: true, iso2Code: true, region: true } },
   cityReference: { select: { name: true, nameAr: true } },
   campuses: true,
   organizationUnits: true,
@@ -103,6 +110,56 @@ const universitySummarySelect = {
   institutionType:true,createdAt:true,updatedAt:true,
   cityReference:{select:{name:true,nameAr:true}},
 } satisfies Prisma.UniversitySelect;
+
+const universityCardSummarySelect = {
+  id: true,
+  publicId: true,
+  slug: true,
+  canonicalName: true,
+  canonicalDedupKey: true,
+  displayName: true,
+  country: true,
+  city: true,
+  institutionType: true,
+  institutionalOwnership: true,
+  foundedYear: true,
+  officialWebsite: true,
+  logoAssetId: true,
+  status: true,
+  completenessStatus: true,
+  sourceUrl: true,
+  officialSourceUrl: true,
+  countryReferenceId: true,
+  regionReferenceId: true,
+  cityReferenceId: true,
+  optionalFields: true,
+  createdAt: true,
+  updatedAt: true,
+  countryReference: { select: { name: true, nameAr: true, iso2Code: true, region: true } },
+  cityReference: { select: { name: true, nameAr: true } },
+  translations: true,
+  sourceRecords: {
+    orderBy: { id: 'asc' },
+    select: { id: true, sourceHash: true, sourceUri: true, sourceLocale: true },
+  },
+} satisfies Prisma.UniversitySelect;
+
+const CONTINENT_TO_REGIONS: Record<string, string[]> = {
+  'آسيا': ['Asia'],
+  asia: ['Asia'],
+  'أوروبا': ['Europe'],
+  europe: ['Europe'],
+  'أفريقيا': ['Africa'],
+  africa: ['Africa'],
+  'أمريكا الشمالية': ['North America', 'Americas'],
+  'north america': ['North America', 'Americas'],
+  'أمريكا الجنوبية': ['South America', 'Americas'],
+  'south america': ['South America', 'Americas'],
+  'الأمريكتان': ['Americas', 'North America', 'South America'],
+  americas: ['Americas', 'North America', 'South America'],
+  'أوقيانوسيا': ['Oceania'],
+  oceania: ['Oceania'],
+};
 
 interface UniversityTransactionContext extends AtomicPersistenceContext {
   readonly transactionClient: Prisma.TransactionClient;
@@ -602,47 +659,229 @@ export class PrismaUniversityRepository implements ITransactionalUniversityRepos
       return this.readSnapshot((repository) => repository.listPublished(filters));
     if (filters.majorId || filters.internationalTestId)
       return this.listPublishedAcademicUniversityPage(filters);
-    const where: Prisma.UniversityWhereInput = publicUniversityEligibility();
+    const eligibility = publicUniversityEligibility();
+    const extraAnd: Prisma.UniversityWhereInput[] = Array.isArray(eligibility.AND)
+      ? [...eligibility.AND]
+      : eligibility.AND
+        ? [eligibility.AND]
+        : [];
+    const where: Prisma.UniversityWhereInput = { ...eligibility };
     if (filters.countryReferenceId) where.countryReferenceId = filters.countryReferenceId;
     if (filters.regionReferenceId) where.regionReferenceId = filters.regionReferenceId;
     if (filters.cityReferenceId) where.cityReferenceId = filters.cityReferenceId;
     if (filters.institutionType) where.institutionType = filters.institutionType;
-    if (filters.majorId || filters.internationalTestId) {
-      where.academicPrograms = {
-        some: {
-          ...(filters.majorId
-            ? {
-                status: 'ACTIVE',
-                majorId: filters.majorId,
-                degreeLevelId: { not: null },
-                majorMappingState: 'CANONICALLY_MAPPED',
-                major: { is: { status: MajorStatus.PUBLISHED } },
-              }
-            : {}),
-          ...(filters.internationalTestId
-            ? {
-                admissionRequirements: {
-                  some: { internationalTestId: filters.internationalTestId },
-                },
-              }
-            : {}),
-        },
+
+    if (filters.continent && filters.continent !== 'الكل' && filters.continent.toLowerCase() !== 'all') {
+      const normalized = filters.continent.trim().toLowerCase();
+      const regions = CONTINENT_TO_REGIONS[filters.continent.trim()] ?? CONTINENT_TO_REGIONS[normalized] ?? [filters.continent.trim()];
+      extraAnd.push({
+        countryReference: { is: { isActive: true, lifecycleState: 'ACTIVE', region: { in: regions } } },
+      });
+    }
+    if (filters.countryName && filters.countryName !== 'الكل' && filters.countryName.toLowerCase() !== 'all') {
+      const targetCountry = filters.countryName.trim();
+      extraAnd.push({
+        OR: [
+          { countryReference: { is: { nameAr: { equals: targetCountry, mode: 'insensitive' } } } },
+          { countryReference: { is: { name: { equals: targetCountry, mode: 'insensitive' } } } },
+          { country: { equals: targetCountry, mode: 'insensitive' } },
+        ],
+      });
+    }
+    if (filters.cityName && filters.cityName !== 'الكل' && filters.cityName.toLowerCase() !== 'all') {
+      const targetCity = filters.cityName.trim();
+      extraAnd.push({
+        OR: [
+          { cityReference: { is: { nameAr: { equals: targetCity, mode: 'insensitive' } } } },
+          { cityReference: { is: { name: { equals: targetCity, mode: 'insensitive' } } } },
+          { city: { equals: targetCity, mode: 'insensitive' } },
+        ],
+      });
+    }
+    if (filters.search) {
+      const q = filters.search.trim();
+      const tokens = q.split(/\s+/).filter(Boolean).slice(0, 6);
+      if (tokens.length > 0) {
+        const tokenClauses = tokens.map((token) => {
+          const pattern = `%${token.replace(/[\\%_]/g, (ch) => `\\${ch}`)}%`;
+          return Prisma.sql`(
+            u."displayName" ILIKE ${pattern}
+            OR u."canonicalName" ILIKE ${pattern}
+            OR u."publicId" ILIKE ${pattern}
+            OR u.slug ILIKE ${pattern}
+            OR COALESCE(u.country, '') ILIKE ${pattern}
+            OR COALESCE(u.city, '') ILIKE ${pattern}
+            OR COALESCE(rc.name, '') ILIKE ${pattern}
+            OR COALESCE(rc."nameAr", '') ILIKE ${pattern}
+            OR COALESCE(rcity.name, '') ILIKE ${pattern}
+            OR COALESCE(rcity."nameAr", '') ILIKE ${pattern}
+            OR COALESCE(u."optionalFields"->'publicProfile'->>'officialNameAr', '') ILIKE ${pattern}
+            OR COALESCE(u."optionalFields"->'publicProfile'->>'officialNameEn', '') ILIKE ${pattern}
+            OR COALESCE(u."optionalFields"->'localizedNames'->>'ar', '') ILIKE ${pattern}
+            OR COALESCE(u."optionalFields"->'localizedNames'->>'en', '') ILIKE ${pattern}
+            OR EXISTS (
+              SELECT 1 FROM "UniversityTranslation" ut
+              WHERE ut."universityId" = u.id
+                AND ut."reviewStatus" = 'PUBLISHED'
+                AND COALESCE(ut."displayName", '') ILIKE ${pattern}
+            )
+          )`;
+        });
+        const matched = await this.prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+          SELECT u.id
+          FROM "University" u
+          LEFT JOIN "ReferenceCountry" rc ON rc.id = u."countryReferenceId"
+          LEFT JOIN "ReferenceCity" rcity ON rcity.id = u."cityReferenceId"
+          WHERE u.status = 'PUBLISHED'
+            AND ${Prisma.join(tokenClauses, ' AND ')}
+        `);
+        extraAnd.push({ id: { in: matched.map((row) => row.id) } });
+      }
+    }
+    if (extraAnd.length > 0) where.AND = extraAnd;
+
+    const queryShape = filters.summary
+      ? { select: universityCardSummarySelect }
+      : { include: universityDetails };
+
+    const isPageMode = typeof filters.page === 'number' && Number.isFinite(filters.page) && filters.page >= 1;
+    const limit = boundedCursorLimit(filters.limit, 20, 100);
+    const page = isPageMode ? Math.max(1, Math.floor(filters.page!)) : 1;
+    const matchingRows = await this.prisma.university.findMany({ where, select: { id: true } });
+    const total = matchingRows.length;
+
+    if (total === 0) {
+      return {
+        data: [],
+        total: 0,
+        page,
+        pageSize: limit,
+        totalPages: isPageMode ? 1 : 0,
+        hasMore: false,
+        nextCursor: null,
       };
     }
-    if (filters.search)
-      where.OR = [
-        { displayName: { contains: filters.search, mode: 'insensitive' } },
-        { canonicalName: { contains: filters.search, mode: 'insensitive' } },
-        { slug: { contains: filters.search, mode: 'insensitive' } },
-      ];
-    return queryStableCursorPage({
-      delegate: this.prisma.university as any,
-      where,
-      include: universityDetails,
-      cursor: filters.cursor,
-      limit: filters.limit,
-      map: (record: any) => this.mapToDto(record),
-    });
+
+    const candidateIds = matchingRows.map((row) => row.id);
+    const cursorState = isPageMode ? { mode: 'offset' as const, offset: (page - 1) * limit } : decodeOffsetCursor(filters.cursor);
+    const startOffset = cursorState.mode === 'offset' ? cursorState.offset : 0;
+    const fameRankSql = universityGlobalFameRankSql(Prisma.sql`u."canonicalName"`);
+
+    const rankedIdsRows = await this.prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+      SELECT u.id
+      FROM "University" u
+      WHERE u.id = ANY(${candidateIds}::text[])
+      ORDER BY
+        CASE WHEN u."completenessStatus" = 'COMPLETE' THEN 0 ELSE 1 END ASC,
+        COALESCE((
+          SELECT MIN(NULLIF(regexp_replace(r.rank, '[^0-9]', '', 'g'), '')::int)
+          FROM "UniversityRanking" r
+          WHERE r."universityId" = u.id
+        ), 99999) ASC,
+        ${fameRankSql} ASC,
+        regexp_replace(COALESCE(u."canonicalName", ''), '^["''\s]+', '') ASC,
+        u.id ASC
+      LIMIT ${isPageMode ? limit : limit + 1} OFFSET ${startOffset}
+    `);
+
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+    const hasMore = isPageMode ? page < totalPages : rankedIdsRows.length > limit;
+    const pageIds = (isPageMode ? rankedIdsRows : rankedIdsRows.slice(0, limit)).map((r) => r.id);
+
+    if (!pageIds.length) {
+      return { data: [], total, page, pageSize: limit, totalPages, hasMore: false, nextCursor: null };
+    }
+
+    const rows = await this.prisma.university.findMany({
+      where: { id: { in: pageIds } },
+      ...queryShape,
+    } as any);
+    const byId = new Map(rows.map((record: any) => [String(record.id), this.mapToDto(record)]));
+    const orderedData = pageIds.map((id) => byId.get(id)).filter((item): item is UniversityDto => Boolean(item));
+
+    return {
+      data: orderedData,
+      total,
+      page: isPageMode ? page : Math.floor(startOffset / limit) + 1,
+      pageSize: limit,
+      totalPages,
+      hasMore,
+      nextCursor: !isPageMode && hasMore ? encodeOffsetCursor(startOffset + limit) : null,
+    };
+  }
+
+  async listPublishedFacets(): Promise<{
+    continents: string[];
+    countries: Array<{
+      id: string;
+      nameAr: string;
+      nameEn: string;
+      region: string | null;
+      iso2Code: string | null;
+    }>;
+    citiesByCountry: Record<string, string[]>;
+  }> {
+    if (!this.transactionBound)
+      return this.readSnapshot((repository) => repository.listPublishedFacets());
+    const [countryRows, cityRows] = await Promise.all([
+      this.prisma.$queryRaw<
+        Array<{
+          id: string;
+          nameAr: string | null;
+          nameEn: string;
+          region: string | null;
+          iso2Code: string | null;
+        }>
+      >(Prisma.sql`
+        SELECT DISTINCT c.id, c."nameAr", c.name AS "nameEn", c.region, c."iso2Code"
+        FROM "University" u
+        JOIN "ReferenceCountry" c ON c.id = u."countryReferenceId"
+        WHERE u.status = 'PUBLISHED' AND ${publicUniversityGeographySql()}
+        ORDER BY c."nameAr" ASC, c.name ASC
+      `),
+      this.prisma.$queryRaw<
+        Array<{
+          countryNameAr: string | null;
+          countryNameEn: string;
+          cityNameAr: string | null;
+          cityName: string | null;
+        }>
+      >(Prisma.sql`
+        SELECT DISTINCT
+          c."nameAr" AS "countryNameAr",
+          c.name AS "countryNameEn",
+          ct."nameAr" AS "cityNameAr",
+          COALESCE(ct.name, u.city) AS "cityName"
+        FROM "University" u
+        JOIN "ReferenceCountry" c ON c.id = u."countryReferenceId"
+        LEFT JOIN "ReferenceCity" ct ON ct.id = u."cityReferenceId"
+        WHERE u.status = 'PUBLISHED'
+          AND ${publicUniversityGeographySql()}
+          AND (ct.id IS NOT NULL OR COALESCE(TRIM(u.city), '') <> '')
+      `),
+    ]);
+
+    const countries = countryRows.map((row) => ({
+      id: row.id,
+      nameAr: row.nameAr || row.nameEn,
+      nameEn: row.nameEn,
+      region: row.region,
+      iso2Code: row.iso2Code,
+    }));
+    const continents = [...new Set(countries.map((c) => c.region).filter((r): r is string => Boolean(r)))];
+    const citiesByCountryMap = new Map<string, Set<string>>();
+    for (const row of cityRows) {
+      const countryKey = cleanFacetText(row.countryNameAr || row.countryNameEn);
+      const cityLabel = cleanFacetText(row.cityNameAr || row.cityName || '');
+      if (!countryKey || !cityLabel || !isCleanFacetValue(cityLabel, 48)) continue;
+      if (!citiesByCountryMap.has(countryKey)) citiesByCountryMap.set(countryKey, new Set());
+      citiesByCountryMap.get(countryKey)!.add(cityLabel);
+    }
+    const citiesByCountry: Record<string, string[]> = {};
+    for (const [key, set] of citiesByCountryMap.entries()) {
+      citiesByCountry[key] = [...set].sort((a, b) => a.localeCompare(b, 'ar'));
+    }
+    return { continents, countries, citiesByCountry };
   }
 
   private async listPublishedAcademicUniversityPage(
@@ -1617,15 +1856,24 @@ export class PrismaUniversityRepository implements ITransactionalUniversityRepos
     return this.mapToDto(updated);
   }
 
-  private mapToDto(record: UniversityRecord): UniversityDto {
-    const { optionalFields, translations = [], localizedTexts = [], cityReference, ...rest } = record;
+  private mapToDto(record: Partial<UniversityRecord> & Pick<UniversityRecord, 'id' | 'publicId' | 'slug' | 'canonicalName' | 'canonicalDedupKey' | 'displayName' | 'status' | 'completenessStatus' | 'createdAt' | 'updatedAt'>): UniversityDto {
+    const {
+      optionalFields = null,
+      translations = [],
+      localizedTexts = [],
+      cityReference,
+      countryReference,
+      ...rest
+    } = record as UniversityRecord & {
+      countryReference?: { name: string; nameAr: string | null; iso2Code: string | null; region: string | null } | null;
+    };
     const safeOptionalFields = sanitizeUniversityOptionalFields(optionalFields);
     const localizedNames = Object.fromEntries(
       translations
         .filter(
           (translation) =>
             translation.reviewStatus === 'PUBLISHED' &&
-            universityTranslationSourceStatus(record, translation) === 'CURRENT' &&
+            universityTranslationSourceStatus(record as any, translation) === 'CURRENT' &&
             Boolean(translation.displayName),
         )
         .map((translation) => [translation.locale, translation.displayName as string]),
@@ -1634,6 +1882,11 @@ export class PrismaUniversityRepository implements ITransactionalUniversityRepos
       ...safeOptionalFields,
       ...rest,
       cityReferenceLabel: cityReference?.nameAr || cityReference?.name || null,
+      countryReferenceNameAr: countryReference?.nameAr || null,
+      countryReferenceNameEn: countryReference?.name || null,
+      countryIso2Code: countryReference?.iso2Code || null,
+      countryRegion: countryReference?.region || null,
+      hasFullDetails: rest.completenessStatus === 'COMPLETE',
       academicPrograms: (rest.academicPrograms ?? []).map((program) => ({
         id: program.id,
         universityId: program.universityId,

@@ -6491,6 +6491,7 @@ model StudentSupportCaseRecord {
   team StudentSupportTeamRecord? @relation(fields:[teamId], references:[id], onDelete:Restrict)
   messages StudentSupportMessageRecord[]
   events StudentSupportEventRecord[]
+  attachments StudentSupportAttachmentRecord[]
   links StudentSupportCaseLinkRecord[] @relation("SupportLinkSource")
   linkedBy StudentSupportCaseLinkRecord[] @relation("SupportLinkTarget")
   @@index([studentId,createdAt,id])
@@ -6511,6 +6512,22 @@ model StudentSupportMessageRecord {
   supportCase StudentSupportCaseRecord @relation(fields:[caseId],references:[id],onDelete:Restrict)
   author IdentityRecord @relation(fields:[authorId],references:[id],onDelete:Restrict,onUpdate:Restrict)
   @@index([caseId,visibility,createdAt,id])
+}
+
+model StudentSupportAttachmentRecord {
+  id String @id
+  caseId String
+  studentId String
+  uploadedBy String
+  uploaderKind String
+  filename String
+  mimeType String
+  byteSize Int
+  sha256 String
+  contentBytes Bytes
+  createdAt DateTime @default(now())
+  supportCase StudentSupportCaseRecord @relation(fields:[caseId],references:[id],onDelete:Cascade)
+  @@index([caseId,createdAt])
 }
 
 model StudentSupportEventRecord {

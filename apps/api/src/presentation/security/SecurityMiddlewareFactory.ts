@@ -73,7 +73,7 @@ export class SecurityMiddlewareFactory {
         : false,
       crossOriginEmbedderPolicy: true,
       crossOriginOpenerPolicy: true,
-      crossOriginResourcePolicy: true,
+      crossOriginResourcePolicy: { policy: 'same-site' },
       dnsPrefetchControl: true,
       frameguard: { action: 'deny' },
       hidePoweredBy: true,

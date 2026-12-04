@@ -68,6 +68,11 @@ export interface UniversityDto {
   city?: string | null;
   /** Read-only label of the canonical city, separate from the unchanged source city text. */
   cityReferenceLabel?: string | null;
+  countryReferenceNameAr?: string | null;
+  countryReferenceNameEn?: string | null;
+  countryIso2Code?: string | null;
+  countryRegion?: string | null;
+  hasFullDetails?: boolean;
   institutionType?: string | null;
   officialWebsite?: string | null;
   status: UniversityStatus;
@@ -261,7 +266,92 @@ export interface UniversityFilters {
 export type PublicUniversityFilters = Omit<
   UniversityFilters,
   'continent' | 'summary' | 'countOnly' | 'status' | 'completenessStatus' | 'country' | 'city' | 'page' | 'pageSize'
-> & { cursor?: string; limit?: number };
+> & {
+  cursor?: string;
+  limit?: number;
+  page?: number;
+  summary?: boolean;
+  continent?: string;
+  countryName?: string;
+  cityName?: string;
+};
+export interface UniversityPublicProfileDto {
+  nameAr?: string;
+  nameEn?: string;
+  studyPrograms?: {
+    degrees?: string[];
+    faculties?: string[];
+    topKeyMajors?: string[];
+    teachingLanguages?: string[];
+    studyModes?: string[];
+    undergradDirectoryUrl?: string;
+    postgradDirectoryUrl?: string;
+  };
+  internationalAdmissions?: {
+    acceptsInternationalStudents?: boolean | null;
+    acceptsDescription?: string;
+    undergradAdmissionUrl?: string;
+    postgradAdmissionUrl?: string;
+    internationalStudentsUrl?: string;
+    applicationPortalUrl?: string;
+  };
+  tuitionFees?: {
+    currency?: string;
+    annualAverageTuition?: string;
+    generalDescription?: string;
+    undergradTuition?: string;
+    undergradNote?: string;
+    medicineTuition?: string;
+    medicineNote?: string;
+    engineeringTuition?: string;
+    engineeringNote?: string;
+    postgradTuition?: string;
+    postgradNote?: string;
+    officialTuitionUrl?: string;
+  };
+  scholarships?: Array<{
+    id?: string;
+    name: string;
+    nameEn?: string;
+    type?: string;
+    audience?: string;
+    officialUrl?: string;
+    platformScholarshipId?: string;
+  }>;
+  languageRequirements?: {
+    required?: boolean | null;
+    languages?: string[];
+    acceptedTests?: string[];
+    officialUrl?: string;
+  };
+  documentRequirements?: {
+    generalDocuments?: string[];
+    graduateAdditionalDocuments?: string[];
+    officialUrl?: string;
+  };
+  housing?: {
+    available?: boolean | null;
+    internationalStudentsEligible?: boolean | null;
+    typicalCost?: string;
+    currency?: string;
+    officialUrl?: string;
+  };
+  livingCosts?: {
+    monthlyEstimate?: string;
+    currency?: string;
+    variationNote?: string;
+    officialUrl?: string;
+  };
+  officialContacts?: {
+    phone?: string;
+    email?: string;
+    officialWebsite?: string;
+    mainSocial?: { label?: string; url?: string };
+    governmentRegister?: { label?: string; url?: string };
+    usefulLinks?: Array<{ label: string; url: string }>;
+  };
+}
+
 export type PublicUniversityDto = Omit<
   UniversityDto,
   | 'id'
@@ -278,7 +368,10 @@ export type PublicUniversityDto = Omit<
   | 'revision'
   | 'metadata'
   | 'sourceUrl'
-> & { localization?: Record<string, unknown> };
+> & {
+  localization?: Record<string, unknown>;
+  publicProfile?: UniversityPublicProfileDto;
+};
 
 export interface PaginatedUniversityResult<T = UniversityDto> {
   data: T[];
@@ -360,6 +453,17 @@ export interface IUniversityRepository {
   listPublished(
     filters: PublicUniversityFilters,
   ): Promise<PaginatedUniversityResult<UniversityDto>>;
+  listPublishedFacets?(): Promise<{
+    continents: string[];
+    countries: Array<{
+      id: string;
+      nameAr: string;
+      nameEn: string;
+      region: string | null;
+      iso2Code: string | null;
+    }>;
+    citiesByCountry: Record<string, string[]>;
+  }>;
   listPublishedMajorGraph?(filters: {
     countryReferenceId: string;
     cursor?: string;

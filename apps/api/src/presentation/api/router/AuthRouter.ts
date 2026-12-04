@@ -1,4 +1,5 @@
-import type { StaffLifecycleUseCases } from '@manaratak/application';
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import type { GoogleOAuthUseCase, StaffLifecycleUseCases, StudentWorkspaceUseCases } from '@manaratak/application';
 import { Router, Request, Response, NextFunction } from 'express';
 import { z } from 'zod';
 import {
@@ -18,6 +19,7 @@ import type {
 import type { ForgotPasswordUseCase, ResetPasswordUseCase } from '@manaratak/application';
 import {
   AuthorizationEvaluatorService,
+  IEmailVerificationTokenRepository,
   IIdentityRepository,
   IRoleAssignmentRepository,
   IRoleRepository,
@@ -26,6 +28,7 @@ import { ResponseFormatter } from '../response/ResponseFormatter.js';
 import {
   clearAuthCookies,
   readAccessCookie,
+  readCookie,
   readRefreshCookie,
   setAuthCookies,
   readRememberMeCookie,
@@ -58,8 +61,19 @@ export class AuthRouter {
     registerUserUseCase?: RegisterUserUseCase;
     verifyEmailUseCase?: VerifyEmailUseCase;
     resendVerificationUseCase?: ResendVerificationUseCase;
+    emailVerificationTokenRepository?: IEmailVerificationTokenRepository;
+    googleOAuthUseCase?: GoogleOAuthUseCase;
+    googleOAuthConfig?: {
+      clientId: string;
+      clientSecret: string;
+      redirectUri: string;
+      publicWebUrl: string;
+      stateSigningSecret: string;
+      secureCookie: boolean;
+    };
     changePasswordUseCase?: ChangePasswordUseCase;
     disablePasswordCredentialUseCase?: DisablePasswordCredentialUseCase;
+    studentWorkspaceUseCases?: StudentWorkspaceUseCases;
   }): Router {
     const {
       authService,
@@ -463,6 +477,103 @@ export class AuthRouter {
       }
     });
 
+    const buildAuthenticatedIdentityPayload = async (
+      req: Request,
+      principalId: string,
+      preloadedIdentity?: Awaited<ReturnType<typeof identityRepository.findById>>,
+      preloadedAssignments?: Array<{ roleId: string }>,
+    ) => {
+      const [identity, assignments] = await Promise.all([
+        preloadedIdentity !== undefined
+          ? Promise.resolve(preloadedIdentity)
+          : identityRepository.findById(principalId),
+        preloadedAssignments !== undefined
+          ? Promise.resolve(preloadedAssignments)
+          : roleAssignmentRepository && roleRepository
+            ? roleAssignmentRepository.findByIdentityId(principalId)
+            : Promise.resolve([] as Array<{ roleId: string }>),
+      ]);
+      if (!identity) return null;
+      const displayName = identity.user?.profile.props.displayName || principalId;
+      const primaryEmail = identity.user?.contactRegistry.primaryEmail || '';
+
+      const roles: string[] = [];
+      const roleNames: string[] = [];
+      const effectivePermissions = new Set<string>();
+      const conditionalPermissions = new Set<string>();
+
+      if (roleRepository && assignments.length > 0) {
+        const fetchedRoles = await Promise.all(
+          assignments.map((assign) => {
+            roles.push(assign.roleId);
+            return roleRepository.findById(assign.roleId);
+          }),
+        );
+        for (const role of fetchedRoles) {
+          if (!role) continue;
+          roleNames.push(role.name);
+          for (const permRef of role.permissions) {
+            const permVal =
+              typeof permRef === 'string'
+                ? permRef
+                : (permRef as any)?.permission || (permRef as any)?.value || String(permRef);
+            if (!permVal) continue;
+            if (!role.policyIds?.length) {
+              effectivePermissions.add(permVal);
+              continue;
+            }
+            if (!cradle.authEvaluatorService) continue;
+            const prefix =
+              permVal === '*' ? '' : permVal.endsWith(':*') ? permVal.slice(0, -1) : null;
+            const candidates =
+              prefix === null
+                ? [permVal]
+                : KNOWN_ADMIN_PERMISSIONS.filter((value) => value.startsWith(prefix));
+            for (const candidate of candidates) {
+              conditionalPermissions.add(candidate);
+            }
+          }
+        }
+        const candidates = [...conditionalPermissions];
+        if (candidates.length && cradle.authEvaluatorService) {
+          const context = {
+            ip: req.ip || req.socket?.remoteAddress || undefined,
+            requestTime: new Date(),
+            userAgent: req.headers['user-agent'],
+            correlationId: req.headers['x-correlation-id'],
+          };
+          if (cradle.authEvaluatorService.evaluatePermissions) {
+            const decisions = await cradle.authEvaluatorService.evaluatePermissions(
+              principalId,
+              candidates,
+              context,
+            );
+            candidates.forEach((candidate, index) => {
+              if (decisions[index]?.isGranted) effectivePermissions.add(candidate);
+            });
+          } else {
+            for (const candidate of candidates) {
+              const decision = await cradle.authEvaluatorService.evaluatePermission(
+                principalId,
+                candidate,
+                context,
+              );
+              if (decision.isGranted) effectivePermissions.add(candidate);
+            }
+          }
+        }
+      }
+
+      return {
+        principalId,
+        displayName,
+        primaryEmail,
+        roles,
+        roleNames,
+        effectivePermissions: Array.from(effectivePermissions),
+      };
+    };
+
     // 0.1 GET /me (Permission-aware current-user contract)
     router.get('/me', async (req: Request, res: Response) => {
       try {
@@ -485,15 +596,14 @@ export class AuthRouter {
                 : await provider.verifyAccessToken(token);
               if (payload?.userId && payload.sessionId && sessionManager) {
                 checkingStorage = true;
-                if (
-                  (await sessionManager.isSessionActive(payload.userId, payload.sessionId)) &&
-                  (await principalAccessValidator.isAuthenticationAllowed(payload.userId)) &&
-                  (!cradle.mfaUseCases ||
-                    (await cradle.mfaUseCases.sessionAuthenticated(
-                      payload.userId,
-                      payload.sessionId,
-                    )))
-                ) {
+                const [sessionActive, authAllowed, mfaOk] = await Promise.all([
+                  sessionManager.isSessionActive(payload.userId, payload.sessionId),
+                  principalAccessValidator.isAuthenticationAllowed(payload.userId),
+                  cradle.mfaUseCases
+                    ? cradle.mfaUseCases.sessionAuthenticated(payload.userId, payload.sessionId)
+                    : Promise.resolve(true),
+                ]);
+                if (sessionActive && authAllowed && mfaOk) {
                   principalId = payload.userId;
                   principalValidated = true;
                 }
@@ -536,8 +646,8 @@ export class AuthRouter {
           );
           return;
         }
-        const identity = await identityRepository.findById(principalId);
-        if (!identity) {
+        const identityPayload = await buildAuthenticatedIdentityPayload(req, principalId);
+        if (!identityPayload) {
           res.status(401).json(
             responseFormatter.error({
               code: 'SESSION_NOT_ACTIVE',
@@ -546,76 +656,8 @@ export class AuthRouter {
           );
           return;
         }
-        const displayName = identity.user?.profile.props.displayName || principalId;
-        const primaryEmail = identity.user?.contactRegistry.primaryEmail || '';
 
-        const roles: string[] = [];
-        const roleNames: string[] = [];
-        const effectivePermissions = new Set<string>();
-        const conditionalPermissions = new Set<string>();
-
-        if (roleAssignmentRepository && roleRepository) {
-          const assignments = await roleAssignmentRepository.findByIdentityId(principalId);
-          for (const assign of assignments) {
-            roles.push(assign.roleId);
-            const role = await roleRepository.findById(assign.roleId);
-            if (role) {
-              roleNames.push(role.name);
-              for (const permRef of role.permissions) {
-                const permVal =
-                  typeof permRef === 'string'
-                    ? permRef
-                    : (permRef as any)?.permission || (permRef as any)?.value || String(permRef);
-                if (!permVal) continue;
-                if (!role.policyIds?.length) {
-                  effectivePermissions.add(permVal);
-                  continue;
-                }
-                if (!cradle.authEvaluatorService) continue;
-                const prefix =
-                  permVal === '*' ? '' : permVal.endsWith(':*') ? permVal.slice(0, -1) : null;
-                const candidates =
-                  prefix === null
-                    ? [permVal]
-                    : KNOWN_ADMIN_PERMISSIONS.filter((value) => value.startsWith(prefix));
-                for (const candidate of candidates) {
-                  conditionalPermissions.add(candidate);
-                }
-              }
-            }
-          }
-          const candidates = [...conditionalPermissions];
-          const context = {
-            ip: req.ip || req.socket?.remoteAddress || undefined,
-            requestTime: new Date(),
-            userAgent: req.headers['user-agent'],
-            correlationId: req.headers['x-correlation-id'],
-          };
-          if (candidates.length && cradle.authEvaluatorService?.evaluatePermissions) {
-            const decisions = await cradle.authEvaluatorService.evaluatePermissions(principalId, candidates, context);
-            candidates.forEach((candidate, index) => {
-              if (decisions[index]?.isGranted) effectivePermissions.add(candidate);
-            });
-          } else if (cradle.authEvaluatorService) {
-            for (const candidate of candidates) {
-              const decision = await cradle.authEvaluatorService.evaluatePermission(
-                principalId, candidate, context,
-              );
-              if (decision.isGranted) effectivePermissions.add(candidate);
-            }
-          }
-        }
-
-        res.status(200).json(
-          responseFormatter.success({
-            principalId,
-            displayName,
-            primaryEmail,
-            roles,
-            roleNames,
-            effectivePermissions: Array.from(effectivePermissions),
-          }),
-        );
+        res.status(200).json(responseFormatter.success(identityPayload));
       } catch {
         res.status(500).json(
           responseFormatter.error({
@@ -630,14 +672,14 @@ export class AuthRouter {
     router.post('/login', async (req: Request, res: Response) => {
       try {
         const schema = z.object({
-          email: z.string().email('Invalid email address'),
-          password: z.string().min(1, 'Password is required'),
+          email: z.string().trim().email('Invalid email address').max(255),
+          password: z.string().min(1, 'Password is required').max(128),
           rememberMe: z.boolean().optional(),
           mfaCode: z
             .string()
             .regex(/^\d{6}$/)
             .optional(),
-        });
+        }).strict();
 
         const parseResult = schema.safeParse(req.body);
         if (!parseResult.success) {
@@ -653,15 +695,18 @@ export class AuthRouter {
         const { email, password, rememberMe, mfaCode } = parseResult.data;
         const accountKey = authRateLimitKey(email.trim().toLowerCase());
         const remoteAddress = req.ip || req.socket.remoteAddress || 'unknown';
-        const [accountLimit, accountIpLimit] = await Promise.all([
+        const [accountLimit, accountIpLimit, ipSprayLimit] = await Promise.all([
           securityService
             .getRateLimiter()
             .consume(`auth:account:${accountKey}`, 20, 15 * 60 * 1000),
           securityService
             .getRateLimiter()
             .consume(`auth:account-ip:${accountKey}:${remoteAddress}`, 8, 15 * 60 * 1000),
+          securityService
+            .getRateLimiter()
+            .consume(`auth:login:ip:${remoteAddress}`, 30, 15 * 60 * 1000),
         ]);
-        if (!accountLimit.allowed || !accountIpLimit.allowed) {
+        if (!accountLimit.allowed || !accountIpLimit.allowed || !ipSprayLimit.allowed) {
           res.status(429).json(
             responseFormatter.error({
               code: 'AUTH_RATE_LIMITED',
@@ -721,9 +766,15 @@ export class AuthRouter {
         }
 
         setAuthCookies(res, tokens, !!rememberMe);
+        const identitySummary = await buildAuthenticatedIdentityPayload(
+          req,
+          identity.id.toString(),
+          identity,
+        ).catch(() => null);
         res.status(200).json(
           responseFormatter.success({
             authenticated: true,
+            ...(identitySummary ? { identity: identitySummary } : {}),
           }),
         );
       } catch {
@@ -737,7 +788,11 @@ export class AuthRouter {
     });
 
     // 2. POST /refresh
-    router.post('/refresh', credentialCsrfGuard, async (req: Request, res: Response) => {
+    router.post(
+      '/refresh',
+      authBudget('refresh', 30, 15 * 60_000, () => undefined),
+      credentialCsrfGuard,
+      async (req: Request, res: Response) => {
       try {
         const refreshToken = readRefreshCookie(req);
         if (!refreshToken) {
@@ -800,10 +855,17 @@ export class AuthRouter {
       async (req: Request, res: Response) => {
         const parsed = z
           .object({
-            displayName: z.string().trim().min(1),
+            displayName: z
+              .string()
+              .trim()
+              .min(2)
+              .max(120)
+              .refine((value) => !/[\u0000-\u001F\u007F<>]/.test(value), {
+                message: 'Invalid characters in display name',
+              }),
             primaryEmail: z.string().trim().email().max(255),
             password: z.string().min(8).max(128),
-            preferredLanguage: z.string().optional(),
+            preferredLanguage: z.enum(['ar', 'en']).optional(),
           })
           .strict()
           .safeParse(req.body);
@@ -844,9 +906,22 @@ export class AuthRouter {
             );
             return;
           }
+          if (
+            error.code === 'PASSWORD_TOO_SHORT' ||
+            error.code === 'PASSWORD_TOO_LONG' ||
+            error.code === 'PASSWORD_TOO_WEAK'
+          ) {
+            res.status(400).json(
+              responseFormatter.error({
+                code: error.code,
+                message: 'Password does not meet security requirements',
+              }),
+            );
+            return;
+          }
           res.status(500).json(
             responseFormatter.error({
-              code: error.code || 'REGISTRATION_FAILED',
+              code: 'REGISTRATION_FAILED',
               message: 'Registration failed',
             }),
           );
@@ -854,19 +929,26 @@ export class AuthRouter {
       },
     );
 
+    const verifyEmailBodySchema = z.union([
+      z.object({
+        email: z.string().trim().email().max(255),
+        code: z.string().trim().regex(/^\d{6}$/),
+      }).strict(),
+      z.object({
+        token: z.string().trim().min(1).max(512),
+      }).strict(),
+    ]);
+
     router.post(
       '/verify-email',
-      authBudget('verify-email', 10, 15 * 60_000, tokenKey),
+      authBudget('verify-email', 5, 15 * 60_000, (req) => emailKey('email')(req) ?? tokenKey(req)),
       async (req: Request, res: Response) => {
-        const parsed = z
-          .object({ token: z.string().trim().min(1).max(512) })
-          .strict()
-          .safeParse(req.body);
+        const parsed = verifyEmailBodySchema.safeParse(req.body);
         if (!parsed.success) {
           res.status(400).json(
             responseFormatter.error({
               code: 'VALIDATION_ERROR',
-              message: 'Verification token is required',
+              message: 'Verification token or 6-digit code is required',
             }),
           );
           return;
@@ -882,13 +964,98 @@ export class AuthRouter {
         }
         try {
           const result = await cradle.verifyEmailUseCase.execute(parsed.data);
-          res
-            .status(200)
-            .json(responseFormatter.success({ ...result, verified: result.isEmailVerified }));
+          let authenticated = false;
+          let identitySummary: Awaited<ReturnType<typeof buildAuthenticatedIdentityPayload>> = null;
+          if (result.isEmailVerified && result.identityId) {
+            const roles = roleAssignmentRepository
+              ? await roleAssignmentRepository.findByIdentityId(result.identityId)
+              : [];
+            const isStrictStudent =
+              roles.length > 0 && roles.every((role) => role.roleId === 'student');
+
+            const provisionWorkspace =
+              cradle.studentWorkspaceUseCases && isStrictStudent
+                ? cradle.studentWorkspaceUseCases
+                    .consumeIntegrationEvent({
+                      eventId: `verify-email-provision:${result.identityId}`,
+                      eventVersion: '1.0',
+                      eventType: 'StudentIdentityCreated',
+                      sourceDomain: 'IDENTITY',
+                      sourceReferenceId: result.identityId,
+                      studentReferenceId: result.identityId,
+                      occurredAt: new Date(),
+                      title: 'تم تفعيل حساب الطالب وإنشاء مساحته',
+                      metadata: { identityId: result.identityId, roleId: 'student', newStatus: 'ACTIVE' },
+                    })
+                    .catch(() => {
+                      // Workspace provisioning can still recover on next load if transient.
+                    })
+                : Promise.resolve();
+
+            // Only auto-authenticate strictly-student accounts completing initial signup activation.
+            const issueSession =
+              result.wasProvisioned &&
+              isStrictStudent &&
+              typeof (authService as any).issueSessionForVerifiedIdentity === 'function'
+                ? (authService as any)
+                    .issueSessionForVerifiedIdentity(result.identityId, 30 * 24 * 60 * 60)
+                    .then((tokens: any) => {
+                      setAuthCookies(res, tokens, true);
+                      authenticated = true;
+                    })
+                    .catch(() => {
+                      authenticated = false;
+                    })
+                : Promise.resolve();
+
+            const loadSummary =
+              result.wasProvisioned && isStrictStudent
+                ? buildAuthenticatedIdentityPayload(req, result.identityId, undefined, roles).catch(
+                    () => null,
+                  )
+                : Promise.resolve(null);
+
+            const [, , summary] = await Promise.all([provisionWorkspace, issueSession, loadSummary]);
+            if (authenticated && summary) {
+              identitySummary = summary;
+            }
+          }
+          res.status(200).json(
+            responseFormatter.success({
+              ...result,
+              verified: result.isEmailVerified,
+              authenticated,
+              ...(identitySummary ? { identity: identitySummary } : {}),
+            }),
+          );
         } catch (error: any) {
-          res.status(error.code ? 400 : 500).json(
+          // Burn active 6-digit OTP after 5 failed guesses for the same email to prevent brute force across windows.
+          if ('email' in parsed.data && parsed.data.email) {
+            try {
+              const failBudget = await securityService
+                .getRateLimiter()
+                .consume(
+                  `auth:verify-email-fail:${authRateLimitKey(parsed.data.email.trim().toLowerCase())}`,
+                  4,
+                  15 * 60_000,
+                );
+              if (!failBudget.allowed && cradle.emailVerificationTokenRepository?.invalidatePendingForEmail) {
+                await cradle.emailVerificationTokenRepository.invalidatePendingForEmail(parsed.data.email);
+              }
+            } catch {
+              // Non-fatal defensive burn guard
+            }
+          }
+          const safeCodes = new Set([
+            'VERIFICATION_TOKEN_INVALID',
+            'VERIFICATION_TOKEN_EXPIRED',
+            'VERIFICATION_TOKEN_ALREADY_USED',
+            'VERIFICATION_TOKEN_REQUIRED',
+          ]);
+          const safeCode = safeCodes.has(error?.code) ? error.code : 'VERIFICATION_TOKEN_INVALID';
+          res.status(error?.code ? 400 : 500).json(
             responseFormatter.error({
-              code: error.code || 'VERIFICATION_FAILED',
+              code: error?.code ? safeCode : 'VERIFICATION_FAILED',
               message: 'Email verification failed',
             }),
           );
@@ -896,9 +1063,250 @@ export class AuthRouter {
       },
     );
 
+    // Direct Google OAuth 2.0 + OIDC Authorization Code Flow with PKCE + Signed State + Nonce
+    const GOOGLE_OAUTH_STATE_COOKIE = 'manaratak_oauth_state';
+    const GOOGLE_OAUTH_STATE_TTL_MS = 10 * 60 * 1000;
+
+    const signGoogleStatePayload = (secret: string, payload: Record<string, unknown>): string => {
+      const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+      const sig = createHmac('sha256', secret).update(`google-oauth:v1:${encoded}`).digest('base64url');
+      return `${encoded}.${sig}`;
+    };
+
+    const verifyGoogleStatePayload = (secret: string, cookieValue: string): Record<string, unknown> | null => {
+      const dot = cookieValue.indexOf('.');
+      if (dot < 1) return null;
+      const encoded = cookieValue.slice(0, dot);
+      const receivedSig = cookieValue.slice(dot + 1);
+      const expectedSig = createHmac('sha256', secret).update(`google-oauth:v1:${encoded}`).digest('base64url');
+      const a = Buffer.from(receivedSig, 'utf8');
+      const b = Buffer.from(expectedSig, 'utf8');
+      if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+      try {
+        const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8'));
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+        if (typeof parsed.issuedAt !== 'number' || Date.now() - parsed.issuedAt > GOOGLE_OAUTH_STATE_TTL_MS) {
+          return null;
+        }
+        return parsed as Record<string, unknown>;
+      } catch {
+        return null;
+      }
+    };
+
+    const googleRedirectFailure = (res: Response, publicWebUrl: string, locale: 'ar' | 'en', mode: 'login' | 'signup', code: string) => {
+      const safePath = mode === 'signup' ? 'signup' : 'login';
+      res.redirect(302, `${publicWebUrl}/${locale}/${safePath}?oauthError=${encodeURIComponent(code)}`);
+    };
+
+    router.get('/google/status', (_req: Request, res: Response) => {
+      const cfg = cradle.googleOAuthConfig;
+      const configured = Boolean(
+        cradle.googleOAuthUseCase &&
+        cfg?.clientId &&
+        cfg?.clientSecret &&
+        cfg?.redirectUri &&
+        cfg?.stateSigningSecret,
+      );
+      res.status(200).json(responseFormatter.success({ configured }));
+    });
+
+    router.get(
+      '/google/start',
+      authBudget('google-start', 15, 15 * 60_000, () => undefined),
+      (req: Request, res: Response) => {
+        const cfg = cradle.googleOAuthConfig;
+        const locale: 'ar' | 'en' = req.query.locale === 'en' ? 'en' : 'ar';
+        const mode: 'login' | 'signup' = req.query.mode === 'signup' ? 'signup' : 'login';
+        const publicWebUrl = (cfg?.publicWebUrl || 'http://localhost:3000').replace(/\/+$/, '');
+
+        if (!cradle.googleOAuthUseCase || !cfg?.clientId || !cfg?.clientSecret || !cfg?.stateSigningSecret) {
+          if (req.accepts('json') && !req.accepts('html')) {
+            res.status(503).json(
+              responseFormatter.error({
+                code: 'GOOGLE_NOT_CONFIGURED',
+                message: 'Google sign-in is not configured yet.',
+              }),
+            );
+            return;
+          }
+          googleRedirectFailure(res, publicWebUrl, locale, mode, 'GOOGLE_NOT_CONFIGURED');
+          return;
+        }
+
+        const state = randomBytes(32).toString('base64url');
+        const nonce = randomBytes(32).toString('base64url');
+        const codeVerifier = randomBytes(32).toString('base64url');
+        const codeChallenge = createHash('sha256').update(codeVerifier).digest('base64url');
+
+        const signedState = signGoogleStatePayload(cfg.stateSigningSecret, {
+          state,
+          nonce,
+          codeVerifier,
+          locale,
+          mode,
+          issuedAt: Date.now(),
+        });
+
+        res.cookie(GOOGLE_OAUTH_STATE_COOKIE, signedState, {
+          httpOnly: true,
+          secure: cfg.secureCookie,
+          sameSite: 'lax',
+          path: '/api/v1/auth/google',
+          maxAge: GOOGLE_OAUTH_STATE_TTL_MS,
+        });
+
+        const params = new URLSearchParams({
+          client_id: cfg.clientId,
+          redirect_uri: cfg.redirectUri,
+          response_type: 'code',
+          scope: 'openid email profile',
+          state,
+          nonce,
+          code_challenge: codeChallenge,
+          code_challenge_method: 'S256',
+          prompt: 'select_account',
+          hl: locale,
+        });
+
+        res.redirect(302, `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
+      },
+    );
+
+    router.get(
+      '/google/callback',
+      authBudget('google-callback', 15, 15 * 60_000, () => undefined),
+      async (req: Request, res: Response) => {
+        const cfg = cradle.googleOAuthConfig;
+        const publicWebUrl = (cfg?.publicWebUrl || 'http://localhost:3000').replace(/\/+$/, '');
+        const clearStateCookie = () => {
+          res.clearCookie(GOOGLE_OAUTH_STATE_COOKIE, {
+            httpOnly: true,
+            secure: Boolean(cfg?.secureCookie),
+            sameSite: 'lax',
+            path: '/api/v1/auth/google',
+          });
+        };
+
+        if (!cradle.googleOAuthUseCase || !cfg?.clientId || !cfg?.clientSecret || !cfg?.stateSigningSecret) {
+          clearStateCookie();
+          googleRedirectFailure(res, publicWebUrl, 'ar', 'login', 'GOOGLE_NOT_CONFIGURED');
+          return;
+        }
+
+        const rawCookie = readCookie(req, GOOGLE_OAUTH_STATE_COOKIE);
+        clearStateCookie();
+
+        const statePayload = rawCookie ? verifyGoogleStatePayload(cfg.stateSigningSecret, rawCookie) : null;
+        const locale: 'ar' | 'en' = statePayload?.locale === 'en' ? 'en' : 'ar';
+        const mode: 'login' | 'signup' = statePayload?.mode === 'signup' ? 'signup' : 'login';
+
+        if (typeof req.query.error === 'string' && req.query.error) {
+          googleRedirectFailure(
+            res,
+            publicWebUrl,
+            locale,
+            mode,
+            req.query.error === 'access_denied' ? 'GOOGLE_CANCELLED' : 'GOOGLE_AUTH_FAILED',
+          );
+          return;
+        }
+
+        const queryState = typeof req.query.state === 'string' ? req.query.state : '';
+        const queryCode = typeof req.query.code === 'string' ? req.query.code : '';
+        const expectedState = typeof statePayload?.state === 'string' ? statePayload.state : '';
+        const expectedNonce = typeof statePayload?.nonce === 'string' ? statePayload.nonce : '';
+        const codeVerifier = typeof statePayload?.codeVerifier === 'string' ? statePayload.codeVerifier : '';
+
+        const stateMatches =
+          Boolean(queryState && expectedState) &&
+          Buffer.byteLength(queryState) === Buffer.byteLength(expectedState) &&
+          timingSafeEqual(Buffer.from(queryState, 'utf8'), Buffer.from(expectedState, 'utf8'));
+
+        if (!statePayload || !stateMatches || !queryCode || !expectedNonce || !codeVerifier) {
+          googleRedirectFailure(res, publicWebUrl, locale, mode, 'GOOGLE_STATE_INVALID');
+          return;
+        }
+
+        try {
+          const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({
+              code: queryCode,
+              client_id: cfg.clientId,
+              client_secret: cfg.clientSecret,
+              redirect_uri: cfg.redirectUri,
+              grant_type: 'authorization_code',
+              code_verifier: codeVerifier,
+            }),
+          });
+
+          const tokenBody = (await tokenRes.json().catch(() => ({}))) as { id_token?: string };
+          if (!tokenRes.ok || typeof tokenBody.id_token !== 'string' || !tokenBody.id_token) {
+            googleRedirectFailure(res, publicWebUrl, locale, mode, 'GOOGLE_TOKEN_EXCHANGE_FAILED');
+            return;
+          }
+
+          const authResult = await cradle.googleOAuthUseCase.authenticate({
+            idToken: tokenBody.id_token,
+            expectedAudience: cfg.clientId,
+            expectedNonce,
+            preferredLanguage: locale,
+          });
+
+          if (cradle.studentWorkspaceUseCases) {
+            try {
+              await cradle.studentWorkspaceUseCases.consumeIntegrationEvent({
+                eventId: `google-oauth-provision:${authResult.identityId}`,
+                eventVersion: '1.0',
+                eventType: 'StudentIdentityCreated',
+                sourceDomain: 'IDENTITY',
+                sourceReferenceId: authResult.identityId,
+                studentReferenceId: authResult.identityId,
+                occurredAt: new Date(),
+                title: 'تم إنشاء وتفعيل حساب الطالب عبر جوجل',
+                metadata: {
+                  identityId: authResult.identityId,
+                  roleId: 'student',
+                  newStatus: 'ACTIVE',
+                  provider: 'google',
+                },
+              });
+            } catch {
+              // Workspace provisioning recovers on next load if transient.
+            }
+          }
+
+          if (typeof (authService as any).issueSessionForVerifiedIdentity !== 'function') {
+            googleRedirectFailure(res, publicWebUrl, locale, mode, 'GOOGLE_AUTH_FAILED');
+            return;
+          }
+
+          const tokens = await (authService as any).issueSessionForVerifiedIdentity(
+            authResult.identityId,
+            30 * 24 * 60 * 60,
+          );
+          setAuthCookies(res, tokens, true);
+          res.redirect(302, `${publicWebUrl}/${locale}/student?auth=google`);
+        } catch (error: any) {
+          const allowedCodes = new Set([
+            'GOOGLE_EMAIL_UNVERIFIED',
+            'GOOGLE_STAFF_LOGIN_FORBIDDEN',
+            'GOOGLE_ACCOUNT_NOT_ACTIVE',
+            'GOOGLE_SUBJECT_MISMATCH',
+            'GOOGLE_STATE_INVALID',
+            'GOOGLE_TOKEN_INVALID',
+          ]);
+          const code = allowedCodes.has(error?.code) ? error.code : 'GOOGLE_AUTH_FAILED';
+          googleRedirectFailure(res, publicWebUrl, locale, mode, code);
+        }
+      },
+    );
+
     router.post(
       '/resend-verification',
-      authBudget('resend-verification', 1, 60_000, emailKey('email')),
+      authBudget('resend-verification', 3, 3 * 60_000, emailKey('email')),
       async (req: Request, res: Response) => {
         const parsed = z.object({ email: z.string().trim().email() }).strict().safeParse(req.body);
         if (!parsed.success) {
@@ -1021,11 +1429,20 @@ export class AuthRouter {
             }),
           );
         } catch (error: any) {
-          const code = error.code || 'RESET_PASSWORD_FAILED';
+          const safeResetCodes = new Set([
+            'RESET_TOKEN_REQUIRED',
+            'RESET_TOKEN_INVALID',
+            'RESET_TOKEN_ALREADY_USED',
+            'RESET_TOKEN_EXPIRED',
+            'PASSWORD_TOO_SHORT',
+            'PASSWORD_TOO_LONG',
+            'PASSWORD_TOO_WEAK',
+          ]);
+          const code = safeResetCodes.has(error?.code) ? error.code : 'RESET_PASSWORD_FAILED';
           res.status(400).json(
             responseFormatter.error({
               code,
-              message: error.message || 'Password reset failed',
+              message: 'Password reset failed',
             }),
           );
         }

@@ -91,6 +91,15 @@ function isLoopbackPostgres(value: string): boolean {
   }
 }
 
+function isPrivateRailwayRedis(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'redis:' && url.hostname.toLowerCase().endsWith('.railway.internal');
+  } catch {
+    return false;
+  }
+}
+
 export const AppConfigSchema = z.preprocess(
   (input) => {
     const env = (input && typeof input === 'object' ? input : {}) as Record<
@@ -126,7 +135,7 @@ export const AppConfigSchema = z.preprocess(
         JWT_AUDIENCE: env.JWT_AUDIENCE || 'manaratak-local-clients',
         TRUST_PROXY_HOPS: env.TRUST_PROXY_HOPS || 0,
         SECURITY_CSP_ENABLED: env.SECURITY_CSP_ENABLED ?? true,
-        SECURITY_RATE_LIMIT_MAX: env.SECURITY_RATE_LIMIT_MAX || 100,
+        SECURITY_RATE_LIMIT_MAX: env.SECURITY_RATE_LIMIT_MAX || 600,
         SECURITY_RATE_LIMIT_WINDOW_MS: env.SECURITY_RATE_LIMIT_WINDOW_MS || 60_000,
         PUBLIC_WEB_URL: env.PUBLIC_WEB_URL || 'http://localhost:3000',
         ADMIN_WEB_URL: env.ADMIN_WEB_URL || 'http://localhost:3001',
@@ -171,6 +180,7 @@ export const AppConfigSchema = z.preprocess(
   z
     .object({
       NODE_ENV: z.enum(['development', 'test', 'staging', 'production']).default('development'),
+      MANARATAK_LAUNCH_PROFILE: z.enum(['full', 'core']).default('full'),
       PORT: z.coerce.number().int().positive().default(3000),
       LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error']).default('info'),
       OTEL_SERVICE_NAME: z.string().min(1).default('manaratak-api'),
@@ -183,13 +193,18 @@ export const AppConfigSchema = z.preprocess(
 
       DATABASE_URL: z.string().optional(),
       DIRECT_URL: z.string().optional(),
-      EMAIL_DELIVERY_PROVIDER: z.enum(['captured', 'smtp']).optional(),
+      EMAIL_DELIVERY_PROVIDER: z.enum(['captured', 'smtp', 'resend']).optional(),
+      RESEND_API_KEY: z.string().min(1).optional(),
+      EMAIL_FROM: z.string().min(3).optional(),
       SMTP_HOST: z.string().min(1).optional(),
       SMTP_PORT: z.coerce.number().int().min(1).max(65535).optional(),
       SMTP_SECURE: envBoolean.optional(),
       SMTP_FROM: z.string().min(3).optional(),
       SMTP_USERNAME: z.string().optional(),
       SMTP_PASSWORD: z.string().optional(),
+      GOOGLE_CLIENT_ID: z.string().trim().min(1).optional(),
+      GOOGLE_CLIENT_SECRET: z.string().trim().min(1).optional(),
+      GOOGLE_REDIRECT_URI: z.string().url().optional(),
       REDIS_URL: z.string().optional(),
       REDIS_NAMESPACE: z.string().default('manaratak:'),
       JWT_ACTIVE_KEY_ID: z.string().min(1).optional(),
@@ -433,48 +448,76 @@ export const AppConfigSchema = z.preprocess(
               path: [key],
             });
         }
-        if (data.REDIS_URL && !data.REDIS_URL.startsWith('rediss://'))
+        const isCoreProfile = data.MANARATAK_LAUNCH_PROFILE === 'core';
+        if (
+          data.REDIS_URL &&
+          !data.REDIS_URL.startsWith('rediss://') &&
+          !(isCoreProfile && isPrivateRailwayRedis(data.REDIS_URL))
+        )
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             message: 'REDIS_URL must use rediss:// in production/staging',
             path: ['REDIS_URL'],
           });
-        if (data.EMAIL_DELIVERY_PROVIDER)
+        if (data.EMAIL_DELIVERY_PROVIDER && data.EMAIL_DELIVERY_PROVIDER !== 'resend')
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             message: 'Test email delivery is forbidden in production/staging',
             path: ['EMAIL_DELIVERY_PROVIDER'],
           });
-        // W3 provider-backed asset security and immutable import provenance are mandatory in production/staging.
-        if (
-          !data.MANARATAK_ASSET_PROVIDER_BASE_URL ||
-          !data.MANARATAK_ASSET_PROVIDER_BASE_URL.startsWith('https://')
-        ) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: 'MANARATAK_ASSET_PROVIDER_BASE_URL must be HTTPS in production/staging',
-            path: ['MANARATAK_ASSET_PROVIDER_BASE_URL'],
-          });
+        if (data.EMAIL_DELIVERY_PROVIDER === 'resend') {
+          if (!data.RESEND_API_KEY?.trim()) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: 'RESEND_API_KEY is required when EMAIL_DELIVERY_PROVIDER is resend',
+              path: ['RESEND_API_KEY'],
+            });
+          }
+          if (!(data.EMAIL_FROM?.trim() || data.SMTP_FROM?.trim())) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: 'EMAIL_FROM is required when EMAIL_DELIVERY_PROVIDER is resend',
+              path: ['EMAIL_FROM'],
+            });
+          }
         }
-        if (!data.MANARATAK_ASSET_PROVIDER_API_KEY) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: 'MANARATAK_ASSET_PROVIDER_API_KEY is required in production/staging',
-            path: ['MANARATAK_ASSET_PROVIDER_API_KEY'],
-          });
+        // W3 provider-backed asset security and immutable import provenance are mandatory in full production/staging.
+        const assetProviderConfigured = Boolean(
+          data.MANARATAK_ASSET_PROVIDER_BASE_URL ||
+            data.MANARATAK_ASSET_PROVIDER_API_KEY ||
+            data.MANARATAK_ASSET_PROVIDER_SIGNING_SECRET,
+        );
+        if (!isCoreProfile || assetProviderConfigured) {
+          if (
+            !data.MANARATAK_ASSET_PROVIDER_BASE_URL ||
+            !data.MANARATAK_ASSET_PROVIDER_BASE_URL.startsWith('https://')
+          ) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: 'MANARATAK_ASSET_PROVIDER_BASE_URL must be HTTPS in production/staging',
+              path: ['MANARATAK_ASSET_PROVIDER_BASE_URL'],
+            });
+          }
+          if (!data.MANARATAK_ASSET_PROVIDER_API_KEY) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: 'MANARATAK_ASSET_PROVIDER_API_KEY is required in production/staging',
+              path: ['MANARATAK_ASSET_PROVIDER_API_KEY'],
+            });
+          }
+          if (
+            !data.MANARATAK_ASSET_PROVIDER_SIGNING_SECRET ||
+            data.MANARATAK_ASSET_PROVIDER_SIGNING_SECRET.length < 32
+          ) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message:
+                'MANARATAK_ASSET_PROVIDER_SIGNING_SECRET must be at least 32 characters in production/staging',
+              path: ['MANARATAK_ASSET_PROVIDER_SIGNING_SECRET'],
+            });
+          }
         }
-        if (
-          !data.MANARATAK_ASSET_PROVIDER_SIGNING_SECRET ||
-          data.MANARATAK_ASSET_PROVIDER_SIGNING_SECRET.length < 32
-        ) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message:
-              'MANARATAK_ASSET_PROVIDER_SIGNING_SECRET must be at least 32 characters in production/staging',
-            path: ['MANARATAK_ASSET_PROVIDER_SIGNING_SECRET'],
-          });
-        }
-        if (!data.MANARATAK_IMPORT_RAW_RETENTION_DAYS) {
+        if (!isCoreProfile && !data.MANARATAK_IMPORT_RAW_RETENTION_DAYS) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             message: 'MANARATAK_IMPORT_RAW_RETENTION_DAYS is required in production/staging',
@@ -783,20 +826,28 @@ export const AppConfigSchema = z.preprocess(
           });
         }
 
-        for (const [key, value] of [
-          ['FINANCE_PROVIDER_BASE_URL', data.FINANCE_PROVIDER_BASE_URL],
-          ['FINANCE_PROVIDER_API_KEY', data.FINANCE_PROVIDER_API_KEY],
-          ['FINANCE_PROVIDER_SIGNING_SECRET', data.FINANCE_PROVIDER_SIGNING_SECRET],
-          ['FINANCE_PAYMENT_PROVIDER_KEY', data.FINANCE_PAYMENT_PROVIDER_KEY],
-          ['FINANCE_FX_PROVIDER_KEY', data.FINANCE_FX_PROVIDER_KEY],
-          ['FINANCE_BANK_PROVIDER_KEY', data.FINANCE_BANK_PROVIDER_KEY],
-        ] as const) {
-          if (!value || String(value).trim() === '') {
-            ctx.addIssue({
-              code: z.ZodIssueCode.custom,
-              message: `${key} is required in production/staging`,
-              path: [key],
-            });
+        const financeProviderConfigured = Boolean(
+          data.FINANCE_RUNTIME_APPROVED === true ||
+            data.FINANCE_PROVIDER_BASE_URL ||
+            data.FINANCE_PROVIDER_API_KEY ||
+            data.FINANCE_PROVIDER_SIGNING_SECRET,
+        );
+        if (!isCoreProfile || financeProviderConfigured) {
+          for (const [key, value] of [
+            ['FINANCE_PROVIDER_BASE_URL', data.FINANCE_PROVIDER_BASE_URL],
+            ['FINANCE_PROVIDER_API_KEY', data.FINANCE_PROVIDER_API_KEY],
+            ['FINANCE_PROVIDER_SIGNING_SECRET', data.FINANCE_PROVIDER_SIGNING_SECRET],
+            ['FINANCE_PAYMENT_PROVIDER_KEY', data.FINANCE_PAYMENT_PROVIDER_KEY],
+            ['FINANCE_FX_PROVIDER_KEY', data.FINANCE_FX_PROVIDER_KEY],
+            ['FINANCE_BANK_PROVIDER_KEY', data.FINANCE_BANK_PROVIDER_KEY],
+          ] as const) {
+            if (!value || String(value).trim() === '') {
+              ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: `${key} is required in production/staging`,
+                path: [key],
+              });
+            }
           }
         }
         if (data.FINANCE_RUNTIME_APPROVED === true && !data.FINANCE_MERCHANT_REFERENCE)
@@ -823,17 +874,24 @@ export const AppConfigSchema = z.preprocess(
           });
         }
 
-        for (const [key, value] of [
-          ['NOTIFICATION_PROVIDER_BASE_URL', data.NOTIFICATION_PROVIDER_BASE_URL],
-          ['NOTIFICATION_PROVIDER_API_KEY', data.NOTIFICATION_PROVIDER_API_KEY],
-          ['NOTIFICATION_PROVIDER_SIGNING_SECRET', data.NOTIFICATION_PROVIDER_SIGNING_SECRET],
-        ] as const) {
-          if (!value || String(value).trim() === '') {
-            ctx.addIssue({
-              code: z.ZodIssueCode.custom,
-              message: `${key} is required in production/staging`,
-              path: [key],
-            });
+        const notificationProviderConfigured = Boolean(
+          data.NOTIFICATION_PROVIDER_BASE_URL ||
+            data.NOTIFICATION_PROVIDER_API_KEY ||
+            data.NOTIFICATION_PROVIDER_SIGNING_SECRET,
+        );
+        if (!isCoreProfile || notificationProviderConfigured) {
+          for (const [key, value] of [
+            ['NOTIFICATION_PROVIDER_BASE_URL', data.NOTIFICATION_PROVIDER_BASE_URL],
+            ['NOTIFICATION_PROVIDER_API_KEY', data.NOTIFICATION_PROVIDER_API_KEY],
+            ['NOTIFICATION_PROVIDER_SIGNING_SECRET', data.NOTIFICATION_PROVIDER_SIGNING_SECRET],
+          ] as const) {
+            if (!value || String(value).trim() === '') {
+              ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: `${key} is required in production/staging`,
+                path: [key],
+              });
+            }
           }
         }
         if (
@@ -855,8 +913,9 @@ export const AppConfigSchema = z.preprocess(
         }
 
         if (
-          !data.OTEL_EXPORTER_OTLP_ENDPOINT ||
-          !data.OTEL_EXPORTER_OTLP_ENDPOINT.startsWith('https://')
+          (!isCoreProfile || Boolean(data.OTEL_EXPORTER_OTLP_ENDPOINT)) &&
+          (!data.OTEL_EXPORTER_OTLP_ENDPOINT ||
+            !data.OTEL_EXPORTER_OTLP_ENDPOINT.startsWith('https://'))
         ) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,

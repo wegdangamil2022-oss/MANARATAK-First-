@@ -24,6 +24,9 @@ export interface PublicCourseDto {
   studyDuration?: string | null;
   certificateAvailable?: boolean | null;
   category?: string | null;
+  academicFieldId?: string | null;
+  academicFieldAr?: string | null;
+  academicFieldEn?: string | null;
   difficultyLevel?: string | null;
   sourceUrl?: string | null;
   officialSourceUrl?: string | null;
@@ -35,7 +38,7 @@ export interface PublicCourseDto {
   targetAudience?: string[];
   learningOutcomes?: string[];
   titleEn?: string;
-  relatedMajors?: Array<{id:string;name:string}>;
+  relatedMajors?: Array<{id:string;slug?:string;name:string}>;
   curriculumModules?: Array<{title:string;description:string}>;
   lessonsCount?: number;
   shortCourseTopicsRaw?: string | null;

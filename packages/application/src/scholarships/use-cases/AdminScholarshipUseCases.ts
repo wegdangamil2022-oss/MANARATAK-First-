@@ -46,6 +46,32 @@ export interface ScholarshipCanonicalAuthoringInput {
   universityLinks?: ScholarshipUniversityLinkDto[];
 }
 
+export interface BulkPublishScholarshipsInput {
+  scholarshipIds?: string[];
+  scope?: 'READY_TO_PUBLISH' | 'READY_TO_REVIEW' | 'ALL_ELIGIBLE';
+  dryRun?: boolean;
+  limit?: number;
+}
+
+export interface BulkPublishScholarshipItemResult {
+  id: string;
+  displayName: string;
+  status: string;
+  outcome: 'ELIGIBLE' | 'PUBLISHED' | 'ALREADY_PUBLISHED' | 'BLOCKED' | 'FAILED';
+  blocker: string | null;
+}
+
+export interface BulkPublishScholarshipsResult {
+  dryRun: boolean;
+  totalScanned: number;
+  eligibleCount: number;
+  publishedCount: number;
+  alreadyPublishedCount: number;
+  blockedCount: number;
+  failedCount: number;
+  items: BulkPublishScholarshipItemResult[];
+}
+
 type AdminScholarshipFilters = ScholarshipFilters & {
   fundingCoverage?: string; sponsorName?: string; verificationStatus?: string;
   translationState?: 'NEEDS_TRANSLATION' | 'TRANSLATED'; deadlineFrom?: Date; deadlineTo?: Date;
@@ -416,6 +442,208 @@ export class AdminScholarshipUseCases {
       workflowStatus: ScholarshipStatus.PUBLISHED,
       publicationStatus: ScholarshipPublicationStatus.PUBLISHED,
     }, context);
+  }
+
+  public async bulkPublish(
+    input: BulkPublishScholarshipsInput,
+    context?: ScholarshipMutationContext,
+  ): Promise<BulkPublishScholarshipsResult> {
+    const dryRun = input.dryRun !== false;
+    const limit = Math.min(Math.max(input.limit ?? 100, 1), 100);
+    const scope = input.scope ?? 'ALL_ELIGIBLE';
+    if (!dryRun && (!context?.actorId || !context.reason?.trim() || context.reason.trim().length < 3)) {
+      throw new Error('SCHOLARSHIP_REVIEW_REASON_AND_ACTOR_REQUIRED');
+    }
+
+    const candidates: ScholarshipDto[] = [];
+    const items: BulkPublishScholarshipItemResult[] = [];
+    const seen = new Set<string>();
+
+    if (input.scholarshipIds?.length) {
+      const uniqueIds = [...new Set(input.scholarshipIds.map((id) => id.trim()).filter(Boolean))].slice(0, limit);
+      for (const id of uniqueIds) {
+        const found = await this.repository.findById(id);
+        if (!found) {
+          seen.add(id);
+          items.push({
+            id,
+            displayName: id,
+            status: 'MISSING',
+            outcome: 'BLOCKED',
+            blocker: 'SCHOLARSHIP_NOT_FOUND',
+          });
+          continue;
+        }
+        seen.add(found.id);
+        candidates.push(found);
+      }
+    } else {
+      const pushBatch = (rows: ScholarshipDto[]) => {
+        for (const row of rows) {
+          if (seen.has(row.id) || candidates.length + items.length >= limit) continue;
+          seen.add(row.id);
+          candidates.push(row);
+        }
+      };
+
+      if (scope === 'READY_TO_PUBLISH' || scope === 'ALL_ELIGIBLE') {
+        const res = await this.repository.list({
+          status: ScholarshipStatus.READY_TO_PUBLISH,
+          page: 1,
+          pageSize: limit,
+        });
+        pushBatch(res.data);
+      }
+      if ((scope === 'READY_TO_REVIEW' || scope === 'ALL_ELIGIBLE') && candidates.length < limit) {
+        const res = await this.repository.list({
+          status: ScholarshipStatus.READY_TO_REVIEW,
+          page: 1,
+          pageSize: limit - candidates.length,
+        });
+        pushBatch(res.data);
+      }
+      if (scope === 'ALL_ELIGIBLE' && candidates.length < limit) {
+        const completeImported = await this.repository.list({
+          status: ScholarshipStatus.IMPORTED,
+          completenessStatus: ScholarshipCompletenessState.COMPLETE,
+          page: 1,
+          pageSize: Math.min(25, limit - candidates.length),
+        });
+        pushBatch(completeImported.data);
+      }
+      if (scope === 'ALL_ELIGIBLE' && dryRun && candidates.length < Math.min(12, limit)) {
+        const sampleImported = await this.repository.list({
+          status: ScholarshipStatus.IMPORTED,
+          page: 1,
+          pageSize: Math.min(12, limit) - candidates.length,
+        });
+        pushBatch(sampleImported.data);
+      }
+    }
+
+    let eligibleCount = 0;
+    let publishedCount = 0;
+    let alreadyPublishedCount = 0;
+    let blockedCount = items.filter((item) => item.outcome === 'BLOCKED').length;
+    let failedCount = 0;
+
+    const toBlockerCode = (err: unknown): string => {
+      if (err instanceof Error && /^[A-Z][A-Z0-9_:]+$/.test(err.message)) {
+        return err.message;
+      }
+      return 'SCHOLARSHIP_NOT_READY_FOR_PUBLICATION';
+    };
+
+    for (const candidate of candidates) {
+      if (
+        candidate.status === ScholarshipStatus.PUBLISHED &&
+        candidate.publicationStatus === ScholarshipPublicationStatus.PUBLISHED
+      ) {
+        alreadyPublishedCount += 1;
+        items.push({
+          id: candidate.id,
+          displayName: candidate.displayName,
+          status: candidate.status,
+          outcome: 'ALREADY_PUBLISHED',
+          blocker: null,
+        });
+        continue;
+      }
+
+      if ([ScholarshipStatus.ARCHIVED, ScholarshipStatus.REJECTED].includes(candidate.status)) {
+        blockedCount += 1;
+        items.push({
+          id: candidate.id,
+          displayName: candidate.displayName,
+          status: candidate.status,
+          outcome: 'BLOCKED',
+          blocker: `SCHOLARSHIP_STATUS_${candidate.status}`,
+        });
+        continue;
+      }
+
+      try {
+        await this.assertPublicationReady(candidate);
+      } catch (err) {
+        blockedCount += 1;
+        items.push({
+          id: candidate.id,
+          displayName: candidate.displayName,
+          status: candidate.status,
+          outcome: 'BLOCKED',
+          blocker: toBlockerCode(err),
+        });
+        continue;
+      }
+
+      if (dryRun) {
+        eligibleCount += 1;
+        items.push({
+          id: candidate.id,
+          displayName: candidate.displayName,
+          status: candidate.status,
+          outcome: 'ELIGIBLE',
+          blocker: null,
+        });
+        continue;
+      }
+
+      eligibleCount += 1;
+      try {
+        let current = candidate;
+        if (current.status === ScholarshipStatus.IMPORTED) {
+          await this.markReadyToReview(current.id, {
+            ...context!,
+            expectedRevision: current.revision ?? 1,
+          });
+          current = await this.getScholarship(current.id);
+        }
+        if (current.status === ScholarshipStatus.READY_TO_REVIEW) {
+          await this.markReadyToPublish(current.id, {
+            ...context!,
+            expectedRevision: current.revision ?? 1,
+          });
+          current = await this.getScholarship(current.id);
+        }
+        if (current.status === ScholarshipStatus.READY_TO_PUBLISH) {
+          await this.publish(current.id, {
+            ...context!,
+            expectedRevision: current.revision ?? 1,
+          });
+          current = await this.getScholarship(current.id);
+        } else if (current.status !== ScholarshipStatus.PUBLISHED) {
+          throw new Error('SCHOLARSHIP_INVALID_LIFECYCLE_TRANSITION');
+        }
+        publishedCount += 1;
+        items.push({
+          id: current.id,
+          displayName: current.displayName,
+          status: current.status,
+          outcome: 'PUBLISHED',
+          blocker: null,
+        });
+      } catch (err) {
+        failedCount += 1;
+        items.push({
+          id: candidate.id,
+          displayName: candidate.displayName,
+          status: candidate.status,
+          outcome: 'FAILED',
+          blocker: toBlockerCode(err),
+        });
+      }
+    }
+
+    return {
+      dryRun,
+      totalScanned: items.length,
+      eligibleCount,
+      publishedCount,
+      alreadyPublishedCount,
+      blockedCount,
+      failedCount,
+      items,
+    };
   }
 
   public async unpublish(id: string, context?: ScholarshipMutationContext): Promise<void> {

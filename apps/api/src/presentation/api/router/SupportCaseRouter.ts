@@ -1,5 +1,6 @@
-import { Router, type Request, type Response, type NextFunction } from 'express';
+import express, { Router, type Request, type Response, type NextFunction } from 'express';
 import { z } from 'zod';
+import type { PrismaClient } from '@prisma/client';
 import {
   SUPPORT_STATUSES,
   SUPPORT_CATEGORIES,
@@ -10,6 +11,13 @@ import {
 import type { SupportCaseUseCases } from '@manaratak/application';
 import { SecurityMiddlewareFactory } from '../../security/SecurityMiddlewareFactory.js';
 import { AuditHelper } from '../../audit/AuditHelper.js';
+import {
+  getSupportAttachment,
+  listSupportAttachments,
+  saveSupportAttachment,
+  SUPPORT_ATTACHMENT_MAX_BYTES,
+  validateAttachmentUpload,
+} from './supportAttachments.js';
 
 const id = z.string().trim().min(1).max(128);
 const version = z.number().int().positive();
@@ -28,6 +36,7 @@ type Dependencies = {
   authEvaluatorService: AuthorizationEvaluatorService;
   auditRecordRepo: IAuditRecordRepository;
   supportAgentChoices: (query: string) => Promise<Array<{ id: string; label: string }>>;
+  prisma?: PrismaClient;
 };
 export class SupportCaseRouter {
   static create(deps: Dependencies, student = false) {
@@ -129,10 +138,15 @@ export class SupportCaseRouter {
       '/readiness',
       run(async (_req, res) => {
         const r = await uc.readiness();
+        const attachmentsAvailable = Boolean(deps.prisma);
         res.json(
           student
-            ? { ready: r.ready, attachments: false, notificationDelivery: r.notificationDelivery }
-            : r,
+            ? {
+                ready: r.ready,
+                attachments: attachmentsAvailable,
+                notificationDelivery: r.notificationDelivery,
+              }
+            : { ...r, attachments: attachmentsAvailable },
         );
       }),
     );
@@ -383,6 +397,91 @@ export class SupportCaseRouter {
               await uc.reply(id.parse(req.params.id), input, await access(req), context(req)),
             ),
           );
+      }),
+    );
+    router.get(
+      '/cases/:id/attachments',
+      run(async (req, res) => {
+        if (!deps.prisma) throw Error('SUPPORT_ATTACHMENTS_NOT_READY');
+        const caseId = id.parse(req.params.id);
+        await uc.get(caseId, await access(req));
+        await auditRead(req, caseId);
+        res.json({ items: await listSupportAttachments(deps.prisma, caseId) });
+      }),
+    );
+    router.post(
+      '/cases/:id/attachments',
+      express.raw({ type: () => true, limit: SUPPORT_ATTACHMENT_MAX_BYTES }),
+      run(async (req, res) => {
+        if (!deps.prisma) throw Error('SUPPORT_ATTACHMENTS_NOT_READY');
+        const caseId = id.parse(req.params.id);
+        const supportCase = await uc.get(caseId, await access(req));
+        if (!student && !(await allowed(req, 'cases:reply'))) {
+          return void res.status(403).json({ error: { code: 'SUPPORT_ACCESS_DENIED' } });
+        }
+        if (supportCase.status === 'CLOSED' || supportCase.status === 'CANCELLED') {
+          return void res.status(409).json({ error: { code: 'SUPPORT_CASE_CONFLICT' } });
+        }
+        const rawBody = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+        const rawFilename = typeof req.query.filename === 'string' ? req.query.filename : 'attachment';
+        const validated = validateAttachmentUpload(
+          rawBody,
+          req.header('content-type'),
+          rawFilename,
+        );
+        const saved = await saveSupportAttachment(deps.prisma, {
+          caseId: supportCase.id,
+          studentId: supportCase.studentId,
+          uploadedBy: req.authUserId!,
+          uploaderKind: student ? 'STUDENT' : 'AGENT',
+          filename: validated.filename,
+          mimeType: validated.mimeType,
+          byteSize: validated.byteSize,
+          sha256: validated.sha256,
+          contentBytes: rawBody,
+        });
+        if (!student) {
+          await AuditHelper.recordMutation(
+            deps.auditRecordRepo,
+            req,
+            {
+              action: 'SUPPORT_ATTACHMENT_UPLOADED',
+              category: 'STUDENT_SUPPORT',
+              targetType: 'SUPPORT_CASE',
+              targetId: supportCase.id,
+              result: 'SUCCESS',
+              metadata: {
+                attachmentId: saved.id,
+                mimeType: saved.mimeType,
+                byteSize: saved.byteSize,
+              },
+            },
+            { reliability: 'REQUIRED', principal: 'REQUIRED' },
+          );
+        }
+        res.status(201).json({ attachment: saved });
+      }),
+    );
+    router.get(
+      '/cases/:id/attachments/:attachmentId',
+      run(async (req, res) => {
+        if (!deps.prisma) throw Error('SUPPORT_ATTACHMENTS_NOT_READY');
+        const caseId = id.parse(req.params.id);
+        const attachmentId = id.parse(req.params.attachmentId);
+        await uc.get(caseId, await access(req));
+        const file = await getSupportAttachment(deps.prisma, caseId, attachmentId);
+        if (!file) return void res.status(404).json({ error: { code: 'SUPPORT_ATTACHMENT_NOT_FOUND' } });
+        await auditRead(req, caseId);
+        const asciiFallback = file.filename.replace(/[^\x20-\x7E]/g, '_').replace(/"/g, '') || 'file';
+        res.setHeader('Content-Type', file.mimeType);
+        res.setHeader('Content-Length', String(file.contentBytes.length));
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        res.setHeader('Cache-Control', 'private, no-store');
+        res.setHeader(
+          'Content-Disposition',
+          `attachment; filename="${asciiFallback}"; filename*=UTF-8''${encodeURIComponent(file.filename)}`,
+        );
+        res.send(file.contentBytes);
       }),
     );
     if (!student) {

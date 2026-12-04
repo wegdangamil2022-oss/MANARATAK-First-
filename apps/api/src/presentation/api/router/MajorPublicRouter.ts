@@ -3,6 +3,18 @@ import { z } from 'zod';
 import { LocalizedPublicMajorUseCases } from '@manaratak/application';
 import { IMajorRepository } from '@manaratak/domain';
 import { localeQuerySchema, parseRequestLocale, toApiValidationErrorPayload } from '../locale/LocaleQueryContract.js';
+import { getOrLoadPublicCache } from '../cache/PublicCatalogResponseCache.js';
+
+function stripMajorSummary(dto: any) {
+  const { contentSections: _contentSections, ...rest } = dto || {};
+  const slimProfiles = Array.isArray(rest.profiles)
+    ? rest.profiles.map((p: any) => {
+        const { contentSections: _pSections, ...pRest } = p || {};
+        return pRest;
+      })
+    : rest.profiles;
+  return { ...rest, profiles: slimProfiles };
+}
 
 export class MajorPublicRouter {
   public static create(cradle: { majorRepository: IMajorRepository }): Router {
@@ -18,11 +30,30 @@ export class MajorPublicRouter {
       collegeOrFaculty: z.string().optional(),
       cursor: z.string().trim().min(1).max(2048).optional(),
       limit: z.coerce.number().int().min(1).max(100).default(20),
+      summary: z.coerce.boolean().optional(),
     }).merge(localeQuerySchema);
 
     router.get('/', asyncHandler(async (req: Request, res: Response) => {
-      const { locale, ...filters } = listQuerySchema.parse(req.query);
-      res.json(await localized.listMajors(filters, locale));
+      const { locale, summary, ...filters } = listQuerySchema.parse(req.query);
+      const cacheKey = `majors:list:${locale}:${summary ? 'sum' : 'full'}:${JSON.stringify(filters)}`;
+      const payload = await getOrLoadPublicCache(cacheKey, 180_000, async () => {
+        const result = await localized.listMajors(filters, locale);
+        return summary ? { ...result, data: result.data.map(stripMajorSummary) } : result;
+      });
+      res.setHeader('Cache-Control', 'public, max-age=120, stale-while-revalidate=600');
+      res.json(payload);
+    }));
+
+    router.get('/facets', asyncHandler(async (req: Request, res: Response) => {
+      const degreeLevel =
+        typeof req.query.degreeLevel === 'string' && req.query.degreeLevel.trim()
+          ? req.query.degreeLevel.trim()
+          : undefined;
+      const payload = await getOrLoadPublicCache(`majors:facets:${degreeLevel ?? 'all'}`, 300_000, () =>
+        localized.listFacets({ degreeLevel }),
+      );
+      res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
+      res.json(payload);
     }));
 
     router.get('/:slug', asyncHandler(async (req: Request, res: Response) => {
@@ -32,8 +63,14 @@ export class MajorPublicRouter {
         ? req.query.degreeLevel
         : undefined;
       const profileCode = typeof req.query.code === 'string' ? req.query.code : undefined;
+      const locale = parseRequestLocale(req.query);
       try {
-        res.json(await localized.getMajor(req.params.slug, parseRequestLocale(req.query), { degreeLevel, profileCode }));
+        const cacheKey = `majors:detail:${locale}:${req.params.slug}:${degreeLevel ?? ''}:${profileCode ?? ''}`;
+        const payload = await getOrLoadPublicCache(cacheKey, 180_000, () =>
+          localized.getMajor(req.params.slug, locale, { degreeLevel, profileCode }),
+        );
+        res.setHeader('Cache-Control', 'public, max-age=120, stale-while-revalidate=600');
+        res.json(payload);
       } catch (err: any) {
         if (err.message === 'Major not found' || err.message === 'Major level profile not published') {
           return res.status(404).json({ error: 'Not found' });
@@ -43,8 +80,14 @@ export class MajorPublicRouter {
     }));
 
     router.get('/:slug/:level', asyncHandler(async (req: Request, res: Response) => {
+      const locale = parseRequestLocale(req.query);
       try {
-        res.json(await localized.getMajor(req.params.slug, parseRequestLocale(req.query), { degreeLevel: req.params.level }));
+        const cacheKey = `majors:detail:${locale}:${req.params.slug}:${req.params.level}:`;
+        const payload = await getOrLoadPublicCache(cacheKey, 180_000, () =>
+          localized.getMajor(req.params.slug, locale, { degreeLevel: req.params.level }),
+        );
+        res.setHeader('Cache-Control', 'public, max-age=120, stale-while-revalidate=600');
+        res.json(payload);
       } catch (err: any) {
         if (err.message === 'Major not found' || err.message === 'Major level profile not published') {
           return res.status(404).json({ error: 'Not found' });

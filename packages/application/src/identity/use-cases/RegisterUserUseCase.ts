@@ -1,4 +1,9 @@
-import { createHash, randomBytes, randomUUID, scrypt } from 'node:crypto';
+import { randomBytes, randomUUID, scrypt } from 'node:crypto';
+import {
+  EMAIL_VERIFICATION_OTP_TTL_MS,
+  generateEmailVerificationOtp,
+  hashEmailVerificationOtp,
+} from './EmailVerificationOtp';
 import {
   Account,
   ContactRegistry,
@@ -60,7 +65,13 @@ export class RegisterUserUseCase {
 
     // 1. Check for existing identity with this email
     const existing = await this.dependencies.identityRepository.findByEmail(normalizedEmail);
-    if (existing) {
+    const isPendingUnverified = Boolean(
+      existing &&
+      existing.status === LifeStatus.PROVISIONED &&
+      existing.user &&
+      !existing.user.contactRegistry.isEmailVerified,
+    );
+    if (existing && !isPendingUnverified) {
       const error: any = new Error('An account with this email address already exists');
       error.code = 'EMAIL_ALREADY_EXISTS';
       throw error;
@@ -79,6 +90,75 @@ export class RegisterUserUseCase {
         });
       });
       passwordHash = `scrypt:16384:8:1:${salt.toString('hex')}:${derivedKey.toString('hex')}`;
+    }
+
+    // If an unverified PROVISIONED account already exists for this email (e.g. previous OTP failed or timed out),
+    // safely refresh its credentials/display name, issue a fresh 6-digit OTP, and immediately dispatch verification email.
+    if (existing && isPendingUnverified) {
+      const existingId = existing.id.toString();
+      const rawCode = generateEmailVerificationOtp();
+      const tokenHash = hashEmailVerificationOtp(normalizedEmail, rawCode);
+      const expiresAt = new Date(Date.now() + EMAIL_VERIFICATION_OTP_TTL_MS);
+      const tokenId = randomUUID();
+      const prisma = this.dependencies.prismaClient;
+      if (prisma?.$transaction) {
+        await prisma.$transaction(async (tx: any) => {
+          if (tx.userRecord?.updateMany) {
+            await tx.userRecord.updateMany({
+              where: { identityId: existingId },
+              data: { displayName, preferredLanguage: input.preferredLanguage || 'ar' },
+            });
+          }
+          if (tx.credentialRecord?.updateMany) {
+            await tx.credentialRecord.updateMany({
+              where: { identityId: existingId, type: 'password' },
+              data: { passwordHash, disabled: false },
+            });
+          }
+          if (tx.emailVerificationTokenRecord?.updateMany) {
+            await tx.emailVerificationTokenRecord.updateMany({
+              where: { identityId: existingId, consumedAt: null },
+              data: { consumedAt: new Date() },
+            });
+          }
+          if (tx.emailVerificationTokenRecord?.create) {
+            await tx.emailVerificationTokenRecord.create({
+              data: {
+                id: tokenId,
+                identityId: existingId,
+                tokenHash,
+                email: normalizedEmail,
+                expiresAt,
+                createdAt: new Date(),
+              },
+            });
+          }
+        });
+      } else {
+        await this.dependencies.tokenRepository.invalidatePendingForIdentity(existingId);
+        await this.dependencies.tokenRepository.save({
+          id: tokenId,
+          identityId: existingId,
+          tokenHash,
+          email: normalizedEmail,
+          expiresAt,
+          consumedAt: null,
+          createdAt: new Date(),
+        });
+      }
+
+      await this.dependencies.emailDeliveryGateway.sendVerificationEmail({
+        email: normalizedEmail,
+        token: rawCode,
+        displayName,
+      });
+
+      return {
+        identityId: existingId,
+        email: normalizedEmail,
+        status: existing.status,
+        isEmailVerified: false,
+      };
     }
 
     // 3. Assemble domain entities
@@ -114,10 +194,10 @@ export class RegisterUserUseCase {
       technicalMetadata,
     }, new Identifier(identityId));
 
-    // 4. Generate cryptographically secure verification token
-    const rawToken = randomBytes(32).toString('hex');
-    const tokenHash = createHash('sha256').update(rawToken).digest('hex');
-    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+    // 4. Generate cryptographically secure 6-digit OTP verification code
+    const rawCode = generateEmailVerificationOtp();
+    const tokenHash = hashEmailVerificationOtp(normalizedEmail, rawCode);
+    const expiresAt = new Date(Date.now() + EMAIL_VERIFICATION_OTP_TTL_MS);
     const tokenId = randomUUID();
 
     // 5. Atomic persistence: If Prisma client is available, execute in transaction
@@ -239,10 +319,10 @@ export class RegisterUserUseCase {
       }
     }
 
-    // 6. Deliver verification email (mock/captured boundary)
+    // 6. Deliver verification email with 6-digit OTP code
     await this.dependencies.emailDeliveryGateway.sendVerificationEmail({
       email: normalizedEmail,
-      token: rawToken,
+      token: rawCode,
       displayName,
     });
 

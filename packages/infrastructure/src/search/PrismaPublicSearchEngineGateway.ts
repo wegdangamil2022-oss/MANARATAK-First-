@@ -8,14 +8,17 @@ import type {
 } from '@manaratak/application';
 
 type SearchRow = {
-  kind: PublicSearchKind;
-  id: string;
-  slug: string;
-  title: string;
+  kind: PublicSearchKind | null;
+  id: string | null;
+  slug: string | null;
+  title: string | null;
   subtitle: string | null;
   originType: string | null;
   contentType: string | null;
-  score: number;
+  score: number | null;
+  filteredTotal: number | null;
+  allTotal: number | null;
+  countsByKind: Record<string, number> | null;
 };
 
 type CursorShape = { score: number; title: string; kind: PublicSearchKind; id: string };
@@ -76,21 +79,54 @@ export class PrismaPublicSearchEngineGateway implements IPublicSearchGateway {
 
   public async searchPublic(input: PublicSearchInput): Promise<PublicSearchCursorPage> {
     const query = input.query.trim();
-    if (!query) return { items: [], hasMore: false, nextCursor: null };
+    if (!query) {
+      return {
+        items: [],
+        hasMore: false,
+        nextCursor: null,
+        total: 0,
+        allTotal: 0,
+        page: 1,
+        totalPages: 1,
+        countsByKind: {},
+      };
+    }
     const limit = Math.max(1, Math.min(input.limit, 50));
     const cursor = decodeCursor(input.cursor);
     if (input.cursor && !cursor) throw new Error('SEARCH_CURSOR_INVALID');
+    const pageNum =
+      !cursor && input.page && Number.isInteger(input.page) && input.page >= 1
+        ? Math.min(input.page, 500)
+        : 1;
+    const offset = cursor ? 0 : (pageNum - 1) * limit;
     const kinds = (input.kinds?.length ? input.kinds : [...ALL_KINDS]).filter(
       (kind, index, values) => ALL_KINDS.includes(kind) && values.indexOf(kind) === index,
     );
-    if (!kinds.length) return { items: [], hasMore: false, nextCursor: null };
+    if (!kinds.length) {
+      return {
+        items: [],
+        hasMore: false,
+        nextCursor: null,
+        total: 0,
+        allTotal: 0,
+        page: pageNum,
+        totalPages: 1,
+        countsByKind: {},
+      };
+    }
 
     const titleCourse =
-      input.locale === 'en' ? Prisma.sql`c."canonicalName"` : Prisma.sql`c."displayName"`;
+      input.locale === 'en'
+        ? Prisma.sql`c."canonicalName"`
+        : Prisma.sql`COALESCE(NULLIF(btrim(c."optionalFields"->'ownerLocalizedDescriptions'->'ar'->>'displayName'), ''), c."displayName")`;
     const titleUniversity =
-      input.locale === 'en' ? Prisma.sql`u."canonicalName"` : Prisma.sql`u."displayName"`;
+      input.locale === 'en'
+        ? Prisma.sql`u."canonicalName"`
+        : Prisma.sql`COALESCE(NULLIF(btrim(ut."displayName"), ''), NULLIF(btrim(u."optionalFields"->'publicProfile'->>'officialNameAr'), ''), NULLIF(btrim(u."optionalFields"->'localizedNames'->>'ar'), ''), u."displayName")`;
     const titleScholarship =
-      input.locale === 'en' ? Prisma.sql`s."canonicalName"` : Prisma.sql`s."displayName"`;
+      input.locale === 'en'
+        ? Prisma.sql`COALESCE(NULLIF(btrim(s."optionalFields"->'metadata'->'sourcePresentation'->>'officialEnglishName'), ''), s."canonicalName")`
+        : Prisma.sql`COALESCE(NULLIF(btrim(s."optionalFields"->'localizedNames'->>'ar'), ''), s."displayName")`;
     const titleMajor =
       input.locale === 'en'
         ? Prisma.sql`COALESCE(m."localizedNameEn", m."canonicalName")`
@@ -106,65 +142,93 @@ export class PrismaPublicSearchEngineGateway implements IPublicSearchGateway {
     const cursorClause = cursor
       ? Prisma.sql`
       AND (
-        r.score < ${cursor.score}
-        OR (r.score = ${cursor.score} AND lower(r.title) > lower(${cursor.title}))
-        OR (r.score = ${cursor.score} AND lower(r.title) = lower(${cursor.title}) AND r.kind > ${cursor.kind})
-        OR (r.score = ${cursor.score} AND lower(r.title) = lower(${cursor.title}) AND r.kind = ${cursor.kind} AND r.id > ${cursor.id})
+        f.score < ${cursor.score}
+        OR (f.score = ${cursor.score} AND lower(f.title) > lower(${cursor.title}))
+        OR (f.score = ${cursor.score} AND lower(f.title) = lower(${cursor.title}) AND f.kind > ${cursor.kind})
+        OR (f.score = ${cursor.score} AND lower(f.title) = lower(${cursor.title}) AND f.kind = ${cursor.kind} AND f.id > ${cursor.id})
       )`
       : Prisma.empty;
-    const kindClause = Prisma.sql`AND r.kind IN (${Prisma.join(kinds)})`;
-
-    const rows = await this.prisma.$queryRaw<SearchRow[]>(Prisma.sql`
-      WITH candidates AS (
+    const branchQueries: Prisma.Sql[] = [
+      Prisma.sql`
         SELECT 'courses'::text AS kind, c.id, c.slug, ${titleCourse}::text AS title,
           COALESCE(c."providerName", c."platformName", '')::text AS subtitle,
           c."originType"::text AS "originType", NULL::text AS "contentType",
-          concat_ws(' ', c."displayName", c."canonicalName", c."providerName", c."platformName", c.category, c."learningLanguage") AS document
-        FROM "Course" c WHERE c.status = 'PUBLISHED'
-        UNION ALL
-        SELECT 'universities', u.id, u.slug, ${titleUniversity}, concat_ws(' · ', u.country, u.city), NULL, NULL,
-          concat_ws(' ', u."displayName", u."canonicalName", u.country, u.city, u."institutionType")
-        FROM "University" u WHERE u.status = 'PUBLISHED'
-        UNION ALL
-        SELECT 'scholarships', s.id, s.slug, ${titleScholarship}, COALESCE(s."providerName", ''), NULL, NULL,
-          concat_ws(' ', s."displayName", s."canonicalName", s."providerName", s."academicYear", s."cycleName")
-        FROM "Scholarship" s WHERE s."publicationStatus" = 'PUBLISHED'
-        UNION ALL
-        SELECT 'majors', m.id, m.slug, ${titleMajor}, COALESCE(m."facultyName", ''), NULL, NULL,
-          concat_ws(' ', m."displayName", m."canonicalName", m."localizedNameAr", m."localizedNameEn", m."facultyName")
-        FROM "Major" m WHERE m.status = 'PUBLISHED'
-        UNION ALL
-        SELECT 'exams', t.id, t.slug, ${titleExam}, COALESCE(t."providerName", ''), NULL, NULL,
-          concat_ws(' ', t."displayName", t."canonicalName", t."localizedNameAr", t."localizedNameEn", t.abbreviation, t."providerName", t."testCategory")
-        FROM "InternationalTest" t WHERE t.status = 'PUBLISHED' AND t."isPubliclyVisible" = true
-        UNION ALL
-        SELECT 'articles', p."contentId", p.slug, p.title, COALESCE(p.summary, ''), NULL, p."contentType",
-          concat_ws(' ', p.title, p.summary, p."contentType", p."categorySlug")
+          concat_ws(' ', c."displayName", c."canonicalName", c."originalSourceTitle", c.slug, c."shortCourseTopicsRaw", c."optionalFields"->'ownerLocalizedDescriptions'->'ar'->>'displayName', c."optionalFields"->'ownerLocalizedDescriptions'->'en'->>'displayName', c."providerName", c."platformName", c.category, c."learningLanguage") AS document
+        FROM "Course" c WHERE c.status = 'PUBLISHED'`,
+      Prisma.sql`
+        SELECT 'universities'::text AS kind, u.id, u.slug, ${titleUniversity}::text AS title,
+          concat_ws(' · ', COALESCE(NULLIF(btrim(rc."nameAr"), ''), NULLIF(btrim(u."optionalFields"->'publicProfile'->>'countryAr'), ''), u.country), COALESCE(NULLIF(btrim(rcity."nameAr"), ''), NULLIF(btrim(u."optionalFields"->'publicProfile'->>'cityAr'), ''), u.city))::text AS subtitle,
+          NULL::text AS "originType", NULL::text AS "contentType",
+          concat_ws(' ', u."displayName", u."canonicalName", u.slug, ut."displayName", u."optionalFields"->'publicProfile'->>'officialNameAr', u."optionalFields"->'publicProfile'->>'officialNameEn', u."optionalFields"->'localizedNames'->>'ar', u."optionalFields"->'localizedNames'->>'en', u.country, rc.name, rc."nameAr", u."optionalFields"->'publicProfile'->>'countryAr', u.city, rcity.name, rcity."nameAr", u."optionalFields"->'publicProfile'->>'cityAr', u."institutionType") AS document
+        FROM "University" u
+        LEFT JOIN "UniversityTranslation" ut ON ut."universityId" = u.id AND ut.locale = 'ar' AND ut."reviewStatus" = 'PUBLISHED'
+        LEFT JOIN "ReferenceCountry" rc ON rc.id = u."countryReferenceId"
+        LEFT JOIN "ReferenceCity" rcity ON rcity.id = u."cityReferenceId"
+        WHERE u.status = 'PUBLISHED'`,
+      Prisma.sql`
+        SELECT 'scholarships'::text AS kind, s.id, s.slug, ${titleScholarship}::text AS title,
+          concat_ws(' · ', COALESCE(NULLIF(btrim(s."optionalFields"->>'studyCountry'), ''), s."providerName"), s."academicYear")::text AS subtitle,
+          NULL::text AS "originType", NULL::text AS "contentType",
+          concat_ws(' ', s."displayName", s."canonicalName", s.slug, s."optionalFields"->'localizedNames'->>'ar', s."optionalFields"->'localizedNames'->>'en', s."optionalFields"->'metadata'->'sourcePresentation'->>'officialEnglishName', s."optionalFields"->>'studyCountry', s."optionalFields"->>'sponsorName', s."optionalFields"->>'targetUniversities', s."optionalFields"->>'eligibleMajorsOrFields', s."providerName", s."academicYear", s."cycleName") AS document
+        FROM "Scholarship" s WHERE s."publicationStatus" = 'PUBLISHED'`,
+      Prisma.sql`
+        SELECT 'majors'::text AS kind, m.id, m.slug, ${titleMajor}::text AS title,
+          COALESCE(m."facultyName", '')::text AS subtitle,
+          NULL::text AS "originType", NULL::text AS "contentType",
+          concat_ws(' ', m."displayName", m."canonicalName", m.slug, m."localizedNameAr", m."localizedNameEn", m."facultyName") AS document
+        FROM "Major" m WHERE m.status = 'PUBLISHED'`,
+      Prisma.sql`
+        SELECT 'exams'::text AS kind, t.id, t.slug, ${titleExam}::text AS title,
+          COALESCE(t."providerName", '')::text AS subtitle,
+          NULL::text AS "originType", NULL::text AS "contentType",
+          concat_ws(' ', t."displayName", t."canonicalName", t.slug, t."localizedNameAr", t."localizedNameEn", t.abbreviation, t."providerName", t."testCategory") AS document
+        FROM "InternationalTest" t WHERE t.status = 'PUBLISHED' AND t."isPubliclyVisible" = true`,
+      Prisma.sql`
+        SELECT 'articles'::text AS kind, p."contentId" AS id, p.slug, p.title::text AS title,
+          COALESCE(p.summary, '')::text AS subtitle,
+          NULL::text AS "originType", p."contentType"::text AS "contentType",
+          concat_ws(' ', p.title, p.summary, p.slug, p."contentType", p."categorySlug") AS document
         FROM "CmsPublishedContent" p
-        WHERE p.status = 'PUBLISHED' AND p.locale = ${input.locale} AND p."siteIdentifier" = 'manaratak'
-        UNION ALL
-        SELECT 'services', sv.id, sv.slug, sv."displayName", sv."serviceDescription", NULL, NULL,
-          concat_ws(' ', sv."displayName", sv."canonicalName", sv."serviceDescription", sv."serviceCategory", sv."providerName")
-        FROM "ServiceCatalogRecord" sv WHERE sv.status = 'PUBLISHED'
-        UNION ALL
-        SELECT 'jobs', j.id, j.slug, j.title, concat_ws(' · ', e."displayName", j.country, j.city), NULL, NULL,
-          concat_ws(' ', j.title, j."canonicalTitle", j.description, j."jobCategory", j.country, j.city, e."displayName")
-        FROM "CareerJobPostingRecord" j JOIN "CareerEmployerRecord" e ON e.id = j."employerId" WHERE j.status = 'PUBLISHED'
-        UNION ALL
-        SELECT 'countries', co.id, lower(co."iso2Code"), ${titleCountry}, COALESCE(co.region, ''), NULL, NULL,
-          concat_ws(' ', co.name, co."nameAr", co."officialName", co."iso2Code", co."iso3Code", co.region, co.subregion)
-        FROM "ReferenceCountry" co WHERE co."isActive" = true AND co."lifecycleState" = 'ACTIVE'
-        UNION ALL
-        SELECT 'tools', st.id, st."toolKey", ${titleTool}, ${input.locale === 'en' ? Prisma.sql`st."descriptionEn"` : Prisma.sql`st."descriptionAr"`}, NULL, NULL,
-          concat_ws(' ', st."nameAr", st."nameEn", st."descriptionAr", st."descriptionEn", st.category)
-        FROM "StudentToolDefinitionRecord" st WHERE st.lifecycle = 'ACTIVE' AND st.visibility = 'PUBLIC'
+        WHERE p.status = 'PUBLISHED' AND p.locale = ${input.locale} AND p."siteIdentifier" = 'manaratak'`,
+      Prisma.sql`
+        SELECT 'services'::text AS kind, sv.id, sv.slug, sv."displayName"::text AS title,
+          COALESCE(sv."serviceDescription", '')::text AS subtitle,
+          NULL::text AS "originType", NULL::text AS "contentType",
+          concat_ws(' ', sv."displayName", sv."canonicalName", sv."serviceDescription", sv."serviceCategory", sv."providerName") AS document
+        FROM "ServiceCatalogRecord" sv WHERE sv.status = 'PUBLISHED'`,
+      Prisma.sql`
+        SELECT 'jobs'::text AS kind, j.id, j.slug, j.title::text AS title,
+          concat_ws(' · ', e."displayName", j.country, j.city)::text AS subtitle,
+          NULL::text AS "originType", NULL::text AS "contentType",
+          concat_ws(' ', j.title, j."canonicalTitle", j.description, j."jobCategory", j.country, j.city, e."displayName") AS document
+        FROM "CareerJobPostingRecord" j JOIN "CareerEmployerRecord" e ON e.id = j."employerId" WHERE j.status = 'PUBLISHED'`,
+      Prisma.sql`
+        SELECT 'countries'::text AS kind, co.id, lower(co."iso2Code") AS slug, ${titleCountry}::text AS title,
+          COALESCE(co.region, '')::text AS subtitle,
+          NULL::text AS "originType", NULL::text AS "contentType",
+          concat_ws(' ', co.name, co."nameAr", co."officialName", co."iso2Code", co."iso3Code", co.region, co.subregion) AS document
+        FROM "ReferenceCountry" co WHERE co."isActive" = true AND co."lifecycleState" = 'ACTIVE'`,
+      Prisma.sql`
+        SELECT 'tools'::text AS kind, st.id, st."toolKey" AS slug, ${titleTool}::text AS title,
+          ${input.locale === 'en' ? Prisma.sql`st."descriptionEn"` : Prisma.sql`st."descriptionAr"`}::text AS subtitle,
+          NULL::text AS "originType", NULL::text AS "contentType",
+          concat_ws(' ', st."nameAr", st."nameEn", st."descriptionAr", st."descriptionEn", st.category) AS document
+        FROM "StudentToolDefinitionRecord" st WHERE st.lifecycle = 'ACTIVE' AND st.visibility = 'PUBLIC'`,
+    ];
+    const candidatesUnion = Prisma.join(branchQueries, ' UNION ALL ');
+    const kindsFilter = Prisma.join(kinds);
+
+    const rows = await this.prisma.$queryRaw<SearchRow[]>(Prisma.sql`
+      WITH candidates AS (
+        ${candidatesUnion}
       ), ranked AS (
         SELECT c.*,
           GREATEST(
             ts_rank_cd(to_tsvector('simple', c.document), plainto_tsquery('simple', ${query})),
             CASE
               WHEN lower(c.title) = lower(${query}) THEN 10.0
-              WHEN lower(c.title) LIKE lower(${query}) || '%' THEN 5.0
+              WHEN lower(c.title) LIKE lower(${query}) || '%' THEN 6.0
+              WHEN lower(c.title) ILIKE '%' || ${query} || '%' THEN 4.0
               WHEN c.document ILIKE '%' || ${query} || '%' THEN 1.0
               ELSE 0.0
             END
@@ -172,18 +236,59 @@ export class PrismaPublicSearchEngineGateway implements IPublicSearchGateway {
         FROM candidates c
         WHERE to_tsvector('simple', c.document) @@ plainto_tsquery('simple', ${query})
            OR c.document ILIKE '%' || ${query} || '%'
+      ), kind_counts AS (
+        SELECT
+          COALESCE(jsonb_object_agg(kind, cnt), '{}'::jsonb) AS counts,
+          COALESCE(SUM(cnt), 0)::int AS all_total
+        FROM (SELECT kind, COUNT(*)::int AS cnt FROM ranked GROUP BY kind) s
+      ), filtered AS (
+        SELECT r.*, COUNT(*) OVER()::int AS "filteredTotal"
+        FROM ranked r
+        WHERE r.kind IN (${kindsFilter})
       )
-      SELECT r.kind, r.id, r.slug, r.title, r.subtitle, r."originType", r."contentType", r.score
-      FROM ranked r
-      WHERE 1=1 ${kindClause} ${cursorClause}
-      ORDER BY r.score DESC, lower(r.title) ASC, r.kind ASC, r.id ASC
-      LIMIT ${limit + 1}
+      SELECT
+        page_rows.kind,
+        page_rows.id,
+        page_rows.slug,
+        page_rows.title,
+        page_rows.subtitle,
+        page_rows."originType",
+        page_rows."contentType",
+        page_rows.score,
+        page_rows."filteredTotal",
+        kc.all_total AS "allTotal",
+        kc.counts AS "countsByKind"
+      FROM kind_counts kc
+      LEFT JOIN LATERAL (
+        SELECT f.kind, f.id, f.slug, f.title, f.subtitle, f."originType", f."contentType", f.score, f."filteredTotal"
+        FROM filtered f
+        WHERE 1=1 ${cursorClause}
+        ORDER BY f.score DESC, lower(f.title) ASC, f.kind ASC, f.id ASC
+        LIMIT ${limit + 1}
+        OFFSET ${offset}
+      ) page_rows ON true
     `);
 
-    const visible = rows.slice(0, limit);
+    const rawCounts = rows[0]?.countsByKind ?? {};
+    const countsByKind: Partial<Record<PublicSearchKind, number>> = {};
+    for (const k of ALL_KINDS) {
+      const val = Number((rawCounts as Record<string, unknown>)[k] ?? 0);
+      if (Number.isFinite(val) && val > 0) countsByKind[k] = val;
+    }
+    const allTotal = Number(rows[0]?.allTotal ?? 0);
+    const validRows = rows.filter(
+      (row): row is SearchRow & { kind: PublicSearchKind; id: string; slug: string; title: string } =>
+        Boolean(row.id && row.kind && row.slug && row.title),
+    );
+    const computedFilteredTotal =
+      validRows[0]?.filteredTotal !== null && validRows[0]?.filteredTotal !== undefined
+        ? Number(validRows[0].filteredTotal)
+        : kinds.reduce((sum, k) => sum + (countsByKind[k] ?? 0), 0);
+
+    const visible = validRows.slice(0, limit);
     const items: SearchMatch[] = visible.map((row) => ({
       target: { entityNamespace: row.kind, resourceKey: row.id },
-      score: Number(row.score),
+      score: Number(row.score ?? 0),
       payload: {
         kind: row.kind,
         id: row.id,
@@ -196,18 +301,24 @@ export class PrismaPublicSearchEngineGateway implements IPublicSearchGateway {
       },
     }));
     const last = visible.at(-1);
+    const totalPages = Math.max(1, Math.ceil(computedFilteredTotal / limit));
     return {
       items,
-      hasMore: rows.length > limit,
+      hasMore: validRows.length > limit,
       nextCursor:
-        rows.length > limit && last
+        validRows.length > limit && last
           ? encodeCursor({
-              score: Number(last.score),
+              score: Number(last.score ?? 0),
               title: last.title,
               kind: last.kind,
               id: last.id,
             })
           : null,
+      total: computedFilteredTotal,
+      allTotal,
+      page: pageNum,
+      totalPages,
+      countsByKind,
     };
   }
 

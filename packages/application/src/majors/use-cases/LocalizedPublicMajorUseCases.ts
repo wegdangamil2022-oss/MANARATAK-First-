@@ -3,6 +3,7 @@ import {
   MajorStatus,
   PaginatedMajorResult,
   PublicMajorDto,
+  PublicMajorFacetsDto,
   PublicMajorFilters,
 } from '@manaratak/domain';
 import { DEFAULT_LOCALE, type SupportedLocale } from '@manaratak/shared';
@@ -13,6 +14,13 @@ export class LocalizedPublicMajorUseCases {
     private readonly repository: IMajorRepository,
     private readonly projection = new ApplicationLocaleProjectionService(),
   ) {}
+
+  public async listFacets(filters?: { degreeLevel?: string }): Promise<PublicMajorFacetsDto> {
+    if (this.repository.listPublishedFacets) {
+      return this.repository.listPublishedFacets(filters);
+    }
+    return { academicFields: [], degreeLevels: [], total: 0 };
+  }
 
   public async listMajors(
     filters: PublicMajorFilters,

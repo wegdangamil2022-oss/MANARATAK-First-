@@ -42,6 +42,30 @@ export class InternationalTestGovernancePersistence {
     if(countries.length!==countryIds.length||cities.length!==cityIds.length||[...countries,...cities].some(row=>!row.isActive||row.lifecycleState!=='ACTIVE')||cities.some(city=>!countries.some(country=>country.iso2Code===city.countryIso2Code)))throw new Error('INTERNATIONAL_TEST_AVAILABILITY_REFERENCE_INVALID');
     payload.locations={countries:countries.map(({id,name,nameAr,iso2Code})=>({id,name,nameAr,iso2Code})),cities:cities.map(({id,name,nameAr,countryIso2Code})=>({id,name,nameAr,countryIso2Code}))};
     const version = versions[0];
+    if (version?.contentBlocks?.length) {
+      const sectionBlocks = version.contentBlocks
+        .filter(
+          (b) =>
+            b.blockKey !== 'source.raw' &&
+            !['RAW_SOURCE', 'METADATA', 'SOURCE_METADATA', 'IMPORT_METADATA'].includes(b.blockType) &&
+            Boolean(b.content?.trim()),
+        )
+        .map((b, idx) => {
+          const m = b.blockKey.match(/(?:unmapped\.|sec-)(\d+)/i);
+          const titleMatch = (b.title || '').match(/^\s*(\d+)\s*[.\-ـ:]/);
+          const number = m ? Number(m[1]) : titleMatch ? Number(titleMatch[1]) : idx + 1;
+          return {
+            sectionKey: b.blockKey,
+            number,
+            title: (b.title || b.sourceSectionPath || `القسم ${number}`).trim(),
+            content: b.content.trim(),
+          };
+        })
+        .sort((a, b) => a.number - b.number);
+      if (sectionBlocks.length) {
+        payload.contentSections = sectionBlocks;
+      }
+    }
     return {payload,version,evidence,provider,scoreProfiles,hash:internationalTestCandidateHash({payload,scoreProfiles,sourceHash:version?.sourceHash,sourceVersionId:version?.id,blocks:version?.contentBlocks.map(b=>({id:b.id,reviewStatus:b.reviewStatus,content:b.content,metadata:b.metadata})),evidence,providerWebsite:provider?.officialWebsite})};
   }
   async execute(test: InternationalTestDto, action: string, input: Record<string,unknown>, actorId: string): Promise<unknown> {

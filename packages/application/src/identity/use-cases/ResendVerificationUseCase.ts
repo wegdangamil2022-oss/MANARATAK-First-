@@ -1,4 +1,9 @@
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
+import {
+  EMAIL_VERIFICATION_OTP_TTL_MS,
+  generateEmailVerificationOtp,
+  hashEmailVerificationOtp,
+} from './EmailVerificationOtp';
 import {
   IIdentityRepository,
   IEmailVerificationTokenRepository,
@@ -51,10 +56,10 @@ export class ResendVerificationUseCase {
     // Invalidate prior active tokens for this identity
     await this.tokenRepository.invalidatePendingForIdentity(identity.id.toString());
 
-    // Generate fresh cryptographically secure token
-    const rawToken = randomBytes(32).toString('hex');
-    const tokenHash = createHash('sha256').update(rawToken).digest('hex');
-    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+    // Generate fresh cryptographically secure 6-digit OTP verification code
+    const rawCode = generateEmailVerificationOtp();
+    const tokenHash = hashEmailVerificationOtp(normalizedEmail, rawCode);
+    const expiresAt = new Date(Date.now() + EMAIL_VERIFICATION_OTP_TTL_MS);
 
     await this.tokenRepository.save({
       id: randomUUID(),
@@ -68,7 +73,7 @@ export class ResendVerificationUseCase {
 
     await this.emailDeliveryGateway.sendVerificationEmail({
       email: normalizedEmail,
-      token: rawToken,
+      token: rawCode,
       displayName: identity.user.profile.props.displayName,
     });
 

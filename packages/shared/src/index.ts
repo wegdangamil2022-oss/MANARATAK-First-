@@ -20,3 +20,5 @@ export * from './dashboard/ExecutiveDashboard';
 export * from './review-workspace/ReviewWorkspace';
 export * from './http/ReviewReasonHeader';
 export * from './security/sharedAssetPolicy';
+export * from './study-destinations/countryTemplateParser';
+export * from './services/unifiedServicesRegistry';

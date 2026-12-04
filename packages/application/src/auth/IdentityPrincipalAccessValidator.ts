@@ -19,8 +19,12 @@ export class IdentityPrincipalAccessValidator implements IPrincipalAccessValidat
       if (identity.account.accessState !== AccountAccessState.ACTIVE) return false;
       if (identity.user && !identity.user.contactRegistry.isEmailVerified) return false;
       if (identity.user && this.credentials) {
-        const credential = await this.credentials.find(principalId);
-        if (!credential || credential.disabled) return false;
+        if (typeof this.credentials.hasActiveCredential === 'function') {
+          if (!await this.credentials.hasActiveCredential(principalId)) return false;
+        } else {
+          const credential = await this.credentials.find(principalId);
+          if (!credential || credential.disabled) return false;
+        }
       }
 
       return true;

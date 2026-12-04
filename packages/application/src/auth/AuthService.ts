@@ -32,13 +32,43 @@ export class AuthService implements IAuthService {
     const tokens = await this.tokenProvider.generateTokens({ userId, sessionId });
     await this.sessionManager.createSession(userId, tokens.refreshToken, sessionId, sessionTtlSeconds);
     // Close a credential/lifecycle change between password verification and session creation.
-    if (!await this.principalAccessValidator.isAuthenticationAllowed(userId)
-      || !await this.credentialVerifier.verify(userId, credential)) {
+    const [stillAllowed, stillValid] = await Promise.all([
+      this.principalAccessValidator.isAuthenticationAllowed(userId),
+      this.credentialVerifier.verify(userId, credential),
+    ]);
+    if (!stillAllowed || !stillValid) {
       await this.sessionManager.revokeAllSessions(userId);
       throw new Error('Authentication not permitted');
     }
     if (mfaVerified) {
       try { await this.mfa!.markSession(userId, sessionId, mfaVerified); } catch { await this.sessionManager.revokeAllSessions(userId); throw new Error('MFA_SESSION_REQUIRED'); }
+    }
+    return tokens;
+  }
+
+  public async issueSessionForVerifiedIdentity(
+    userId: string,
+    sessionTtlSeconds = 7 * 24 * 60 * 60,
+  ): Promise<AuthTokens> {
+    if (!await this.principalAccessValidator.isAuthenticationAllowed(userId)) {
+      throw new Error('Authentication not permitted');
+    }
+
+    const mfaVerified = await this.mfa?.assertLogin(userId, undefined);
+    const sessionId = randomUUID();
+    const tokens = await this.tokenProvider.generateTokens({ userId, sessionId });
+    await this.sessionManager.createSession(userId, tokens.refreshToken, sessionId, sessionTtlSeconds);
+    if (!await this.principalAccessValidator.isAuthenticationAllowed(userId)) {
+      await this.sessionManager.revokeAllSessions(userId);
+      throw new Error('Authentication not permitted');
+    }
+    if (mfaVerified) {
+      try {
+        await this.mfa!.markSession(userId, sessionId, mfaVerified);
+      } catch {
+        await this.sessionManager.revokeAllSessions(userId);
+        throw new Error('MFA_SESSION_REQUIRED');
+      }
     }
     return tokens;
   }

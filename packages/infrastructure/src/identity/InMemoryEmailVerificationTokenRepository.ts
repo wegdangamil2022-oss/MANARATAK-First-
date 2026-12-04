@@ -24,9 +24,29 @@ export class InMemoryEmailVerificationTokenRepository implements IEmailVerificat
     }
   }
 
+  public async consumeIfValid(id: string, consumedAt = new Date()): Promise<boolean> {
+    const existing = this.tokens.get(id);
+    if (!existing || existing.consumedAt || new Date(existing.expiresAt).getTime() <= consumedAt.getTime()) {
+      return false;
+    }
+    existing.consumedAt = consumedAt;
+    this.tokens.set(id, existing);
+    return true;
+  }
+
   public async invalidatePendingForIdentity(identityId: string): Promise<void> {
     for (const [id, record] of this.tokens.entries()) {
       if (record.identityId === identityId && !record.consumedAt) {
+        record.consumedAt = new Date();
+        this.tokens.set(id, record);
+      }
+    }
+  }
+
+  public async invalidatePendingForEmail(email: string): Promise<void> {
+    const normalizedEmail = email.trim().toLowerCase();
+    for (const [id, record] of this.tokens.entries()) {
+      if (record.email.trim().toLowerCase() === normalizedEmail && !record.consumedAt) {
         record.consumedAt = new Date();
         this.tokens.set(id, record);
       }

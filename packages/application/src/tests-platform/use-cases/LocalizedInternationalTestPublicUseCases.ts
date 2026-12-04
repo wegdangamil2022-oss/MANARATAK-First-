@@ -24,7 +24,7 @@ export class LocalizedInternationalTestPublicUseCases {
     const paginated = await this.repository.listPublished({
       ...safeFilters,
       page: Math.max(1, Math.floor(requestedPage)),
-      pageSize: Math.min(50, Math.max(1, Math.floor(requestedPageSize))),
+      pageSize: Math.min(250, Math.max(1, Math.floor(requestedPageSize))),
     });
     return {
       ...paginated,

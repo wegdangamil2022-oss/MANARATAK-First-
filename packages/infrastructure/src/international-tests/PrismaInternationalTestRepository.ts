@@ -2,6 +2,7 @@ import { projectInternationalTestImportDraft } from './InternationalTestImportDr
 import {testCategoryFilterValues} from '@manaratak/domain';
 import {academicTaxonomyFilterNodeIds} from '../academic-taxonomy/AcademicTaxonomyFilterNodes';
 import {decodeStableCursor,encodeStableCursor} from '../api-foundation/StableCursor';
+import {internationalTestFameRankSql} from '../catalog-ranking/CatalogPrestigeRanking';
 import { randomUUID } from 'node:crypto';
 import { InternationalTestGovernancePersistence } from './InternationalTestGovernancePersistence';
 import { PrismaClient, Prisma } from '@prisma/client';
@@ -631,10 +632,26 @@ export class PrismaInternationalTestRepository implements ITransactionalInternat
   }
 
   async listPublished(filters: Omit<InternationalTestFilters,'status'> = {}): Promise<PaginatedInternationalTestResult<InternationalTestDto>> {
-    const page = Math.max(1,Math.min(1000,Math.floor(Number(filters.page)||1))); const limit = Math.min(50,Math.max(1,Math.floor(Number(filters.pageSize)||20)));
+    const page = Math.max(1,Math.min(1000,Math.floor(Number(filters.page)||1))); const limit = Math.min(250,Math.max(1,Math.floor(Number(filters.pageSize)||20)));
     const clauses = [Prisma.sql`t."isPubliclyVisible"=true AND t.status NOT IN ('ARCHIVED','REJECTED') AND v.status='PUBLISHED'`];
-    const search = filters.searchQuery??filters.q;
-    if (search) clauses.push(Prisma.sql`(s."payload"->>'canonicalName' ILIKE ${'%'+search+'%'} OR s."payload"->>'localizedNameAr' ILIKE ${'%'+search+'%'} OR s."payload"->>'localizedNameEn' ILIKE ${'%'+search+'%'})`);
+    const rawSearch = filters.searchQuery ?? filters.q;
+    const search = typeof rawSearch === 'string' ? rawSearch.trim() : '';
+    if (search) {
+      const pattern = '%' + search + '%';
+      clauses.push(Prisma.sql`(
+        COALESCE(s."payload"->>'canonicalName', '') ILIKE ${pattern}
+        OR COALESCE(s."payload"->>'displayName', '') ILIKE ${pattern}
+        OR COALESCE(s."payload"->>'localizedNameAr', '') ILIKE ${pattern}
+        OR COALESCE(s."payload"->>'localizedNameEn', '') ILIKE ${pattern}
+        OR COALESCE(s."payload"->>'abbreviation', '') ILIKE ${pattern}
+        OR COALESCE(s."payload"->>'providerName', '') ILIKE ${pattern}
+        OR COALESCE(s."payload"->>'slug', '') ILIKE ${pattern}
+        OR COALESCE(s."payload"->>'publicId', '') ILIKE ${pattern}
+        OR COALESCE(t.abbreviation, '') ILIKE ${pattern}
+        OR COALESCE(t."displayName", '') ILIKE ${pattern}
+        OR COALESCE(t.slug, '') ILIKE ${pattern}
+      )`);
+    }
     if (filters.providerName) clauses.push(Prisma.sql`s."payload"->>'providerName'=${filters.providerName}`);
     const categories = filters.testCategory??filters.category;
     if (categories) clauses.push(Prisma.sql`s."payload"->>'testCategory' IN (${Prisma.join(Array.isArray(categories)?categories:[categories])})`);
@@ -642,7 +659,25 @@ export class PrismaInternationalTestRepository implements ITransactionalInternat
     const where=Prisma.join(clauses,' AND ');
     const from=Prisma.sql`FROM "InternationalTest" t JOIN "InternationalTestPublicationSnapshot" s ON s."id"=t."currentPublishedVersionId" AND s."testId"=t."id" JOIN "InternationalTestVersion" v ON v."id"=s."id" AND v."testId"=t."id" WHERE ${where}`;
     const cursorMode=filters.cursorMode||filters.cursor!==undefined, after=decodeStableCursor(typeof filters.cursor==='string'?filters.cursor:undefined);
-    const [rows,counts] = await Promise.all([this.prisma.$queryRaw<Array<{id:string;payload:InternationalTestDto}>>(cursorMode?Prisma.sql`SELECT t.id,s."payload" ${from} ${after?Prisma.sql`AND t.id>${after}`:Prisma.empty} ORDER BY t.id ASC LIMIT ${limit+1}`:Prisma.sql`SELECT t.id,s."payload" ${from} ORDER BY s."publishedAt" DESC,s."id" DESC LIMIT ${limit} OFFSET ${(page-1)*limit}`),this.prisma.$queryRaw<Array<{total:bigint}>>(Prisma.sql`SELECT COUNT(*) AS total ${from}`)]);
+    const fameRankExpr = internationalTestFameRankSql(Prisma.sql`t.slug`);
+    const [rows,counts] = await Promise.all([
+      this.prisma.$queryRaw<Array<{id:string;payload:InternationalTestDto}>>(
+        cursorMode
+          ? Prisma.sql`SELECT t.id,s."payload" ${from} ${after?Prisma.sql`AND t.id>${after}`:Prisma.empty} ORDER BY t.id ASC LIMIT ${limit+1}`
+          : Prisma.sql`SELECT t.id,s."payload" ${from} ORDER BY ${fameRankExpr} ASC,
+              CASE t."testCategory"
+                WHEN 'ENGLISH_LANGUAGE' THEN 1
+                WHEN 'GENERAL_UNDERGRADUATE_ADMISSION' THEN 2
+                WHEN 'GRADUATE_ADMISSION' THEN 3
+                WHEN 'NATIONAL_INTERNATIONAL_ADMISSION' THEN 4
+                ELSE 5
+              END ASC,
+              COALESCE(t.abbreviation, t."canonicalName") ASC,
+              t.id ASC
+              LIMIT ${limit} OFFSET ${(page-1)*limit}`
+      ),
+      this.prisma.$queryRaw<Array<{total:bigint}>>(Prisma.sql`SELECT COUNT(*) AS total ${from}`)
+    ]);
     const selected=cursorMode?rows.slice(0,limit):rows;
     return {data:selected.map(row=>row.payload),total:Number(counts[0]?.total??0),page:cursorMode?1:page,limit,...(cursorMode?{hasMore:rows.length>limit,nextCursor:rows.length>limit?encodeStableCursor(selected.at(-1)!.id):null}:{})};
   }

@@ -80,11 +80,14 @@ type PublicContentKey =
   | 'studentLifeHighlightsAr'
   | 'studentLifeHighlightsEn'
   | 'officialLinks'
+  | 'guideSections'
   | 'isFeatured';
 export interface PublicStudyDestinationDto extends Pick<
   StudyDestinationProfileDto,
   PublicContentKey
 > {
+  scholarshipsCount?: number | null;
+  universitiesCount?: number | null;
   country: Pick<
     ReferenceCountryDto,
     | 'id'
@@ -143,6 +146,7 @@ const CONTENT_KEYS = [
   'studentLifeHighlightsAr',
   'studentLifeHighlightsEn',
   'officialLinks',
+  'guideSections',
   'sourceAuditDate',
   'evidenceSources',
   'imageAssetId',
@@ -150,6 +154,17 @@ const CONTENT_KEYS = [
   'studyLanguageReferenceIds',
   'cityReferenceIds',
 ] as const;
+function canonicalizeJsonValue(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonicalizeJsonValue);
+  if (value && typeof value === 'object') {
+    const entries = Object.entries(value as Record<string, unknown>)
+      .filter(([, v]) => v !== undefined)
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+      .map(([k, v]) => [k, canonicalizeJsonValue(v)]);
+    return Object.fromEntries(entries);
+  }
+  return value;
+}
 export function studyDestinationFingerprint(profile: StudyDestinationProfileInput): string {
   const data = Object.fromEntries(
     CONTENT_KEYS.map((key) => [
@@ -160,7 +175,9 @@ export function studyDestinationFingerprint(profile: StudyDestinationProfileInpu
             url,
             sourceType,
           }))
-        : (profile[key] ?? null),
+        : key === 'studyLanguageReferenceIds'
+          ? [...(profile.studyLanguageReferenceIds ?? [])].sort()
+          : canonicalizeJsonValue(profile[key] ?? null),
     ]),
   );
   return createHash('sha256').update(JSON.stringify(data)).digest('hex');
@@ -472,13 +489,20 @@ export class StudyDestinationUseCases {
   ): Promise<PaginatedStudyDestinationResult<PublicStudyDestinationDto>> {
     const result = await this.repository.listPublished(filters);
     const references = await this.batchReferences(result.data);
+    const linkedCounts = this.repository.countPublishedLinkedEntities
+      ? await this.repository.countPublishedLinkedEntities(
+          result.data.map((profile) => profile.countryReferenceId),
+        )
+      : undefined;
     const data: PublicStudyDestinationDto[] = [];
     for (const profile of result.data) {
       const country = references.countries.find(
         (c) => c.id === profile.countryReferenceId && activeReference(c),
       );
       if (!country) throw new Error('STUDY_DESTINATION_REFERENCE_SNAPSHOT_CHANGED');
-      data.push(await this.publicDto(country, profile, references));
+      data.push(
+        await this.publicDto(country, profile, references, linkedCounts?.[profile.countryReferenceId]),
+      );
     }
     return { ...result, data };
   }
@@ -490,7 +514,10 @@ export class StudyDestinationUseCases {
       (c) => c.id === profile.countryReferenceId && activeReference(c),
     );
     if (!country) throw new Error('STUDY_DESTINATION_NOT_FOUND');
-    return this.publicDto(country, profile, references);
+    const linkedCounts = this.repository.countPublishedLinkedEntities
+      ? await this.repository.countPublishedLinkedEntities([profile.countryReferenceId])
+      : undefined;
+    return this.publicDto(country, profile, references, linkedCounts?.[profile.countryReferenceId]);
   }
   private async batchReferences(profiles: StudyDestinationProfileDto[]) {
     if (!this.referenceResolution.resolveDestinationReferences)
@@ -565,6 +592,7 @@ export class StudyDestinationUseCases {
     country: ReferenceCountryDto,
     profile: StudyDestinationProfileDto,
     references: Awaited<ReturnType<StudyDestinationUseCases['batchReferences']>>,
+    linkedCounts?: { scholarshipsCount: number; universitiesCount: number },
   ): Promise<PublicStudyDestinationDto> {
     this.assertProof(profile);
     const warnings: string[] = [];
@@ -646,6 +674,13 @@ export class StudyDestinationUseCases {
           noteEn,
         }),
       ),
+      guideSections: profile.guideSections ?? null,
+      ...(linkedCounts
+        ? {
+            scholarshipsCount: linkedCounts.scholarshipsCount,
+            universitiesCount: linkedCounts.universitiesCount,
+          }
+        : {}),
       country: {
         id: country.id,
         iso2Code: country.iso2Code,
@@ -933,6 +968,7 @@ export class StudyDestinationUseCases {
       'studentLifeHighlightsAr',
       'studentLifeHighlightsEn',
       'officialLinks',
+      'guideSections',
       'sourceAuditDate',
       'evidenceSources',
       'studyLanguageReferenceIds',

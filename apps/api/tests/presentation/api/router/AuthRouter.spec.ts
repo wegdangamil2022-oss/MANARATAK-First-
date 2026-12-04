@@ -397,4 +397,120 @@ describe('AuthRouter API endpoints', () => {
       expect(response.body.error.code).toBe('LOGOUT_FAILED');
     });
   });
+
+  describe('Student account security & direct Google OAuth hardening', () => {
+    it('rejects oversized passwords on login to prevent KDF CPU exhaustion', async () => {
+      const response = await supertest(app)
+        .post('/api/v1/auth/login')
+        .send({ email: 'student@manaratak.local', password: 'A'.repeat(200) });
+
+      expect(response.status).toBe(400);
+      expect(response.body.error.code).toBe('VALIDATION_ERROR');
+      expect(mockAuthService.login).not.toHaveBeenCalled();
+    });
+
+    it('rejects control characters or markup in displayName on register', async () => {
+      const regApp = express();
+      regApp.use(express.json());
+      regApp.use('/api/v1/auth', AuthRouter.create({
+        forgotPasswordUseCase: { execute: vi.fn() } as never,
+        resetPasswordUseCase: { execute: vi.fn() } as never,
+        registerUserUseCase: { execute: vi.fn() } as never,
+        authRateLimitKey: (value: string) => `synthetic-${value.length}`,
+        authService: mockAuthService,
+        identityRepository: mockIdentityRepository,
+        securityService: mockSecurityService,
+        tokenProvider: mockTokenProvider,
+        sessionManager: mockSessionManager,
+        principalAccessValidator: mockPrincipalAccessValidator,
+      }));
+
+      const response = await supertest(regApp)
+        .post('/api/v1/auth/register')
+        .send({ displayName: '<script>alert(1)</script>', primaryEmail: 'student@manaratak.local', password: 'StrongPassword99!' });
+
+      expect(response.status).toBe(400);
+      expect(response.body.error.code).toBe('VALIDATION_ERROR');
+    });
+
+    it('never auto-issues a session on /verify-email for admin/staff or already-active accounts', async () => {
+      const issueSession = vi.fn().mockResolvedValue({ accessToken: 'a', refreshToken: 'r' });
+      const verifyApp = express();
+      verifyApp.use(express.json());
+      verifyApp.use('/api/v1/auth', AuthRouter.create({
+        forgotPasswordUseCase: { execute: vi.fn() } as never,
+        resetPasswordUseCase: { execute: vi.fn() } as never,
+        verifyEmailUseCase: {
+          execute: vi.fn().mockResolvedValue({
+            success: true,
+            identityId: 'admin-1',
+            email: 'admin@manaratak.local',
+            status: 'ACTIVE',
+            isEmailVerified: true,
+            wasProvisioned: true,
+          }),
+        } as never,
+        roleAssignmentRepository: {
+          findByIdentityId: vi.fn().mockResolvedValue([{ roleId: 'student' }, { roleId: 'administrator' }]),
+        } as never,
+        authRateLimitKey: (value: string) => `synthetic-${value.length}`,
+        authService: { ...mockAuthService, issueSessionForVerifiedIdentity: issueSession },
+        identityRepository: mockIdentityRepository,
+        securityService: mockSecurityService,
+        tokenProvider: mockTokenProvider,
+        sessionManager: mockSessionManager,
+        principalAccessValidator: mockPrincipalAccessValidator,
+      }));
+
+      const response = await supertest(verifyApp)
+        .post('/api/v1/auth/verify-email')
+        .send({ email: 'admin@manaratak.local', code: '123456' });
+
+      expect(response.status).toBe(200);
+      expect(response.body.data.authenticated).toBe(false);
+      expect(issueSession).not.toHaveBeenCalled();
+    });
+
+    it('initiates Google OAuth with PKCE S256 + signed HttpOnly SameSite=Lax cookie and rejects forged callback state', async () => {
+      const oauthApp = express();
+      oauthApp.use(express.json());
+      oauthApp.use('/api/v1/auth', AuthRouter.create({
+        forgotPasswordUseCase: { execute: vi.fn() } as never,
+        resetPasswordUseCase: { execute: vi.fn() } as never,
+        googleOAuthUseCase: { authenticate: vi.fn() } as never,
+        googleOAuthConfig: {
+          clientId: 'test-google-client-id.apps.googleusercontent.com',
+          clientSecret: 'test-google-client-secret',
+          redirectUri: 'https://api.manarataked.com/api/v1/auth/google/callback',
+          publicWebUrl: 'https://manarataked.com',
+          stateSigningSecret: 'a'.repeat(48),
+          secureCookie: true,
+        },
+        authRateLimitKey: (value: string) => `synthetic-${value.length}`,
+        authService: mockAuthService,
+        identityRepository: mockIdentityRepository,
+        securityService: mockSecurityService,
+        tokenProvider: mockTokenProvider,
+        sessionManager: mockSessionManager,
+        principalAccessValidator: mockPrincipalAccessValidator,
+      }));
+
+      const statusRes = await supertest(oauthApp).get('/api/v1/auth/google/status');
+      expect(statusRes.status).toBe(200);
+      expect(statusRes.body.data.configured).toBe(true);
+
+      const startRes = await supertest(oauthApp).get('/api/v1/auth/google/start?locale=ar&mode=signup');
+      expect(startRes.status).toBe(302);
+      expect(startRes.headers.location).toContain('https://accounts.google.com/o/oauth2/v2/auth?');
+      expect(startRes.headers.location).toContain('code_challenge_method=S256');
+      const setCookies = startRes.headers['set-cookie'] as unknown as string[];
+      expect(setCookies.some((c) => c.startsWith('manaratak_oauth_state=') && c.includes('HttpOnly') && c.includes('SameSite=Lax'))).toBe(true);
+
+      const forgedCallback = await supertest(oauthApp)
+        .get('/api/v1/auth/google/callback?code=fake&state=forged')
+        .set('Cookie', 'manaratak_oauth_state=forged.signature');
+      expect(forgedCallback.status).toBe(302);
+      expect(forgedCallback.headers.location).toContain('oauthError=GOOGLE_STATE_INVALID');
+    });
+  });
 });

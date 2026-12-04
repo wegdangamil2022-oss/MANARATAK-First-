@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { CourseAccessType, CourseOriginType } from '@manaratak/domain';
 import { CourseRelationshipQueryService, PublicCourseUseCases } from '@manaratak/application';
 import { parseRequestLocale, toApiValidationErrorPayload } from '../locale/LocaleQueryContract.js';
+import { getOrLoadPublicCache } from '../cache/PublicCatalogResponseCache.js';
 
 export class CoursePublicRouter {
   public static create(
@@ -24,14 +25,33 @@ export class CoursePublicRouter {
       platformName: z.string().optional(),
       category: z.string().optional(),
       learningLanguage: z.string().optional(),
+      difficultyLevel: z.string().optional(),
+      isFreeCertificate: z.enum(['true', 'false']).transform((v) => v === 'true').optional(),
       majorId: z.string().trim().min(1).optional(),
       taxonomyNodeId: z.string().trim().min(1).optional(),
       learningLanguageReferenceId: z.string().trim().min(1).optional(),
       providerHeadquartersCountryReferenceId: z.string().trim().min(1).optional(),
       internationalTestId: z.string().trim().min(1).optional(),
       cursor: z.string().trim().min(1).max(2048).optional(),
+      page: z.coerce.number().int().min(1).max(1000).optional(),
       limit: z.coerce.number().int().min(1).max(100).default(20),
     }).strict();
+
+    router.get('/facets', asyncHandler(async (req: Request, res: Response) => {
+      const originType = typeof req.query.originType === 'string' && Object.values(CourseOriginType).includes(req.query.originType as CourseOriginType)
+        ? (req.query.originType as CourseOriginType)
+        : undefined;
+      const taxonomyNodeId = typeof req.query.taxonomyNodeId === 'string' && req.query.taxonomyNodeId.trim()
+        ? req.query.taxonomyNodeId.trim()
+        : undefined;
+      const payload = await getOrLoadPublicCache(
+        `courses:facets:${originType ?? 'all'}:${taxonomyNodeId ?? 'all'}`,
+        600_000,
+        () => publicCourseUseCases.listFacets({ originType, taxonomyNodeId }),
+      );
+      res.setHeader('Cache-Control', 'public, max-age=120, stale-while-revalidate=600');
+      res.json(payload);
+    }));
 
     router.get(
       '/:slug/preview',
@@ -70,29 +90,67 @@ export class CoursePublicRouter {
       const locale = parseRequestLocale(req.query);
       const { locale: _locale, ...query } = req.query;
       const filters = listQuerySchema.parse(query);
-      const { majorId, taxonomyNodeId, learningLanguageReferenceId, providerHeadquartersCountryReferenceId, internationalTestId, ...baseFilters } = filters;
-      const hasRelationshipFilter = Boolean(majorId || taxonomyNodeId || learningLanguageReferenceId || providerHeadquartersCountryReferenceId || internationalTestId);
-      const result = hasRelationshipFilter
-        ? await courseRelationshipQueryService.listPublishedRelatedCourses({
-            ...baseFilters,
-            majorId,
-            taxonomyNodeId,
-            learningLanguageReferenceId,
-            providerHeadquartersCountryReferenceId,
-            internationalTestId,
-          })
-        : await publicCourseUseCases.listCourses(baseFilters, locale);
-      const published = hasRelationshipFilter ? publicCourseUseCases.localizeRelationshipPage(result, locale) : result;
-      res.setHeader('Cache-Control', 'no-store');
-      res.json({ ...published, data: await Promise.all(published.data.map(async dto => ({ ...dto, image: await publishedCatalogImage('thumbnailAssetId' in dto && typeof dto.thumbnailAssetId === 'string' ? dto.thumbnailAssetId : null, 'COURSE_THUMBNAIL', cradle) }))) });
+      const { learningLanguageReferenceId, providerHeadquartersCountryReferenceId, internationalTestId, ...baseFilters } = filters;
+      const hasExternalRelationOnly = Boolean(learningLanguageReferenceId || providerHeadquartersCountryReferenceId || internationalTestId);
+      const cacheKey = `courses:list:${locale}:${JSON.stringify(filters)}`;
+      const payload = await getOrLoadPublicCache(
+        cacheKey,
+        600_000,
+        async () => {
+          const result = hasExternalRelationOnly
+            ? await courseRelationshipQueryService.listPublishedRelatedCourses({
+                ...baseFilters,
+                learningLanguageReferenceId,
+                providerHeadquartersCountryReferenceId,
+                internationalTestId,
+              })
+            : await publicCourseUseCases.listCourses(baseFilters, locale);
+          const published = hasExternalRelationOnly ? publicCourseUseCases.localizeRelationshipPage(result, locale) : result;
+          return {
+            ...published,
+            data: await Promise.all(
+              published.data.map(async (dto) => ({
+                ...dto,
+                image: await publishedCatalogImage(
+                  'thumbnailAssetId' in dto && typeof dto.thumbnailAssetId === 'string' ? dto.thumbnailAssetId : null,
+                  'COURSE_THUMBNAIL',
+                  cradle,
+                ),
+              })),
+            ),
+          };
+        },
+        (val) => Array.isArray(val.data) && val.data.every((item: any) => !item.image),
+      );
+      const hasSignedImage = Array.isArray(payload.data) && payload.data.some((item: any) => Boolean(item.image));
+      res.setHeader(
+        'Cache-Control',
+        hasSignedImage ? 'no-store' : 'public, max-age=120, stale-while-revalidate=600',
+      );
+      res.json(payload);
     }));
 
     router.get('/:slug', asyncHandler(async (req: Request, res: Response) => {
       try {
         const locale = parseRequestLocale(req.query);
-        const course = await publicCourseUseCases.getCourse(req.params.slug, locale);
-        res.setHeader('Cache-Control', 'no-store');
-        res.json({ ...course, image: await publishedCatalogImage(course.thumbnailAssetId, 'COURSE_THUMBNAIL', cradle) });
+        const slug = req.params.slug;
+        const payload = await getOrLoadPublicCache(
+          `courses:slug:${locale}:${slug}`,
+          180_000,
+          async () => {
+            const course = await publicCourseUseCases.getCourse(slug, locale);
+            return {
+              ...course,
+              image: await publishedCatalogImage(course.thumbnailAssetId, 'COURSE_THUMBNAIL', cradle),
+            };
+          },
+          (val) => !val.image,
+        );
+        res.setHeader(
+          'Cache-Control',
+          payload.image ? 'no-store' : 'public, max-age=60, stale-while-revalidate=300',
+        );
+        res.json(payload);
       } catch (err: any) {
         if (err.message === 'Course not found') {
           return res.status(404).json({ error: 'Not found' });
@@ -113,6 +171,43 @@ export class CoursePublicRouter {
       }
       res.status(500).json({ error: 'Internal Server Error' });
     });
+
+    if (process.env.NODE_ENV !== 'test' && !process.env.VITEST) {
+      const warmTimer = setTimeout(() => {
+        const defaultFilters = {
+          originType: CourseOriginType.EXTERNAL_LINKED_COURSE,
+          page: 1,
+          limit: 20,
+        };
+        void getOrLoadPublicCache(
+          `courses:list:ar:${JSON.stringify(defaultFilters)}`,
+          600_000,
+          async () => {
+            const published = await publicCourseUseCases.listCourses(defaultFilters, 'ar');
+            return {
+              ...published,
+              data: await Promise.all(
+                published.data.map(async (dto) => ({
+                  ...dto,
+                  image: await publishedCatalogImage(
+                    'thumbnailAssetId' in dto && typeof dto.thumbnailAssetId === 'string' ? dto.thumbnailAssetId : null,
+                    'COURSE_THUMBNAIL',
+                    cradle,
+                  ),
+                })),
+              ),
+            };
+          },
+          (val) => Array.isArray(val.data) && val.data.every((item: any) => !item.image),
+        ).catch(() => undefined);
+        void getOrLoadPublicCache(
+          `courses:facets:${CourseOriginType.EXTERNAL_LINKED_COURSE}:all`,
+          600_000,
+          () => publicCourseUseCases.listFacets({ originType: CourseOriginType.EXTERNAL_LINKED_COURSE }),
+        ).catch(() => undefined);
+      }, 2_000);
+      warmTimer.unref?.();
+    }
 
     return router;
   }

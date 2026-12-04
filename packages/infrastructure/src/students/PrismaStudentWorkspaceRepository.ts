@@ -579,7 +579,13 @@ export class PrismaStudentWorkspaceRepository implements IStudentWorkspaceReposi
   ): Promise<void> {
     await this.db.$transaction(async (tx: any) => {
       const workspace = await this.requireWritable(tx, studentReferenceId);
-      await tx.studentSavedItem.deleteMany({ where: { studentReferenceId, entityType, entityId } });
+      await tx.studentSavedItem.deleteMany({
+        where: {
+          studentReferenceId,
+          entityType,
+          OR: [{ entityId }, { entitySlug: entityId }],
+        },
+      });
       await this.refreshPersonalStatistics(tx, studentReferenceId);
       await this.appendOutbox(tx, workspace.id, 'StudentSavedItemRemoved', {
         studentReferenceId,
