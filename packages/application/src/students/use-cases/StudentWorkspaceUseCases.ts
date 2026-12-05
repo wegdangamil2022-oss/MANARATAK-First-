@@ -1,5 +1,6 @@
 import { AssetReferencePolicy, assertAssetReferenceUsable } from '../../asset-platform/AssetReferencePolicy';
 import {
+  AssetSecurityClassification,
   assertStudentIntegrationEvent,
   IStudentWorkspaceDeliveryCache,
   IStudentWorkspaceRepository,
@@ -36,7 +37,17 @@ export class StudentWorkspaceUseCases {
 
   public async upsertWorkspace(data: UpsertStudentWorkspaceDto): Promise<StudentWorkspaceDto> {
     this.ensureStudentReference(data.studentReferenceId);
-    await assertAssetReferenceUsable(this.assetReferences, data.avatarAssetId, { purpose: 'STUDENT_AVATAR', expectedOwnerId: data.studentReferenceId, allowedOwnerTypes: ['STUDENT'], allowedMimeTypePrefixes: ['image/'] });
+    await assertAssetReferenceUsable(this.assetReferences, data.avatarAssetId, {
+      purpose: 'STUDENT_AVATAR',
+      expectedOwnerId: data.studentReferenceId,
+      allowedOwnerTypes: ['STUDENT'],
+      allowedMimeTypePrefixes: ['image/'],
+      allowedClassifications: [
+        AssetSecurityClassification.PUBLIC,
+        AssetSecurityClassification.INTERNAL,
+        AssetSecurityClassification.CONFIDENTIAL,
+      ],
+    });
     const current = await this.requireReadableWorkspace(data.studentReferenceId);
     if (!Number.isSafeInteger(data.expectedVersion) || (data.expectedVersion ?? 0) <= 0) throw new Error('STUDENT_WORKSPACE_VERSION_REQUIRED');
     if (current.status === StudentWorkspaceStatus.SUSPENDED) throw new Error('STUDENT_WORKSPACE_SUSPENDED');

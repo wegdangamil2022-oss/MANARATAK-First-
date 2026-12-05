@@ -1,8 +1,6 @@
+import { isLiveStudentAccountEnabled } from '../../config/studentAccountMode';
 import { PreviewStudentApiClient } from './studentWorkspacePreviewApi';
-const ApiClient =
-  import.meta.env.VITE_PUBLIC_TEMPLATE_DATA_MODE === 'prototype'
-    ? PreviewStudentApiClient
-    : LiveApiClient;
+const ApiClient = isLiveStudentAccountEnabled() ? LiveApiClient : PreviewStudentApiClient;
 import { useEffect, useRef, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -14,6 +12,7 @@ import {
   Clock3,
   ArrowUpLeft,
   ListChecks,
+  MessageSquare,
 } from 'lucide-react';
 import {
   getBrowserNotificationState,
@@ -50,10 +49,12 @@ export function StudentNotificationsView({
   items,
   available,
   onRefresh,
+  onOpenMessages,
 }: {
   items: StudentNotificationProjectionDto[];
   available: boolean;
   onRefresh: () => void;
+  onOpenMessages?: () => void;
 }) {
   const [filterMode, setFilterMode] = useState<NotificationFilterMode>('ALL');
   const [reading, setReading] = useState<string | null>(null);
@@ -112,12 +113,43 @@ export function StudentNotificationsView({
     setReading('ALL');
     setError(null);
     try {
-      await Promise.allSettled(
+      // Try atomic V9 server endpoint first
+      try {
+        await ApiClient.markAllMyNotificationsRead();
+        if (alive.current) {
+          setReadIds((current) => new Set([...current, ...unreadItems.map((i) => i.id)]));
+          onRefresh();
+        }
+        return;
+      } catch {
+        // Fall back to per-item updates with strict partial-failure accounting
+      }
+
+      const settled = await Promise.allSettled(
         unreadItems.map((item) => ApiClient.markStudentNotificationRead(item.id)),
       );
+      const succeededIds: string[] = [];
+      let failedCount = 0;
+      settled.forEach((outcome, index) => {
+        if (outcome.status === 'fulfilled') {
+          succeededIds.push(unreadItems[index].id);
+        } else {
+          failedCount += 1;
+        }
+      });
+
       if (alive.current) {
-        setReadIds((current) => new Set([...current, ...unreadItems.map((i) => i.id)]));
-        onRefresh();
+        if (succeededIds.length > 0) {
+          setReadIds((current) => new Set([...current, ...succeededIds]));
+          onRefresh();
+        }
+        if (failedCount > 0) {
+          setError(
+            failedCount === unreadItems.length
+              ? 'تعذر تعليم الإشعارات كمقروءة. يرجى المحاولة مرة أخرى.'
+              : `تم تعليم ${succeededIds.length} إشعار كمقروء، وتعذر تحديث ${failedCount} إشعار. يمكنك إعادة المحاولة للعناصر المتبقية.`,
+          );
+        }
       }
     } catch (cause) {
       if (alive.current)
@@ -274,8 +306,12 @@ export function StudentNotificationsView({
 
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex min-w-0 flex-1 items-start gap-2">
-                      <span className="mt-0.5 grid h-6.5 w-6.5 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-[#142B5F] via-[#133A6A] to-[#0E7C86] text-white shadow-[0_2px_6px_rgba(20,43,95,0.14)]">
-                        <Bell className="w-3.5 h-3.5 text-white" aria-hidden="true" />
+                      <span className="mt-0.5 grid h-6.5 w-6.5 shrink-0 place-items-center rounded-lg bg-[#0E7C86] text-white shadow-[0_2px_6px_rgba(20,43,95,0.14)]">
+                        {item.category === 'SUPPORT_MESSAGES_AGGREGATED' ? (
+                          <MessageSquare className="w-3.5 h-3.5 text-white" aria-hidden="true" />
+                        ) : (
+                          <Bell className="w-3.5 h-3.5 text-white" aria-hidden="true" />
+                        )}
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
@@ -330,15 +366,27 @@ export function StudentNotificationsView({
                         </span>
                       )}
 
-                      {href && (
+                      {item.category === 'SUPPORT_MESSAGES_AGGREGATED' && onOpenMessages ? (
+                        <button
+                          type="button"
+                          onClick={onOpenMessages}
+                          className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 px-2.5 text-[10px] font-bold text-white shadow-2xs transition-opacity whitespace-nowrap cursor-pointer"
+                        >
+                          <span>فتح مراسلاتي</span>
+                          <ArrowUpLeft className="h-3 w-3 text-white shrink-0" aria-hidden="true" />
+                        </button>
+                      ) : href ? (
                         <Link
                           to={href}
+                          onClick={() => {
+                            if (isUnread) void markRead(item.id);
+                          }}
                           className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 px-2.5 text-[10px] font-bold text-white shadow-2xs transition-opacity whitespace-nowrap"
                         >
                           <span>التفاصيل</span>
                           <ArrowUpLeft className="h-3 w-3 text-white shrink-0" aria-hidden="true" />
                         </Link>
-                      )}
+                      ) : null}
                     </div>
                   </div>
                 </article>

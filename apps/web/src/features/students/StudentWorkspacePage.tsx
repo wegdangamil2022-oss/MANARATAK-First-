@@ -7,7 +7,17 @@ import {OwnerReferenceNotice} from './OwnerReferenceNotice';
 import {useTranslation} from '../../i18n/I18nProvider';
 import {StudentPrivateToolResult} from './StudentPrivateToolResult';
 import { StudentApplicationDocuments } from './StudentApplicationDocuments';
-import { StudentDirectMessagingHub } from './StudentDirectMessagingHub';
+import {
+  StudentDirectMessagingHub,
+  type UnifiedChatContextRequest,
+} from './StudentDirectMessagingHub';
+import {
+  StudentServiceRequestWizard,
+  type ServiceWizardSourceContext,
+} from './StudentServiceRequestWizard';
+import { StudentServiceDeliverablesSection } from './StudentServiceDeliverablesSection';
+import { StudentSettingsV9View, type SettingsSubPage } from './StudentSettingsV9View';
+import { StudentSummaryV9View } from './StudentSummaryV9View';
 import { StudentServiceBookingPanel } from './StudentServiceBookingPanel';
 import { StudentCertificatesPanel } from '../certificates/StudentCertificatesPanel';
 import { StudentNotificationsView, studentNotificationLink } from './StudentNotificationsView';
@@ -25,14 +35,12 @@ import {
   ThisWeekScheduleCard,
   GoalMatchedSection,
   OpportunitiesDiscoverPanel,
+  JourneyAcademicOpportunitiesPanel,
   OpportunitiesShortlistPanel,
   OpportunitiesOffersPanel,
   StudentDocumentsLibraryPanel,
-  LearningStudyPlanPanel,
-  LearningTestPrepPanel,
   VaultComparisonsPanel,
   VaultToolsResultsPanel,
-  ServiceDeliverablesPanel,
   AcademicProfileSummaryCard,
   StudentCalendarTasksPanel,
   StudentSupportCenterPanel,
@@ -40,7 +48,7 @@ import {
   type AcademicProfileDraft,
 } from './StudentExpandedSections';
 import './student-workspace.css';
-import { StudentWorkspaceShell } from './StudentWorkspaceShell';
+import { StudentWorkspaceShell, type StudentWorkspaceTab } from './StudentWorkspaceShell';
 import React, { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Award, Bell, BookOpen, Bookmark, BriefcaseBusiness, CheckCircle2, ClipboardList, Compass, FileCheck2, Folder, Globe, Heart, Home, Landmark, LayoutGrid, LockKeyhole, MessageSquare, RefreshCw, Route, Settings2, Star, X, User, ListChecks, GraduationCap, CalendarClock, Sparkles, Clock3, Languages, Moon, Sun, LogIn, ShieldCheck, ChevronLeft, History as HistoryIcon, Archive, Trash2, ExternalLink, ChevronDown, ChevronUp, FileText, Check, AlertTriangle, CreditCard, Receipt, Info, LogOut, Shield, RotateCcw, Save, Eye, Search, Plus, Layers, Filter, SlidersHorizontal, ArrowUpLeft, Camera, Upload, Scale, HelpCircle } from 'lucide-react';
@@ -57,8 +65,8 @@ import {
   StudentServiceRequestDto,
 } from '../../api/client';
 
-export type CanonicalWorkspaceTab = 'SUMMARY' | 'OPPORTUNITIES' | 'LEARNING' | 'VAULT' | 'DOCUMENTS' | 'SERVICES' | 'NOTIFICATIONS' | 'PROFILE';
-export type LegacyWorkspaceTab = 'HOME' | 'JOURNEY' | 'SETTINGS' | 'CAREERS';
+export type CanonicalWorkspaceTab = StudentWorkspaceTab;
+export type LegacyWorkspaceTab = 'HOME' | 'JOURNEY' | 'SETTINGS' | 'CAREERS' | 'DOCUMENTS';
 export type WorkspaceTab = CanonicalWorkspaceTab | LegacyWorkspaceTab;
 
 interface WarmStudentWorkspaceCache {
@@ -126,9 +134,9 @@ export function clearStudentWorkspaceCache(): void {
 }
 
 function normalizeTab(t?: WorkspaceTab | null): CanonicalWorkspaceTab {
-  if (!t) return 'SUMMARY';
+  if (!t) return 'OPPORTUNITIES';
   if (t === 'HOME' || t === 'CAREERS') return 'SUMMARY';
-  if (t === 'JOURNEY') return 'OPPORTUNITIES';
+  if (t === 'JOURNEY' || t === 'DOCUMENTS') return 'OPPORTUNITIES';
   if (t === 'SETTINGS') return 'PROFILE';
   return t;
 }
@@ -137,11 +145,11 @@ function resolveTabFromQuery(queryTab: string | null): CanonicalWorkspaceTab | n
   if (!queryTab) return null;
   const normalized = queryTab.toLowerCase();
   if (normalized === 'summary' || normalized === 'home' || normalized === 'careers') return 'SUMMARY';
-  if (normalized === 'opportunities' || normalized === 'journey') return 'OPPORTUNITIES';
+  if (normalized === 'opportunities' || normalized === 'journey' || normalized === 'documents' || normalized === 'docs') return 'OPPORTUNITIES';
+  if (normalized === 'services' || normalized === 'requests') return 'SERVICES';
+  if (normalized === 'messages' || normalized === 'support' || normalized === 'chat') return 'MESSAGES';
   if (normalized === 'learning' || normalized === 'courses') return 'LEARNING';
   if (normalized === 'vault' || normalized === 'saved') return 'VAULT';
-  if (normalized === 'documents' || normalized === 'docs') return 'DOCUMENTS';
-  if (normalized === 'services' || normalized === 'requests' || normalized === 'support' || normalized === 'messages') return 'SERVICES';
   if (normalized === 'notifications') return 'NOTIFICATIONS';
   if (normalized === 'profile' || normalized === 'settings') return 'PROFILE';
   return null;
@@ -227,10 +235,16 @@ export function StudentWorkspacePage({
     () => initialWarmCache?.identity ?? null,
   );
   const [searchOpen, setSearchOpen] = useState(false);
-  const [profileSubTabRequest, setProfileSubTabRequest] = useState<'ACADEMIC' | 'SETTINGS' | 'CALENDAR' | null>(null);
-  const [opportunitiesSubTabRequest, setOpportunitiesSubTabRequest] = useState<'ACTIVE' | 'DISCOVER' | 'SHORTLIST' | 'OFFERS' | null>(null);
-  const [servicesHubTab, setServicesHubTab] = useState<'MESSAGES' | 'REQUEST_SERVICE' | 'ORDERS' | 'INVOICES'>('MESSAGES');
-  const [openAskComposer, setOpenAskComposer] = useState(false);
+  const [settingsSubPageRequest, setSettingsSubPageRequest] = useState<SettingsSubPage | null>(null);
+  const [opportunitiesSubTabRequest, setOpportunitiesSubTabRequest] = useState<OpportunitiesSubTab | null>(() => {
+    const qt = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('tab')?.toLowerCase() : null;
+    return qt === 'documents' || qt === 'docs' ? 'DOCUMENTS' : null;
+  });
+  const [servicesHubTab, setServicesHubTab] = useState<'ORDERS' | 'REQUEST_SERVICE' | 'INVOICES'>('ORDERS');
+  const [unreadMessagesCount, setUnreadMessagesCount] = useState(0);
+  const [chatContextRequest, setChatContextRequest] = useState<UnifiedChatContextRequest | null>(null);
+  const [serviceWizardContext, setServiceWizardContext] = useState<ServiceWizardSourceContext | null>(null);
+  const [headerAvatarUrl, setHeaderAvatarUrl] = useState<string | null>(null);
 
   useEffect(() => {
     const onAuthChange = () => setRetryKey((v) => v + 1);
@@ -239,8 +253,8 @@ export function StudentWorkspacePage({
       const next = resolveTabFromQuery(requested);
       if (next) {
         setTab(next);
-        if (requested?.toLowerCase() === 'messages' || requested?.toLowerCase() === 'support') {
-          setServicesHubTab('MESSAGES');
+        if (requested?.toLowerCase() === 'documents' || requested?.toLowerCase() === 'docs') {
+          setOpportunitiesSubTabRequest('DOCUMENTS');
         }
       }
     };
@@ -251,6 +265,42 @@ export function StudentWorkspacePage({
       window.removeEventListener('manaratak-student-tab-request', onTabRequest);
     };
   }, []);
+
+  // Load real unread messages badge count from the unified permanent thread
+  useEffect(() => {
+    if (!studentReferenceId) return;
+    let active = true;
+    ApiClient.getMyUnifiedThread({ limit: 1 })
+      .then((res) => {
+        if (active) setUnreadMessagesCount(res.thread.studentUnreadCount ?? 0);
+      })
+      .catch(() => {
+        // Keep 0 on transient error
+      });
+    return () => {
+      active = false;
+    };
+  }, [studentReferenceId, retryKey]);
+
+  // Resolve real signed avatar URL for workspace header when avatarAssetId is saved
+  useEffect(() => {
+    const assetId = dashboard?.workspace.avatarAssetId;
+    if (!assetId || !liveStudentAccount || assetId.startsWith('preview-avatar-')) {
+      setHeaderAvatarUrl(null);
+      return;
+    }
+    let active = true;
+    LiveApiClient.getMyStudentAssetDeliveryGrant(assetId)
+      .then((grant) => {
+        if (active) setHeaderAvatarUrl(grant?.url || null);
+      })
+      .catch(() => {
+        if (active) setHeaderAvatarUrl(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [dashboard?.workspace.avatarAssetId]);
 
   useEffect(() => {
     if (!dashboard) return;
@@ -396,6 +446,9 @@ export function StudentWorkspacePage({
     const next = resolveTabFromQuery(requested);
     if (next) {
       setTab((prev) => (prev !== next ? next : prev));
+      if (requested?.toLowerCase() === 'documents' || requested?.toLowerCase() === 'docs') {
+        setOpportunitiesSubTabRequest('DOCUMENTS');
+      }
     }
     if ((next === 'LEARNING' || next === 'VAULT') && location.hash === '#certificates') {
       window.setTimeout(() => document.getElementById('certificates')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
@@ -801,10 +854,31 @@ export function StudentWorkspacePage({
       setDashboard((current) => (current ? { ...current, workspace: updated } : current));
       setNotice('تم حفظ بيانات ملفك الأكاديمي ومزامنتها مع حسابك.');
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'تعذر حفظ الملف الأكاديمي');
+      const msg = cause instanceof Error ? cause.message : 'تعذر حفظ الملف الأكاديمي';
+      setError(msg);
+      throw cause;
     } finally {
       mutationPending.current = false;
       setSaving(false);
+    }
+  }
+
+  async function dismissOnboarding() {
+    if (!dashboard || !studentReferenceId || mutationPending.current) return;
+    mutationPending.current = true;
+    try {
+      const updated = await ApiClient.updateMyStudentWorkspace({
+        expectedVersion: dashboard.workspace.version,
+        metadata: {
+          ...(dashboard.workspace.metadata || {}),
+          onboardingDismissed: true,
+        },
+      });
+      setDashboard((current) => (current ? { ...current, workspace: updated } : current));
+    } catch {
+      // ignore transient dismiss error
+    } finally {
+      mutationPending.current = false;
     }
   }
 
@@ -1032,45 +1106,45 @@ export function StudentWorkspacePage({
     }
 
     const guestTabMeta: Record<CanonicalWorkspaceTab, { title: string; description: string; icon: typeof Home }> = {
-      SUMMARY: {
-        title: 'ملخصي ونظرة عامة',
-        description: 'تابِع أولوياتك اليومية، خطوتك القادمة، ومواعيد التقديم الهامة خلال الأسبوع في لوحة واحدة مركزة.',
-        icon: Home,
-      },
       OPPORTUNITIES: {
-        title: 'فرصي ومتابعة المنح',
-        description: 'أدِر ملفات تقديمك على المنح الدراسية خطوة بخطوة، وتابع قائمة المهام والمستندات المطلوبة لكل منحة.',
-        icon: Route,
-      },
-      LEARNING: {
-        title: 'تعلمي ودوراتي التدريبية',
-        description: 'استكمل دوراتك التدريبية المسجلة، وتابع نسبة تقدمك الأكاديمي وحمّل شهاداتك المعتمدة فور إتمام الدراسة.',
-        icon: BookOpen,
-      },
-      VAULT: {
-        title: 'محفوظاتي وخزنتي الشخصية',
-        description: 'احفظ المنح الدراسية، الجامعات، التخصصات، والدورات المفضلة لديك في مجموعات منظمة للرجوع إليها في أي وقت.',
-        icon: Heart,
-      },
-      DOCUMENTS: {
-        title: 'مستنداتي وملفاتي الخاصة',
-        description: 'ارفع شهاداتك وجواز سفرك وكشوف الدرجات في مكان واحد آمن لإرفاقها بسهولة في طلبات المنح والخدمات.',
-        icon: FileCheck2,
+        title: 'رحلتي الدراسية — المنح والفرص ومستنداتي',
+        description: 'أكمل ملفك الأكاديمي، واكتشف المنح والفرص المطابقة لك، وتابع تقديماتك وارفع مستنداتك بأمان في مكان واحد.',
+        icon: Compass,
       },
       SERVICES: {
-        title: 'التواصل المباشر وطلب الخدمات',
-        description: 'تواصل مباشرة مع فريق منارتك، أرسل ملفاتك واستفساراتك، أو اطلب أي خدمة تعليمية أو عامة أو سياحية.',
+        title: 'خدماتي — الطلبات والكتالوج والفواتير',
+        description: 'اطلب أي خدمة من كتالوج منارتك الموحد، وتابع مراحل التنفيذ والمخرجات الرسمية والفواتير في مكان واحد.',
+        icon: BriefcaseBusiness,
+      },
+      MESSAGES: {
+        title: 'مراسلاتي — محادثة واحدة مع فريق منارتك',
+        description: 'تواصل مباشرة مع فريق منارتك في محادثة واحدة دائمة تشمل استفساراتك وطلباتك وملفاتك دون تذاكر مكررة.',
         icon: MessageSquare,
       },
+      LEARNING: {
+        title: 'تعلمي — دوراتي وشهاداتي',
+        description: 'استكمل دوراتك المسجلة في منارتك من حيث توقفت، واستعرض وحمّل شهادات منارتك المعتمدة فور صدورها.',
+        icon: GraduationCap,
+      },
+      VAULT: {
+        title: 'محفوظاتي ومجموعاتي',
+        description: 'احفظ المنح والجامعات والتخصصات والدورات المفضلة لديك في مجموعات منظمة للرجوع إليها بسهولة.',
+        icon: Bookmark,
+      },
       NOTIFICATIONS: {
-        title: 'إشعاراتي وتنبيهاتي الفورية',
-        description: 'احصل على تنبيهات مبكرة قبل إغلاق مواعيد المنح المحفوظة، وإشعارات فورية بتحديثات طلباتك ودوراتك.',
+        title: 'إشعاراتي والتنبيهات',
+        description: 'تابع التنبيهات المهمة لطلباتك وشهاداتك وتحديثات الرسائل المجمعة في مكان واحد.',
         icon: Bell,
       },
       PROFILE: {
-        title: 'إعداداتي وملفي الأكاديمي',
-        description: 'أكمل بياناتك الأكاديمية، معدلك التراكمي، ومستوى اللغة لتخصيص توصيات المنح الدراسية الأنسب لملفك.',
-        icon: User,
+        title: 'إعداداتي — الحساب والأمان والخصوصية',
+        description: 'أدِر بيانات حسابك، الأمان وتسجيل الدخول، تفضيلات الإشعارات، اللغة والمظهر، والخصوصية والبيانات.',
+        icon: Settings2,
+      },
+      SUMMARY: {
+        title: 'ملخصي — مركز المتابعة الذكي',
+        description: 'نظرة عامة مركّزة على أولوياتك الآن، مواعيدك المؤكدة القادمة، وتقدم ملفاتك وطلباتك ودوراتك.',
+        icon: LayoutGrid,
       },
     };
 
@@ -1134,12 +1208,23 @@ export function StudentWorkspacePage({
       : dashboard.statistics.unreadNotifications ?? 0;
   const activeStudentId = studentReferenceId || identity?.principalId || undefined;
 
+  const activeServicesCount = serviceRequests.filter(
+    (r) => !['COMPLETED', 'CANCELLED'].includes(r.status),
+  ).length;
+  const actionRequiredServicesCount = serviceRequests.filter((r) =>
+    ['WAITING_STUDENT', 'AWAITING_INFO', 'AWAITING_PAYMENT', 'QUOTED', 'READY_FOR_DELIVERY'].includes(
+      r.status,
+    ),
+  ).length;
+  const completedServicesCount = serviceRequests.filter((r) => r.status === 'COMPLETED').length;
+
   return (
     <StudentWorkspaceShell
       activeTab={tab}
       onTabChange={handleTabChange}
       displayName={workspace.displayName || identity?.displayName || 'حساب الطالب'}
       email={identity?.primaryEmail}
+      avatarUrl={headerAvatarUrl}
       countryName={accountCountryName}
       countryFlag={accountCountryFlag}
       cityName={accountCityName}
@@ -1147,11 +1232,9 @@ export function StudentWorkspacePage({
       previewMode={isPreviewStudent}
       accessibility={accessibility}
       unreadNotificationsCount={unreadNotificationsCount}
-      onAskQuestion={() => {
-        setServicesHubTab('MESSAGES');
-        setOpenAskComposer(true);
-        handleTabChange('SERVICES');
-      }}
+      unreadMessagesCount={unreadMessagesCount}
+      onAskQuestion={() => handleTabChange('MESSAGES')}
+      onOpenSearch={() => setSearchOpen(true)}
       onTogglePreviewAccount={isPreviewStudent ? () => void logout() : undefined}
     >
       <div className="w-full max-w-4xl mx-auto space-y-4 mt-0 font-['Cairo',sans-serif]">
@@ -1165,37 +1248,16 @@ export function StudentWorkspacePage({
           />
         )}
 
-        {tab === 'SUMMARY' && (
-          <SummaryView
-            dashboard={dashboard}
-            studentId={activeStudentId}
-            academicProfile={academicProfileMeta}
-            invoices={invoices}
-            paymentsByInvoice={paymentsByInvoice}
-            onTogglePayments={toggleInvoicePayments}
-            setTab={handleTabChange}
-            identity={identity}
-            applicationTrackers={applicationTrackers}
-            onOpenSearch={() => setSearchOpen(true)}
-            onOpenDocuments={() => handleTabChange('DOCUMENTS')}
-            onOpenCalendar={() => {
-              setProfileSubTabRequest('CALENDAR');
-              handleTabChange('PROFILE');
-            }}
-            onOpenSupport={() => {
-              setServicesHubTab('MESSAGES');
-              setOpenAskComposer(true);
-              handleTabChange('SERVICES');
-            }}
-          />
-        )}
+        {/* TAB 1: رحلتي الدراسية (Academic Profile Top Card + 4 Tabs: المنح | الفرص | تقديماتي | مستنداتي) */}
         {tab === 'OPPORTUNITIES' && !sectionFailures.includes('ملفات التقديم') && (
           <OpportunitiesView
             dashboard={dashboard}
             studentId={activeStudentId}
             academicProfile={academicProfileMeta}
+            onSaveAcademicProfile={saveAcademicProfile}
             hydratedSavedItems={hydratedSavedItems}
             trackers={applicationTrackers}
+            serviceRequests={serviceRequests}
             saving={saving}
             onStageChange={updateApplicationStage}
             onChecklistToggle={toggleApplicationChecklist}
@@ -1203,69 +1265,31 @@ export function StudentWorkspacePage({
             onArchive={archiveApplicationTracker}
             onRemove={removeApplicationTracker}
             onDocumentsChanged={() => { void ApiClient.listMyStudentApplicationTrackers().then(setApplicationTrackers).catch(() => setError('تعذر تحديث ملفات التقديم')); }}
-            onConfigureProfile={() => {
-              setProfileSubTabRequest('ACADEMIC');
-              handleTabChange('PROFILE');
+            onRequestManagedService={(ctx) => {
+              setServiceWizardContext(ctx);
+              setServicesHubTab('REQUEST_SERVICE');
+              handleTabChange('SERVICES');
             }}
             requestedSubTab={opportunitiesSubTabRequest}
             onClearRequestedSubTab={() => setOpportunitiesSubTabRequest(null)}
           />
         )}
-        {tab === 'LEARNING' && (
-          <LearningView
-            dashboard={dashboard}
-            studentId={activeStudentId}
-            hydratedSavedItems={hydratedSavedItems}
-          />
-        )}
-        {tab === 'NOTIFICATIONS' && <StudentNotificationsView items={dashboard.notifications} available={dashboard.capabilityStatus?.notifications !== 'DEGRADED'} onRefresh={() => setRetryKey(value => value + 1)} />}
-        {tab === 'VAULT' && (
-          <VaultView
-            dashboard={dashboard}
-            studentId={activeStudentId}
-            hydratedSavedItems={hydratedSavedItems}
-            saving={saving}
-            onCreateCollection={createCollection}
-            onRenameCollection={renameCollection}
-            onDeleteCollection={deleteCollection}
-            onMoveSavedItem={moveSavedItem}
-            onRemoveSavedItem={removeSavedItem}
-            setTab={handleTabChange}
-            trackers={applicationTrackers}
-          />
-        )}
-        {tab === 'DOCUMENTS' && (
-          <div className="mt-0 space-y-3 font-['Cairo',sans-serif]">
-            <WorkspaceTabCanopy
-              title="مستنداتي وملفاتي الخاصة"
-              subtitle="ارفع مستنداتك الرسمية والأكاديمية مرة واحدة بأمان لإرفاقها في المنح أو الطلبات"
-              icon={FileCheck2}
-            />
-            <StudentDocumentsLibraryPanel
-              trackers={applicationTrackers}
-              studentId={activeStudentId}
-              onDocumentsChanged={() => {
-                void ApiClient.listMyStudentApplicationTrackers()
-                  .then(setApplicationTrackers)
-                  .catch(() => setError('تعذر تحديث ملفات التقديم'));
-              }}
-            />
-          </div>
-        )}
+
+        {/* TAB 2: خدماتي (3 Subtabs ONLY: طلباتي | طلب خدمة | الفواتير — Deliverables inside Request Details!) */}
         {tab === 'SERVICES' && (
           <div className="mn-student-services-page space-y-3 font-['Cairo',sans-serif]">
             <WorkspaceTabCanopy
-              title="التواصل والخدمات"
-              subtitle="راسل إدارة منارتك مع تبادل الملفات، أو اطلب خدمة وتابع طلباتك وفواتيرك"
-              icon={MessageSquare}
+              title="خدماتي"
+              subtitle="طلبات نشطة، طلب خدمة من الكتالوج الموحد، والفواتير والدفعات"
+              icon={BriefcaseBusiness}
+              metaLabel={`${activeServicesCount} نشطة · ${actionRequiredServicesCount} تحتاج إجراء · ${completedServicesCount} مكتملة`}
             >
               <HorizontalSwipeTabs
                 embedded
-                ariaLabel="أقسام التواصل والخدمات"
+                ariaLabel="أقسام خدماتي"
                 items={[
-                  { id: 'MESSAGES' as const, label: 'مراسلة الإدارة', icon: MessageSquare },
+                  { id: 'ORDERS' as const, label: 'طلباتي', count: serviceTotal || serviceRequests.length, icon: ClipboardList },
                   { id: 'REQUEST_SERVICE' as const, label: 'طلب خدمة', icon: Sparkles },
-                  { id: 'ORDERS' as const, label: 'طلباتي', count: serviceTotal, icon: ClipboardList },
                   { id: 'INVOICES' as const, label: 'الفواتير', count: invoices.length, icon: Receipt },
                 ]}
                 activeId={servicesHubTab}
@@ -1273,11 +1297,36 @@ export function StudentWorkspacePage({
               />
             </WorkspaceTabCanopy>
 
-            {(servicesHubTab === 'MESSAGES' || servicesHubTab === 'REQUEST_SERVICE') && (
-              <StudentDirectMessagingHub
-                mode={servicesHubTab}
-                initialOpenComposer={openAskComposer}
-                onClearInitialComposer={() => setOpenAskComposer(false)}
+            {servicesHubTab === 'REQUEST_SERVICE' && (
+              <StudentServiceRequestWizard
+                studentDisplayName={workspace.displayName || identity?.displayName}
+                studentEmail={identity?.primaryEmail}
+                academicProfile={academicProfileMeta}
+                sourceContext={serviceWizardContext}
+                onClearSourceContext={() => setServiceWizardContext(null)}
+                onEditAcademicProfile={() => handleTabChange('OPPORTUNITIES')}
+                onEditAccountProfile={() => {
+                  setSettingsSubPageRequest('ACCOUNT');
+                  handleTabChange('PROFILE');
+                }}
+                onCreated={(created, goToMessages) => {
+                  setServiceRequests((prev) => [created, ...prev.filter((r) => r.id !== created.id)]);
+                  setServiceTotal((t) => t + 1);
+                  setSelectedServiceRequest(created);
+                  setServicesHubTab('ORDERS');
+                  if (goToMessages) {
+                    setChatContextRequest({
+                      id: created.id,
+                      publicId: created.publicId,
+                      serviceTitle:
+                        typeof created.requestParameters?.serviceTitle === 'string'
+                          ? created.requestParameters.serviceTitle
+                          : created.serviceId,
+                      status: created.status,
+                    });
+                    handleTabChange('MESSAGES');
+                  }
+                }}
               />
             )}
 
@@ -1297,6 +1346,19 @@ export function StudentWorkspacePage({
                   requestedNotFoundId={requestedNotFoundId}
                   saving={saving}
                   onOpen={openServiceRequest}
+                  onRequestNewService={() => setServicesHubTab('REQUEST_SERVICE')}
+                  onMessageAboutRequest={(req) => {
+                    setChatContextRequest({
+                      id: req.id,
+                      publicId: req.publicId,
+                      serviceTitle:
+                        typeof req.requestParameters?.serviceTitle === 'string'
+                          ? req.requestParameters.serviceTitle
+                          : `طلب #${req.publicId}`,
+                      status: req.status,
+                    });
+                    handleTabChange('MESSAGES');
+                  }}
                   invoices={invoices}
                   paymentsByInvoice={paymentsByInvoice}
                   onTogglePayments={toggleInvoicePayments}
@@ -1317,31 +1379,101 @@ export function StudentWorkspacePage({
             )}
           </div>
         )}
-        {tab === 'PROFILE' && (
-          <ProfileView
-            key={workspace.version}
+
+        {/* TAB 3: مراسلاتي (V4.0 Standalone Single Permanent Chat with فريق منارتك) */}
+        {tab === 'MESSAGES' && (
+          <StudentDirectMessagingHub
+            studentDisplayName={workspace.displayName || identity?.displayName}
+            contextRequest={chatContextRequest}
+            onClearContextRequest={() => setChatContextRequest(null)}
+            onOpenServiceRequest={(reqId) => {
+              setServicesHubTab('ORDERS');
+              void openServiceRequest(reqId);
+            }}
+            onOpenNotificationSettings={() => {
+              setSettingsSubPageRequest('NOTIFICATIONS');
+              handleTabChange('PROFILE');
+            }}
+            onUnreadCountChange={setUnreadMessagesCount}
+          />
+        )}
+
+        {/* TAB 4: تعلمي (V5.0 — 2 Subtabs ONLY: دوراتي | شهاداتي) */}
+        {tab === 'LEARNING' && (
+          <LearningView
+            dashboard={dashboard}
             studentId={activeStudentId}
-            academicProfile={academicProfileMeta}
-            onSaveAcademicProfile={saveAcademicProfile}
-            onDirtyChange={setProfileDirty}
-            dirty={profileDirty}
+            hydratedSavedItems={hydratedSavedItems}
+          />
+        )}
+
+        {/* TAB 5: محفوظاتي (Preserved 2-Tab Vault) */}
+        {tab === 'VAULT' && (
+          <VaultView
+            dashboard={dashboard}
+            studentId={activeStudentId}
+            hydratedSavedItems={hydratedSavedItems}
+            saving={saving}
+            onCreateCollection={createCollection}
+            onRenameCollection={renameCollection}
+            onDeleteCollection={deleteCollection}
+            onMoveSavedItem={moveSavedItem}
+            onRemoveSavedItem={removeSavedItem}
+            setTab={handleTabChange}
+            trackers={applicationTrackers}
+          />
+        )}
+
+        {/* TAB 6: إشعاراتي (V6.0 — Aggregated Messages Notice + Important Events + Fixed MarkAllRead) */}
+        {tab === 'NOTIFICATIONS' && (
+          <StudentNotificationsView
+            items={dashboard.notifications}
+            available={dashboard.capabilityStatus?.notifications !== 'DEGRADED'}
+            onRefresh={() => setRetryKey(value => value + 1)}
+            onOpenMessages={() => handleTabChange('MESSAGES')}
+          />
+        )}
+
+        {/* TAB 7: إعداداتي (V7.0 — 5 Internal Mobile-First Pages + Independent Logout) */}
+        {tab === 'PROFILE' && (
+          <StudentSettingsV9View
             dashboard={dashboard}
             identity={identity}
-            onLogout={() => void logout()}
-            notifications={notifications}
-            privacy={privacy}
-            accessibility={accessibility}
-            saving={saving}
-            onSave={savePreferences}
-            onSnapshot={createSnapshot}
             snapshots={snapshots}
+            requestedSubPage={settingsSubPageRequest}
+            onClearRequestedSubPage={() => setSettingsSubPageRequest(null)}
+            onWorkspaceUpdated={async (updated) => {
+              setDashboard((prev) => (prev ? { ...prev, workspace: updated } : prev));
+              setProfileDirty(false);
+            }}
+            onOpenJourneyProfile={() => handleTabChange('OPPORTUNITIES')}
+            onSnapshot={createSnapshot}
             onRestoreSnapshot={restoreSnapshot}
             onResetLayout={resetLayout}
             onClearSearch={clearSearchHistory}
-            onBack={() => handleTabChange('SUMMARY')}
-            trackers={applicationTrackers}
-            requestedSubTab={profileSubTabRequest}
-            onClearRequestedSubTab={() => setProfileSubTabRequest(null)}
+            onLogout={() => void logout()}
+            onDirtyChange={setProfileDirty}
+          />
+        )}
+
+        {/* TAB 8 (LAST): ملخصي (V9.0 — 9-Card Smart Follow-Up Hub) */}
+        {tab === 'SUMMARY' && (
+          <StudentSummaryV9View
+            dashboard={dashboard}
+            studentDisplayName={workspace.displayName || identity?.displayName}
+            academicProfile={academicProfileMeta}
+            applicationTrackers={applicationTrackers}
+            serviceRequests={serviceRequests}
+            invoices={invoices}
+            unreadMessagesCount={unreadMessagesCount}
+            sectionFailures={sectionFailures}
+            onNavigateTab={handleTabChange}
+            onOpenServiceRequest={(reqId) => {
+              setServicesHubTab('ORDERS');
+              void openServiceRequest(reqId);
+            }}
+            onOpenSearch={() => setSearchOpen(true)}
+            onDismissOnboarding={dismissOnboarding}
           />
         )}
 
@@ -1352,6 +1484,10 @@ export function StudentWorkspacePage({
           trackers={applicationTrackers}
           requests={serviceRequests}
           onNavigateTab={handleTabChange}
+          onOpenRequest={(reqId) => {
+            setServicesHubTab('ORDERS');
+            void openServiceRequest(reqId);
+          }}
         />
       </div>
     </StudentWorkspaceShell>
@@ -1768,14 +1904,16 @@ function SummaryView({
   );
 }
 
-type OpportunitiesSubTab = 'ACTIVE' | 'DISCOVER' | 'SHORTLIST' | 'OFFERS';
+type OpportunitiesSubTab = 'SCHOLARSHIPS' | 'OPPORTUNITIES' | 'APPLICATIONS' | 'DOCUMENTS';
 
 function OpportunitiesView({
   dashboard,
   studentId,
   academicProfile,
+  onSaveAcademicProfile,
   hydratedSavedItems = [],
   trackers,
+  serviceRequests = [],
   saving,
   onStageChange,
   onChecklistToggle,
@@ -1783,15 +1921,17 @@ function OpportunitiesView({
   onArchive,
   onRemove,
   onDocumentsChanged,
-  onConfigureProfile,
+  onRequestManagedService,
   requestedSubTab,
   onClearRequestedSubTab,
 }: {
   dashboard: StudentDashboardSummaryDto;
   studentId?: string;
   academicProfile?: Partial<AcademicProfileDraft> | null;
+  onSaveAcademicProfile?: (draft: AcademicProfileDraft) => Promise<void>;
   hydratedSavedItems?: HydratedStudentSavedItemDto[];
   trackers: StudentApplicationTrackerDto[];
+  serviceRequests?: StudentServiceRequestDto[];
   saving: boolean;
   onStageChange: (tracker: StudentApplicationTrackerDto, stage: string) => void;
   onChecklistToggle: (tracker: StudentApplicationTrackerDto, itemId: string, completed: boolean) => void;
@@ -1799,11 +1939,12 @@ function OpportunitiesView({
   onArchive: (tracker: StudentApplicationTrackerDto) => void;
   onRemove: (tracker: StudentApplicationTrackerDto) => void;
   onDocumentsChanged: () => void;
-  onConfigureProfile?: () => void;
+  onRequestManagedService?: (ctx: ServiceWizardSourceContext) => void;
   requestedSubTab?: OpportunitiesSubTab | null;
   onClearRequestedSubTab?: () => void;
 }) {
-  const [subTab, setSubTab] = useState<OpportunitiesSubTab>(requestedSubTab || 'ACTIVE');
+  const [subTab, setSubTab] = useState<OpportunitiesSubTab>(requestedSubTab || 'SCHOLARSHIPS');
+  const [expandProfileEditor, setExpandProfileEditor] = useState(false);
 
   useEffect(() => {
     if (requestedSubTab) {
@@ -1825,38 +1966,62 @@ function OpportunitiesView({
       });
   }, [activeTrackers]);
 
-  const savedScholarshipsCount = useMemo(
-    () => dashboard.savedItems.filter((item) => ['SCHOLARSHIP', 'UNIVERSITY', 'MAJOR'].includes(item.entityType)).length,
-    [dashboard.savedItems],
-  );
-
+  // Exact V9.0 Part 1 Subtab Order: المنح | الفرص | تقديماتي | مستنداتي
   const subTabs = [
-    { id: 'ACTIVE' as const, label: 'تقديماتي', count: activeTrackers.length, icon: CheckCircle2 },
-    { id: 'DISCOVER' as const, label: 'استكشف', icon: Compass },
-    { id: 'SHORTLIST' as const, label: 'قائمتي', count: savedScholarshipsCount, icon: Star },
-    { id: 'OFFERS' as const, label: 'النتائج والأرشيف', count: archivedTrackers.length || undefined, icon: Award },
+    { id: 'SCHOLARSHIPS' as const, label: 'المنح', icon: GraduationCap },
+    { id: 'OPPORTUNITIES' as const, label: 'الفرص', icon: Compass },
+    { id: 'APPLICATIONS' as const, label: 'تقديماتي', count: activeTrackers.length, icon: CheckCircle2 },
+    { id: 'DOCUMENTS' as const, label: 'مستنداتي', icon: FileCheck2 },
   ];
 
   return (
     <div className="mn-student-opportunities-page mt-0 space-y-2.5 sm:space-y-3.5 font-['Cairo',sans-serif]">
-      {/* Parent Umbrella Canopy with clean 4 sub-tabs (2x2 mobile grid) */}
+      {/* V9.0 Part 1: Academic Profile Card ALWAYS at the TOP of رحلتي الدراسية */}
+      <AcademicProfileSummaryCard
+        key={expandProfileEditor ? 'profile-open' : 'profile-compact'}
+        studentId={studentId}
+        initialProfile={academicProfile}
+        onSaveProfile={onSaveAcademicProfile}
+        saving={saving}
+        defaultExpanded={expandProfileEditor}
+      />
+
+      {/* Parent Umbrella Canopy with V9.0 4 subtabs in exact order */}
       <WorkspaceTabCanopy
-        title="فرصي وملفات التقديم"
-        subtitle="متابعة ملفات التقديم النشطة، استكشاف المنح، قائمتك والنتائج"
-        icon={Route}
-        metaLabel={`${trackers.length} ملف تقديم`}
+        title="رحلتي الدراسية"
+        subtitle="المنح المطابقة لملفك، الفرص الأكاديمية، تقديماتي، ومكتبة مستنداتي"
+        icon={Compass}
+        metaLabel={`${activeTrackers.length} تقديم نشط`}
       >
         <HorizontalSwipeTabs
           embedded
-          ariaLabel="أقسام فرصي وملفات التقديم"
+          ariaLabel="أقسام رحلتي الدراسية"
           items={subTabs}
           activeId={subTab}
           onChange={setSubTab}
         />
       </WorkspaceTabCanopy>
 
-      {/* Sub-Tab 1: ACTIVE (تقديماتي) */}
-      {subTab === 'ACTIVE' && (
+      {/* Sub-Tab 1: المنح (Explainable V8 Matching + All + Closing Soon) */}
+      {subTab === 'SCHOLARSHIPS' && (
+        <OpportunitiesDiscoverPanel
+          academicProfile={academicProfile}
+          onConfigureProfile={() => setExpandProfileEditor(true)}
+          onRequestManagedService={onRequestManagedService}
+        />
+      )}
+
+      {/* Sub-Tab 2: الفرص (University Admission, Exchange, Fellowships) */}
+      {subTab === 'OPPORTUNITIES' && (
+        <JourneyAcademicOpportunitiesPanel
+          savedItems={dashboard.savedItems}
+          hydratedSavedItems={hydratedSavedItems}
+          onRequestManagedService={onRequestManagedService}
+        />
+      )}
+
+      {/* Sub-Tab 3: تقديماتي (Active, Stages, Offers/Results, Archive — Self vs Manaratak) */}
+      {subTab === 'APPLICATIONS' && (
         <div className="space-y-2.5 sm:space-y-3.5 min-w-0 max-w-full">
           <ApplicationTrackersPanel
             trackers={activeTrackers}
@@ -1872,7 +2037,7 @@ function OpportunitiesView({
 
           {upcomingDeadlines.length > 0 && (
             <SummarySectionCard
-              title="المواعيد النهائية القريبة"
+              title="المواعيد النهائية المؤكدة لتقديماتي"
               icon={CalendarClock}
               metaLabel={`${upcomingDeadlines.length} موعد`}
             >
@@ -1907,31 +2072,9 @@ function OpportunitiesView({
               </div>
             </SummarySectionCard>
           )}
-        </div>
-      )}
 
-      {/* Sub-Tab 2: DISCOVER (استكشف) */}
-      {subTab === 'DISCOVER' && (
-        <OpportunitiesDiscoverPanel
-          academicProfile={academicProfile}
-          onConfigureProfile={onConfigureProfile}
-        />
-      )}
-
-      {/* Sub-Tab 3: SHORTLIST (قائمتي المختصرة) */}
-      {subTab === 'SHORTLIST' && (
-        <OpportunitiesShortlistPanel
-          savedItems={dashboard.savedItems}
-          hydratedSavedItems={hydratedSavedItems}
-          trackers={trackers}
-          onSwitchToActive={() => setSubTab('ACTIVE')}
-        />
-      )}
-
-      {/* Sub-Tab 4: OFFERS & ARCHIVED (النتائج والأرشيف) */}
-      {subTab === 'OFFERS' && (
-        <div className="space-y-3">
           <OpportunitiesOffersPanel trackers={trackers} studentId={studentId} />
+
           {archivedTrackers.length > 0 && (
             <ApplicationTrackersPanel
               trackers={archivedTrackers}
@@ -1946,6 +2089,16 @@ function OpportunitiesView({
             />
           )}
         </div>
+      )}
+
+      {/* Sub-Tab 4: مستنداتي (Merged Smart Document Center — PDF + Images) */}
+      {subTab === 'DOCUMENTS' && (
+        <StudentDocumentsLibraryPanel
+          trackers={trackers}
+          serviceRequests={serviceRequests}
+          studentId={studentId}
+          onDocumentsChanged={onDocumentsChanged}
+        />
       )}
     </div>
   );
@@ -2423,12 +2576,10 @@ function ApplicationTrackerCard({
   );
 }
 
-type LearningSubTab = 'COURSES' | 'PLAN' | 'EXAMS' | 'CERTIFICATES';
+type LearningSubTab = 'COURSES' | 'CERTIFICATES';
 
 function LearningView({
   dashboard,
-  studentId,
-  hydratedSavedItems = [],
 }: {
   dashboard: StudentDashboardSummaryDto;
   studentId?: string;
@@ -2457,26 +2608,32 @@ function LearningView({
   const certificates = useMemo(() => dashboard.certificates || [], [dashboard.certificates]);
   const hasAnyLearningData = dashboard.courseEnrollments.length > 0 || certificates.length > 0;
   const hasBothCourseStates = inProgressCourses.length > 0 && completedCourses.length > 0;
+  const resumableCourse = useMemo(
+    () =>
+      [...inProgressCourses]
+        .filter((c) => c.progressPercentage < 100)
+        .sort((a, b) => (b.lastAccessedAt || b.enrolledAt).localeCompare(a.lastAccessedAt || a.enrolledAt))[0] ?? null,
+    [inProgressCourses],
+  );
 
+  // V5.0 Canonical 2 Tabs ONLY: دوراتي ← شهاداتي (NO خطتي and NO الاختبارات!)
   const learningSubTabs = [
     { id: 'COURSES' as const, label: 'دوراتي', count: dashboard.courseEnrollments.length, icon: BookOpen },
-    { id: 'PLAN' as const, label: 'خطتي', icon: ListChecks },
-    { id: 'EXAMS' as const, label: 'الاختبارات', icon: GraduationCap },
     { id: 'CERTIFICATES' as const, label: 'شهاداتي', count: certificates.length, icon: Award },
   ];
 
   return (
     <div className="mn-student-learning-page mt-0 space-y-2.5 sm:space-y-3.5 font-['Cairo',sans-serif]">
-      {/* Parent Umbrella Canopy with architectural top-and-side line + integrated 4 sub-tabs */}
+      {/* Parent Umbrella Canopy with V5.0 counters + 2 subtabs ONLY */}
       <WorkspaceTabCanopy
-        title="تعليمي وإنجازاتي"
-        subtitle="الدورات المسجلة، خطة الدراسة الأسبوعية، الاختبارات والشهادات"
-        icon={BookOpen}
-        metaLabel={`${dashboard.courseEnrollments.length} دورة · ${certificates.length} شهادة`}
+        title="تعلمي"
+        subtitle="الدورات المسجلة داخل منارتك وشهادات منارتك المعتمدة"
+        icon={GraduationCap}
+        metaLabel={`${dashboard.courseEnrollments.length} مسجلة · ${inProgressCourses.length} قيد التعلم · ${certificates.length} شهادة`}
       >
         <HorizontalSwipeTabs
           embedded
-          ariaLabel="أقسام تعلمي وإنجازاتي"
+          ariaLabel="أقسام تعلمي"
           items={learningSubTabs}
           activeId={subTab}
           onChange={setSubTab}
@@ -2488,6 +2645,41 @@ function LearningView({
 
       {subTab === 'COURSES' && (
         <div className="space-y-2.5 sm:space-y-3.5">
+          {/* V5.0 Conditional «تابع من حيث توقفت» card ONLY when a resumable course exists */}
+          {resumableCourse && (
+            <SummarySectionCard
+              title="تابع من حيث توقفت"
+              icon={Clock3}
+              metaLabel={`${Math.min(100, Math.max(0, resumableCourse.progressPercentage))}%`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[#0E7C86]/30 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-3">
+                <div className="min-w-0 flex-1">
+                  <h4 className="text-[11.5px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white truncate">
+                    {resumableCourse.courseName}
+                  </h4>
+                  <p className="mt-0.5 text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+                    {resumableCourse.lastAccessedAt
+                      ? `آخر متابعة: ${formatDate(resumableCourse.lastAccessedAt)}`
+                      : `مسجل منذ: ${formatDate(resumableCourse.enrolledAt)}`}
+                  </p>
+                  <progress
+                    dir="rtl"
+                    value={Math.min(100, Math.max(0, resumableCourse.progressPercentage))}
+                    max={100}
+                    aria-label={`نسبة إنجاز ${resumableCourse.courseName}`}
+                    className="mn-workspace-progress mt-2"
+                  />
+                </div>
+                <Link
+                  to={`../student/courses/${encodeURIComponent(resumableCourse.courseId)}`}
+                  className="mn-workspace-btn-sm shrink-0 inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] hover:bg-[#142B5F] px-3 text-[10.5px] font-bold text-white"
+                >
+                  <span>متابعة التعلم</span>
+                  <ArrowLeft className="h-3 w-3 text-white" aria-hidden="true" />
+                </Link>
+              </div>
+            </SummarySectionCard>
+          )}
           {!hasAnyLearningData ? (
             <SummarySectionCard title="ابدأ رحلتك التعليمية" icon={BookOpen}>
               <div className="rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-4 text-center">
@@ -2667,25 +2859,9 @@ function LearningView({
         </div>
       )}
 
-      {subTab === 'PLAN' && (
-        <LearningStudyPlanPanel
-          dashboard={dashboard}
-          savedItems={dashboard.savedItems}
-          hydratedSavedItems={hydratedSavedItems}
-        />
-      )}
-
-      {subTab === 'EXAMS' && (
-        <LearningTestPrepPanel
-          studentId={studentId}
-          savedItems={dashboard.savedItems}
-          hydratedSavedItems={hydratedSavedItems}
-        />
-      )}
-
       {subTab === 'CERTIFICATES' && (
         <SummarySectionCard
-          title="إنجازاتي وشهاداتي"
+          title="شهادات منارتك الصادرة"
           icon={Award}
           metaLabel={`${certificates.length} شهادة`}
           action={
@@ -2814,7 +2990,7 @@ const TECHNICAL_REQUEST_KEYS = new Set([
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-type ServicesSubTab = 'REQUESTS' | 'BOOKINGS' | 'DELIVERABLES' | 'INVOICES';
+type ServicesSubTab = 'REQUESTS' | 'INVOICES';
 
 function ServiceRequestsView({
   requests,
@@ -2829,6 +3005,8 @@ function ServiceRequestsView({
   requestedNotFoundId,
   saving,
   onOpen,
+  onRequestNewService,
+  onMessageAboutRequest,
   invoices,
   paymentsByInvoice,
   onTogglePayments,
@@ -2846,18 +3024,14 @@ function ServiceRequestsView({
   requestedNotFoundId?: string | null;
   saving: boolean;
   onOpen: (id: string) => void;
+  onRequestNewService?: () => void;
+  onMessageAboutRequest?: (request: StudentServiceRequestDto) => void;
   invoices: StudentFinanceInvoiceDto[];
   paymentsByInvoice: Record<string, StudentFinancePaymentDto[]>;
   onTogglePayments: (invoiceId: string) => void;
   embeddedMode?: 'REQUESTS' | 'INVOICES';
 }) {
-  const [activeTab, setActiveTab] = useState<ServicesSubTab>(embeddedMode);
-  useEffect(() => {
-    setActiveTab(embeddedMode);
-  }, [embeddedMode]);
-  useEffect(() => {
-    if (selected) setActiveTab('REQUESTS');
-  }, [selected?.id]);
+  const activeTab: ServicesSubTab = embeddedMode;
 
   const matchedInvoice = useMemo(() => {
     if (!selected) return undefined;
@@ -2875,46 +3049,8 @@ function ServiceRequestsView({
     Boolean(requestedNotFoundId) ||
     Boolean(invoiceError);
 
-  const orderDetailTabs = [
-    { id: 'REQUESTS' as const, label: `الطلبات (${requests.length})` },
-    { id: 'BOOKINGS' as const, label: 'المواعيد' },
-    { id: 'DELIVERABLES' as const, label: 'المخرجات' },
-  ];
-
   return (
     <div className="mt-0 space-y-3 font-['Cairo',sans-serif]" aria-busy={serviceLoading}>
-      {/* Compact inline pills for Orders / Appointments / Deliverables — NO duplicate outer canopy */}
-      {embeddedMode === 'REQUESTS' && (
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-white dark:bg-[#10264A] p-1.5 shadow-2xs">
-          <div className="grid grid-cols-3 gap-1 flex-1 min-w-0">
-            {orderDetailTabs.map((item) => {
-              const active = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveTab(item.id)}
-                  className={`mn-workspace-btn-sm rounded-lg px-2 text-[10px] sm:text-[11px] font-bold transition-all cursor-pointer truncate ${
-                    active
-                      ? 'bg-[#0E7C86] text-white shadow-2xs'
-                      : 'bg-[#F6F8FA] dark:bg-[#0B1529]/70 text-[#142B5F] dark:text-[#DCE7F0] hover:bg-white dark:hover:bg-[#152E56]'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
-          <Link
-            to="/ar/services"
-            className="mn-workspace-btn-sm hidden sm:inline-flex shrink-0 items-center justify-center gap-1 rounded-lg border border-[#0E7C86]/30 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-2.5 text-[10px] font-bold text-[#142B5F] dark:text-white hover:border-[#0E7C86]"
-          >
-            <Sparkles className="h-3 w-3 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
-            <span>دليل الخدمات</span>
-          </Link>
-        </div>
-      )}
-
       {serviceError && (
         <div className="space-y-2" role="alert">
           <Alert tone="error" message={serviceError} />
@@ -2949,25 +3085,8 @@ function ServiceRequestsView({
         </p>
       )}
 
-      {/* Sub-Tab 2: BOOKINGS (الحجوزات والمواعيد) */}
-      {activeTab === 'BOOKINGS' &&
-        (selected || requests[0] ? (
-          <StudentServiceBookingPanel requestId={(selected || requests[0]).id} />
-        ) : (
-          <SummarySectionCard title="الحجوزات والمواعيد الاستشارية" icon={CalendarClock}>
-            <p className="rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-4 text-center text-[11px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
-              عند تقديم طلب خدمة استشارية ستتمكن من حجز موعد الجلسة وإدارته مباشرة من هنا.
-            </p>
-          </SummarySectionCard>
-        ))}
-
-      {/* Sub-Tab 3: DELIVERABLES (الملفات المستلمة) */}
-      {activeTab === 'DELIVERABLES' && <ServiceDeliverablesPanel requests={requests} />}
-
-      {/* Sub-Tab 1 & 4: REQUESTS or INVOICES */}
-      {activeTab !== 'BOOKINGS' &&
-        activeTab !== 'DELIVERABLES' &&
-        (serviceLoading && activeTab === 'REQUESTS' ? (
+      {/* Sub-Tab: REQUESTS or INVOICES (NO separate Deliverables tab per V9.0 Section 6!) */}
+      {(serviceLoading && activeTab === 'REQUESTS' ? (
           <SummarySectionCard title="سجل الطلبات المقدمة" icon={ClipboardList}>
             <p
               role="status"
@@ -3245,6 +3364,39 @@ function ServiceRequestsView({
                         )}
                       </div>
                     </div>
+
+                    {/* V9.0 Section 6.1.4 — Real Service Deliverables Inside Request Details */}
+                    <StudentServiceDeliverablesSection
+                      requestId={selected.id}
+                      onOpenChat={
+                        onMessageAboutRequest ? () => onMessageAboutRequest(selected) : undefined
+                      }
+                    />
+
+                    {/* V9.0 Section 6.1.6 — Direct Jump to Unified Chat with Request Context (No New Chat!) */}
+                    {onMessageAboutRequest && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#0E7C86]/30 bg-white dark:bg-[#10264A] px-3 py-2.5">
+                        <div className="min-w-0">
+                          <p className="text-[11px] font-bold text-[#142B5F] dark:text-white">
+                            لديك استفسار أو ملف إضافي لهذا الطلب؟
+                          </p>
+                          <p className="text-[9.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+                            يفتح محادثتك الدائمة مع فريق منارتك مباشرة مع بطاقة مرجعية لهذا الطلب.
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => onMessageAboutRequest(selected)}
+                          className="mn-workspace-btn-sm shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-[#0E7C86] hover:bg-[#142B5F] px-3 text-[10.5px] font-bold text-white cursor-pointer transition-colors"
+                        >
+                          <MessageSquare className="h-3.5 w-3.5 text-white" aria-hidden="true" />
+                          <span>مراسلة منارتك</span>
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Optional Booking Panel inside Request Details when applicable */}
+                    <StudentServiceBookingPanel requestId={selected.id} />
 
                     {/* Linked Invoice */}
                     {matchedInvoice && (

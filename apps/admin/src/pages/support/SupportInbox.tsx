@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { RefreshCw, Plus, Search, Inbox } from 'lucide-react';
+import { RefreshCw, Plus, Search, Inbox, MessageSquare, Send, Loader2 } from 'lucide-react';
 import { adminApiClient, createAdminIdempotencyKey } from '../../api/client';
 import { useTranslation } from '../../i18n/I18nProvider';
 import { useAdminAuthorization } from '../../security/AdminAuthorizationContext';
@@ -36,6 +36,106 @@ export function SupportInbox() {
     [ready, setReady] = useState<boolean | null>(null),
     [creating, setCreating] = useState(false),
     [revision, setRevision] = useState(0);
+  const [inboxMode, setInboxMode] = useState<'CASES' | 'UNIFIED'>(() =>
+    params.get('mode') === 'unified' ? 'UNIFIED' : 'CASES',
+  );
+  const [unifiedRows, setUnifiedRows] = useState<
+    Array<{
+      studentId: string;
+      studentDisplayName: string | null;
+      studentEmail: string | null;
+      lastMessagePreview: string;
+      lastMessageAt: string | null;
+      staffUnreadCount: number;
+      activeServiceRequestsCount: number;
+      totalServiceRequestsCount: number;
+    }>
+  >([]);
+  const [unifiedLoading, setUnifiedLoading] = useState(false);
+  const [selectedUnifiedStudentId, setSelectedUnifiedStudentId] = useState<string | null>(null);
+  const [unifiedThread, setUnifiedThread] = useState<{
+    studentId: string;
+    studentDisplayName: string | null;
+    studentEmail?: string | null;
+    messages: Array<{
+      id: string;
+      authorKind: 'STUDENT' | 'AGENT';
+      visibility: 'PUBLIC' | 'INTERNAL';
+      body: string;
+      createdAt: string;
+    }>;
+  } | null>(null);
+  const [unifiedReply, setUnifiedReply] = useState('');
+  const [unifiedInternal, setUnifiedInternal] = useState(false);
+  const [unifiedSending, setUnifiedSending] = useState(false);
+
+  const loadUnifiedInboxes = useCallback(async () => {
+    setUnifiedLoading(true);
+    try {
+      const qParam = params.get('q') ?? '';
+      const qs = qParam ? `?q=${encodeURIComponent(qParam)}` : '';
+      const res = await adminApiClient.request<{ items: typeof unifiedRows }>(
+        `/admin/support/students${qs}`,
+      );
+      setUnifiedRows(res.items ?? []);
+    } catch (e) {
+      setError(supportError(e, language));
+    } finally {
+      setUnifiedLoading(false);
+    }
+  }, [params, language]);
+
+  const openUnifiedStudent = useCallback(
+    async (sid: string) => {
+      setSelectedUnifiedStudentId(sid);
+      try {
+        const res = await adminApiClient.request<{ thread: NonNullable<typeof unifiedThread> }>(
+          `/admin/support/students/${encodeURIComponent(sid)}/thread`,
+        );
+        setUnifiedThread(res.thread);
+        await adminApiClient.request(
+          `/admin/support/students/${encodeURIComponent(sid)}/thread/read`,
+          { method: 'POST', headers: { 'Idempotency-Key': createAdminIdempotencyKey() }, body: '{}' },
+        );
+        setUnifiedRows((prev) =>
+          prev.map((row) => (row.studentId === sid ? { ...row, staffUnreadCount: 0 } : row)),
+        );
+      } catch (e) {
+        setError(supportError(e, language));
+      }
+    },
+    [language],
+  );
+
+  const sendUnifiedReply = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!selectedUnifiedStudentId || !unifiedReply.trim() || unifiedSending) return;
+    setUnifiedSending(true);
+    try {
+      const res = await adminApiClient.request<{
+        message: NonNullable<typeof unifiedThread>['messages'][number];
+      }>(
+        `/admin/support/students/${encodeURIComponent(selectedUnifiedStudentId)}/thread/messages`,
+        {
+          method: 'POST',
+          headers: { 'Idempotency-Key': createAdminIdempotencyKey() },
+          body: JSON.stringify({ body: unifiedReply.trim(), internal: unifiedInternal }),
+        },
+      );
+      setUnifiedThread((prev) =>
+        prev ? { ...prev, messages: [...prev.messages, res.message] } : prev,
+      );
+      setUnifiedReply('');
+    } catch (e) {
+      setError(supportError(e, language));
+    } finally {
+      setUnifiedSending(false);
+    }
+  };
+
+  useEffect(() => {
+    if (inboxMode === 'UNIFIED') void loadUnifiedInboxes();
+  }, [inboxMode, loadUnifiedInboxes]);
   const generation = useRef(0),
     view = params.get('view') ?? 'NEEDS_REPLY',
     status = params.get('status') ?? '',
@@ -100,7 +200,28 @@ export function SupportInbox() {
   return (
     <>
       <div className="operations-actions">
-        <button className="operations-button" disabled={loading} onClick={() => void load()}>
+        <button
+          className={'operations-button ' + (inboxMode === 'UNIFIED' ? 'primary' : '')}
+          onClick={() => setInboxMode('UNIFIED')}
+        >
+          <MessageSquare size={15} />
+          {c('المحادثات الموحدة للطلاب', 'Unified student threads')}
+        </button>
+        <button
+          className={'operations-button ' + (inboxMode === 'CASES' ? 'primary' : '')}
+          onClick={() => {
+            setInboxMode('CASES');
+            setSelectedUnifiedStudentId(null);
+          }}
+        >
+          <Inbox size={15} />
+          {c('تذاكر الدعم', 'Support cases')}
+        </button>
+        <button
+          className="operations-button"
+          disabled={loading || unifiedLoading}
+          onClick={() => (inboxMode === 'UNIFIED' ? void loadUnifiedInboxes() : void load())}
+        >
           <RefreshCw size={15} />
           {c('تحديث', 'Refresh')}
         </button>
@@ -134,6 +255,137 @@ export function SupportInbox() {
           }}
         />
       )}
+      {inboxMode === 'UNIFIED' ? (
+        <section className="operations-panel space-y-3">
+          {selectedUnifiedStudentId && unifiedThread ? (
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+                <div>
+                  <strong className="text-sm">
+                    {unifiedThread.studentDisplayName || unifiedThread.studentId}
+                  </strong>
+                  {unifiedThread.studentEmail && (
+                    <span className="mr-2 text-xs text-slate-500" dir="ltr">
+                      ({unifiedThread.studentEmail})
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  className="operations-button"
+                  onClick={() => setSelectedUnifiedStudentId(null)}
+                >
+                  {c('العودة لصندوق الطلاب', 'Back to students inbox')}
+                </button>
+              </div>
+              <div className="max-h-96 overflow-y-auto space-y-2 rounded-xl border border-slate-200 bg-white p-3">
+                {unifiedThread.messages.map((m) => (
+                  <div
+                    key={m.id}
+                    className={`rounded-lg border p-2.5 text-xs ${
+                      m.visibility === 'INTERNAL'
+                        ? 'border-amber-300 bg-amber-50'
+                        : m.authorKind === 'AGENT'
+                          ? 'border-teal-200 bg-teal-50/50'
+                          : 'border-slate-200 bg-slate-50'
+                    }`}
+                  >
+                    <div className="flex justify-between font-bold text-[11px]">
+                      <span>
+                        {m.visibility === 'INTERNAL'
+                          ? c('ملاحظة داخلية', 'Internal note')
+                          : m.authorKind === 'AGENT'
+                            ? c('فريق منارتك', 'Manaratak team')
+                            : unifiedThread.studentDisplayName || c('الطالب', 'Student')}
+                      </span>
+                      <span>{new Date(m.createdAt).toLocaleString(language)}</span>
+                    </div>
+                    <p className="mt-1 whitespace-pre-wrap">{m.body}</p>
+                  </div>
+                ))}
+              </div>
+              <form onSubmit={sendUnifiedReply} className="space-y-2">
+                <label className="inline-flex items-center gap-1.5 text-xs font-bold">
+                  <input
+                    type="checkbox"
+                    checked={unifiedInternal}
+                    onChange={(e) => setUnifiedInternal(e.target.checked)}
+                  />
+                  <span>{c('ملاحظة داخلية فقط', 'Internal note only')}</span>
+                </label>
+                <textarea
+                  rows={3}
+                  value={unifiedReply}
+                  onChange={(e) => setUnifiedReply(e.target.value)}
+                  placeholder={c('اكتب ردك في محادثة الطالب الموحدة...', 'Write your reply...')}
+                  className="w-full rounded-lg border border-slate-300 p-2 text-xs"
+                />
+                <button
+                  type="submit"
+                  disabled={unifiedSending || !unifiedReply.trim()}
+                  className="operations-button primary"
+                >
+                  {unifiedSending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
+                  {c('إرسال', 'Send')}
+                </button>
+              </form>
+            </div>
+          ) : (
+            <div className="operations-table-scroll" aria-busy={unifiedLoading}>
+              <table>
+                <thead>
+                  <tr>
+                    <th>{c('الطالب (الاسم المسجل)', 'Student')}</th>
+                    <th>{c('آخر رسالة', 'Latest message')}</th>
+                    <th>{c('غير مقروء', 'Unread')}</th>
+                    <th>{c('طلبات نشطة', 'Active requests')}</th>
+                    <th>{c('الإجراء', 'Action')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {unifiedRows.map((row) => (
+                    <tr key={row.studentId}>
+                      <td>
+                        <strong>{row.studentDisplayName || row.studentId}</strong>
+                        {row.studentEmail && (
+                          <small className="block text-slate-500" dir="ltr">
+                            {row.studentEmail}
+                          </small>
+                        )}
+                      </td>
+                      <td>{row.lastMessagePreview}</td>
+                      <td>
+                        {row.staffUnreadCount > 0 ? (
+                          <strong className="text-teal-700">{row.staffUnreadCount}</strong>
+                        ) : (
+                          0
+                        )}
+                      </td>
+                      <td>
+                        {row.activeServiceRequestsCount} / {row.totalServiceRequestsCount}
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          className="operations-button primary"
+                          onClick={() => void openUnifiedStudent(row.studentId)}
+                        >
+                          {c('فتح المحادثة', 'Open chat')}
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {!unifiedRows.length && !unifiedLoading && (
+                <p className="operations-empty">
+                  {c('لا توجد محادثات طلاب موحدة بعد.', 'No unified student threads yet.')}
+                </p>
+              )}
+            </div>
+          )}
+        </section>
+      ) : (
       <section className="operations-panel">
         <div className="operations-actions" aria-label={c('قوائم التذاكر', 'Inbox views')}>
           {views.map(([id, ar, en]) => (
@@ -247,6 +499,7 @@ export function SupportInbox() {
           </button>
         )}
       </section>
+      )}
     </>
   );
 }

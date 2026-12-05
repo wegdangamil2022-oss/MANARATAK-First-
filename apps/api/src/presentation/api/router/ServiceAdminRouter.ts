@@ -1,8 +1,22 @@
 import { testDiscoveryOwnerRouter } from './TestDiscoveryOwnerRouter.js';
 import type {TestDiscoveryOwnerUseCases} from '@manaratak/application';
 import { randomUUID } from 'node:crypto';
-import { Router, Request, Response, NextFunction } from 'express';
+import express, { Router, Request, Response, NextFunction } from 'express';
+import type { PrismaClient } from '@prisma/client';
 import { z } from 'zod';
+import {
+  appendUnifiedThreadMessage,
+  createCustomServiceNotification,
+  deliverFileForServiceRequest,
+  getDeliverablesCountByRequestIds,
+  getServiceRequestDeliverableDownload,
+  getUnifiedStudentThread,
+  listServiceRequestDeliverables,
+  markUnifiedThreadRead,
+  resolveStudentIdentitiesMap,
+  type DeliveryMode,
+} from './studentServiceBridge.js';
+import { SUPPORT_ATTACHMENT_MAX_BYTES } from './supportAttachments.js';
 import {
   AuthorizationEvaluatorService,
   ServiceAvailabilityStatus,
@@ -27,6 +41,7 @@ export class ServiceAdminRouter {
     authEvaluatorService: AuthorizationEvaluatorService;
     adminServiceCatalogUseCases: AdminServiceCatalogUseCases;
     adminServiceFulfillmentUseCases: AdminServiceFulfillmentUseCases;
+    prisma?: PrismaClient;
   }): Router {
     const router = Router();
     if(cradle.serviceTestDiscovery)router.use('/:ownerKey/test-discovery',testDiscoveryOwnerRouter(cradle.serviceTestDiscovery,cradle.authEvaluatorService,{view:'admin:services:manage',propose:'admin:services:manage',review:'admin:services:manage'}));
@@ -583,11 +598,333 @@ export class ServiceAdminRouter {
           ...filters,
           ...(mine || !(await mayReadAll(req)) ? { assignedStaffId: req.authUserId! } : {}),
         });
-        res.json({ ...result, data: pii ? result.data : result.data.map(row => ({
-          id: row.id, publicId: row.publicId, serviceId: row.serviceId,
-          status: row.status, version: row.version, dueAt: row.dueAt,
-          createdAt: row.createdAt, updatedAt: row.updatedAt,
-        })) });
+        if (!pii) {
+          res.json({
+            ...result,
+            data: result.data.map((row) => ({
+              id: row.id,
+              publicId: row.publicId,
+              serviceId: row.serviceId,
+              status: row.status,
+              version: row.version,
+              dueAt: row.dueAt,
+              createdAt: row.createdAt,
+              updatedAt: row.updatedAt,
+            })),
+          });
+          return;
+        }
+        if (cradle.prisma && result.data.length > 0) {
+          const studentIds = [...new Set(result.data.map((r) => r.studentReferenceId))];
+          const requestIds = result.data.map((r) => r.id);
+          const [identities, deliverablesCounts] = await Promise.all([
+            resolveStudentIdentitiesMap(cradle.prisma, studentIds),
+            getDeliverablesCountByRequestIds(cradle.prisma, requestIds),
+          ]);
+          res.json({
+            ...result,
+            data: result.data.map((row) => {
+              const identity = identities.get(row.studentReferenceId);
+              return {
+                ...row,
+                studentDisplayName: identity?.displayName ?? null,
+                studentEmail: identity?.primaryEmail ?? null,
+                deliverablesCount: deliverablesCounts.get(row.id) ?? 0,
+              };
+            }),
+          });
+          return;
+        }
+        res.json(result);
+      }),
+    );
+
+    router.get(
+      '/requests/grouped-by-student',
+      asyncHandler(async (req: Request, res: Response) => {
+        res.setHeader('Cache-Control', 'no-store');
+        const { mine, ...filters } = requestListQuerySchema.parse(req.query);
+        const result = await adminServiceFulfillmentUseCases.listRequests({
+          ...filters,
+          page: 1,
+          pageSize: 100,
+          ...(mine || !(await mayReadAll(req)) ? { assignedStaffId: req.authUserId! } : {}),
+        });
+        const studentIds = [...new Set(result.data.map((r) => r.studentReferenceId))];
+        const requestIds = result.data.map((r) => r.id);
+        const [identities, deliverablesCounts] = cradle.prisma
+          ? await Promise.all([
+              resolveStudentIdentitiesMap(cradle.prisma, studentIds),
+              getDeliverablesCountByRequestIds(cradle.prisma, requestIds),
+            ])
+          : [new Map(), new Map<string, number>()];
+
+        const grouped = new Map<
+          string,
+          {
+            studentReferenceId: string;
+            studentDisplayName: string | null;
+            studentEmail: string | null;
+            activeCount: number;
+            completedCount: number;
+            totalCount: number;
+            latestActivityAt: string;
+            requests: Array<Record<string, unknown>>;
+          }
+        >();
+        for (const row of result.data) {
+          const sid = row.studentReferenceId;
+          const identity = identities.get(sid);
+          const existing = grouped.get(sid) ?? {
+            studentReferenceId: sid,
+            studentDisplayName: identity?.displayName ?? null,
+            studentEmail: identity?.primaryEmail ?? null,
+            activeCount: 0,
+            completedCount: 0,
+            totalCount: 0,
+            latestActivityAt: new Date(row.updatedAt ?? row.createdAt).toISOString(),
+            requests: [] as Array<Record<string, unknown>>,
+          };
+          existing.totalCount += 1;
+          if (row.status === ServiceRequestStatus.COMPLETED) existing.completedCount += 1;
+          else if (row.status !== ServiceRequestStatus.CANCELLED) existing.activeCount += 1;
+          const ts = new Date(row.updatedAt ?? row.createdAt).toISOString();
+          if (ts > existing.latestActivityAt) existing.latestActivityAt = ts;
+          existing.requests.push({
+            ...row,
+            studentDisplayName: identity?.displayName ?? null,
+            deliverablesCount: deliverablesCounts.get(row.id) ?? 0,
+          });
+          grouped.set(sid, existing);
+        }
+        const groups = [...grouped.values()].sort((a, b) =>
+          b.latestActivityAt.localeCompare(a.latestActivityAt),
+        );
+        res.json({ totalStudents: groups.length, totalRequests: result.data.length, groups });
+      }),
+    );
+
+    const resolveServiceTitle = async (serviceId: string): Promise<string> => {
+      try {
+        const svc = await adminServiceCatalogUseCases.getService(serviceId);
+        return svc?.localizedContent?.ar?.displayName || svc?.displayName || serviceId;
+      } catch {
+        return serviceId;
+      }
+    };
+
+    router.get(
+      '/requests/:requestId/thread',
+      asyncHandler(async (req: Request, res: Response) => {
+        res.setHeader('Cache-Control', 'no-store');
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const record = await scopedRequest(req);
+        const q = z
+          .object({
+            limit: z.coerce.number().int().min(1).max(200).default(100),
+            onlyThisRequest: z.enum(['true', 'false']).optional(),
+          })
+          .parse(req.query);
+        const canNotes = (
+          await cradle.authEvaluatorService.evaluatePermission(
+            req.authUserId!,
+            'admin:students:support:cases:notes',
+            { requestTime: new Date(), ip: req.ip },
+          )
+        ).isGranted;
+        const thread = await getUnifiedStudentThread(cradle.prisma, record.studentReferenceId, {
+          includeInternal: canNotes,
+          includeEmail: true,
+          limit: q.limit,
+          requestIdFilter: q.onlyThisRequest === 'true' ? record.id : undefined,
+        });
+        await markUnifiedThreadRead(cradle.prisma, record.studentReferenceId, 'AGENT');
+        res.json({ thread });
+      }),
+    );
+
+    router.post(
+      '/requests/:requestId/messages',
+      asyncHandler(async (req: Request, res: Response) => {
+        res.setHeader('Cache-Control', 'no-store');
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const record = await scopedRequest(req);
+        const body = z
+          .object({
+            body: z.string().trim().min(1).max(4000),
+            internal: z.boolean().optional(),
+            attachRequestContext: z.boolean().optional(),
+          })
+          .strict()
+          .parse(req.body);
+        const serviceTitle = await resolveServiceTitle(record.serviceId);
+        const result = await appendUnifiedThreadMessage(cradle.prisma, {
+          studentId: record.studentReferenceId,
+          authorId: req.authUserId!,
+          authorKind: 'AGENT',
+          visibility: body.internal ? 'INTERNAL' : 'PUBLIC',
+          body: body.body,
+          idempotencyKey: req.header('Idempotency-Key') ?? undefined,
+          contextCard:
+            body.attachRequestContext === false
+              ? null
+              : {
+                  cardKind: 'SERVICE_REQUEST',
+                  serviceRequestId: record.id,
+                  serviceRequestPublicId: record.publicId,
+                  serviceTitle,
+                  serviceStatus: record.status,
+                },
+        });
+        res.status(result.deduplicated ? 200 : 201).json(result);
+      }),
+    );
+
+    router.get(
+      '/requests/:requestId/deliveries',
+      asyncHandler(async (req: Request, res: Response) => {
+        res.setHeader('Cache-Control', 'no-store');
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const record = await scopedRequest(req);
+        const data = await listServiceRequestDeliverables(cradle.prisma, record.id);
+        res.json({ data });
+      }),
+    );
+
+    router.get(
+      '/requests/:requestId/deliveries/:deliverableId/download',
+      asyncHandler(async (req: Request, res: Response) => {
+        res.setHeader('Cache-Control', 'no-store');
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const record = await scopedRequest(req);
+        const file = await getServiceRequestDeliverableDownload(
+          cradle.prisma,
+          record.id,
+          req.params.deliverableId,
+        );
+        if (!file) throw new Error('SERVICE_DELIVERABLE_NOT_FOUND');
+        const asciiFallback =
+          file.filename.replace(/[^\x20-\x7E]/g, '_').replace(/"/g, '') || 'deliverable';
+        res.setHeader('Content-Type', file.mimeType);
+        res.setHeader('Content-Length', String(file.contentBytes.length));
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        res.setHeader(
+          'Content-Disposition',
+          `attachment; filename="${asciiFallback}"; filename*=UTF-8''${encodeURIComponent(file.filename)}`,
+        );
+        res.send(file.contentBytes);
+      }),
+    );
+
+    router.post(
+      '/requests/:requestId/deliveries',
+      express.raw({
+        type: (r) => {
+          const ct = String(r.headers['content-type'] ?? '').toLowerCase();
+          return !ct.includes('application/json');
+        },
+        limit: SUPPORT_ATTACHMENT_MAX_BYTES,
+      }),
+      asyncHandler(async (req: Request, res: Response) => {
+        res.setHeader('Cache-Control', 'no-store');
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const record = await scopedRequest(req);
+        const serviceTitle = await resolveServiceTitle(record.serviceId);
+
+        let mode: DeliveryMode;
+        let artifactType: string;
+        let filename: string;
+        let mimeType: string;
+        let buffer: Buffer;
+        let notes: string | undefined;
+
+        if (Buffer.isBuffer(req.body)) {
+          const q = z
+            .object({
+              mode: z.enum(['CHAT_ONLY', 'OFFICIAL_DELIVERY_ONLY', 'OFFICIAL_DELIVERY_AND_CHAT']),
+              artifactType: z.string().trim().min(1).max(80).default('FINAL_DELIVERABLE'),
+              filename: z.string().trim().min(1).max(240),
+              notes: z.string().trim().max(1500).optional(),
+            })
+            .parse(req.query);
+          mode = q.mode;
+          artifactType = q.artifactType;
+          filename = q.filename;
+          mimeType = String(req.header('content-type') ?? 'application/octet-stream');
+          buffer = req.body;
+          notes = q.notes;
+        } else {
+          const parsed = z
+            .object({
+              mode: z.enum(['CHAT_ONLY', 'OFFICIAL_DELIVERY_ONLY', 'OFFICIAL_DELIVERY_AND_CHAT']),
+              artifactType: z.string().trim().min(1).max(80).default('FINAL_DELIVERABLE'),
+              filename: z.string().trim().min(1).max(240),
+              mimeType: z.string().trim().min(1).max(120),
+              contentBase64: z.string().min(1).max(12_000_000),
+              notes: z.string().trim().max(1500).optional(),
+            })
+            .strict()
+            .parse(req.body);
+          mode = parsed.mode;
+          artifactType = parsed.artifactType;
+          filename = parsed.filename;
+          mimeType = parsed.mimeType;
+          buffer = Buffer.from(parsed.contentBase64, 'base64');
+          notes = parsed.notes;
+        }
+
+        const result = await deliverFileForServiceRequest(cradle.prisma, {
+          requestId: record.id,
+          requestPublicId: record.publicId,
+          serviceTitle,
+          serviceStatus: record.status,
+          studentId: record.studentReferenceId,
+          actorId: req.authUserId!,
+          artifactType,
+          mode,
+          filename,
+          mimeType,
+          buffer,
+          notes,
+          idempotencyKey: req.header('Idempotency-Key') ?? undefined,
+        });
+        res.status(201).json(result);
+      }),
+    );
+
+    router.post(
+      '/requests/:requestId/notifications',
+      asyncHandler(async (req: Request, res: Response) => {
+        res.setHeader('Cache-Control', 'no-store');
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const record = await scopedRequest(req);
+        const body = z
+          .object({
+            title: z.string().trim().min(2).max(160),
+            message: z.string().trim().min(2).max(2000),
+            actionUrl: z.string().trim().max(400).optional(),
+            alsoSendToConversation: z.boolean().default(false),
+            idempotencyKey: z.string().trim().min(4).max(160).optional(),
+          })
+          .strict()
+          .parse(req.body);
+        const serviceTitle = await resolveServiceTitle(record.serviceId);
+        const idemKey =
+          body.idempotencyKey || req.header('Idempotency-Key') || `srv-notice-${randomUUID()}`;
+        const result = await createCustomServiceNotification(cradle.prisma, {
+          requestId: record.id,
+          requestPublicId: record.publicId,
+          serviceTitle,
+          serviceStatus: record.status,
+          studentId: record.studentReferenceId,
+          actorId: req.authUserId!,
+          title: body.title,
+          message: body.message,
+          actionUrl: body.actionUrl,
+          alsoSendToConversation: body.alsoSendToConversation,
+          idempotencyKey: idemKey,
+        });
+        res.status(201).json(result);
       }),
     );
 
@@ -604,7 +941,22 @@ export class ServiceAdminRouter {
     router.get(
       '/requests/:requestReference',
       asyncHandler(async (req: Request, res: Response) => {
-        res.json(await scopedRequest(req));
+        const record = await scopedRequest(req);
+        if (cradle.prisma) {
+          const [identities, deliverablesCounts] = await Promise.all([
+            resolveStudentIdentitiesMap(cradle.prisma, [record.studentReferenceId]),
+            getDeliverablesCountByRequestIds(cradle.prisma, [record.id]),
+          ]);
+          const identity = identities.get(record.studentReferenceId);
+          res.json({
+            ...record,
+            studentDisplayName: identity?.displayName ?? null,
+            studentEmail: identity?.primaryEmail ?? null,
+            deliverablesCount: deliverablesCounts.get(record.id) ?? 0,
+          });
+          return;
+        }
+        res.json(record);
       }),
     );
 
@@ -1095,6 +1447,13 @@ export class ServiceAdminRouter {
         'SERVICE_WORKFLOW_DEFINITION_NOT_FOUND',
         'SERVICE_WORKFLOW_SLA_INVALID',
         'SERVICE_WORKFLOW_STEP_INVALID',
+        'SERVICE_BRIDGE_NOT_READY',
+        'SERVICE_DELIVERABLE_NOT_FOUND',
+        'SERVICE_DELIVERABLE_INVALID_INPUT',
+        'SUPPORT_MESSAGE_BODY_INVALID',
+        'SUPPORT_ATTACHMENT_TYPE_UNSUPPORTED',
+        'SUPPORT_ATTACHMENT_SIZE_INVALID',
+        'SUPPORT_ATTACHMENT_SIGNATURE_INVALID',
       ]);
       const code = ['P2002', 'P2034'].includes(err.code)
         ? 'SERVICE_OPERATION_VERSION_CONFLICT'

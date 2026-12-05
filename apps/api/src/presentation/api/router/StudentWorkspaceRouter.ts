@@ -6,6 +6,16 @@ import type {
   ManagedApplicationEvidenceUseCases,
 } from '@manaratak/application';
 import { Router, Request, Response, NextFunction } from 'express';
+import type { PrismaClient } from '@prisma/client';
+import {
+  appendUnifiedThreadMessage,
+  confirmDeliverableReceipt,
+  getServiceRequestDeliverableDownload,
+  listServiceRequestDeliverables,
+  listStudentNotificationsPaginated,
+  markAllStudentNotificationsRead,
+  requestDeliverableRevision,
+} from './studentServiceBridge.js';
 import { careerStudentRouter } from './CareerStudentRouter.js';
 import { CareerEngagementUseCases } from '@manaratak/application';
 import { z } from 'zod';
@@ -63,6 +73,7 @@ export class StudentWorkspaceRouter {
       ): Promise<{ items: any[]; nextCursor: string | null; hasMore: boolean }>;
     };
     processAssetLifecycleUseCase: ProcessAssetLifecycleUseCase;
+    prisma?: PrismaClient;
   }): Router {
     if (!cradle.mfaUseCases) throw new Error('STUDENT_MFA_POLICY_REQUIRED');
     const router = Router();
@@ -127,26 +138,38 @@ export class StudentWorkspaceRouter {
         preferredLanguage: z.string().trim().min(2).max(16).nullable().optional(),
         timezone: z.string().trim().min(1).max(64).nullable().optional(),
         theme: z.enum(['LIGHT', 'DARK', 'SYSTEM']).nullable().optional(),
-        avatarAssetId: z.string().trim().min(1).max(160).nullable().optional(),
+        avatarAssetId: z
+          .string()
+          .trim()
+          .min(1)
+          .max(160)
+          .refine((value) => !value.startsWith('preview-avatar-'), {
+            message: 'STUDENT_AVATAR_INVALID_REFERENCE',
+          })
+          .nullable()
+          .optional(),
         layoutPreferences: boundedJsonRecord.nullable().optional(),
         notificationMatrix: z
           .object({
-            inApp: z.boolean(),
-            email: z.boolean(),
-            push: z.boolean(),
-            learning: z.boolean(),
-            certificates: z.boolean(),
-            scholarships: z.boolean(),
-            payments: z.boolean(),
+            inApp: z.boolean().optional(),
+            email: z.boolean().optional(),
+            push: z.boolean().optional(),
+            learning: z.boolean().optional(),
+            certificates: z.boolean().optional(),
+            scholarships: z.boolean().optional(),
+            payments: z.boolean().optional(),
+            messages: z.boolean().optional(),
+            services: z.boolean().optional(),
+            marketing: z.boolean().optional(),
           })
           .strict()
           .nullable()
           .optional(),
         accessibilityPreferences: z
           .object({
-            textScale: z.enum(['SMALL', 'DEFAULT', 'LARGE']),
-            reduceMotion: z.boolean(),
-            highContrast: z.boolean(),
+            textScale: z.enum(['SMALL', 'DEFAULT', 'LARGE']).optional(),
+            reduceMotion: z.boolean().optional(),
+            highContrast: z.boolean().optional(),
           })
           .strict()
           .nullable()
@@ -272,7 +295,7 @@ export class StudentWorkspaceRouter {
         const body = z
           .object({
             originalFilename: z.string().trim().min(1).max(240),
-            mimeType: z.enum(['application/pdf', 'image/jpeg', 'image/png']),
+            mimeType: z.enum(['application/pdf', 'image/jpeg', 'image/png', 'image/webp']),
             byteSize: z
               .number()
               .int()
@@ -461,6 +484,39 @@ export class StudentWorkspaceRouter {
       '/dashboard',
       asyncHandler(async (req: Request, res: Response) => {
         res.json(await studentDashboardHydrationService.getDashboard(ownStudent(req)));
+      }),
+    );
+    router.get(
+      '/notifications',
+      asyncHandler(async (req: Request, res: Response) => {
+        const studentId = ownStudent(req);
+        const query = z
+          .object({
+            filter: z.enum(['ALL', 'UNREAD', 'READ']).default('ALL'),
+            limit: z.coerce.number().int().min(1).max(100).default(50),
+          })
+          .parse(req.query);
+        if (cradle.prisma) {
+          res.json(await listStudentNotificationsPaginated(cradle.prisma, studentId, query));
+          return;
+        }
+        const dashboard = await studentDashboardHydrationService.getDashboard(studentId);
+        const raw = (dashboard as any)?.notifications ?? [];
+        res.json({ data: raw, unreadCount: raw.filter((n: any) => !n.readAt).length });
+      }),
+    );
+    router.post(
+      '/notifications/read-all',
+      asyncHandler(async (req: Request, res: Response) => {
+        z.object({})
+          .strict()
+          .parse(req.body ?? {});
+        const studentId = ownStudent(req);
+        if (cradle.prisma) {
+          res.json(await markAllStudentNotificationsRead(cradle.prisma, studentId));
+          return;
+        }
+        res.json({ updatedCount: 0, unreadNotifications: 0 });
       }),
     );
     router.post(
@@ -809,13 +865,43 @@ export class StudentWorkspaceRouter {
           })
           .strict()
           .parse(req.body);
-        res.status(201).json(
-          await studentServiceRequestUseCases.createRequest({
-            studentReferenceId: ownStudent(req),
-            idempotencyKey: String(req.headers['idempotency-key'] ?? ''),
-            ...body,
-          }),
-        );
+        const studentId = ownStudent(req);
+        const created = await studentServiceRequestUseCases.createRequest({
+          studentReferenceId: studentId,
+          idempotencyKey: String(req.headers['idempotency-key'] ?? ''),
+          ...body,
+        });
+        let receiptMessageSent = false;
+        if (cradle.prisma && created?.id) {
+          try {
+            const svcTitle =
+              typeof body.requestParameters?.serviceTitle === 'string' &&
+              body.requestParameters.serviceTitle.trim()
+                ? body.requestParameters.serviceTitle.trim().slice(0, 180)
+                : created.serviceId;
+            await appendUnifiedThreadMessage(cradle.prisma, {
+              studentId,
+              authorId: 'system:manaratak-services',
+              authorKind: 'AGENT',
+              visibility: 'PUBLIC',
+              body: `تم استلام طلبك «${svcTitle}» برقم مرجعي ${created.publicId}. سيقوم فريق منارتك بمراجعته والتواصل معك هنا.`,
+              suppressAggregatedNotification: false,
+              idempotencyKey: `receipt:${created.id}`,
+              contextCard: {
+                cardKind: 'SERVICE_REQUEST',
+                serviceRequestId: created.id,
+                serviceRequestPublicId: created.publicId,
+                serviceTitle: svcTitle,
+                serviceStatus: created.status,
+              },
+            });
+            receiptMessageSent = true;
+          } catch {
+            // Request creation succeeded even if auto-receipt chat message failed
+            receiptMessageSent = false;
+          }
+        }
+        res.status(201).json({ ...created, receiptMessageSent });
       }),
     );
     router.get(
@@ -906,13 +992,105 @@ export class StudentWorkspaceRouter {
     router.get(
       '/services/requests/:requestId/deliverables',
       asyncHandler(async (req: Request, res: Response) => {
-        if (!cradle.serviceOperationsUseCases) throw new Error('SERVICE_OPERATIONS_NOT_CONFIGURED');
+        const studentId = ownStudent(req);
+        // Verify ownership first
+        const ownedRequest = await studentServiceRequestUseCases.getMyRequest(
+          studentId,
+          req.params.requestId,
+        );
+        const bridgeItems = cradle.prisma
+          ? await listServiceRequestDeliverables(cradle.prisma, ownedRequest.id, studentId)
+          : [];
+        let legacyItems: any[] = [];
+        if (cradle.serviceOperationsUseCases) {
+          try {
+            legacyItems = await cradle.serviceOperationsUseCases.myDeliverables(
+              studentId,
+              ownedRequest.id,
+            );
+          } catch {
+            legacyItems = [];
+          }
+        }
         res.json({
-          data: await cradle.serviceOperationsUseCases.myDeliverables(
-            ownStudent(req),
-            req.params.requestId,
-          ),
+          data: bridgeItems,
+          legacyDeliverables: legacyItems,
         });
+      }),
+    );
+    router.get(
+      '/services/requests/:requestId/deliverables/:deliverableId/download',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const studentId = ownStudent(req);
+        const ownedRequest = await studentServiceRequestUseCases.getMyRequest(
+          studentId,
+          req.params.requestId,
+        );
+        const file = await getServiceRequestDeliverableDownload(
+          cradle.prisma,
+          ownedRequest.id,
+          req.params.deliverableId,
+          studentId,
+        );
+        if (!file) throw new Error('SERVICE_DELIVERABLE_NOT_FOUND');
+        const asciiFallback =
+          file.filename.replace(/[^\x20-\x7E]/g, '_').replace(/"/g, '') || 'deliverable';
+        res.setHeader('Content-Type', file.mimeType);
+        res.setHeader('Content-Length', String(file.contentBytes.length));
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        res.setHeader('Cache-Control', 'private, no-store');
+        res.setHeader(
+          'Content-Disposition',
+          `attachment; filename="${asciiFallback}"; filename*=UTF-8''${encodeURIComponent(file.filename)}`,
+        );
+        res.send(file.contentBytes);
+      }),
+    );
+    router.post(
+      '/services/requests/:requestId/deliverables/:deliverableId/confirm-receipt',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        z.object({})
+          .strict()
+          .parse(req.body ?? {});
+        const studentId = ownStudent(req);
+        const ownedRequest = await studentServiceRequestUseCases.getMyRequest(
+          studentId,
+          req.params.requestId,
+        );
+        const updated = await confirmDeliverableReceipt(
+          cradle.prisma,
+          ownedRequest.id,
+          req.params.deliverableId,
+          studentId,
+        );
+        res.json({ data: updated });
+      }),
+    );
+    router.post(
+      '/services/requests/:requestId/deliverables/:deliverableId/request-revision',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const body = z
+          .object({ reason: z.string().trim().min(4).max(1500) })
+          .strict()
+          .parse(req.body);
+        const studentId = ownStudent(req);
+        const ownedRequest = await studentServiceRequestUseCases.getMyRequest(
+          studentId,
+          req.params.requestId,
+        );
+        const result = await requestDeliverableRevision(cradle.prisma, {
+          requestId: ownedRequest.id,
+          requestPublicId: ownedRequest.publicId,
+          serviceTitle: ownedRequest.serviceId,
+          serviceStatus: ownedRequest.status,
+          deliverableId: req.params.deliverableId,
+          studentId,
+          reason: body.reason,
+        });
+        res.json({ data: result.deliverable, message: result.message });
       }),
     );
     router.post(
@@ -958,6 +1136,9 @@ export class StudentWorkspaceRouter {
         'SERVICE_BOOKING_BEFORE_INVOICE_REQUIRED',
         'SERVICE_FREE_POLICY_REQUIRED',
         'SERVICE_PACKAGE_INPUT_ASSET_OWNER_MISMATCH',
+        'SERVICE_BRIDGE_NOT_READY',
+        'SERVICE_DELIVERABLE_NOT_FOUND',
+        'SERVICE_DELIVERABLE_INVALID_INPUT',
       ]);
       const code = allowed.has(err.message)
         ? err.message

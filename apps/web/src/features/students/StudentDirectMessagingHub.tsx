@@ -1,1113 +1,1136 @@
-import React, { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
-  ArrowRight,
-  Briefcase,
-  CheckCircle2,
+  AlertTriangle,
+  ArrowUpLeft,
+  Check,
+  CheckCheck,
   Download,
+  FileCheck2,
   FileText,
-  Globe,
-  GraduationCap,
-  HelpCircle,
+  FolderOpen,
+  Image as ImageIcon,
+  Info,
+  Link2,
   Loader2,
   MessageSquare,
+  MoreVertical,
   Paperclip,
-  Plane,
-  Plus,
   RefreshCw,
+  Search,
   Send,
+  Settings,
   ShieldCheck,
-  Sparkles,
+  Upload,
   X,
 } from 'lucide-react';
-import { ApiClient } from '../../api/client';
-import { SummarySectionCard } from './StudentExpandedSections';
 import {
-  encodeSupportAttachmentTag,
-  formatAttachmentSize,
-  parseSupportMessageBody,
-  type ParsedSupportAttachment,
-} from './supportAttachmentCodec';
+  ApiClient as LiveApiClient,
+  type StudentOwnedAssetDto,
+  type UnifiedStudentThreadDto,
+  type UnifiedThreadAttachmentDto,
+  type UnifiedThreadContextCardDto,
+  type UnifiedThreadMessageDto,
+} from '../../api/client';
+import { isLiveStudentAccountEnabled } from '../../config/studentAccountMode';
+import { PreviewStudentApiClient } from './studentWorkspacePreviewApi';
+import { formatAttachmentSize, parseSupportMessageBody } from './supportAttachmentCodec';
 
-interface SupportCaseItem {
-  id: string;
-  publicId: string;
-  title: string;
-  category: string;
-  status: string;
-  version: number;
-  updatedAt: string;
-  createdAt?: string;
+const ActiveApi = isLiveStudentAccountEnabled() ? LiveApiClient : PreviewStudentApiClient;
+
+const DRAFT_STORAGE_KEY = 'mn_student_unified_chat_draft_v9';
+
+function readChatDraft(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    return window.sessionStorage.getItem(DRAFT_STORAGE_KEY) || '';
+  } catch {
+    return '';
+  }
 }
 
-interface SupportMessageItem {
-  id: string;
-  body: string;
-  authorKind: 'STUDENT' | 'AGENT';
-  createdAt: string;
+function saveChatDraft(value: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (value) window.sessionStorage.setItem(DRAFT_STORAGE_KEY, value);
+    else window.sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+  } catch {
+    // ignore storage errors
+  }
 }
 
-interface SupportAttachmentMeta {
-  id: string;
-  caseId: string;
-  uploaderKind: 'STUDENT' | 'AGENT';
-  filename: string;
-  mimeType: string;
-  byteSize: number;
-  createdAt: string;
+function makeClientKey(prefix: string): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `${prefix}-${crypto.randomUUID()}`;
+  }
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-const STATUS_LABELS_AR: Record<string, string> = {
-  NEW: 'جديدة',
-  OPEN: 'قيد المتابعة',
-  WAITING_ON_STUDENT: 'بانتظار ردك',
-  WAITING_ON_OWNER: 'قيد المراجعة',
-  RESOLVED: 'تم الرد والحل',
-  CLOSED: 'مغلقة',
-  REOPENED: 'معاد فتحها',
-  CANCELLED: 'ملغاة',
+function daySeparatorLabel(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  const now = new Date();
+  const todayKey = now.toDateString();
+  const yesterday = new Date(now.getTime() - 86_400_000).toDateString();
+  if (date.toDateString() === todayKey) return 'اليوم';
+  if (date.toDateString() === yesterday) return 'أمس';
+  return date.toLocaleDateString('ar', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: date.getFullYear() !== now.getFullYear() ? 'numeric' : undefined,
+  });
+}
+
+function formatMessageTime(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' });
+}
+
+function extractUrls(text: string): string[] {
+  const matches = text.match(/https?:\/\/[^\s<>"{}|\\^`[\]]+/gi);
+  return matches ? [...new Set(matches)] : [];
+}
+
+const SERVICE_STATUS_AR: Record<string, string> = {
+  REQUESTED: 'تم الاستلام',
+  UNDER_REVIEW: 'قيد المراجعة',
+  AWAITING_INFO: 'بانتظار استكمال بيانات',
+  WAITING_STUDENT: 'بانتظار ردك',
+  QUOTED: 'عرض سعر جاهز',
+  AWAITING_PAYMENT: 'بانتظار الدفع',
+  IN_PROGRESS: 'قيد التنفيذ',
+  READY_FOR_DELIVERY: 'جاهز للاستلام',
+  COMPLETED: 'مكتمل',
+  CANCELLED: 'ملغى',
 };
 
-const QUICK_INQUIRY_CATEGORIES = [
-  { id: 'OTHER', label: 'استفسار عام' },
-  { id: 'SCHOLARSHIPS', label: 'المنح الدراسية' },
-  { id: 'UNIVERSITIES', label: 'القبولات والجامعات' },
-  { id: 'SERVICES', label: 'الخدمات والطلبات' },
-  { id: 'COURSES', label: 'الدورات والاختبارات' },
-  { id: 'FILES', label: 'المستندات والملفات' },
-  { id: 'ACCOUNT', label: 'الحساب والدعم الفني' },
-] as const;
-
-export interface ServiceSectorDef {
-  id: 'STUDENT_EDU' | 'GENERAL' | 'TRAVEL' | 'ACADEMY';
-  label: string;
-  subtitle: string;
-  supportCategory: 'SCHOLARSHIPS' | 'SERVICES' | 'COURSES' | 'OTHER';
-  icon: typeof GraduationCap;
-  services: ReadonlyArray<string>;
+export interface UnifiedChatContextRequest {
+  id: string;
+  publicId: string;
+  serviceTitle: string;
+  status: string;
 }
 
-export const MANARATAK_SERVICE_SECTORS: ReadonlyArray<ServiceSectorDef> = [
-  {
-    id: 'STUDENT_EDU',
-    label: 'الخدمات الطلابية والتعليمية',
-    subtitle: '11 مساراً للقبولات والمنح والوثائق الأكاديمية والتأشيرات',
-    supportCategory: 'SERVICES',
-    icon: GraduationCap,
-    services: [
-      'المنح الدراسية (بحث، ترشيح، تجهيز ومتابعة التقديم)',
-      'الوثائق الأكاديمية والشهادات الداعمة (سيرة ذاتية، خطاب دافع، توصيات)',
-      'القبولات الجامعية (بكالوريوس، ماجستير، دكتوراه، دبلوم، لغة)',
-      'الترجمة الأكاديمية والمعتمدة للشهادات وكشوف الدرجات',
-      'التصديقات والمعادلات الرسمية للشهادات',
-      'التأشيرات الدراسية وتجهيز ملف السفارة',
-      'خدمات ما بعد القبول والسفر (سكن جامعي، استقبال، تأمين)',
-      'المعاملات والوثائق الرسمية للطلاب',
-      'الخدمات المالية الطلابية وتحويل الرسوم',
-      'الاستشارات التعليمية والأكاديمية واختيار التخصص',
-      'التسجيل في الاختبارات الدولية (IELTS / TOEFL / HSK / CSCA / GRE)',
-    ],
-  },
-  {
-    id: 'GENERAL',
-    label: 'قطاع الخدمات العامة',
-    subtitle: 'التسويق، البرمجة، الترجمة، المعاملات، والاستيراد التجاري',
-    supportCategory: 'SERVICES',
-    icon: Briefcase,
-    services: [
-      'التسويق والتصميم والهوية البصرية',
-      'البرمجة والتطوير (مواقع، تطبيقات، أنظمة)',
-      'الترجمة العامة والقانونية والتجارية',
-      'التصديقات والمعاملات الرسمية',
-      'الخدمات التجارية والاستيراد والتوريد',
-    ],
-  },
-  {
-    id: 'TRAVEL',
-    label: 'قطاع السفر والسياحة',
-    subtitle: 'الطيران، التأشيرات، الفنادق، الحج والعمرة، والسياحة العلاجية',
-    supportCategory: 'SERVICES',
-    icon: Plane,
-    services: [
-      'برامج الحج والعمرة',
-      'حجوزات الطيران الدولية والداخلية',
-      'التأشيرات السياحية والعائلية والزيارة',
-      'حجوزات الفنادق والسكن',
-      'السياحة العلاجية والتنسيق الطبي',
-      'الرحلات والبرامج السياحية المتكاملة',
-    ],
-  },
-  {
-    id: 'ACADEMY',
-    label: 'منصة منارتك التعليمية والتدريبية',
-    subtitle: 'الدورات التدريبية والتأهيل والتحضير للاختبارات والشهادات',
-    supportCategory: 'COURSES',
-    icon: Globe,
-    services: [
-      'التسجيل في الدورات التدريبية والتأهيلية',
-      'برامج التحضير المكثف للاختبارات الدولية',
-      'الاستفسار عن الشهادات والتدريب المؤسسي',
-    ],
-  },
-];
-
-const ALLOWED_EXTENSIONS = '.pdf,.png,.jpg,.jpeg,.webp,.docx';
-const MAX_BYTES = 8 * 1024 * 1024;
-
-function makeIdempotencyKey(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
-  }
-  return `msg-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
-}
-
-function validateSelectedFile(file: File): string | null {
-  const allowed = [
-    'application/pdf',
-    'image/png',
-    'image/jpeg',
-    'image/webp',
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  ];
-  if (!allowed.includes(file.type)) {
-    return 'الصيغ المدعومة فقط: PDF أو PNG أو JPEG أو WEBP أو Word (DOCX).';
-  }
-  if (file.size < 1 || file.size > MAX_BYTES) {
-    return 'الحد الأقصى لحجم الملف الواحد هو 8 ميغابايت.';
-  }
-  return null;
+interface PendingAttachmentItem {
+  kind: 'FILE' | 'SAVED_DOCUMENT';
+  file?: File;
+  assetId?: string;
+  filename: string;
+  mimeType: string;
+  byteSize?: number;
 }
 
 export function StudentDirectMessagingHub({
-  mode,
-  initialOpenComposer = false,
-  onClearInitialComposer,
+  studentDisplayName,
+  contextRequest,
+  onClearContextRequest,
+  onOpenServiceRequest,
+  onOpenNotificationSettings,
+  onUnreadCountChange,
 }: {
-  mode: 'MESSAGES' | 'REQUEST_SERVICE';
-  initialOpenComposer?: boolean;
-  onClearInitialComposer?: () => void;
+  studentDisplayName?: string;
+  contextRequest?: UnifiedChatContextRequest | null;
+  onClearContextRequest?: () => void;
+  onOpenServiceRequest?: (requestId: string) => void;
+  onOpenNotificationSettings?: () => void;
+  onUnreadCountChange?: (unreadCount: number) => void;
 }) {
-  const [ready, setReady] = useState<boolean | null>(null);
-  const [attachmentsReady, setAttachmentsReady] = useState(true);
-  const [cases, setCases] = useState<SupportCaseItem[]>([]);
-  const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
-  const [activeCase, setActiveCase] = useState<SupportCaseItem | null>(null);
-  const [messages, setMessages] = useState<SupportMessageItem[]>([]);
-  const [caseAttachments, setCaseAttachments] = useState<SupportAttachmentMeta[]>([]);
+  const [thread, setThread] = useState<UnifiedStudentThreadDto | null>(null);
+  const [attachments, setAttachments] = useState<UnifiedThreadAttachmentDto[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const [draft, setDraft] = useState<string>(() => readChatDraft());
+  const [pendingAttachment, setPendingAttachment] = useState<PendingAttachmentItem | null>(null);
+  const [attachMenuOpen, setAttachMenuOpen] = useState(false);
+  const [savedDocsOpen, setSavedDocsOpen] = useState(false);
+  const [savedDocs, setSavedDocs] = useState<StudentOwnedAssetDto[]>([]);
+  const [loadingSavedDocs, setLoadingSavedDocs] = useState(false);
+
   const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
+  const [pendingRetryKey, setPendingRetryKey] = useState<string | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
 
-  // Quick Ask / New Message composer
-  const [composerOpen, setComposerOpen] = useState(initialOpenComposer);
-  const [inquiryTitle, setInquiryTitle] = useState('');
-  const [inquiryCategory, setInquiryCategory] = useState<string>('OTHER');
-  const [inquiryBody, setInquiryBody] = useState('');
-  const [inquiryFiles, setInquiryFiles] = useState<File[]>([]);
+  const [infoDrawerOpen, setInfoDrawerOpen] = useState(false);
+  const [infoTab, setInfoTab] = useState<'SEARCH' | 'FILES' | 'REQUESTS' | 'LINKS'>('SEARCH');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterRequestId, setFilterRequestId] = useState<string | null>(null);
 
-  // 4-Sector Service Request composer
-  const [sectorId, setSectorId] = useState<ServiceSectorDef['id']>('STUDENT_EDU');
-  const [selectedService, setSelectedService] = useState<string>(MANARATAK_SERVICE_SECTORS[0].services[0]);
-  const [customServiceName, setCustomServiceName] = useState('');
-  const [serviceDetails, setServiceDetails] = useState('');
-  const [serviceFiles, setServiceFiles] = useState<File[]>([]);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const imageInputRef = useRef<HTMLInputElement | null>(null);
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
-  // Reply state
-  const [replyBody, setReplyBody] = useState('');
-  const [replyFiles, setReplyFiles] = useState<File[]>([]);
+  const loadThread = useCallback(
+    async (silent = false) => {
+      if (!silent) setLoading(true);
+      setLoadError(null);
+      try {
+        const res = await ActiveApi.getMyUnifiedThread({
+          limit: 120,
+          ...(filterRequestId ? { requestId: filterRequestId } : {}),
+        });
+        setThread(res.thread);
+        setAttachments(res.attachments ?? []);
+        onUnreadCountChange?.(res.thread.studentUnreadCount);
 
-  const fileInputNewRef = useRef<HTMLInputElement | null>(null);
-  const fileInputServiceRef = useRef<HTMLInputElement | null>(null);
-  const fileInputReplyRef = useRef<HTMLInputElement | null>(null);
+        if (res.thread.studentUnreadCount > 0) {
+          void ActiveApi.markMyUnifiedThreadRead()
+            .then((counts) => {
+              onUnreadCountChange?.(counts.studentUnreadCount);
+              setThread((prev) =>
+                prev ? { ...prev, studentUnreadCount: counts.studentUnreadCount } : prev,
+              );
+            })
+            .catch(() => {
+              // preserve current count if mark-read failed
+            });
+        }
+      } catch (err) {
+        setLoadError(
+          err instanceof Error
+            ? err.message
+            : 'تعذر تحميل سجل المحادثة الموحدة حالياً. يرجى المحاولة مرة أخرى.',
+        );
+      } finally {
+        if (!silent) setLoading(false);
+      }
+    },
+    [filterRequestId, onUnreadCountChange],
+  );
 
   useEffect(() => {
-    if (initialOpenComposer) {
-      setComposerOpen(true);
-      setSelectedCaseId(null);
-      onClearInitialComposer?.();
+    void loadThread(false);
+  }, [loadThread]);
+
+  useEffect(() => {
+    saveChatDraft(draft);
+  }, [draft]);
+
+  useEffect(() => {
+    if (!loading && thread?.messages.length) {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
     }
-  }, [initialOpenComposer, onClearInitialComposer]);
+  }, [loading, thread?.messages.length]);
 
-  const currentSector =
-    MANARATAK_SERVICE_SECTORS.find((s) => s.id === sectorId) ?? MANARATAK_SERVICE_SECTORS[0];
-
-  const loadCases = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  const openSavedDocumentsPicker = async () => {
+    setAttachMenuOpen(false);
+    setSavedDocsOpen(true);
+    setLoadingSavedDocs(true);
     try {
-      const readiness = await ApiClient.mySupport<{ ready: boolean; attachments?: boolean }>('/readiness');
-      setReady(readiness.ready);
-      setAttachmentsReady(readiness.attachments !== false);
-      if (!readiness.ready) {
-        setCases([]);
-        return;
-      }
-      const list = await ApiClient.mySupport<{ items: SupportCaseItem[] }>('/cases?limit=30');
-      setCases(list.items || []);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'تعذر تحميل المحادثات حالياً.');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  const loadThread = useCallback(async (caseId: string) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const [caseDetail, msgPage, attResult] = await Promise.all([
-        ApiClient.mySupport<SupportCaseItem>(`/cases/${encodeURIComponent(caseId)}`),
-        ApiClient.mySupport<{ items: SupportMessageItem[] }>(
-          `/cases/${encodeURIComponent(caseId)}/messages?limit=50`,
-        ),
-        ApiClient.mySupport<{ items: SupportAttachmentMeta[] }>(
-          `/cases/${encodeURIComponent(caseId)}/attachments`,
-        ).catch(() => ({ items: [] })),
+      const [pdfs, imgs] = await Promise.allSettled([
+        ActiveApi.listMyActiveStudentAssets('application/pdf'),
+        ActiveApi.listMyActiveStudentAssets('image/'),
       ]);
-      setActiveCase(caseDetail);
-      setMessages(msgPage.items || []);
-      setCaseAttachments(attResult.items || []);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'تعذر فتح المحادثة.');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void loadCases();
-  }, [loadCases]);
-
-  useEffect(() => {
-    if (selectedCaseId) {
-      void loadThread(selectedCaseId);
-    } else {
-      setActiveCase(null);
-      setMessages([]);
-      setCaseAttachments([]);
-    }
-  }, [selectedCaseId, loadThread]);
-
-  const addValidatedFiles = (
-    incoming: FileList | null,
-    setter: React.Dispatch<React.SetStateAction<File[]>>,
-  ) => {
-    if (!incoming || incoming.length === 0) return;
-    setError(null);
-    const valid: File[] = [];
-    for (const file of Array.from(incoming)) {
-      const err = validateSelectedFile(file);
-      if (err) {
-        setError(err);
-        continue;
+      const combined: StudentOwnedAssetDto[] = [];
+      const seen = new Set<string>();
+      for (const res of [pdfs, imgs]) {
+        if (res.status === 'fulfilled') {
+          for (const item of res.value.items || []) {
+            if (!seen.has(item.id)) {
+              seen.add(item.id);
+              combined.push(item);
+            }
+          }
+        }
       }
-      valid.push(file);
-    }
-    if (valid.length > 0) {
-      setter((prev) => [...prev, ...valid].slice(0, 5));
+      setSavedDocs(combined);
+    } catch {
+      setSavedDocs([]);
+    } finally {
+      setLoadingSavedDocs(false);
     }
   };
 
-  const handleDownload = async (caseId: string, att: ParsedSupportAttachment | SupportAttachmentMeta) => {
-    setDownloadingId(att.id);
-    setError(null);
+  const handleFileChosen = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    setAttachMenuOpen(false);
+    if (!file) return;
+    if (file.size > 8 * 1024 * 1024) {
+      setSendError('حجم الملف يتجاوز الحد المسموح (8 ميجابايت).');
+      return;
+    }
+    setSendError(null);
+    setPendingAttachment({
+      kind: 'FILE',
+      file,
+      filename: file.name,
+      mimeType: file.type || 'application/octet-stream',
+      byteSize: file.size,
+    });
+  };
+
+  const handleSend = async (e?: FormEvent) => {
+    e?.preventDefault();
+    const cleanText = draft.trim();
+    if ((!cleanText && !pendingAttachment) || sending) return;
+
+    const idemKey = pendingRetryKey || makeClientKey('chat');
+    setPendingRetryKey(idemKey);
+    setSending(true);
+    setSendError(null);
+
     try {
-      await ApiClient.downloadMySupportAttachment(caseId, att.id, att.filename);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'تعذر تنزيل الملف المرفق.');
+      if (pendingAttachment?.kind === 'FILE' && pendingAttachment.file) {
+        const uploaded = await ActiveApi.uploadMyUnifiedThreadAttachment(pendingAttachment.file, {
+          sendMessage: true,
+          caption: cleanText || `تم إرفاق الملف: ${pendingAttachment.filename}`,
+          serviceRequestId: contextRequest?.id,
+          idempotencyKey: idemKey,
+        });
+        if (uploaded.message) {
+          setThread((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  messages: prev.messages.some((m) => m.id === uploaded.message!.id)
+                    ? prev.messages
+                    : [...prev.messages, uploaded.message!],
+                }
+              : prev,
+          );
+        }
+        if (uploaded.attachment) {
+          setAttachments((prev) => [uploaded.attachment, ...prev]);
+        }
+      } else {
+        let contextCard: UnifiedThreadContextCardDto | null = null;
+        let finalBody = cleanText;
+
+        if (pendingAttachment?.kind === 'SAVED_DOCUMENT') {
+          finalBody =
+            cleanText || `مشاركة مستند محفوظ من مكتبتي: ${pendingAttachment.filename}`;
+          contextCard = {
+            cardKind: 'CHAT_ATTACHMENT',
+            attachmentId: pendingAttachment.assetId ?? null,
+            filename: pendingAttachment.filename,
+            mimeType: pendingAttachment.mimeType,
+            serviceRequestId: contextRequest?.id ?? null,
+            serviceRequestPublicId: contextRequest?.publicId ?? null,
+            serviceTitle: contextRequest?.serviceTitle ?? null,
+            serviceStatus: contextRequest?.status ?? null,
+          };
+        } else if (contextRequest) {
+          contextCard = {
+            cardKind: 'SERVICE_REQUEST',
+            serviceRequestId: contextRequest.id,
+            serviceRequestPublicId: contextRequest.publicId,
+            serviceTitle: contextRequest.serviceTitle,
+            serviceStatus: contextRequest.status,
+          };
+        }
+
+        const res = await ActiveApi.sendMyUnifiedThreadMessage({
+          body: finalBody,
+          contextCard,
+          idempotencyKey: idemKey,
+        });
+        setThread((prev) =>
+          prev
+            ? {
+                ...prev,
+                messages: prev.messages.some((m) => m.id === res.message.id)
+                  ? prev.messages
+                  : [...prev.messages, res.message],
+              }
+            : prev,
+        );
+      }
+
+      setDraft('');
+      saveChatDraft('');
+      setPendingAttachment(null);
+      setPendingRetryKey(null);
+      onClearContextRequest?.();
+    } catch (err) {
+      setSendError(
+        err instanceof Error
+          ? err.message
+          : 'تعذر إرسال الرسالة. تم حفظ مسودتك ويمكنك إعادة المحاولة بأمان دون تكرار.',
+      );
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handleDownloadAttachment = async (attachmentId: string, filename: string) => {
+    setDownloadingId(attachmentId);
+    try {
+      await ActiveApi.downloadMyUnifiedThreadAttachment(attachmentId, filename);
+    } catch (err) {
+      setSendError(err instanceof Error ? err.message : 'تعذر تنزيل الملف حالياً.');
     } finally {
       setDownloadingId(null);
     }
   };
 
-  const uploadAndAppendAttachmentMessage = async (caseId: string, files: File[]) => {
-    if (!files.length) return;
-    const uploadedTags: string[] = [];
-    for (const file of files) {
-      const res = await ApiClient.uploadMySupportAttachment(caseId, file);
-      uploadedTags.push(
-        encodeSupportAttachmentTag({
-          id: res.attachment.id,
-          filename: res.attachment.filename,
-          mimeType: res.attachment.mimeType,
-          byteSize: res.attachment.byteSize,
-        }),
-      );
-    }
-    if (uploadedTags.length > 0) {
-      await ApiClient.mySupport(`/cases/${encodeURIComponent(caseId)}/messages`, {
-        body: { body: `مرفقات مرسلة:\n${uploadedTags.join('\n')}` },
-        key: makeIdempotencyKey(),
-      });
-    }
-  };
-
-  const handleCreateInquiry = async (e: FormEvent) => {
-    e.preventDefault();
-    if (sending) return;
-    const trimmedTitle = inquiryTitle.trim();
-    const trimmedBody = inquiryBody.trim();
-    if (trimmedTitle.length < 3 || trimmedBody.length < 3) {
-      setError('يرجى كتابة عنوان ورسالة واضحة (3 أحرف على الأقل).');
-      return;
-    }
-    setSending(true);
-    setError(null);
-    setNotice(null);
+  const handleDownloadDeliverable = async (
+    requestId: string,
+    deliverableId: string,
+    filename: string,
+  ) => {
+    setDownloadingId(deliverableId);
     try {
-      const created = await ApiClient.mySupport<{ record: SupportCaseItem }>('/cases', {
-        body: {
-          title: trimmedTitle.slice(0, 160),
-          category: inquiryCategory,
-          body: trimmedBody.slice(0, 4000),
-        },
-        key: makeIdempotencyKey(),
-      });
-      if (inquiryFiles.length > 0) {
-        await uploadAndAppendAttachmentMessage(created.record.id, inquiryFiles);
-      }
-      setInquiryTitle('');
-      setInquiryBody('');
-      setInquiryFiles([]);
-      setComposerOpen(false);
-      setNotice('تم إرسال رسالتك إلى فريق إدارة منارتك بنجاح وستصلك الردود هنا مباشرة.');
-      await loadCases();
-      setSelectedCaseId(created.record.id);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'تعذر إرسال الرسالة، حاول مجدداً.');
+      await ActiveApi.downloadMyServiceDeliverable(requestId, deliverableId, filename);
+    } catch (err) {
+      setSendError(err instanceof Error ? err.message : 'تعذر تنزيل المخرج الرسمي.');
     } finally {
-      setSending(false);
+      setDownloadingId(null);
     }
   };
 
-  const handleCreateServiceRequest = async (e: FormEvent) => {
-    e.preventDefault();
-    if (sending) return;
-    const isCustom = selectedService === '__CUSTOM__';
-    const serviceLabel = isCustom ? customServiceName.trim() : selectedService;
-    if (serviceLabel.length < 3) {
-      setError('يرجى اختيار الخدمة أو كتابة اسم الخدمة المطلوبة.');
-      return;
-    }
-    const details = serviceDetails.trim();
-    if (details.length < 5) {
-      setError('يرجى كتابة تفاصيل طلبك بوضوح ليتمكن فريقنا من خدمتك بدقة.');
-      return;
-    }
-    const fullTitle = `[${currentSector.label}] ${serviceLabel}`.slice(0, 160);
-    const fullBody = [
-      `القطاع: ${currentSector.label}`,
-      `الخدمة المطلوبة: ${serviceLabel}`,
-      '',
-      'تفاصيل الطلب:',
-      details,
-    ]
-      .join('\n')
-      .slice(0, 4000);
-
-    setSending(true);
-    setError(null);
-    setNotice(null);
-    try {
-      const created = await ApiClient.mySupport<{ record: SupportCaseItem }>('/cases', {
-        body: {
-          title: fullTitle,
-          category: currentSector.supportCategory,
-          body: fullBody,
-        },
-        key: makeIdempotencyKey(),
-      });
-      if (serviceFiles.length > 0) {
-        await uploadAndAppendAttachmentMessage(created.record.id, serviceFiles);
-      }
-      setCustomServiceName('');
-      setServiceDetails('');
-      setServiceFiles([]);
-      setNotice('تم تسجيل طلب الخدمة وفتح محادثة مباشرة مع فريق التنفيذ لمتابعة تفاصيله وملفاته.');
-      await loadCases();
-      setSelectedCaseId(created.record.id);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'تعذر إرسال طلب الخدمة.');
-    } finally {
-      setSending(false);
-    }
-  };
-
-  const handleSendReply = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!selectedCaseId || sending) return;
-    const cleanText = replyBody.trim();
-    if (!cleanText && replyFiles.length === 0) {
-      setError('اكتب رسالتك أو أرفق ملفاً قبل الإرسال.');
-      return;
-    }
-    setSending(true);
-    setError(null);
-    setNotice(null);
-    try {
-      const uploadedTags: string[] = [];
-      for (const file of replyFiles) {
-        const res = await ApiClient.uploadMySupportAttachment(selectedCaseId, file);
-        uploadedTags.push(
-          encodeSupportAttachmentTag({
-            id: res.attachment.id,
-            filename: res.attachment.filename,
-            mimeType: res.attachment.mimeType,
-            byteSize: res.attachment.byteSize,
-          }),
-        );
-      }
-      const composed = [cleanText, ...uploadedTags].filter(Boolean).join('\n').slice(0, 4000);
-      await ApiClient.mySupport(`/cases/${encodeURIComponent(selectedCaseId)}/messages`, {
-        body: { body: composed },
-        key: makeIdempotencyKey(),
-      });
-      setReplyBody('');
-      setReplyFiles([]);
-      await loadThread(selectedCaseId);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'تعذر إرسال الرد.');
-    } finally {
-      setSending(false);
-    }
-  };
-
-  if (ready === false) {
-    return (
-      <SummarySectionCard title="التواصل المباشر مع الإدارة" icon={MessageSquare}>
-        <div className="rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-4 text-center">
-          <p className="text-[11px] font-bold text-[#142B5F] dark:text-[#F1F5F9]">
-            قناة المراسلات قيد التهيئة حالياً
-          </p>
-          <p className="mt-1 text-[10.5px] text-[#5C707C] dark:text-[#9BB4C7]">
-            يمكنك تحديث الصفحة بعد لحظات أو مراجعة طلباتك المسجلة في قسم الطلبات والفواتير.
-          </p>
-        </div>
-      </SummarySectionCard>
+  const visibleMessages = useMemo(() => {
+    const msgs = thread?.messages ?? [];
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return msgs;
+    return msgs.filter(
+      (m) =>
+        m.body.toLowerCase().includes(q) ||
+        (m.contextCard?.serviceTitle?.toLowerCase().includes(q) ?? false) ||
+        (m.contextCard?.serviceRequestPublicId?.toLowerCase().includes(q) ?? false) ||
+        (m.contextCard?.filename?.toLowerCase().includes(q) ?? false),
     );
-  }
+  }, [thread?.messages, searchQuery]);
 
-  // Active Thread Detail View (works seamlessly after creating either an inquiry or a service request)
-  if (selectedCaseId) {
-    const isClosed = activeCase?.status === 'CLOSED' || activeCase?.status === 'CANCELLED';
-    return (
-      <SummarySectionCard
-        title={activeCase?.title || 'محادثة مع فريق منارتك'}
-        icon={MessageSquare}
-        metaLabel={activeCase ? STATUS_LABELS_AR[activeCase.status] || activeCase.status : undefined}
-        action={
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => void loadThread(selectedCaseId)}
-              disabled={loading}
-              aria-label="تحديث المحادثة"
-              className="mn-workspace-btn-sm inline-flex items-center justify-center rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-2 text-[#0E7C86] dark:text-[#38C6D4] cursor-pointer"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setSelectedCaseId(null)}
-              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#142B5F]/15 dark:border-[#7EAEE5]/28 bg-white dark:bg-[#10264A] px-2.5 text-[10px] font-bold text-[#142B5F] dark:text-[#EDF5F5] cursor-pointer"
-            >
-              <ArrowRight className="h-3 w-3" aria-hidden="true" />
-              <span>كل المحادثات</span>
-            </button>
-          </div>
+  const sharedLinks = useMemo(() => {
+    const all: Array<{ url: string; date: string }> = [];
+    const seen = new Set<string>();
+    for (const msg of thread?.messages ?? []) {
+      for (const url of extractUrls(msg.body)) {
+        if (!seen.has(url)) {
+          seen.add(url);
+          all.push({ url, date: msg.createdAt });
         }
+      }
+    }
+    return all;
+  }, [thread?.messages]);
+
+  const renderMessageBubble = (msg: UnifiedThreadMessageDto) => {
+    const isStudent = msg.authorKind === 'STUDENT';
+    const parsedLegacy = parseSupportMessageBody(msg.body);
+    const card = msg.contextCard;
+    const isFileCard =
+      card && (card.cardKind === 'CHAT_ATTACHMENT' || card.cardKind === 'OFFICIAL_DELIVERY');
+    const isRequestCard =
+      card &&
+      (card.cardKind === 'SERVICE_REQUEST' ||
+        card.cardKind === 'SERVICE_NOTICE' ||
+        card.cardKind === 'REVISION_REQUEST');
+
+    return (
+      <div
+        key={msg.id}
+        className={`flex flex-col ${isStudent ? 'items-start' : 'items-end'}`}
       >
-        <div className="space-y-3">
-          {error && (
-            <div role="alert" className="rounded-xl border border-rose-300 bg-rose-50 dark:bg-rose-950/30 px-3 py-2 text-[11px] font-bold text-rose-700 dark:text-rose-200">
-              {error}
-            </div>
-          )}
-          {notice && (
-            <div role="status" className="rounded-xl border border-[#0E7C86]/30 bg-[#0E7C86]/10 px-3 py-2 text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
-              {notice}
-            </div>
-          )}
-
-          {activeCase && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/22 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2 text-[10px] font-bold text-[#5C707C] dark:text-[#9BB4C7]">
-              <span>رقم المحادثة: <span dir="ltr" className="text-[#142B5F] dark:text-white">{activeCase.publicId}</span></span>
-              <span>آخر تحديث: {new Date(activeCase.updatedAt).toLocaleString('ar')}</span>
-            </div>
-          )}
-
-          {/* Chat Thread */}
-          <div className="space-y-2.5 max-h-[420px] overflow-y-auto px-0.5 py-1">
-            {loading && messages.length === 0 ? (
-              <div className="py-8 text-center text-[11px] font-bold text-[#5C707C] dark:text-[#9BB4C7]">
-                جارٍ تحميل الرسائل...
-              </div>
-            ) : messages.length === 0 ? (
-              <div className="py-6 text-center text-[11px] text-[#5C707C] dark:text-[#9BB4C7]">
-                لا توجد رسائل بعد.
-              </div>
-            ) : (
-              messages.map((msg) => {
-                const isStudent = msg.authorKind === 'STUDENT';
-                const parsed = parseSupportMessageBody(msg.body);
-                return (
-                  <div
-                    key={msg.id}
-                    className={`flex flex-col ${isStudent ? 'items-start' : 'items-end'}`}
-                  >
-                    <div
-                      className={`max-w-[92%] sm:max-w-[82%] rounded-2xl px-3.5 py-2.5 shadow-2xs ${
-                        isStudent
-                          ? 'bg-[#0E7C86] text-white rounded-tr-sm'
-                          : 'bg-[#F6F8FA] dark:bg-[#0B1529] border border-[#142B5F]/12 dark:border-[#7EAEE5]/28 text-[#142B5F] dark:text-[#F1F5F9] rounded-tl-sm'
-                      }`}
-                    >
-                      <div className="mb-1 flex items-center justify-between gap-3 text-[9.5px] font-bold opacity-85">
-                        <span>{isStudent ? 'أنت' : 'إدارة وفريق منارتك'}</span>
-                        <span dir="ltr" className="tabular-nums">
-                          {new Date(msg.createdAt).toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' })}
-                        </span>
-                      </div>
-                      {parsed.text && (
-                        <p className="whitespace-pre-wrap break-words text-[11.5px] sm:text-[12px] leading-relaxed font-medium">
-                          {parsed.text}
-                        </p>
-                      )}
-                      {parsed.attachments.length > 0 && (
-                        <div className="mt-2 space-y-1.5">
-                          {parsed.attachments.map((att) => (
-                            <button
-                              key={att.id}
-                              type="button"
-                              disabled={downloadingId === att.id}
-                              onClick={() => void handleDownload(selectedCaseId, att)}
-                              className={`w-full flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-right transition-colors cursor-pointer ${
-                                isStudent
-                                  ? 'bg-white/15 hover:bg-white/25 text-white'
-                                  : 'bg-white dark:bg-[#10264A] border border-[#0E7C86]/25 hover:border-[#0E7C86] text-[#142B5F] dark:text-white'
-                              }`}
-                            >
-                              <span className="flex items-center gap-2 min-w-0">
-                                <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
-                                <span className="min-w-0">
-                                  <span className="block truncate text-[10.5px] font-bold">{att.filename}</span>
-                                  {att.byteSize > 0 && (
-                                    <span className="block text-[9px] opacity-80" dir="ltr">
-                                      {formatAttachmentSize(att.byteSize)}
-                                    </span>
-                                  )}
-                                </span>
-                              </span>
-                              {downloadingId === att.id ? (
-                                <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" aria-hidden="true" />
-                              ) : (
-                                <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                              )}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })
-            )}
+        <div
+          className={`max-w-[88%] sm:max-w-[78%] rounded-2xl px-3 py-2.5 shadow-2xs space-y-2 ${
+            isStudent
+              ? 'rounded-tr-sm bg-[#142B5F] text-white'
+              : 'rounded-tl-sm border border-[#142B5F]/12 dark:border-[#7EAEE5]/25 bg-white dark:bg-[#10264A] text-[#142B5F] dark:text-[#F1F5F9]'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-3 text-[9.5px] font-bold opacity-85">
+            <span>{isStudent ? studentDisplayName || 'أنت' : 'فريق منارتك'}</span>
+            <span className="inline-flex items-center gap-1 tabular-nums">
+              {formatMessageTime(msg.createdAt)}
+              {isStudent &&
+                (thread?.lastStaffReadAt &&
+                new Date(thread.lastStaffReadAt).getTime() >= new Date(msg.createdAt).getTime() ? (
+                  <CheckCheck className="h-3 w-3 text-[#38C6D4]" aria-label="تمت القراءة" />
+                ) : (
+                  <Check className="h-3 w-3 text-white/75" aria-label="مرسلة" />
+                ))}
+            </span>
           </div>
 
-          {/* All Shared Files Drawer if any attachments exist */}
-          {caseAttachments.length > 0 && (
-            <div className="rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/22 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-2.5">
-              <div className="mb-1.5 flex items-center gap-1.5 text-[10.5px] font-bold text-[#142B5F] dark:text-[#F1F5F9]">
-                <Paperclip className="h-3.5 w-3.5 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
-                <span>جميع الملفات المتبادلة في هذه المحادثة ({caseAttachments.length})</span>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {caseAttachments.map((att) => (
-                  <button
-                    key={att.id}
-                    type="button"
-                    disabled={downloadingId === att.id}
-                    onClick={() => void handleDownload(selectedCaseId, att)}
-                    className="mn-workspace-btn-sm inline-flex items-center gap-1.5 rounded-lg border border-[#0E7C86]/25 bg-white dark:bg-[#10264A] px-2.5 text-[10px] font-bold text-[#142B5F] dark:text-white hover:border-[#0E7C86] cursor-pointer max-w-full"
-                  >
-                    <Download className="h-3 w-3 shrink-0 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
-                    <span className="truncate max-w-[160px]">{att.filename}</span>
-                    <span className="text-[9px] text-[#5C707C] dark:text-[#9BB4C7]">
-                      ({att.uploaderKind === 'AGENT' ? 'من الإدارة' : 'ملفك'})
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
+          {parsedLegacy.text && (
+            <p className="whitespace-pre-wrap break-words text-[11.5px] sm:text-[12.5px] font-medium leading-relaxed">
+              {parsedLegacy.text}
+            </p>
           )}
 
-          {/* Reply Composer with File Attachment */}
-          {isClosed ? (
-            <div className="rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/22 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-3 text-center text-[11px] font-bold text-[#5C707C] dark:text-[#9BB4C7]">
-              هذه المحادثة مغلقة. يمكنك فتح استفسار جديد في أي وقت.
-            </div>
-          ) : (
-            <form onSubmit={handleSendReply} className="space-y-2 border-t border-[#142B5F]/10 dark:border-[#7EAEE5]/22 pt-2.5">
-              <textarea
-                value={replyBody}
-                onChange={(e) => setReplyBody(e.target.value)}
-                rows={3}
-                maxLength={3500}
-                placeholder="اكتب ردك هنا أو أرفق مستنداتك (PDF، صور، Word)..."
-                className="w-full rounded-xl border border-[#142B5F]/14 dark:border-[#7EAEE5]/28 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2 text-[11.5px] font-medium text-[#142B5F] dark:text-white outline-none focus:border-[#0E7C86] focus:bg-white dark:focus:bg-[#10264A]"
-              />
-              {replyFiles.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                  {replyFiles.map((file, idx) => (
-                    <span
-                      key={`${file.name}-${idx}`}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/30 bg-[#0E7C86]/10 px-2 py-1 text-[10px] font-bold text-[#142B5F] dark:text-white"
-                    >
-                      <FileText className="h-3 w-3 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
-                      <span className="truncate max-w-[140px]">{file.name}</span>
-                      <button
-                        type="button"
-                        onClick={() => setReplyFiles((prev) => prev.filter((_, i) => i !== idx))}
-                        className="text-[#5C707C] hover:text-rose-600 cursor-pointer"
-                        aria-label="إزالة الملف"
-                      >
-                        <X className="h-3 w-3" aria-hidden="true" />
-                      </button>
-                    </span>
-                  ))}
-                </div>
+          {/* Inline Request Context Card (opens exact service request in خدماتي) */}
+          {isRequestCard && card && (
+            <div
+              className={`rounded-xl border p-2.5 space-y-1.5 ${
+                isStudent
+                  ? 'border-white/20 bg-white/10 text-white'
+                  : 'border-[#0E7C86]/25 dark:border-[#38C6D4]/30 bg-[#F6F8FA] dark:bg-[#0B1529]/80 text-[#142B5F] dark:text-white'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2 text-[9.5px] font-bold">
+                <span className={isStudent ? 'text-[#DFC276]' : 'text-[#0E7C86] dark:text-[#38C6D4]'}>
+                  {card.cardKind === 'SERVICE_NOTICE'
+                    ? 'إشعار مرتبط بطلب خدمة'
+                    : card.cardKind === 'REVISION_REQUEST'
+                      ? 'طلب تصحيح مخرج'
+                      : 'طلب خدمة'}
+                </span>
+                {card.serviceRequestPublicId && (
+                  <span className="tabular-nums opacity-85">#{card.serviceRequestPublicId}</span>
+                )}
+              </div>
+              {card.serviceTitle && (
+                <p className="text-[11px] font-bold leading-snug">{card.serviceTitle}</p>
               )}
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <input
-                    ref={fileInputReplyRef}
-                    type="file"
-                    accept={ALLOWED_EXTENSIONS}
-                    multiple
-                    className="hidden"
-                    onChange={(e) => {
-                      addValidatedFiles(e.target.files, setReplyFiles);
-                      e.target.value = '';
-                    }}
-                  />
-                  {attachmentsReady && (
-                    <button
-                      type="button"
-                      disabled={sending}
-                      onClick={() => fileInputReplyRef.current?.click()}
-                      className="mn-workspace-btn-sm inline-flex items-center gap-1.5 rounded-lg border border-[#0E7C86]/30 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 text-[10.5px] font-bold text-[#142B5F] dark:text-white hover:border-[#0E7C86] cursor-pointer"
-                    >
-                      <Paperclip className="h-3.5 w-3.5 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
-                      <span>إرفاق ملف</span>
-                    </button>
-                  )}
-                </div>
-                <button
-                  type="submit"
-                  disabled={sending || (!replyBody.trim() && replyFiles.length === 0)}
-                  className="mn-workspace-btn-sm inline-flex items-center gap-1.5 rounded-lg bg-[#0E7C86] hover:bg-[#0B6670] px-4 text-[11px] font-bold text-white disabled:opacity-50 cursor-pointer transition-colors"
-                >
-                  {sending ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                  )}
-                  <span>{sending ? 'جارٍ الإرسال...' : 'إرسال الرد'}</span>
-                </button>
-              </div>
-            </form>
-          )}
-        </div>
-      </SummarySectionCard>
-    );
-  }
-
-  // Mode 2: 4-Sector Service Request Hub (including Unlisted Custom Services!)
-  if (mode === 'REQUEST_SERVICE') {
-    return (
-      <div className="space-y-3">
-        <SummarySectionCard
-          title="طلب خدمة جديدة"
-          icon={Sparkles}
-          metaLabel="4 قطاعات"
-        >
-          <div className="space-y-3">
-            {error && (
-              <div role="alert" className="rounded-xl border border-rose-300 bg-rose-50 dark:bg-rose-950/30 px-3 py-2 text-[11px] font-bold text-rose-700 dark:text-rose-200">
-                {error}
-              </div>
-            )}
-            {notice && (
-              <div role="status" className="rounded-xl border border-[#0E7C86]/30 bg-[#0E7C86]/10 px-3 py-2 text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
-                {notice}
-              </div>
-            )}
-
-            {/* Sector Selector Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {MANARATAK_SERVICE_SECTORS.map((sec) => {
-                const Icon = sec.icon;
-                const active = sec.id === sectorId;
-                return (
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                {card.serviceStatus && (
+                  <span className="text-[9.5px] font-semibold opacity-80">
+                    {SERVICE_STATUS_AR[card.serviceStatus] || card.serviceStatus}
+                  </span>
+                )}
+                {card.serviceRequestId && onOpenServiceRequest && (
                   <button
-                    key={sec.id}
                     type="button"
-                    onClick={() => {
-                      setSectorId(sec.id);
-                      setSelectedService(sec.services[0]);
-                    }}
-                    className={`min-w-0 rounded-xl border p-2.5 text-right transition-all cursor-pointer flex items-start gap-2.5 ${
-                      active
-                        ? 'border-[#0E7C86] bg-[#0E7C86]/[0.07] dark:bg-[#0E7C86]/20 shadow-2xs'
-                        : 'border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 hover:border-[#0E7C86]/45'
+                    onClick={() => onOpenServiceRequest(card.serviceRequestId!)}
+                    className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[10px] font-bold cursor-pointer transition-colors ${
+                      isStudent
+                        ? 'bg-white text-[#142B5F] hover:bg-[#DFC276]'
+                        : 'bg-[#142B5F] text-white hover:bg-[#0E7C86]'
                     }`}
                   >
-                    <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#0E7C86] text-white">
-                      <Icon className="h-3.5 w-3.5 text-white" aria-hidden="true" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[11.5px] font-extrabold text-[#142B5F] dark:text-white leading-snug">
-                        {sec.label}
-                      </span>
-                      <span className="mt-0.5 block text-[9.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] leading-snug">
-                        {sec.subtitle}
-                      </span>
-                    </span>
-                    {active && (
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
-                    )}
+                    <span>عرض تفاصيل الطلب</span>
+                    <ArrowUpLeft className="h-3 w-3" aria-hidden="true" />
                   </button>
-                );
-              })}
+                )}
+              </div>
             </div>
+          )}
 
-            {/* Service Request Form */}
-            <form onSubmit={handleCreateServiceRequest} className="space-y-2.5 rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-3">
-              <div>
-                <label className="block text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
-                  اختر الخدمة المطلوبة ضمن «{currentSector.label}»
-                </label>
-                <select
-                  value={selectedService}
-                  onChange={(e) => setSelectedService(e.target.value)}
-                  className="w-full rounded-xl border border-[#142B5F]/14 dark:border-[#7EAEE5]/28 bg-white dark:bg-[#10264A] px-3 py-2 text-[11.5px] font-bold text-[#142B5F] dark:text-white outline-none focus:border-[#0E7C86] cursor-pointer"
-                >
-                  {currentSector.services.map((srv) => (
-                    <option key={srv} value={srv}>
-                      {srv}
-                    </option>
-                  ))}
-                  <option value="__CUSTOM__">✨ خدمة أخرى غير مدرجة في القائمة (طلب مخصص)</option>
-                </select>
-              </div>
-
-              {selectedService === '__CUSTOM__' && (
-                <div>
-                  <label className="block text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
-                    اسم الخدمة المخصصة المطلوبة *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    maxLength={100}
-                    value={customServiceName}
-                    onChange={(e) => setCustomServiceName(e.target.value)}
-                    placeholder="اكتب اسم الخدمة التي تحتاجها حتى لو لم تكن مدرجة..."
-                    className="w-full rounded-xl border border-[#142B5F]/14 dark:border-[#7EAEE5]/28 bg-white dark:bg-[#10264A] px-3 py-2 text-[11.5px] font-medium text-[#142B5F] dark:text-white outline-none focus:border-[#0E7C86]"
-                  />
+          {/* Inline File / Official Delivery Card */}
+          {isFileCard && card && (
+            <div
+              className={`rounded-xl border p-2.5 space-y-2 ${
+                isStudent
+                  ? 'border-white/20 bg-white/10 text-white'
+                  : card.cardKind === 'OFFICIAL_DELIVERY'
+                    ? 'border-[#DFC276]/55 bg-[#FCFAF3] dark:bg-[#0B1529] dark:border-[#DFC276]/35 text-[#142B5F] dark:text-white'
+                    : 'border-[#142B5F]/15 dark:border-[#7EAEE5]/25 bg-[#F6F8FA] dark:bg-[#0B1529]/80 text-[#142B5F] dark:text-white'
+              }`}
+            >
+              <div className="flex items-start gap-2">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#0E7C86] text-white">
+                  {card.cardKind === 'OFFICIAL_DELIVERY' ? (
+                    <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <span
+                    className={`block text-[9.5px] font-bold ${
+                      isStudent ? 'text-[#DFC276]' : 'text-[#0E7C86] dark:text-[#38C6D4]'
+                    }`}
+                  >
+                    {card.cardKind === 'OFFICIAL_DELIVERY' ? 'مخرج رسمي جاهز للاستلام' : 'ملف مرفق'}
+                    {card.serviceRequestPublicId ? ` · #${card.serviceRequestPublicId}` : ''}
+                  </span>
+                  <p className="text-[11px] font-bold break-words">
+                    {card.filename || 'مستند مرفق'}
+                  </p>
+                  {typeof card.byteSize === 'number' && card.byteSize > 0 && (
+                    <span className="text-[9.5px] opacity-75 tabular-nums">
+                      {formatAttachmentSize(card.byteSize)}
+                    </span>
+                  )}
                 </div>
-              )}
-
-              <div>
-                <label className="block text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
-                  تفاصيل الطلب والمتطلبات *
-                </label>
-                <textarea
-                  required
-                  rows={4}
-                  maxLength={3500}
-                  value={serviceDetails}
-                  onChange={(e) => setServiceDetails(e.target.value)}
-                  placeholder="اشرح هدفك، الدولة أو الجهة المطلوبة، الموعد المستهدف، وأي تفاصيل تساعد فريقنا على الرد عليك بسرعة ودقة..."
-                  className="w-full rounded-xl border border-[#142B5F]/14 dark:border-[#7EAEE5]/28 bg-white dark:bg-[#10264A] px-3 py-2 text-[11.5px] font-medium text-[#142B5F] dark:text-white outline-none focus:border-[#0E7C86]"
-                />
               </div>
-
-              {/* Optional Files */}
-              <div>
-                <input
-                  ref={fileInputServiceRef}
-                  type="file"
-                  accept={ALLOWED_EXTENSIONS}
-                  multiple
-                  className="hidden"
-                  onChange={(e) => {
-                    addValidatedFiles(e.target.files, setServiceFiles);
-                    e.target.value = '';
-                  }}
-                />
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  {attachmentsReady && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {card.cardKind === 'OFFICIAL_DELIVERY' &&
+                card.serviceRequestId &&
+                card.deliverableId ? (
+                  <>
                     <button
                       type="button"
-                      disabled={sending}
-                      onClick={() => fileInputServiceRef.current?.click()}
-                      className="mn-workspace-btn-sm inline-flex items-center gap-1.5 rounded-lg border border-[#0E7C86]/30 bg-white dark:bg-[#10264A] px-3 text-[10.5px] font-bold text-[#142B5F] dark:text-white hover:border-[#0E7C86] cursor-pointer"
+                      disabled={downloadingId === card.deliverableId}
+                      onClick={() =>
+                        void handleDownloadDeliverable(
+                          card.serviceRequestId!,
+                          card.deliverableId!,
+                          card.filename || 'deliverable',
+                        )
+                      }
+                      className="inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] hover:bg-[#142B5F] px-2.5 py-1 text-[10px] font-bold text-white cursor-pointer disabled:opacity-50"
                     >
-                      <Paperclip className="h-3.5 w-3.5 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
-                      <span>إرفاق ملفات أو مستندات (اختياري)</span>
+                      <Download className="h-3 w-3" aria-hidden="true" />
+                      <span>تحميل المخرج</span>
                     </button>
-                  )}
-                  <button
-                    type="submit"
-                    disabled={sending}
-                    className="mn-workspace-btn-sm inline-flex items-center gap-1.5 rounded-lg bg-[#0E7C86] hover:bg-[#0B6670] px-4 text-[11px] font-bold text-white disabled:opacity-50 cursor-pointer transition-colors"
-                  >
-                    {sending ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                    ) : (
-                      <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                    )}
-                    <span>{sending ? 'جارٍ إرسال الطلب...' : 'إرسال طلب الخدمة للإدارة'}</span>
-                  </button>
-                </div>
-                {serviceFiles.length > 0 && (
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {serviceFiles.map((file, idx) => (
-                      <span
-                        key={`${file.name}-${idx}`}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/30 bg-white dark:bg-[#10264A] px-2 py-1 text-[10px] font-bold text-[#142B5F] dark:text-white"
-                      >
-                        <FileText className="h-3 w-3 text-[#0E7C86]" aria-hidden="true" />
-                        <span className="truncate max-w-[150px]">{file.name}</span>
-                        <button
-                          type="button"
-                          onClick={() => setServiceFiles((prev) => prev.filter((_, i) => i !== idx))}
-                          className="text-[#5C707C] hover:text-rose-600 cursor-pointer"
-                          aria-label="إزالة الملف"
-                        >
-                          <X className="h-3 w-3" aria-hidden="true" />
-                        </button>
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </form>
-
-            {/* Operational Principles Transparency Note */}
-            <div className="flex items-start gap-2 rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/20 bg-white dark:bg-[#10264A] px-3 py-2 text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7] leading-relaxed">
-              <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
-              <span>
-                خدمات منارتك مدفوعة مقابل التنفيذ والمتابعة المهنية؛ لا نضمن نتائج القبول أو المنح أو التأشيرات لخضوعها للجهات الرسمية، وتُنفذ الإجراءات المنظمة عبر شركاء مرخصين.
-              </span>
-            </div>
-          </div>
-        </SummarySectionCard>
-      </div>
-    );
-  }
-
-  // Mode 1: Direct Messages Inbox + Quick "اسألنا سؤالاً" Composer
-  return (
-    <div className="space-y-3">
-      <SummarySectionCard
-        title="مراسلاتي"
-        icon={MessageSquare}
-        metaLabel={`${cases.length} محادثة`}
-        action={
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => void loadCases()}
-              disabled={loading}
-              aria-label="تحديث المحادثات"
-              className="mn-workspace-btn-sm inline-flex items-center justify-center rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-2 text-[#0E7C86] dark:text-[#38C6D4] cursor-pointer"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setComposerOpen((prev) => !prev)}
-              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] hover:bg-[#0B6670] px-2.5 text-[10px] sm:text-[10.5px] font-bold text-white cursor-pointer transition-colors whitespace-nowrap"
-            >
-              <Plus className="h-3.5 w-3.5 text-white shrink-0" aria-hidden="true" />
-              <span>{composerOpen ? 'إغلاق' : 'اسألنا سؤالاً'}</span>
-            </button>
-          </div>
-        }
-      >
-        <div className="space-y-3">
-          {error && (
-            <div role="alert" className="rounded-xl border border-rose-300 bg-rose-50 dark:bg-rose-950/30 px-3 py-2 text-[11px] font-bold text-rose-700 dark:text-rose-200">
-              {error}
-            </div>
-          )}
-          {notice && (
-            <div role="status" className="rounded-xl border border-[#0E7C86]/30 bg-[#0E7C86]/10 px-3 py-2 text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
-              {notice}
-            </div>
-          )}
-
-          {composerOpen && (
-            <form
-              onSubmit={handleCreateInquiry}
-              className="space-y-2.5 rounded-xl border border-[#0E7C86]/30 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-3"
-            >
-              <div className="flex items-center gap-2">
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-[#0E7C86] text-white">
-                  <HelpCircle className="h-3.5 w-3.5 text-white" aria-hidden="true" />
-                </span>
-                <h4 className="text-[12px] font-extrabold text-[#142B5F] dark:text-white">
-                  اسألنا سؤالاً أو أرسل ملفاتك للإدارة مباشرة
-                </h4>
-              </div>
-              <div className="grid gap-2 sm:grid-cols-2">
-                <input
-                  type="text"
-                  required
-                  minLength={3}
-                  maxLength={150}
-                  value={inquiryTitle}
-                  onChange={(e) => setInquiryTitle(e.target.value)}
-                  placeholder="عنوان سؤالك أو موضوع المحادثة *"
-                  className="w-full rounded-xl border border-[#142B5F]/14 dark:border-[#7EAEE5]/28 bg-white dark:bg-[#10264A] px-3 py-2 text-[11.5px] font-medium text-[#142B5F] dark:text-white outline-none focus:border-[#0E7C86]"
-                />
-                <select
-                  value={inquiryCategory}
-                  onChange={(e) => setInquiryCategory(e.target.value)}
-                  className="w-full rounded-xl border border-[#142B5F]/14 dark:border-[#7EAEE5]/28 bg-white dark:bg-[#10264A] px-3 py-2 text-[11.5px] font-bold text-[#142B5F] dark:text-white outline-none focus:border-[#0E7C86] cursor-pointer"
-                >
-                  {QUICK_INQUIRY_CATEGORIES.map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <textarea
-                required
-                minLength={3}
-                maxLength={3500}
-                rows={3}
-                value={inquiryBody}
-                onChange={(e) => setInquiryBody(e.target.value)}
-                placeholder="اكتب استفسارك بالتفصيل... وسيرد عليك فريق إدارة منارتك في نفس المحادثة مع إمكانية تبادل الملفات."
-                className="w-full rounded-xl border border-[#142B5F]/14 dark:border-[#7EAEE5]/28 bg-white dark:bg-[#10264A] px-3 py-2 text-[11.5px] font-medium text-[#142B5F] dark:text-white outline-none focus:border-[#0E7C86]"
-              />
-              <input
-                ref={fileInputNewRef}
-                type="file"
-                accept={ALLOWED_EXTENSIONS}
-                multiple
-                className="hidden"
-                onChange={(e) => {
-                  addValidatedFiles(e.target.files, setInquiryFiles);
-                  e.target.value = '';
-                }}
-              />
-              {inquiryFiles.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                  {inquiryFiles.map((file, idx) => (
-                    <span
-                      key={`${file.name}-${idx}`}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/30 bg-white dark:bg-[#10264A] px-2 py-1 text-[10px] font-bold text-[#142B5F] dark:text-white"
-                    >
-                      <FileText className="h-3 w-3 text-[#0E7C86]" aria-hidden="true" />
-                      <span className="truncate max-w-[140px]">{file.name}</span>
+                    {onOpenServiceRequest && (
                       <button
                         type="button"
-                        onClick={() => setInquiryFiles((prev) => prev.filter((_, i) => i !== idx))}
-                        className="text-[#5C707C] hover:text-rose-600 cursor-pointer"
-                        aria-label="إزالة الملف"
+                        onClick={() => onOpenServiceRequest(card.serviceRequestId!)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#142B5F]/20 dark:border-white/20 bg-white dark:bg-[#10264A] px-2.5 py-1 text-[10px] font-bold text-[#142B5F] dark:text-white cursor-pointer"
                       >
-                        <X className="h-3 w-3" aria-hidden="true" />
+                        <span>تأكيد الاستلام في الطلب</span>
+                        <ArrowUpLeft className="h-3 w-3" aria-hidden="true" />
                       </button>
-                    </span>
-                  ))}
-                </div>
-              )}
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                {attachmentsReady && (
+                    )}
+                  </>
+                ) : card.attachmentId ? (
                   <button
                     type="button"
-                    disabled={sending}
-                    onClick={() => fileInputNewRef.current?.click()}
-                    className="mn-workspace-btn-sm inline-flex items-center gap-1.5 rounded-lg border border-[#0E7C86]/30 bg-white dark:bg-[#10264A] px-3 text-[10.5px] font-bold text-[#142B5F] dark:text-white hover:border-[#0E7C86] cursor-pointer"
+                    disabled={downloadingId === card.attachmentId}
+                    onClick={() =>
+                      void handleDownloadAttachment(
+                        card.attachmentId!,
+                        card.filename || 'attachment',
+                      )
+                    }
+                    className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[10px] font-bold cursor-pointer disabled:opacity-50 ${
+                      isStudent
+                        ? 'bg-white text-[#142B5F] hover:bg-[#DFC276]'
+                        : 'bg-[#0E7C86] text-white hover:bg-[#142B5F]'
+                    }`}
                   >
-                    <Paperclip className="h-3.5 w-3.5 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
-                    <span>إرفاق ملف (اختياري)</span>
+                    <Download className="h-3 w-3" aria-hidden="true" />
+                    <span>تحميل الملف</span>
                   </button>
-                )}
-                <button
-                  type="submit"
-                  disabled={sending}
-                  className="mn-workspace-btn-sm inline-flex items-center gap-1.5 rounded-lg bg-[#0E7C86] hover:bg-[#0B6670] px-4 text-[11px] font-bold text-white disabled:opacity-50 cursor-pointer"
-                >
-                  {sending ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                  )}
-                  <span>{sending ? 'جارٍ الإرسال...' : 'إرسال للإدارة'}</span>
-                </button>
+                ) : null}
               </div>
-            </form>
+            </div>
           )}
 
-          {loading && cases.length === 0 ? (
-            <div className="space-y-2">
-              {[0, 1].map((i) => (
-                <div
-                  key={i}
-                  className="h-14 animate-pulse rounded-xl border border-[#142B5F]/10 bg-[#F6F8FA] dark:bg-[#0B1529]/70"
-                />
-              ))}
-            </div>
-          ) : cases.length === 0 ? (
-            <div className="rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-4 py-5 text-center">
-              <span className="mx-auto mb-2 grid h-8 w-8 place-items-center rounded-xl bg-[#0E7C86] text-white">
-                <MessageSquare className="h-4 w-4 text-white" aria-hidden="true" />
-              </span>
-              <h4 className="text-[12px] font-bold text-[#142B5F] dark:text-white">
-                لا توجد محادثات مع الإدارة بعد
-              </h4>
-              <p className="mt-1 text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] leading-relaxed">
-                اضغط «اسألنا سؤالاً» لبدء محادثة مباشرة وتبادل الملفات مع فريق منارتك.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              {cases.map((item) => (
+          {/* Legacy inline attachment tags */}
+          {parsedLegacy.attachments.length > 0 && (
+            <div className="space-y-1.5">
+              {parsedLegacy.attachments.map((att) => (
                 <button
-                  key={item.id}
+                  key={att.id}
                   type="button"
-                  onClick={() => setSelectedCaseId(item.id)}
-                  className="w-full min-w-0 flex items-center justify-between gap-2.5 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] hover:border-[#0E7C86]/45 p-3 text-right transition-all cursor-pointer"
+                  onClick={() => void handleDownloadAttachment(att.id, att.filename)}
+                  className={`w-full flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-[10.5px] font-bold cursor-pointer ${
+                    isStudent
+                      ? 'border-white/25 bg-white/10 text-white'
+                      : 'border-[#142B5F]/15 bg-[#F6F8FA] text-[#142B5F]'
+                  }`}
                 >
-                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#0E7C86] text-white">
-                      <MessageSquare className="h-3.5 w-3.5 text-white" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <h4 className="text-[11.5px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white truncate">
-                        {item.title}
-                      </h4>
-                      <p className="mt-0.5 text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7] truncate">
-                        <span dir="ltr">{item.publicId}</span> · {new Date(item.updatedAt).toLocaleDateString('ar')}
-                      </p>
-                    </div>
-                  </div>
-                  <span className="shrink-0 rounded-full border border-[#0E7C86]/25 bg-[#0E7C86]/10 px-2.5 py-0.5 text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] whitespace-nowrap">
-                    {STATUS_LABELS_AR[item.status] || item.status}
-                  </span>
+                  <span className="truncate">{att.filename}</span>
+                  <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 </button>
               ))}
             </div>
           )}
         </div>
-      </SummarySectionCard>
-    </div>
+      </div>
+    );
+  };
+
+  return (
+    <section
+      aria-label="مراسلاتي — محادثة موحدة مع فريق منارتك"
+      className="mt-0 rounded-2xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/26 bg-white dark:bg-[#10264A] shadow-xs overflow-hidden font-['Cairo',sans-serif] flex flex-col"
+    >
+      {/* Direct Chat Header: فريق منارتك — الدعم والخدمات الطلابية */}
+      <header className="bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] px-3.5 py-3 text-white flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/15 border border-white/25 text-white">
+            <MessageSquare className="h-4.5 w-4.5 text-[#DFC276]" aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <h2 className="text-[13px] sm:text-[14px] font-bold text-white leading-tight truncate">
+              فريق منارتك
+            </h2>
+            <p className="text-[10px] sm:text-[11px] font-medium text-[#DDEFF2] truncate">
+              الدعم والخدمات الطلابية · محادثة واحدة دائمة لجميع استفساراتك وطلباتك
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => void loadThread(false)}
+            aria-label="تحديث المحادثة"
+            title="تحديث الرسائل"
+            className="grid h-8 w-8 place-items-center rounded-xl bg-white/12 hover:bg-white/22 border border-white/20 text-white cursor-pointer transition-colors"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setInfoDrawerOpen((v) => !v)}
+            aria-label="معلومات المحادثة"
+            aria-expanded={infoDrawerOpen}
+            title="معلومات المحادثة والبحث والملفات"
+            className="grid h-8 w-8 place-items-center rounded-xl bg-white/12 hover:bg-white/22 border border-white/20 text-white cursor-pointer transition-colors"
+          >
+            <MoreVertical className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      </header>
+
+      {/* Active filter indicator if filtering by specific service request */}
+      {filterRequestId && (
+        <div className="bg-[#FCFAF3] dark:bg-[#0B1529] border-b border-[#DFC276]/40 px-3 py-1.5 flex items-center justify-between gap-2 text-[10.5px]">
+          <span className="font-bold text-[#142B5F] dark:text-[#DFC276]">
+            تصفية الرسائل المرتبطة بطلب محدد فقط
+          </span>
+          <button
+            type="button"
+            onClick={() => setFilterRequestId(null)}
+            className="font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
+          >
+            عرض كامل المحادثة
+          </button>
+        </div>
+      )}
+
+      {/* V4.0 Conversation Info Drawer (Search, Shared Files, Linked Requests, Shared Links, Notification Settings) */}
+      {infoDrawerOpen && (
+        <div className="border-b border-[#142B5F]/12 dark:border-[#7EAEE5]/25 bg-[#F6F8FA] dark:bg-[#0B1529]/90 p-3 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-[11.5px] font-bold text-[#142B5F] dark:text-white">
+              <Info className="h-4 w-4 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
+              <span>معلومات المحادثة</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setInfoDrawerOpen(false)}
+              aria-label="إغلاق معلومات المحادثة"
+              className="grid h-6 w-6 place-items-center rounded-lg text-[#5C707C] hover:bg-white dark:hover:bg-[#10264A] cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-4 gap-1 rounded-xl border border-[#142B5F]/10 bg-white dark:bg-[#10264A] p-1">
+            {[
+              { id: 'SEARCH' as const, label: 'البحث' },
+              { id: 'FILES' as const, label: `الملفات (${attachments.length})` },
+              {
+                id: 'REQUESTS' as const,
+                label: `الطلبات (${thread?.linkedRequests.length ?? 0})`,
+              },
+              { id: 'LINKS' as const, label: `الروابط (${sharedLinks.length})` },
+            ].map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setInfoTab(t.id)}
+                className={`rounded-lg py-1 px-1.5 text-[10px] font-bold cursor-pointer truncate ${
+                  infoTab === t.id
+                    ? 'bg-[#142B5F] text-white'
+                    : 'text-[#142B5F] dark:text-[#DCE7F0] hover:bg-[#F6F8FA] dark:hover:bg-[#152E56]'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          {infoTab === 'SEARCH' && (
+            <div className="relative">
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="ابحث داخل رسائلك أو أرقام الطلبات..."
+                className="w-full h-8 rounded-xl border border-[#142B5F]/15 dark:border-[#7EAEE5]/25 bg-white dark:bg-[#10264A] pr-8 pl-3 text-[11px] font-medium text-[#142B5F] dark:text-white outline-none focus:border-[#0E7C86]"
+              />
+              <Search className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#0E7C86]" />
+            </div>
+          )}
+
+          {infoTab === 'FILES' && (
+            <div className="max-h-36 overflow-y-auto space-y-1.5">
+              {attachments.length === 0 ? (
+                <p className="text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] text-center py-2">
+                  لا توجد ملفات متبادلة في المحادثة بعد.
+                </p>
+              ) : (
+                attachments.map((att) => (
+                  <div
+                    key={att.id}
+                    className="flex items-center justify-between gap-2 rounded-lg border border-[#142B5F]/10 bg-white dark:bg-[#10264A] px-2.5 py-1.5"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-[10.5px] font-bold text-[#142B5F] dark:text-white truncate">
+                        {att.filename}
+                      </p>
+                      <span className="text-[9.5px] text-[#5C707C] dark:text-[#9BB4C7]">
+                        {formatAttachmentSize(att.byteSize)} ·{' '}
+                        {att.uploaderKind === 'AGENT' ? 'منارتك' : 'أنت'}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void handleDownloadAttachment(att.id, att.filename)}
+                      className="shrink-0 rounded-lg bg-[#0E7C86] px-2 py-1 text-[9.5px] font-bold text-white cursor-pointer"
+                    >
+                      تحميل
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+
+          {infoTab === 'REQUESTS' && (
+            <div className="max-h-36 overflow-y-auto space-y-1.5">
+              {(thread?.linkedRequests ?? []).length === 0 ? (
+                <p className="text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] text-center py-2">
+                  لا توجد طلبات خدمات مرتبطة بعد.
+                </p>
+              ) : (
+                (thread?.linkedRequests ?? []).map((req) => (
+                  <div
+                    key={req.id}
+                    className="flex items-center justify-between gap-2 rounded-lg border border-[#142B5F]/10 bg-white dark:bg-[#10264A] px-2.5 py-1.5"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-[10.5px] font-bold text-[#142B5F] dark:text-white truncate">
+                        {req.serviceTitle}
+                      </p>
+                      <span className="text-[9.5px] text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
+                        #{req.publicId} · {SERVICE_STATUS_AR[req.status] || req.status}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFilterRequestId(req.id);
+                          setInfoDrawerOpen(false);
+                        }}
+                        className="rounded-lg border border-[#0E7C86]/35 px-2 py-1 text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] cursor-pointer"
+                      >
+                        تصفية
+                      </button>
+                      {onOpenServiceRequest && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenServiceRequest(req.id)}
+                          className="rounded-lg bg-[#142B5F] px-2 py-1 text-[9.5px] font-bold text-white cursor-pointer"
+                        >
+                          فتح الطلب
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+
+          {infoTab === 'LINKS' && (
+            <div className="max-h-36 overflow-y-auto space-y-1">
+              {sharedLinks.length === 0 ? (
+                <p className="text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] text-center py-2">
+                  لا توجد روابط مشتركة في المحادثة.
+                </p>
+              ) : (
+                sharedLinks.map((lk) => (
+                  <a
+                    key={lk.url}
+                    href={lk.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1.5 rounded-lg border border-[#142B5F]/10 bg-white dark:bg-[#10264A] px-2.5 py-1.5 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline truncate"
+                  >
+                    <Link2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span dir="ltr" className="truncate">
+                      {lk.url}
+                    </span>
+                  </a>
+                ))
+              )}
+            </div>
+          )}
+
+          {onOpenNotificationSettings && (
+            <div className="pt-2 border-t border-[#142B5F]/10 dark:border-[#7EAEE5]/20 flex justify-end">
+              <button
+                type="button"
+                onClick={onOpenNotificationSettings}
+                className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
+              >
+                <Settings className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>إعدادات إشعارات المراسلات</span>
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Messages Timeline Body */}
+      <div className="min-h-[320px] max-h-[520px] overflow-y-auto bg-[#F6F8FA] dark:bg-[#09152F] px-3 py-3 space-y-2.5">
+        {loading ? (
+          <div className="py-12 flex flex-col items-center justify-center gap-2 text-[#5C707C] dark:text-[#9BB4C7]">
+            <Loader2 className="h-6 w-6 animate-spin text-[#0E7C86]" />
+            <span className="text-[11px] font-bold">جارٍ تحميل محادثتك مع فريق منارتك...</span>
+          </div>
+        ) : loadError ? (
+          <div role="alert" className="rounded-xl border border-rose-300/60 bg-white dark:bg-[#10264A] p-4 text-center space-y-2">
+            <AlertTriangle className="mx-auto h-5 w-5 text-rose-600" />
+            <p className="text-[11.5px] font-bold text-[#142B5F] dark:text-white">{loadError}</p>
+            <button
+              type="button"
+              onClick={() => void loadThread(false)}
+              className="rounded-lg bg-[#142B5F] px-3 py-1.5 text-[10.5px] font-bold text-white cursor-pointer"
+            >
+              إعادة المحاولة
+            </button>
+          </div>
+        ) : visibleMessages.length === 0 ? (
+          <div className="py-8 text-center space-y-2">
+            <span className="mx-auto grid h-11 w-11 place-items-center rounded-2xl bg-[#0E7C86] text-white shadow-xs">
+              <MessageSquare className="h-5 w-5 text-white" aria-hidden="true" />
+            </span>
+            <h3 className="text-[12.5px] font-bold text-[#142B5F] dark:text-white">
+              أهلاً بك في محادثتك الدائمة مع فريق منارتك
+            </h3>
+            <p className="mx-auto max-w-sm text-[11px] font-medium text-[#5C707C] dark:text-[#9BB4C7] leading-relaxed">
+              اكتب رسالتك أو استفسارك مباشرة أدناه دون الحاجة لإنشاء تذكرة أو عنوان. جميع استفساراتك وطلبات خدماتك تبقى في هذه المحادثة الواحدة.
+            </p>
+          </div>
+        ) : (
+          visibleMessages.map((msg, idx) => {
+            const prev = idx > 0 ? visibleMessages[idx - 1] : null;
+            const showDay =
+              !prev ||
+              new Date(prev.createdAt).toDateString() !== new Date(msg.createdAt).toDateString();
+            return (
+              <React.Fragment key={msg.id}>
+                {showDay && (
+                  <div className="flex justify-center py-1">
+                    <span className="rounded-full border border-[#142B5F]/10 dark:border-[#7EAEE5]/25 bg-white/90 dark:bg-[#10264A] px-3 py-0.5 text-[9.5px] font-bold text-[#5C707C] dark:text-[#9BB4C7]">
+                      {daySeparatorLabel(msg.createdAt)}
+                    </span>
+                  </div>
+                )}
+                {renderMessageBubble(msg)}
+              </React.Fragment>
+            );
+          })
+        )}
+        <div ref={messagesEndRef} />
+      </div>
+
+      {/* Optional Request Context Banner when jumping from a specific service request */}
+      {contextRequest && (
+        <div className="border-t border-[#DFC276]/45 bg-[#FCFAF3] dark:bg-[#10264A] px-3 py-2 flex items-center justify-between gap-2 text-[10.5px]">
+          <div className="min-w-0">
+            <span className="font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+              سياق الطلب المرتبط بالرسالة:
+            </span>{' '}
+            <span className="font-bold text-[#142B5F] dark:text-white">
+              {contextRequest.serviceTitle} (#{contextRequest.publicId})
+            </span>
+          </div>
+          {onClearContextRequest && (
+            <button
+              type="button"
+              onClick={onClearContextRequest}
+              aria-label="إزالة سياق الطلب"
+              className="shrink-0 text-[#5C707C] hover:text-[#142B5F] cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Pending attachment preview chip */}
+      {pendingAttachment && (
+        <div className="border-t border-[#142B5F]/10 dark:border-[#7EAEE5]/22 bg-[#F6F8FA] dark:bg-[#0B1529] px-3 py-2 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#0E7C86] text-white">
+              <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[10.5px] font-bold text-[#142B5F] dark:text-white truncate">
+                {pendingAttachment.filename}
+              </p>
+              <span className="text-[9.5px] text-[#5C707C] dark:text-[#9BB4C7]">
+                {pendingAttachment.kind === 'SAVED_DOCUMENT'
+                  ? 'مرجع من مستنداتي (بدون نسخ مكرر)'
+                  : pendingAttachment.byteSize
+                    ? formatAttachmentSize(pendingAttachment.byteSize)
+                    : 'جاهز للإرسال'}
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setPendingAttachment(null)}
+            aria-label="إزالة المرفق"
+            className="grid h-6 w-6 place-items-center rounded-lg text-[#5C707C] hover:bg-white dark:hover:bg-[#10264A] cursor-pointer"
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
+      {/* Saved Documents Picker Modal/Drawer */}
+      {savedDocsOpen && (
+        <div className="border-t border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529] p-3 space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold text-[#142B5F] dark:text-white">
+              اختر مستنداً من مكتبة «مستنداتي»
+            </span>
+            <button
+              type="button"
+              onClick={() => setSavedDocsOpen(false)}
+              className="text-[10.5px] font-bold text-[#5C707C] hover:text-[#142B5F] cursor-pointer"
+            >
+              إغلاق
+            </button>
+          </div>
+          {loadingSavedDocs ? (
+            <p className="text-[10.5px] text-[#5C707C]">جارٍ تحميل مستنداتك...</p>
+          ) : savedDocs.length === 0 ? (
+            <p className="text-[10.5px] text-[#5C707C]">
+              لا توجد مستندات محفوظة بعد. يمكنك إرفاق ملف جديد مباشرة.
+            </p>
+          ) : (
+            <div className="max-h-32 overflow-y-auto space-y-1">
+              {savedDocs.map((doc) => (
+                <button
+                  key={doc.id}
+                  type="button"
+                  onClick={() => {
+                    setPendingAttachment({
+                      kind: 'SAVED_DOCUMENT',
+                      assetId: doc.id,
+                      filename: doc.metadata?.originalFilename || doc.reference,
+                      mimeType: doc.metadata?.mimeType || 'application/pdf',
+                    });
+                    setSavedDocsOpen(false);
+                  }}
+                  className="w-full flex items-center justify-between rounded-lg border border-[#142B5F]/10 bg-white dark:bg-[#10264A] px-2.5 py-1.5 text-right hover:border-[#0E7C86] cursor-pointer"
+                >
+                  <span className="text-[10.5px] font-bold text-[#142B5F] dark:text-white truncate">
+                    {doc.metadata?.originalFilename || doc.reference}
+                  </span>
+                  <span className="text-[9.5px] font-bold text-[#0E7C86]">اختيار</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Send error with idempotent retry */}
+      {sendError && (
+        <div role="alert" className="border-t border-rose-300/60 bg-rose-50/80 dark:bg-rose-950/40 px-3 py-2 flex items-center justify-between gap-2 text-[10.5px] font-bold text-rose-800 dark:text-rose-200">
+          <span>{sendError}</span>
+          {pendingRetryKey && (
+            <button
+              type="button"
+              onClick={() => void handleSend()}
+              className="shrink-0 rounded-lg bg-[#142B5F] px-2.5 py-1 text-[10px] font-bold text-white cursor-pointer"
+            >
+              إعادة المحاولة
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Bottom Direct Composer (No subject/title required!) */}
+      <form
+        onSubmit={handleSend}
+        className="relative border-t border-[#142B5F]/12 dark:border-[#7EAEE5]/25 bg-white dark:bg-[#10264A] p-2.5 flex items-end gap-2"
+      >
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".pdf,.docx,image/png,image/jpeg,image/webp"
+          className="hidden"
+          onChange={handleFileChosen}
+        />
+        <input
+          ref={imageInputRef}
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          className="hidden"
+          onChange={handleFileChosen}
+        />
+
+        {/* Attachment Menu Button (مستنداتي / ملف جديد / صورة) */}
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setAttachMenuOpen((v) => !v)}
+            aria-label="إرفاق ملف أو مستند"
+            aria-expanded={attachMenuOpen}
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#142B5F]/15 dark:border-[#7EAEE5]/28 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529] text-[#0E7C86] dark:text-[#38C6D4] cursor-pointer transition-colors"
+          >
+            <Paperclip className="h-4 w-4" aria-hidden="true" />
+          </button>
+
+          {attachMenuOpen && (
+            <div className="absolute bottom-11 right-0 z-30 w-44 rounded-xl border border-[#142B5F]/15 dark:border-[#7EAEE5]/30 bg-white dark:bg-[#10264A] p-1.5 shadow-lg space-y-1">
+              <button
+                type="button"
+                onClick={() => void openSavedDocumentsPicker()}
+                className="w-full flex items-center gap-2 rounded-lg px-2.5 py-2 text-[11px] font-bold text-[#142B5F] dark:text-white hover:bg-[#F6F8FA] dark:hover:bg-[#152E56] cursor-pointer"
+              >
+                <FolderOpen className="h-3.5 w-3.5 text-[#0E7C86]" aria-hidden="true" />
+                <span>مستنداتي المحفوظة</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="w-full flex items-center gap-2 rounded-lg px-2.5 py-2 text-[11px] font-bold text-[#142B5F] dark:text-white hover:bg-[#F6F8FA] dark:hover:bg-[#152E56] cursor-pointer"
+              >
+                <Upload className="h-3.5 w-3.5 text-[#0E7C86]" aria-hidden="true" />
+                <span>رفع ملف جديد</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => imageInputRef.current?.click()}
+                className="w-full flex items-center gap-2 rounded-lg px-2.5 py-2 text-[11px] font-bold text-[#142B5F] dark:text-white hover:bg-[#F6F8FA] dark:hover:bg-[#152E56] cursor-pointer"
+              >
+                <ImageIcon className="h-3.5 w-3.5 text-[#0E7C86]" aria-hidden="true" />
+                <span>إرفاق صورة</span>
+              </button>
+            </div>
+          )}
+        </div>
+
+        <textarea
+          rows={1}
+          value={draft}
+          onChange={(e) => {
+            setDraft(e.target.value);
+            if (pendingRetryKey) setPendingRetryKey(null);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              void handleSend();
+            }
+          }}
+          placeholder="اكتب رسالتك لفريق منارتك..."
+          aria-label="اكتب رسالتك لفريق منارتك"
+          className="flex-1 min-h-[38px] max-h-28 resize-none rounded-xl border border-[#142B5F]/15 dark:border-[#7EAEE5]/28 bg-[#F6F8FA] dark:bg-[#0B1529]/80 px-3 py-2 text-[11.5px] sm:text-[12.5px] font-medium text-[#142B5F] dark:text-white placeholder:text-[#5C707C] dark:placeholder:text-[#9BB4C7] outline-none focus:border-[#0E7C86] dark:focus:border-[#38C6D4]"
+        />
+
+        <button
+          type="submit"
+          disabled={sending || (!draft.trim() && !pendingAttachment)}
+          aria-label="إرسال الرسالة"
+          className="h-9 shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-[#0E7C86] hover:bg-[#142B5F] px-3.5 text-[11px] font-bold text-white shadow-2xs cursor-pointer transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
+        >
+          {sending ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+          ) : (
+            <Send className="h-3.5 w-3.5" aria-hidden="true" />
+          )}
+          <span>إرسال</span>
+        </button>
+      </form>
+
+      <div className="px-3 py-1.5 bg-[#F6F8FA] dark:bg-[#0B1529] border-t border-[#142B5F]/8 dark:border-[#7EAEE5]/18 flex items-center justify-between text-[9.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+        <span className="inline-flex items-center gap-1">
+          <ShieldCheck className="h-3 w-3 text-[#0E7C86]" aria-hidden="true" />
+          <span>محادثة خاصة ومشفّرة بحسابك في منارتك</span>
+        </span>
+        <span>PDF · DOCX · صور حتى 8 MB</span>
+      </div>
+    </section>
   );
 }

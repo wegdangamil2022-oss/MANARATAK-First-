@@ -13,11 +13,41 @@ import { SecurityMiddlewareFactory } from '../../security/SecurityMiddlewareFact
 import { AuditHelper } from '../../audit/AuditHelper.js';
 import {
   getSupportAttachment,
+  getSupportAttachmentForStudent,
   listSupportAttachments,
+  listSupportAttachmentsForStudent,
   saveSupportAttachment,
   SUPPORT_ATTACHMENT_MAX_BYTES,
   validateAttachmentUpload,
 } from './supportAttachments.js';
+import {
+  appendUnifiedThreadMessage,
+  getOrCreatePermanentStudentThread,
+  getUnifiedStudentThread,
+  listAdminUnifiedStudentInboxes,
+  markUnifiedThreadRead,
+} from './studentServiceBridge.js';
+
+const messageContextCardSchema = z
+  .object({
+    cardKind: z.enum([
+      'SERVICE_REQUEST',
+      'SERVICE_NOTICE',
+      'CHAT_ATTACHMENT',
+      'OFFICIAL_DELIVERY',
+      'REVISION_REQUEST',
+    ]),
+    serviceRequestId: z.string().trim().max(160).nullable().optional(),
+    serviceRequestPublicId: z.string().trim().max(80).nullable().optional(),
+    serviceTitle: z.string().trim().max(240).nullable().optional(),
+    serviceStatus: z.string().trim().max(80).nullable().optional(),
+    deliverableId: z.string().trim().max(160).nullable().optional(),
+    attachmentId: z.string().trim().max(160).nullable().optional(),
+    filename: z.string().trim().max(240).nullable().optional(),
+    mimeType: z.string().trim().max(120).nullable().optional(),
+    byteSize: z.number().int().min(0).max(50_000_000).nullable().optional(),
+  })
+  .strict();
 
 const id = z.string().trim().min(1).max(128);
 const version = z.number().int().positive();
@@ -260,6 +290,314 @@ export class SupportCaseRouter {
       );
     }
     if (!student) router.use(permission('cases:view'));
+    const streamAttachment = (
+      res: Response,
+      file: { filename: string; mimeType: string; contentBytes: Buffer },
+    ) => {
+      const asciiFallback =
+        file.filename.replace(/[^\x20-\x7E]/g, '_').replace(/"/g, '') || 'file';
+      res.setHeader('Content-Type', file.mimeType);
+      res.setHeader('Content-Length', String(file.contentBytes.length));
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Cache-Control', 'private, no-store');
+      res.setHeader(
+        'Content-Disposition',
+        `attachment; filename="${asciiFallback}"; filename*=UTF-8''${encodeURIComponent(file.filename)}`,
+      );
+      res.send(file.contentBytes);
+    };
+
+    // --- V9 Unified Permanent Student Thread Routes ---
+    if (student) {
+      router.get(
+        '/thread',
+        run(async (req, res) => {
+          if (!deps.prisma) throw Error('SUPPORT_THREAD_NOT_READY');
+          const q = z
+            .object({
+              limit: z.coerce.number().int().min(1).max(200).default(100),
+              requestId: z.string().trim().min(1).max(160).optional(),
+            })
+            .strict()
+            .parse(req.query);
+          const [thread, attachments] = await Promise.all([
+            getUnifiedStudentThread(deps.prisma, req.authUserId!, {
+              includeInternal: false,
+              includeEmail: false,
+              limit: q.limit,
+              requestIdFilter: q.requestId,
+            }),
+            listSupportAttachmentsForStudent(deps.prisma, req.authUserId!),
+          ]);
+          res.json({ thread, attachments });
+        }),
+      );
+      router.post(
+        '/thread/messages',
+        run(async (req, res) => {
+          if (!deps.prisma) throw Error('SUPPORT_THREAD_NOT_READY');
+          const input = z
+            .object({
+              body: z.string().trim().min(1).max(4000),
+              contextCard: messageContextCardSchema.nullable().optional(),
+            })
+            .strict()
+            .parse(req.body);
+          const result = await appendUnifiedThreadMessage(deps.prisma, {
+            studentId: req.authUserId!,
+            authorId: req.authUserId!,
+            authorKind: 'STUDENT',
+            visibility: 'PUBLIC',
+            body: input.body,
+            contextCard: input.contextCard ?? null,
+            idempotencyKey: req.header('Idempotency-Key') ?? undefined,
+          });
+          res.status(result.deduplicated ? 200 : 201).json(result);
+        }),
+      );
+      router.post(
+        '/thread/read',
+        run(async (req, res) => {
+          if (!deps.prisma) throw Error('SUPPORT_THREAD_NOT_READY');
+          const counts = await markUnifiedThreadRead(deps.prisma, req.authUserId!, 'STUDENT');
+          res.json({ ok: true, ...counts });
+        }),
+      );
+      router.post(
+        '/thread/attachments',
+        express.raw({ type: () => true, limit: SUPPORT_ATTACHMENT_MAX_BYTES }),
+        run(async (req, res) => {
+          if (!deps.prisma) throw Error('SUPPORT_ATTACHMENTS_NOT_READY');
+          const rawBody = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+          const rawFilename =
+            typeof req.query.filename === 'string' ? req.query.filename : 'attachment';
+          const validated = validateAttachmentUpload(
+            rawBody,
+            req.header('content-type'),
+            rawFilename,
+          );
+          const thread = await getOrCreatePermanentStudentThread(deps.prisma, req.authUserId!);
+          const saved = await saveSupportAttachment(deps.prisma, {
+            caseId: thread.caseId,
+            studentId: req.authUserId!,
+            uploadedBy: req.authUserId!,
+            uploaderKind: 'STUDENT',
+            filename: validated.filename,
+            mimeType: validated.mimeType,
+            byteSize: validated.byteSize,
+            sha256: validated.sha256,
+            contentBytes: rawBody,
+          });
+          let message = null;
+          if (req.query.sendMessage === 'true') {
+            const caption =
+              typeof req.query.caption === 'string' && req.query.caption.trim()
+                ? req.query.caption.trim().slice(0, 2000)
+                : `تم إرفاق ملف: ${validated.filename}`;
+            const appended = await appendUnifiedThreadMessage(deps.prisma, {
+              studentId: req.authUserId!,
+              authorId: req.authUserId!,
+              authorKind: 'STUDENT',
+              visibility: 'PUBLIC',
+              body: caption,
+              idempotencyKey: req.header('Idempotency-Key')
+                ? `att:${req.header('Idempotency-Key')}`
+                : undefined,
+              contextCard: {
+                cardKind: 'CHAT_ATTACHMENT',
+                attachmentId: saved.id,
+                filename: validated.filename,
+                mimeType: validated.mimeType,
+                byteSize: validated.byteSize,
+                serviceRequestId:
+                  typeof req.query.serviceRequestId === 'string'
+                    ? req.query.serviceRequestId.trim().slice(0, 160)
+                    : null,
+              },
+            });
+            message = appended.message;
+          }
+          res.status(201).json({ attachment: saved, message });
+        }),
+      );
+      router.get(
+        '/thread/attachments/:attachmentId',
+        run(async (req, res) => {
+          if (!deps.prisma) throw Error('SUPPORT_ATTACHMENTS_NOT_READY');
+          const attachmentId = id.parse(req.params.attachmentId);
+          const file = await getSupportAttachmentForStudent(
+            deps.prisma,
+            req.authUserId!,
+            attachmentId,
+          );
+          if (!file)
+            return void res.status(404).json({ error: { code: 'SUPPORT_ATTACHMENT_NOT_FOUND' } });
+          streamAttachment(res, file);
+        }),
+      );
+    } else {
+      router.get(
+        '/students',
+        run(async (req, res) => {
+          if (!deps.prisma) throw Error('SUPPORT_THREAD_NOT_READY');
+          const q = z
+            .object({
+              q: z.string().trim().max(120).optional(),
+              limit: z.coerce.number().int().min(1).max(100).default(50),
+            })
+            .strict()
+            .parse(req.query);
+          await auditRead(req, 'unified-students-inbox');
+          const items = await listAdminUnifiedStudentInboxes(deps.prisma, {
+            q: q.q,
+            limit: q.limit,
+            includeEmail: true,
+          });
+          res.json({ items });
+        }),
+      );
+      router.get(
+        '/students/:studentId/thread',
+        run(async (req, res) => {
+          if (!deps.prisma) throw Error('SUPPORT_THREAD_NOT_READY');
+          const studentId = id.parse(req.params.studentId);
+          const q = z
+            .object({
+              limit: z.coerce.number().int().min(1).max(200).default(100),
+              requestId: z.string().trim().min(1).max(160).optional(),
+            })
+            .strict()
+            .parse(req.query);
+          const includeInternal = await allowed(req, 'cases:notes');
+          await auditRead(req, `student-thread:${studentId}`);
+          const [thread, attachments] = await Promise.all([
+            getUnifiedStudentThread(deps.prisma, studentId, {
+              includeInternal,
+              includeEmail: true,
+              limit: q.limit,
+              requestIdFilter: q.requestId,
+            }),
+            listSupportAttachmentsForStudent(deps.prisma, studentId),
+          ]);
+          res.json({ thread, attachments });
+        }),
+      );
+      router.post(
+        '/students/:studentId/thread/messages',
+        run(async (req, res) => {
+          if (!deps.prisma) throw Error('SUPPORT_THREAD_NOT_READY');
+          const studentId = id.parse(req.params.studentId);
+          const input = z
+            .object({
+              body: z.string().trim().min(1).max(4000),
+              internal: z.boolean().optional(),
+              contextCard: messageContextCardSchema.nullable().optional(),
+            })
+            .strict()
+            .parse(req.body);
+          const internal = Boolean(input.internal);
+          if (!(await allowed(req, internal ? 'cases:notes' : 'cases:reply'))) {
+            return void res.status(403).json({ error: { code: 'SUPPORT_ACCESS_DENIED' } });
+          }
+          const result = await appendUnifiedThreadMessage(deps.prisma, {
+            studentId,
+            authorId: req.authUserId!,
+            authorKind: 'AGENT',
+            visibility: internal ? 'INTERNAL' : 'PUBLIC',
+            body: input.body,
+            contextCard: input.contextCard ?? null,
+            idempotencyKey: req.header('Idempotency-Key') ?? undefined,
+          });
+          await AuditHelper.recordMutation(
+            deps.auditRecordRepo,
+            req,
+            {
+              action: internal ? 'SUPPORT_UNIFIED_INTERNAL_NOTE' : 'SUPPORT_UNIFIED_REPLY',
+              category: 'STUDENT_SUPPORT',
+              targetType: 'SUPPORT_CASE',
+              targetId: result.permanentCaseId,
+              result: 'SUCCESS',
+              metadata: { studentId, messageId: result.message.id, internal },
+            },
+            { reliability: 'REQUIRED', principal: 'REQUIRED' },
+          );
+          res.status(result.deduplicated ? 200 : 201).json(result);
+        }),
+      );
+      router.post(
+        '/students/:studentId/thread/read',
+        run(async (req, res) => {
+          if (!deps.prisma) throw Error('SUPPORT_THREAD_NOT_READY');
+          const studentId = id.parse(req.params.studentId);
+          const counts = await markUnifiedThreadRead(deps.prisma, studentId, 'AGENT');
+          res.json({ ok: true, ...counts });
+        }),
+      );
+      router.post(
+        '/students/:studentId/thread/attachments',
+        express.raw({ type: () => true, limit: SUPPORT_ATTACHMENT_MAX_BYTES }),
+        run(async (req, res) => {
+          if (!deps.prisma) throw Error('SUPPORT_ATTACHMENTS_NOT_READY');
+          if (!(await allowed(req, 'cases:reply'))) {
+            return void res.status(403).json({ error: { code: 'SUPPORT_ACCESS_DENIED' } });
+          }
+          const studentId = id.parse(req.params.studentId);
+          const rawBody = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+          const rawFilename =
+            typeof req.query.filename === 'string' ? req.query.filename : 'attachment';
+          const validated = validateAttachmentUpload(
+            rawBody,
+            req.header('content-type'),
+            rawFilename,
+          );
+          const thread = await getOrCreatePermanentStudentThread(deps.prisma, studentId);
+          const saved = await saveSupportAttachment(deps.prisma, {
+            caseId: thread.caseId,
+            studentId,
+            uploadedBy: req.authUserId!,
+            uploaderKind: 'AGENT',
+            filename: validated.filename,
+            mimeType: validated.mimeType,
+            byteSize: validated.byteSize,
+            sha256: validated.sha256,
+            contentBytes: rawBody,
+          });
+          await AuditHelper.recordMutation(
+            deps.auditRecordRepo,
+            req,
+            {
+              action: 'SUPPORT_ATTACHMENT_UPLOADED',
+              category: 'STUDENT_SUPPORT',
+              targetType: 'SUPPORT_CASE',
+              targetId: thread.caseId,
+              result: 'SUCCESS',
+              metadata: {
+                studentId,
+                attachmentId: saved.id,
+                mimeType: saved.mimeType,
+                byteSize: saved.byteSize,
+              },
+            },
+            { reliability: 'REQUIRED', principal: 'REQUIRED' },
+          );
+          res.status(201).json({ attachment: saved });
+        }),
+      );
+      router.get(
+        '/students/:studentId/thread/attachments/:attachmentId',
+        run(async (req, res) => {
+          if (!deps.prisma) throw Error('SUPPORT_ATTACHMENTS_NOT_READY');
+          const studentId = id.parse(req.params.studentId);
+          const attachmentId = id.parse(req.params.attachmentId);
+          const file = await getSupportAttachmentForStudent(deps.prisma, studentId, attachmentId);
+          if (!file)
+            return void res.status(404).json({ error: { code: 'SUPPORT_ATTACHMENT_NOT_FOUND' } });
+          await auditRead(req, `student-attachment:${studentId}:${attachmentId}`);
+          streamAttachment(res, file);
+        }),
+      );
+    }
+
     router.get(
       '/command-status',
       run(async (req, res) => {

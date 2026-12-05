@@ -28,7 +28,7 @@ export class StudentDocumentUploadUseCases {
     await this.active(studentId);
     if (
       input.consent !== true ||
-      !['application/pdf', 'image/jpeg', 'image/png'].includes(input.mimeType) ||
+      !['application/pdf', 'image/jpeg', 'image/png', 'image/webp'].includes(input.mimeType) ||
       !Number.isSafeInteger(input.byteSize) ||
       input.byteSize < 1 ||
       input.byteSize > 10 * 1024 * 1024

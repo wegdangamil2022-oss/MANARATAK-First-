@@ -74,6 +74,9 @@ export interface StudentNotificationPreferences {
   certificates: boolean;
   scholarships: boolean;
   payments: boolean;
+  messages?: boolean;
+  services?: boolean;
+  marketing?: boolean;
 }
 
 export interface StudentWorkspaceDto {
@@ -108,9 +111,9 @@ export interface UpsertStudentWorkspaceDto {
   theme?: string | null;
   avatarAssetId?: string | null;
   layoutPreferences?: Record<string, unknown> | null;
-  notificationMatrix?: StudentNotificationPreferences | null;
+  notificationMatrix?: Partial<StudentNotificationPreferences> | null;
   privacyPreferences?: StudentPrivacyPreferences | null;
-  accessibilityPreferences?: StudentAccessibilityPreferences | null;
+  accessibilityPreferences?: Partial<StudentAccessibilityPreferences> | null;
   metadata?: Record<string, unknown> | null;
 }
 

@@ -59,10 +59,16 @@ import {
 } from '../../api/client';
 import { useTranslation } from '../../i18n/I18nProvider';
 import { StudentDocumentUpload } from './StudentDocumentUpload';
+import { isLiveStudentAccountEnabled } from '../../config/studentAccountMode';
+import { PreviewStudentApiClient } from './studentWorkspacePreviewApi';
 import {
+  computeAcademicProfileCompletion,
   computeNextPriorityStep,
+  evaluateScholarshipMatch,
   resolveDocumentStatusDimensions,
+  type SmartAcademicProfile,
 } from './studentAccountBriefLogic';
+import type { StudentWorkspaceTab } from './StudentWorkspaceShell';
 
 function studentStorageKey(studentId: string | undefined, suffix: string): string {
   return `mn_student_${studentId || 'guest'}_${suffix}`;
@@ -95,7 +101,7 @@ function localePath(language: string | undefined, path: string): string {
   return `/${locale}${normalized}`;
 }
 
-export interface AcademicProfileDraft {
+export interface AcademicProfileDraft extends SmartAcademicProfile {
   qualification: string;
   gpa: string;
   gpaScale: string;
@@ -429,8 +435,8 @@ export function NextStepHeroCard({
   invoices?: readonly StudentFinanceInvoiceDto[];
   courses?: StudentDashboardSummaryDto['courseEnrollments'];
   dashboard?: StudentDashboardSummaryDto;
-  onNavigateTab?: (tab: 'OPPORTUNITIES' | 'LEARNING' | 'SERVICES' | 'PROFILE') => void;
-  onNavigate?: (tab: 'OPPORTUNITIES' | 'LEARNING' | 'SERVICES' | 'PROFILE') => void;
+  onNavigateTab?: (tab: 'OPPORTUNITIES' | 'LEARNING' | 'SERVICES' | 'MESSAGES' | 'PROFILE') => void;
+  onNavigate?: (tab: 'OPPORTUNITIES' | 'LEARNING' | 'SERVICES' | 'MESSAGES' | 'PROFILE') => void;
 }) {
   const resolvedCourses = courses ?? dashboard?.courseEnrollments ?? [];
   const handleNavigate = onNavigateTab ?? onNavigate ?? (() => {});
@@ -903,36 +909,48 @@ export function GoalMatchedSection({
 }
 
 /**
- * Opportunities Sub-View: استكشف (Live Published Scholarships from Platform Catalog — Mobile-Safe)
+ * Journey Tab 1 — المنح: Explainable V8.0 Scholarship Matching + All Scholarships + Closing Soon
  */
 export function OpportunitiesDiscoverPanel({
   academicProfile,
   onConfigureProfile,
+  onRequestManagedService,
 }: {
   academicProfile?: Partial<AcademicProfileDraft> | null;
   onConfigureProfile?: () => void;
+  onRequestManagedService?: (context: { title: string; slug?: string; kind: 'SCHOLARSHIP' | 'OPPORTUNITY' }) => void;
 } = {}) {
   const { language } = useTranslation();
   const locale = language === 'en' ? 'en' : 'ar';
-  const degreeFilter = mapTargetDegreeFilter(academicProfile?.targetDegree);
-  const hasAcademicGoal = Boolean(
-    academicProfile?.targetDegree?.trim() || academicProfile?.qualification?.trim(),
+  const [filterView, setFilterView] = useState<'MATCHED' | 'ALL' | 'CLOSING_SOON'>('MATCHED');
+  const [expandedMatchId, setExpandedMatchId] = useState<string | null>(null);
+  const degreeFilter =
+    filterView === 'MATCHED' ? mapTargetDegreeFilter(academicProfile?.targetDegree) : undefined;
+  const completion = useMemo(
+    () => computeAcademicProfileCompletion(academicProfile),
+    [academicProfile],
   );
+  const hasAcademicGoal = completion.filledCount > 0;
   const [items, setItems] = useState<PublicScholarshipDto[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
+    setLoadError(null);
     LiveApiClient.getScholarships(
-      { limit: 6, ...(degreeFilter ? { degreeLevel: degreeFilter } : {}) },
+      { limit: 12, ...(degreeFilter ? { degreeLevel: degreeFilter } : {}) },
       locale,
     )
       .then((res) => {
         if (!cancelled) setItems(res.data || []);
       })
       .catch(() => {
-        if (!cancelled) setItems([]);
+        if (!cancelled) {
+          setItems([]);
+          setLoadError('تعذر تحميل قائمة المنح حالياً. حاول مرة أخرى أو تصفح دليل المنح.');
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -942,11 +960,47 @@ export function OpportunitiesDiscoverPanel({
     };
   }, [locale, degreeFilter]);
 
+  const evaluatedItems = useMemo(() => {
+    const mapped = items.map((item) => {
+      const evalResult = evaluateScholarshipMatch(
+        {
+          id: item.publicId || item.slug,
+          title: item.displayName || item.canonicalName,
+          country: item.studyCountryLabel || item.providerName,
+          degreeLevels: item.degreeLevel ? [String(item.degreeLevel)] : undefined,
+          fundingType: item.isFullyFunded ? 'تمويل كامل' : 'تمويل جزئي',
+          deadlineAt: (item as { deadlineAt?: string | null }).deadlineAt ?? null,
+        },
+        academicProfile,
+      );
+      return { item, match: evalResult };
+    });
+
+    if (filterView === 'CLOSING_SOON') {
+      return [...mapped].sort((a, b) => {
+        const aText = a.item.deadlineText || '';
+        const bText = b.item.deadlineText || '';
+        if (aText && !bText) return -1;
+        if (!aText && bText) return 1;
+        return aText.localeCompare(bText);
+      });
+    }
+    if (filterView === 'MATCHED') {
+      return [...mapped].sort((a, b) => {
+        const order = { ELIGIBLE: 0, NEEDS_VERIFICATION: 1, INELIGIBLE: 2 };
+        const diff = order[a.match.eligibility] - order[b.match.eligibility];
+        if (diff !== 0) return diff;
+        return (b.match.fitScore ?? -1) - (a.match.fitScore ?? -1);
+      });
+    }
+    return mapped;
+  }, [items, academicProfile, filterView]);
+
   return (
     <SummarySectionCard
-      title={hasAcademicGoal ? 'فرص مقترحة لملفك' : 'استكشف أحدث المنح الدراسية'}
-      icon={Compass}
-      metaLabel={loading ? 'جارٍ التحميل...' : `${items.length} فرص`}
+      title="المنح الدراسية والمطابقة الذكية"
+      icon={GraduationCap}
+      metaLabel={loading ? 'جارٍ التحميل...' : `${evaluatedItems.length} منحة`}
       action={
         <Link
           to={localePath(locale, '/scholarships')}
@@ -957,31 +1011,60 @@ export function OpportunitiesDiscoverPanel({
         </Link>
       }
     >
+      {/* 3 Canonical Sub-filters: Matched | All | Closing Soon */}
+      <div className="mb-2.5 grid grid-cols-3 gap-1 rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-1">
+        {[
+          { id: 'MATCHED' as const, label: 'مطابقة لملفك' },
+          { id: 'ALL' as const, label: 'جميع المنح' },
+          { id: 'CLOSING_SOON' as const, label: 'قريبة الإغلاق' },
+        ].map((f) => {
+          const active = filterView === f.id;
+          return (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => setFilterView(f.id)}
+              className={`mn-workspace-btn-sm rounded-lg px-2 text-[10px] sm:text-[11px] font-bold cursor-pointer transition-all truncate ${
+                active
+                  ? 'bg-[#142B5F] text-white shadow-2xs'
+                  : 'text-[#142B5F] dark:text-[#DCE7F0] hover:bg-white dark:hover:bg-[#152E56]'
+              }`}
+            >
+              {f.label}
+            </button>
+          );
+        })}
+      </div>
+
       {!hasAcademicGoal && onConfigureProfile && (
-        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#0E7C86]/22 dark:border-[#38C6D4]/28 bg-[#0E7C86]/[0.05] dark:bg-[#38C6D4]/[0.08] px-3 py-2">
+        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DFC276]/45 bg-[#FCFAF3] dark:bg-[#10264A] dark:border-[#DFC276]/30 px-3 py-2">
           <p className="min-w-0 flex-1 text-[10px] sm:text-[11px] font-semibold text-[#142B5F] dark:text-[#E2EDF5]">
-            لتخصيص الاقتراحات حسب درجتك وتخصصك، أكمل بيانات ملفك الأكاديمي.
+            ملفك الأكاديمي لم يكتمل بعد؛ يمكنك استعراض جميع المنح أدناه أو استكمال ملفك لتفعيل المطابقة المفسّرة.
           </p>
           <button
             type="button"
             onClick={onConfigureProfile}
             className="mn-workspace-btn-sm shrink-0 rounded-lg bg-[#0E7C86] hover:bg-[#0B6670] px-2.5 text-[10px] font-bold text-white cursor-pointer transition-colors"
           >
-            تحديد هدفي
+            استكمال ملفي
           </button>
         </div>
       )}
 
-      {loading ? (
+      {loadError ? (
+        <div role="alert" className="rounded-xl border border-[#142B5F]/12 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-4 text-center">
+          <p className="text-[11px] font-bold text-[#142B5F] dark:text-white">{loadError}</p>
+        </div>
+      ) : loading ? (
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 min-w-0">
           {[0, 1, 2, 3].map((idx) => (
             <div
               key={idx}
-              className="h-[104px] animate-pulse rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70"
+              className="h-[132px] animate-pulse rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70"
             />
           ))}
         </div>
-      ) : items.length === 0 ? (
+      ) : evaluatedItems.length === 0 ? (
         <div className="rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-4 text-center">
           <p className="text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
             يمكنك استعراض كافة المنح الدراسية المنشورة في دليل المنح.
@@ -995,58 +1078,328 @@ export function OpportunitiesDiscoverPanel({
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 min-w-0 w-full">
-          {items.map((item) => {
-            const countryLabel = item.studyCountryLabel || item.providerName || 'منحة دولية';
-            const fundingLabel = item.isFullyFunded ? 'تمويل كامل' : 'تمويل جزئي';
-            const deadlineLabel = item.deadlineText || item.academicYear || '';
-            const statusLabel = item.applicationStatusLabel || 'منحة منشورة';
-            return (
-              <article
-                key={item.publicId || item.slug}
-                className="group min-w-0 w-full max-w-full overflow-hidden flex flex-col justify-between rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] hover:border-[#0E7C86]/45 dark:hover:border-[#38C6D4]/45 p-3 transition-all duration-200"
-              >
-                <div className="min-w-0">
-                  <div className="flex items-start gap-2.5 min-w-0">
-                    <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#0E7C86] text-white shadow-[0_2px_6px_rgba(14,124,134,0.2)]">
-                      <GraduationCap className="h-3.5 w-3.5 text-white" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <h4 className="text-[11.5px] sm:text-[12.5px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] line-clamp-2 break-words">
-                        {item.displayName || item.canonicalName}
-                      </h4>
-                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] sm:text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
-                        <span className="truncate max-w-full">{countryLabel}</span>
-                        <span aria-hidden="true">·</span>
-                        <span className="text-[#0E7C86] dark:text-[#38C6D4] font-bold">{fundingLabel}</span>
+        <>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 min-w-0 w-full">
+            {evaluatedItems.slice(0, 8).map(({ item, match }) => {
+              const cardKey = item.publicId || item.slug;
+              const countryLabel = item.studyCountryLabel || item.providerName || 'منحة دولية';
+              const fundingLabel = item.isFullyFunded ? 'تمويل كامل' : 'تمويل جزئي';
+              const deadlineLabel = item.deadlineText || item.academicYear || '';
+              const expanded = expandedMatchId === cardKey;
+              return (
+                <article
+                  key={cardKey}
+                  className="group min-w-0 w-full max-w-full overflow-hidden flex flex-col justify-between rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] hover:border-[#0E7C86]/45 dark:hover:border-[#38C6D4]/45 p-3 transition-all duration-200"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#0E7C86] text-white shadow-[0_2px_6px_rgba(14,124,134,0.2)]">
+                        <GraduationCap className="h-3.5 w-3.5 text-white" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <h4 className="text-[11.5px] sm:text-[12.5px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] line-clamp-2 break-words">
+                          {item.displayName || item.canonicalName}
+                        </h4>
+                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] sm:text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+                          <span className="truncate max-w-full">{countryLabel}</span>
+                          <span aria-hidden="true">·</span>
+                          <span className="text-[#0E7C86] dark:text-[#38C6D4] font-bold">{fundingLabel}</span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  {deadlineLabel && (
-                    <p className="mt-1.5 text-[9.5px] sm:text-[10px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] line-clamp-1 break-words">
-                      الموعد: <span className="text-[#142B5F] dark:text-[#DCE7F0]">{deadlineLabel}</span>
-                    </p>
-                  )}
-                </div>
 
-                <div className="mt-2.5 pt-2 border-t border-[#142B5F]/8 dark:border-[#7EAEE5]/22 flex items-center justify-between gap-2 min-w-0">
-                  <span className="min-w-0 flex-1 text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4] truncate">
-                    {statusLabel}
-                  </span>
-                  <Link
-                    to={localePath(locale, `/scholarships/${encodeURIComponent(item.slug)}`)}
-                    className="mn-workspace-btn-sm shrink-0 inline-flex items-center justify-center gap-1 rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-white hover:bg-[#0E7C86] hover:border-[#0E7C86] dark:bg-[#10264A] px-2.5 text-[10px] sm:text-[11px] font-bold text-[#142B5F] hover:text-white dark:text-[#EDF5F5] transition-all whitespace-nowrap"
-                  >
-                    <span>التفاصيل</span>
-                    <ArrowLeft className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  </Link>
-                </div>
-              </article>
+                    {/* V8.0 Three Independent Dimensions: Eligibility | Preference Fit | Document Readiness */}
+                    <div className="mt-2 grid grid-cols-3 gap-1">
+                      <div className="rounded-lg border border-[#142B5F]/8 dark:border-[#7EAEE5]/20 bg-white dark:bg-[#10264A] px-2 py-1">
+                        <span className="block text-[8.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">الأهلية</span>
+                        <span
+                          className={`block text-[9.5px] font-bold truncate ${
+                            match.eligibility === 'ELIGIBLE'
+                              ? 'text-[#0E7C86] dark:text-[#38C6D4]'
+                              : match.eligibility === 'INELIGIBLE'
+                                ? 'text-rose-700 dark:text-rose-300'
+                                : 'text-[#142B5F] dark:text-[#DFC276]'
+                          }`}
+                        >
+                          {match.eligibilityLabel}
+                        </span>
+                      </div>
+                      <div className="rounded-lg border border-[#142B5F]/8 dark:border-[#7EAEE5]/20 bg-white dark:bg-[#10264A] px-2 py-1">
+                        <span className="block text-[8.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">الملاءمة</span>
+                        <span className="block text-[9.5px] font-bold text-[#142B5F] dark:text-white tabular-nums truncate">
+                          {match.fitScore !== null ? `${match.fitScore}%` : 'تحتاج بيانات'}
+                        </span>
+                      </div>
+                      <div className="rounded-lg border border-[#142B5F]/8 dark:border-[#7EAEE5]/20 bg-white dark:bg-[#10264A] px-2 py-1">
+                        <span className="block text-[8.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">المستندات</span>
+                        <span className="block text-[9.5px] font-bold text-[#5C707C] dark:text-[#9BB4C7] truncate">
+                          {match.readinessScore !== null ? `${match.readinessScore}%` : 'حسب الدورة'}
+                        </span>
+                      </div>
+                    </div>
+
+                    {expanded && (
+                      <div className="mt-2 rounded-lg border border-[#DFC276]/40 bg-[#FCFAF3] dark:bg-[#0B1529] dark:border-[#DFC276]/25 p-2 space-y-1 text-[9.5px]">
+                        {match.matchedPoints.map((pt, i) => (
+                          <p key={`m-${i}`} className="font-semibold text-[#0E7C86] dark:text-[#38C6D4]">
+                            ✓ {pt}
+                          </p>
+                        ))}
+                        {match.blockers.map((bl, i) => (
+                          <p key={`b-${i}`} className="font-bold text-rose-700 dark:text-rose-300">
+                            ✕ {bl}
+                          </p>
+                        ))}
+                        {match.missingData.map((md, i) => (
+                          <p key={`u-${i}`} className="font-semibold text-[#142B5F] dark:text-[#DFC276]">
+                            ! {md}
+                          </p>
+                        ))}
+                        <p className="pt-1 border-t border-[#142B5F]/8 text-[9px] text-[#5C707C] dark:text-[#9BB4C7]">
+                          {match.disclaimer}
+                        </p>
+                      </div>
+                    )}
+
+                    {deadlineLabel && (
+                      <p className="mt-1.5 text-[9.5px] sm:text-[10px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] line-clamp-1 break-words">
+                        الموعد: <span className="text-[#142B5F] dark:text-[#DCE7F0]">{deadlineLabel}</span>
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="mt-2.5 pt-2 border-t border-[#142B5F]/8 dark:border-[#7EAEE5]/22 flex flex-wrap items-center justify-between gap-1.5 min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => setExpandedMatchId(expanded ? null : cardKey)}
+                      className="text-[9.5px] sm:text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
+                    >
+                      {expanded ? 'إخفاء الأسباب' : 'أسباب المطابقة'}
+                    </button>
+                    <div className="flex items-center gap-1.5">
+                      {onRequestManagedService && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onRequestManagedService({
+                              title: item.displayName || item.canonicalName,
+                              slug: item.slug,
+                              kind: 'SCHOLARSHIP',
+                            })
+                          }
+                          className="mn-workspace-btn-sm rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-white dark:bg-[#10264A] px-2 text-[9.5px] sm:text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:bg-[#0E7C86] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                        >
+                          تقديم بمنارتك
+                        </button>
+                      )}
+                      <Link
+                        to={localePath(locale, `/scholarships/${encodeURIComponent(item.slug)}`)}
+                        className="mn-workspace-btn-sm shrink-0 inline-flex items-center justify-center gap-1 rounded-lg bg-[#142B5F] hover:bg-[#0E7C86] px-2.5 text-[9.5px] sm:text-[10.5px] font-bold text-white transition-colors whitespace-nowrap"
+                      >
+                        <span>التفاصيل</span>
+                        <ArrowLeft className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          <p className="mt-2 text-[9.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] text-center">
+            ملاحظة: نسبة الملاءمة مؤشر تفسيري لتوافق التفضيلات فقط وليست احتمال القبول.
+          </p>
+        </>
+      )}
+    </SummarySectionCard>
+  );
+}
+
+/**
+ * Journey Tab 2 — الفرص: University Admission, Student Exchange, Fellowships & Research
+ */
+export function JourneyAcademicOpportunitiesPanel({
+  savedItems = [],
+  hydratedSavedItems = [],
+  onRequestManagedService,
+}: {
+  savedItems?: readonly StudentSavedItemDto[];
+  hydratedSavedItems?: readonly HydratedStudentSavedItemDto[];
+  onRequestManagedService?: (context: { title: string; slug?: string; kind: 'SCHOLARSHIP' | 'OPPORTUNITY' }) => void;
+}) {
+  const { language } = useTranslation();
+  const locale = language === 'en' ? 'en' : 'ar';
+  const [category, setCategory] = useState<'ADMISSION' | 'EXCHANGE' | 'FELLOWSHIPS'>('ADMISSION');
+
+  const tracks = [
+    {
+      id: 'ADMISSION' as const,
+      label: 'القبول الجامعي',
+      desc: 'برامج البكالوريوس والماجستير والدكتوراه المباشرة في الجامعات المعتمدة حول العالم.',
+      ctaLabel: 'تصفح دليل الجامعات',
+      ctaHref: localePath(locale, '/universities'),
+      serviceTitle: 'طلب خدمة القبول الجامعي المباشر',
+      highlights: [
+        'مقارنة التخصصات المعتمدة وشروط القبول لكل جامعة',
+        'استخدام ملفك الأكاديمي ومستنداتك المحفوظة مرة واحدة',
+        'إمكانية التقديم الذاتي أو طلب التنفيذ عبر فريق منارتك',
+      ],
+    },
+    {
+      id: 'EXCHANGE' as const,
+      label: 'التبادل الطلابي',
+      desc: 'برامج التبادل الفصلي والمدارس الصيفية والمخيمات الأكاديمية الدولية لطلاب الجامعات.',
+      ctaLabel: 'استكشف برامج التبادل والمنح القصيرة',
+      ctaHref: localePath(locale, '/scholarships'),
+      serviceTitle: 'طلب خدمة التقديم على برنامج تبادل طلابي',
+      highlights: [
+        'برامج قصيرة المدة (فصل دراسي أو تدريب صيفي)',
+        'تتطلب عادةً خطاب تعريف جامعي وسجل درجات محدث',
+        'مناسبة لتعزيز السيرة الذاتية الأكاديمية قبل الماجستير',
+      ],
+    },
+    {
+      id: 'FELLOWSHIPS' as const,
+      label: 'الزمالات والبحث',
+      desc: 'الزمالات المهنية والبحثية وفرص الباحث الزائر ومساعدي البحث في المختبرات والمراكز الدولية.',
+      ctaLabel: 'استكشف الزمالات والفرص البحثية',
+      ctaHref: localePath(locale, '/careers'),
+      serviceTitle: 'طلب خدمة تجهيز ملف زمالة أو فرصة بحثية',
+      highlights: [
+        'التركيز على مقترح البحث والسيرة الأكاديمية ورسائل التوصية',
+        'متابعة مخرجات التجهيز والمراسلات داخل حسابك الموحد',
+        'الربط مع فرص التدريب البحثي والمهني المنشورة في منارتك',
+      ],
+    },
+  ];
+
+  const activeTrack = tracks.find((t) => t.id === category) ?? tracks[0];
+  const savedOpportunities = useMemo(
+    () =>
+      (savedItems ?? []).filter((item) =>
+        ['UNIVERSITY', 'MAJOR', 'SCHOLARSHIP'].includes(item.entityType),
+      ),
+    [savedItems],
+  );
+  const hydratedMap = useMemo(
+    () => new Map(hydratedSavedItems.map((h) => [h.savedItem.id, h.owner])),
+    [hydratedSavedItems],
+  );
+
+  return (
+    <div className="space-y-2.5 sm:space-y-3">
+      <SummarySectionCard
+        title="الفرص الأكاديمية الدولية"
+        icon={Compass}
+        metaLabel="قبول · تبادل · زمالات"
+      >
+        <div className="mb-3 grid grid-cols-3 gap-1 rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-1">
+          {tracks.map((t) => {
+            const active = category === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setCategory(t.id)}
+                className={`mn-workspace-btn-sm rounded-lg px-2 text-[10px] sm:text-[11px] font-bold cursor-pointer transition-all truncate ${
+                  active
+                    ? 'bg-[#142B5F] text-white shadow-2xs'
+                    : 'text-[#142B5F] dark:text-[#DCE7F0] hover:bg-white dark:hover:bg-[#152E56]'
+                }`}
+              >
+                {t.label}
+              </button>
             );
           })}
         </div>
+
+        <div className="rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-3 space-y-2.5">
+          <div className="flex items-start gap-2.5">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#0E7C86] text-white shadow-2xs">
+              <Compass className="h-4 w-4 text-white" aria-hidden="true" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <h4 className="text-[12px] sm:text-[13px] font-bold text-[#142B5F] dark:text-white">
+                {activeTrack.label}
+              </h4>
+              <p className="mt-0.5 text-[10.5px] sm:text-[11.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] leading-relaxed">
+                {activeTrack.desc}
+              </p>
+            </div>
+          </div>
+
+          <ul className="space-y-1 pr-1">
+            {activeTrack.highlights.map((hl, idx) => (
+              <li
+                key={idx}
+                className="flex items-start gap-1.5 text-[10px] sm:text-[11px] font-semibold text-[#142B5F] dark:text-[#DCE7F0]"
+              >
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0E7C86] dark:text-[#38C6D4]" />
+                <span>{hl}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="pt-2 border-t border-[#142B5F]/10 dark:border-[#7EAEE5]/22 flex flex-wrap items-center gap-2">
+            <Link
+              to={activeTrack.ctaHref}
+              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-[#142B5F] hover:bg-[#0E7C86] px-3 text-[10.5px] font-bold text-white transition-colors"
+            >
+              <span>{activeTrack.ctaLabel}</span>
+              <ArrowUpLeft className="h-3 w-3 text-white" aria-hidden="true" />
+            </Link>
+            {onRequestManagedService && (
+              <button
+                type="button"
+                onClick={() =>
+                  onRequestManagedService({
+                    title: activeTrack.serviceTitle,
+                    kind: 'OPPORTUNITY',
+                  })
+                }
+                className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/35 dark:border-[#38C6D4]/35 bg-white dark:bg-[#10264A] px-3 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:bg-[#0E7C86] hover:text-white transition-colors cursor-pointer"
+              >
+                <BriefcaseBusiness className="h-3 w-3" aria-hidden="true" />
+                <span>اطلب مساعدة منارتك</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </SummarySectionCard>
+
+      {savedOpportunities.length > 0 && (
+        <SummarySectionCard
+          title="الفرص والجامعات المحفوظة للمتابعة"
+          icon={Star}
+          metaLabel={`${savedOpportunities.length} عنصر`}
+        >
+          <div className="grid gap-2 sm:grid-cols-2">
+            {savedOpportunities.slice(0, 6).map((item) => {
+              const owner = hydratedMap.get(item.id);
+              const title = owner?.displayName || item.displayName || item.entityId;
+              const slug = owner?.slug || item.entitySlug || item.entityId;
+              const baseRoute =
+                item.entityType === 'UNIVERSITY'
+                  ? '/universities/'
+                  : item.entityType === 'MAJOR'
+                    ? '/majors/'
+                    : '/scholarships/';
+              return (
+                <Link
+                  key={item.id}
+                  to={localePath(locale, `${baseRoute}${encodeURIComponent(slug)}`)}
+                  className="flex items-center justify-between gap-2 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] px-3 py-2 transition-colors"
+                >
+                  <span className="text-[11px] font-bold text-[#142B5F] dark:text-white truncate">
+                    {title}
+                  </span>
+                  <ArrowUpLeft className="h-3.5 w-3.5 shrink-0 text-[#0E7C86] dark:text-[#38C6D4]" />
+                </Link>
+              );
+            })}
+          </div>
+        </SummarySectionCard>
       )}
-    </SummarySectionCard>
+    </div>
   );
 }
 
@@ -1367,32 +1720,64 @@ interface PersonalDocItem {
 
 export function StudentDocumentsLibraryPanel({
   trackers = [],
+  serviceRequests = [],
   studentId,
   onDocumentsChanged,
 }: {
   trackers?: readonly StudentApplicationTrackerDto[];
+  serviceRequests?: readonly StudentServiceRequestDto[];
   studentId?: string;
   onDocumentsChanged?: () => void;
 } = {}) {
+  const StudentAssetsApi = isLiveStudentAccountEnabled() ? LiveApiClient : PreviewStudentApiClient;
   const [subFilter, setSubFilter] = useState<'LIBRARY' | 'ATTENTION' | 'SHARES'>('LIBRARY');
   const [assets, setAssets] = useState<StudentOwnedAssetDto[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [openingId, setOpeningId] = useState<string | null>(null);
+  const [openError, setOpenError] = useState<string | null>(null);
   const [consentMap, setConsentMap] = useState<Record<string, boolean>>(() =>
     readStudentJson<Record<string, boolean>>(studentId, 'doc_consents', {}),
   );
 
   const loadAssets = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     try {
-      const page = await LiveApiClient.listMyActiveStudentAssets();
-      setAssets(page.items || []);
+      // Load BOTH PDF documents AND images so academic PDFs are never hidden!
+      const [pdfRes, imgRes] = await Promise.allSettled([
+        StudentAssetsApi.listMyActiveStudentAssets('application/pdf'),
+        StudentAssetsApi.listMyActiveStudentAssets('image/'),
+      ]);
+      const combined: StudentOwnedAssetDto[] = [];
+      const seen = new Set<string>();
+      if (pdfRes.status === 'fulfilled') {
+        for (const item of pdfRes.value.items || []) {
+          if (!seen.has(item.id)) {
+            seen.add(item.id);
+            combined.push(item);
+          }
+        }
+      }
+      if (imgRes.status === 'fulfilled') {
+        for (const item of imgRes.value.items || []) {
+          if (!seen.has(item.id)) {
+            seen.add(item.id);
+            combined.push(item);
+          }
+        }
+      }
+      if (pdfRes.status === 'rejected' && imgRes.status === 'rejected') {
+        setLoadError('تعذر تحميل مكتبة مستنداتك حالياً. حاول مرة أخرى.');
+      }
+      setAssets(combined);
     } catch {
       setAssets([]);
+      setLoadError('تعذر تحميل مكتبة مستنداتك حالياً. حاول مرة أخرى.');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [StudentAssetsApi]);
 
   useEffect(() => {
     void loadAssets();
@@ -1409,7 +1794,13 @@ export function StudentDocumentsLibraryPanel({
             (typeof tracker.ownerSnapshot?.displayName === 'string'
               ? tracker.ownerSnapshot.displayName
               : 'ملف تقديم');
-          linkedNames.push(tName);
+          linkedNames.push(`تقديم: ${tName}`);
+        }
+      });
+      (serviceRequests ?? []).forEach((req) => {
+        const paramsJson = JSON.stringify(req.requestParameters ?? {});
+        if (paramsJson.includes(asset.id)) {
+          linkedNames.push(`طلب #${req.publicId}`);
         }
       });
       return {
@@ -1423,7 +1814,7 @@ export function StudentDocumentsLibraryPanel({
         linkedTo: linkedNames,
       };
     });
-  }, [assets, trackers, consentMap]);
+  }, [assets, trackers, serviceRequests, consentMap]);
 
   const visibleDocs = useMemo(() => {
     if (subFilter === 'ATTENTION') {
@@ -1445,13 +1836,14 @@ export function StudentDocumentsLibraryPanel({
 
   const openDocument = async (id: string) => {
     setOpeningId(id);
+    setOpenError(null);
     try {
-      const grant = await LiveApiClient.getMyStudentAssetDeliveryGrant(id);
+      const grant = await StudentAssetsApi.getMyStudentAssetDeliveryGrant(id);
       if (grant?.url) {
         window.open(grant.url, '_blank', 'noopener,noreferrer');
       }
-    } catch {
-      // Ignore transient preview grant errors cleanly.
+    } catch (err) {
+      setOpenError(err instanceof Error ? err.message : 'تعذر فتح المستند حالياً.');
     } finally {
       setOpeningId(null);
     }
@@ -1504,10 +1896,25 @@ export function StudentDocumentsLibraryPanel({
         />
       </div>
 
+      {(loadError || openError) && (
+        <div role="alert" className="mb-2.5 flex items-center justify-between gap-2 rounded-xl border border-rose-300/60 bg-rose-50/70 dark:bg-rose-950/30 px-3 py-2 text-[10.5px] font-bold text-rose-800 dark:text-rose-200">
+          <span>{loadError || openError}</span>
+          {loadError && (
+            <button
+              type="button"
+              onClick={() => void loadAssets()}
+              className="rounded-lg bg-[#142B5F] px-2.5 py-1 text-[10px] font-bold text-white cursor-pointer"
+            >
+              إعادة المحاولة
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Documents List with 4 clear status dimensions */}
       {loading ? (
         <div className="h-24 animate-pulse rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70" />
-      ) : visibleDocs.length === 0 ? (
+      ) : visibleDocs.length === 0 && !loadError ? (
         <div className="rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-4 text-center">
           <p className="text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
             {docs.length === 0
@@ -2535,18 +2942,21 @@ export function CareerSkillDevelopmentPanel({
 }
 
 /**
- * Section 13 of Brief: ملفي الأكاديمي (Real User Academic Qualifications — Empty for New Accounts, Cloud & Local Synced)
+ * V8.0 / V9.0 Smart Academic Profile Card — placed at the TOP of رحلتي الدراسية
+ * Shows real completion %, core summary, and expandable progressive editor with real error handling.
  */
 export function AcademicProfileSummaryCard({
   studentId,
   initialProfile,
   onSaveProfile,
   saving = false,
+  defaultExpanded = false,
 }: {
   studentId?: string;
   initialProfile?: Partial<AcademicProfileDraft> | null;
   onSaveProfile?: (profile: AcademicProfileDraft) => Promise<void> | void;
   saving?: boolean;
+  defaultExpanded?: boolean;
 } = {}) {
   const storedFallback = useMemo(
     () =>
@@ -2556,10 +2966,17 @@ export function AcademicProfileSummaryCard({
         gpaScale: '4.00',
         englishTest: '',
         targetDegree: '',
+        nationality: '',
+        residenceCountry: '',
+        preferredMajors: '',
+        preferredCountries: '',
+        fundingPreference: '',
+        languages: '',
       }),
     [studentId],
   );
 
+  const [expanded, setExpanded] = useState(defaultExpanded);
   const [qualification, setQualification] = useState(
     initialProfile?.qualification ?? storedFallback.qualification ?? '',
   );
@@ -2571,141 +2988,341 @@ export function AcademicProfileSummaryCard({
   const [targetDegree, setTargetDegree] = useState(
     initialProfile?.targetDegree ?? storedFallback.targetDegree ?? '',
   );
+  const [nationality, setNationality] = useState(
+    initialProfile?.nationality ?? storedFallback.nationality ?? '',
+  );
+  const [preferredMajors, setPreferredMajors] = useState(
+    initialProfile?.preferredMajors ?? storedFallback.preferredMajors ?? '',
+  );
+  const [preferredCountries, setPreferredCountries] = useState(
+    initialProfile?.preferredCountries ?? storedFallback.preferredCountries ?? '',
+  );
+  const [fundingPreference, setFundingPreference] = useState(
+    initialProfile?.fundingPreference ?? storedFallback.fundingPreference ?? '',
+  );
+  const [languages, setLanguages] = useState(
+    initialProfile?.languages ?? storedFallback.languages ?? '',
+  );
   const [savedNotice, setSavedNotice] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
-  const inputClass =
-    'w-full rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/28 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-1.5 text-[11px] sm:text-[12px] font-medium text-[#142B5F] dark:text-white placeholder:text-[#5C707C]/70 dark:placeholder:text-[#9BB4C7]/70 outline-none focus:border-[#0E7C86] dark:focus:border-[#38C6D4] focus:bg-white dark:focus:bg-[#111E38] transition-colors';
-
-  const handleSave = async () => {
-    const draft: AcademicProfileDraft = {
+  const currentDraft: AcademicProfileDraft = useMemo(
+    () => ({
       qualification: qualification.trim(),
       gpa: gpa.trim(),
       gpaScale: gpaScale || '4.00',
       englishTest: englishTest.trim(),
       targetDegree: targetDegree.trim(),
-    };
-    writeStudentJson(studentId, 'academic_profile', draft);
+      nationality: nationality.trim(),
+      preferredMajors: preferredMajors.trim(),
+      preferredCountries: preferredCountries.trim(),
+      fundingPreference: fundingPreference.trim(),
+      languages: languages.trim(),
+    }),
+    [
+      qualification,
+      gpa,
+      gpaScale,
+      englishTest,
+      targetDegree,
+      nationality,
+      preferredMajors,
+      preferredCountries,
+      fundingPreference,
+      languages,
+    ],
+  );
+
+  const completion = useMemo(
+    () => computeAcademicProfileCompletion(currentDraft),
+    [currentDraft],
+  );
+
+  const inputClass =
+    'w-full rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/28 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-1.5 text-[11px] sm:text-[12px] font-medium text-[#142B5F] dark:text-white placeholder:text-[#5C707C]/70 dark:placeholder:text-[#9BB4C7]/70 outline-none focus:border-[#0E7C86] dark:focus:border-[#38C6D4] focus:bg-white dark:focus:bg-[#111E38] transition-colors';
+
+  const handleSave = async () => {
+    setSaveError(null);
+    setSavedNotice(false);
+    writeStudentJson(studentId, 'academic_profile', currentDraft);
     try {
-      await onSaveProfile?.(draft);
+      await onSaveProfile?.(currentDraft);
       setSavedNotice(true);
-    } catch {
-      setSavedNotice(true);
+    } catch (err) {
+      setSaveError(
+        err instanceof Error
+          ? err.message
+          : 'تعذر حفظ الملف الأكاديمي على الخادم. تم الاحتفاظ بمسودتك محلياً، حاول مجدداً.',
+      );
     }
   };
 
   return (
     <SummarySectionCard
-      title="ملفي الأكاديمي واللغوي"
+      title="ملفي الأكاديمي"
       icon={GraduationCap}
-      metaLabel="يغذي توصيات المنح"
-    >
-      <div className="grid gap-2.5 sm:grid-cols-2">
-        <label className="block">
-          <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
-            المؤهل الأكاديمي والتخصص
-          </span>
-          <input
-            type="text"
-            value={qualification}
-            placeholder="مثال: بكالوريوس علوم الحاسوب أو ثانوية عامة"
-            onChange={(e) => {
-              setQualification(e.target.value);
-              setSavedNotice(false);
-            }}
-            className={inputClass}
+      metaLabel={`اكتمال ${completion.percentage}%`}
+      action={
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-[#142B5F] hover:bg-[#0E7C86] px-2.5 text-[10px] sm:text-[11px] font-bold text-white cursor-pointer transition-colors whitespace-nowrap"
+        >
+          <span>{expanded ? 'إخفاء التعديل' : 'عرض وتحديث ملفي الأكاديمي'}</span>
+          <ChevronDown
+            className={`h-3.5 w-3.5 text-white transition-transform ${expanded ? 'rotate-180' : ''}`}
+            aria-hidden="true"
           />
-        </label>
+        </button>
+      }
+    >
+      {/* Compact Overview Bar */}
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-[11px]">
+          <span className="font-bold text-[#142B5F] dark:text-[#EDF5F5]">
+            {completion.filledCount} من {completion.totalCount} بيانات أساسية مكتملة
+          </span>
+          {completion.missingKeyFields[0] ? (
+            <span className="font-semibold text-[#0E7C86] dark:text-[#38C6D4]">
+              ينقصك: {completion.missingKeyFields[0].label}
+            </span>
+          ) : (
+            <span className="font-bold text-[#0E7C86] dark:text-[#38C6D4]">✓ الملف الأساسي مكتمل</span>
+          )}
+        </div>
 
-        <div className="grid grid-cols-2 gap-2">
+        {/* Summary Chips */}
+        <div className="flex flex-wrap gap-1.5">
+          {[
+            { label: 'الجنسية', value: currentDraft.nationality },
+            { label: 'المؤهل', value: currentDraft.qualification },
+            {
+              label: 'المعدل',
+              value: currentDraft.gpa ? `${currentDraft.gpa} / ${currentDraft.gpaScale}` : '',
+            },
+            { label: 'الهدف', value: currentDraft.targetDegree },
+            { label: 'الدول', value: currentDraft.preferredCountries },
+            { label: 'اللغة', value: currentDraft.englishTest },
+          ]
+            .filter((chip) => Boolean(chip.value))
+            .map((chip) => (
+              <span
+                key={chip.label}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-2 py-0.5 text-[10px] font-bold text-[#142B5F] dark:text-[#EDF5F5]"
+              >
+                <span className="text-[#5C707C] dark:text-[#9BB4C7] font-semibold">{chip.label}:</span>
+                <span>{chip.value}</span>
+              </span>
+            ))}
+          {completion.filledCount === 0 && (
+            <p className="text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+              أضف مؤهلك ومعدلك والدول والتخصصات المفضلة لتفعيل مطابقة المنح والفرص وإعادة استخدام بياناتك تلقائياً في الخدمات.
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* Expandable Progressive Form */}
+      {expanded && (
+        <div className="mt-3 pt-3 border-t border-[#142B5F]/10 dark:border-[#7EAEE5]/24 space-y-2.5">
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            <label className="block">
+              <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+                الجنسية
+              </span>
+              <input
+                type="text"
+                value={nationality}
+                placeholder="مثال: اليمن / مصر / الأردن"
+                onChange={(e) => {
+                  setNationality(e.target.value);
+                  setSavedNotice(false);
+                }}
+                className={inputClass}
+              />
+            </label>
+
+            <label className="block">
+              <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+                المؤهل الأكاديمي والتخصص الحالي
+              </span>
+              <input
+                type="text"
+                value={qualification}
+                placeholder="مثال: بكالوريوس علوم الحاسوب أو ثانوية عامة"
+                onChange={(e) => {
+                  setQualification(e.target.value);
+                  setSavedNotice(false);
+                }}
+                className={inputClass}
+              />
+            </label>
+
+            <div className="grid grid-cols-2 gap-2">
+              <label className="block">
+                <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+                  المعدل التراكمي
+                </span>
+                <input
+                  type="text"
+                  value={gpa}
+                  placeholder="مثال: 3.75"
+                  onChange={(e) => {
+                    setGpa(e.target.value);
+                    setSavedNotice(false);
+                  }}
+                  className={`${inputClass} font-bold tabular-nums`}
+                />
+              </label>
+              <label className="block">
+                <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+                  مقياس المعدل
+                </span>
+                <select
+                  value={gpaScale}
+                  onChange={(e) => {
+                    setGpaScale(e.target.value);
+                    setSavedNotice(false);
+                  }}
+                  className={`${inputClass} font-semibold cursor-pointer`}
+                >
+                  <option value="4.00">من 4.00</option>
+                  <option value="5.00">من 5.00</option>
+                  <option value="100">من 100%</option>
+                </select>
+              </label>
+            </div>
+
+            <label className="block">
+              <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+                المرحلة الدراسية المطلوبة
+              </span>
+              <input
+                type="text"
+                value={targetDegree}
+                placeholder="مثال: بكالوريوس / ماجستير / دكتوراه"
+                onChange={(e) => {
+                  setTargetDegree(e.target.value);
+                  setSavedNotice(false);
+                }}
+                className={inputClass}
+              />
+            </label>
+
+            <label className="block">
+              <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+                التخصصات المفضلة
+              </span>
+              <input
+                type="text"
+                value={preferredMajors}
+                placeholder="مثال: الذكاء الاصطناعي، الهندسة المدنية، الطب"
+                onChange={(e) => {
+                  setPreferredMajors(e.target.value);
+                  setSavedNotice(false);
+                }}
+                className={inputClass}
+              />
+            </label>
+
+            <label className="block">
+              <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+                الدول المفضلة للدراسة
+              </span>
+              <input
+                type="text"
+                value={preferredCountries}
+                placeholder="مثال: الصين، ألمانيا، بريطانيا، تركيا"
+                onChange={(e) => {
+                  setPreferredCountries(e.target.value);
+                  setSavedNotice(false);
+                }}
+                className={inputClass}
+              />
+            </label>
+
+            <label className="block">
+              <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+                مستوى اللغة والاختبارات المعتمدة
+              </span>
+              <input
+                type="text"
+                value={englishTest}
+                placeholder="مثال: IELTS 6.5 أو TOEFL 90 أو قيد التحضير"
+                onChange={(e) => {
+                  setEnglishTest(e.target.value);
+                  setSavedNotice(false);
+                }}
+                className={inputClass}
+              />
+            </label>
+
+            <label className="block">
+              <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+                تفضيل التمويل
+              </span>
+              <select
+                value={fundingPreference}
+                onChange={(e) => {
+                  setFundingPreference(e.target.value);
+                  setSavedNotice(false);
+                }}
+                className={`${inputClass} font-semibold cursor-pointer`}
+              >
+                <option value="">اختر تفضيل التمويل</option>
+                <option value="تمويل كامل">تمويل كامل فقط</option>
+                <option value="تمويل كامل أو جزئي">تمويل كامل أو جزئي</option>
+                <option value="أي تمويل / قبول ذاتي">أي خيار متاح</option>
+              </select>
+            </label>
+          </div>
+
           <label className="block">
             <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
-              المعدل التراكمي
+              لغات إضافية أو ملاحظات أكاديمية (اختياري)
             </span>
             <input
               type="text"
-              value={gpa}
-              placeholder="مثال: 3.75"
+              value={languages}
+              placeholder="مثال: العربية (أم)، الإنجليزية (جيد جداً)، الصينية (HSK 3)"
               onChange={(e) => {
-                setGpa(e.target.value);
+                setLanguages(e.target.value);
                 setSavedNotice(false);
               }}
-              className={`${inputClass} font-bold tabular-nums`}
+              className={inputClass}
             />
           </label>
-          <label className="block">
-            <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
-              مقياس المعدل
-            </span>
-            <select
-              value={gpaScale}
-              onChange={(e) => {
-                setGpaScale(e.target.value);
-                setSavedNotice(false);
-              }}
-              className={`${inputClass} font-semibold cursor-pointer`}
+
+          {saveError && (
+            <div role="alert" className="rounded-lg border border-rose-300/60 bg-rose-50/80 dark:bg-rose-950/30 px-3 py-2 text-[10.5px] font-bold text-rose-800 dark:text-rose-200">
+              {saveError}
+            </div>
+          )}
+
+          <div className="pt-2 border-t border-[#142B5F]/10 dark:border-[#7EAEE5]/24 flex flex-wrap items-center justify-between gap-2">
+            <span
+              className={`text-[10px] sm:text-[10.5px] font-semibold ${
+                savedNotice
+                  ? 'text-[#0E7C86] dark:text-[#38C6D4]'
+                  : 'text-[#5C707C] dark:text-[#9BB4C7]'
+              }`}
             >
-              <option value="4.00">من 4.00</option>
-              <option value="5.00">من 5.00</option>
-              <option value="100">من 100%</option>
-            </select>
-          </label>
+              {savedNotice
+                ? '✓ تم حفظ بيانات ملفك الأكاديمي وتحديث المطابقة'
+                : 'يُستخدم هذا الملف لترشيح المنح وإعادة تعبئة طلبات الخدمات دون تكرار.'}
+            </span>
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => void handleSave()}
+              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] hover:bg-[#142B5F] px-3 text-[10.5px] font-bold text-white cursor-pointer shadow-2xs transition-colors disabled:opacity-50"
+            >
+              {saving && <RefreshCw className="h-3 w-3 animate-spin text-white" aria-hidden="true" />}
+              <span>حفظ الملف الأكاديمي</span>
+            </button>
+          </div>
         </div>
-
-        <label className="block">
-          <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
-            مستوى اللغة والاختبارات المعتمدة
-          </span>
-          <input
-            type="text"
-            value={englishTest}
-            placeholder="مثال: IELTS 6.5 أو قيد التحضير"
-            onChange={(e) => {
-              setEnglishTest(e.target.value);
-              setSavedNotice(false);
-            }}
-            className={inputClass}
-          />
-        </label>
-
-        <label className="block">
-          <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
-            الهدف الدراسي والوجهات المفضلة
-          </span>
-          <input
-            type="text"
-            value={targetDegree}
-            placeholder="مثال: ماجستير — ألمانيا / بريطانيا"
-            onChange={(e) => {
-              setTargetDegree(e.target.value);
-              setSavedNotice(false);
-            }}
-            className={inputClass}
-          />
-        </label>
-      </div>
-
-      <div className="mt-3 pt-2.5 border-t border-[#142B5F]/10 dark:border-[#7EAEE5]/24 flex flex-wrap items-center justify-between gap-2">
-        <span
-          className={`text-[10px] sm:text-[10.5px] font-semibold ${
-            savedNotice
-              ? 'text-[#0E7C86] dark:text-[#38C6D4]'
-              : 'text-[#5C707C] dark:text-[#9BB4C7]'
-          }`}
-        >
-          {savedNotice
-            ? '✓ تم حفظ بيانات ملفك الأكاديمي'
-            : 'أدخل مؤهلاتك الحقيقية لمطابقة المنح وحساب الجاهزية بدقة.'}
-        </span>
-        <button
-          type="button"
-          disabled={saving}
-          onClick={() => void handleSave()}
-          className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 px-3 text-[10.5px] font-bold text-white cursor-pointer shadow-2xs transition-opacity disabled:opacity-50"
-        >
-          {saving && <RefreshCw className="h-3 w-3 animate-spin text-white" aria-hidden="true" />}
-          <span>تحديث المؤهلات</span>
-        </button>
-      </div>
+      )}
     </SummarySectionCard>
   );
 }
@@ -3002,8 +3619,18 @@ export function StudentSupportCenterPanel({ studentId }: { studentId?: string } 
   );
 }
 
+function normalizeArabicSearch(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .replace(/[\u064B-\u0652]/g, '')
+    .trim();
+}
+
 /**
- * Section 18 of Brief: البحث في حسابي (Unified Account Search Modal)
+ * V8.0 Unified Account Search Modal (Section 52)
  */
 export function AccountQuickSearchModal({
   open,
@@ -3015,6 +3642,7 @@ export function AccountQuickSearchModal({
   requests = [],
   onSelectTab,
   onNavigateTab,
+  onOpenRequest,
 }: {
   open: boolean;
   onClose: () => void;
@@ -3023,57 +3651,70 @@ export function AccountQuickSearchModal({
   savedItems?: readonly StudentSavedItemDto[];
   courses?: StudentDashboardSummaryDto['courseEnrollments'];
   requests?: readonly StudentServiceRequestDto[];
-  onSelectTab?: (
-    tab:
-      | 'SUMMARY'
-      | 'OPPORTUNITIES'
-      | 'LEARNING'
-      | 'VAULT'
-      | 'DOCUMENTS'
-      | 'SERVICES'
-      | 'NOTIFICATIONS'
-      | 'PROFILE',
-  ) => void;
-  onNavigateTab?: (
-    tab:
-      | 'SUMMARY'
-      | 'OPPORTUNITIES'
-      | 'LEARNING'
-      | 'VAULT'
-      | 'DOCUMENTS'
-      | 'SERVICES'
-      | 'NOTIFICATIONS'
-      | 'PROFILE',
-  ) => void;
+  onSelectTab?: (tab: StudentWorkspaceTab) => void;
+  onNavigateTab?: (tab: StudentWorkspaceTab) => void;
+  onOpenRequest?: (requestId: string) => void;
 }) {
   const [query, setQuery] = useState('');
+  const [scope, setScope] = useState<'ALL' | 'JOURNEY' | 'SERVICES' | 'LEARNING' | 'VAULT'>('ALL');
 
   if (!open) return null;
 
   const resolvedSaved = savedItems ?? dashboard?.savedItems ?? [];
   const resolvedCourses = courses ?? dashboard?.courseEnrollments ?? [];
+  const resolvedCertificates = dashboard?.certificates ?? [];
   const handleSelectTab = onSelectTab ?? onNavigateTab ?? (() => {});
 
-  const q = query.trim().toLowerCase();
-  const matchedTrackers = (trackers ?? []).filter((t) =>
-    (t.owner?.displayName || '').toLowerCase().includes(q),
-  );
-  const matchedCourses = (resolvedCourses ?? []).filter((c) =>
-    c.courseName.toLowerCase().includes(q),
-  );
-  const matchedSaved = (resolvedSaved ?? []).filter((s) =>
-    (s.displayName || s.entityId).toLowerCase().includes(q),
-  );
-  const matchedRequests = (requests ?? []).filter((r) =>
-    (r.publicId || r.id).toLowerCase().includes(q),
-  );
+  const q = normalizeArabicSearch(query);
+  const matches = (value?: string | null) =>
+    !q || normalizeArabicSearch(value || '').includes(q);
+
+  const matchedTrackers =
+    scope === 'ALL' || scope === 'JOURNEY'
+      ? (trackers ?? []).filter(
+          (t) =>
+            matches(t.owner?.displayName) ||
+            matches(typeof t.ownerSnapshot?.displayName === 'string' ? t.ownerSnapshot.displayName : '') ||
+            matches(t.stage),
+        )
+      : [];
+  const matchedRequests =
+    scope === 'ALL' || scope === 'SERVICES'
+      ? (requests ?? []).filter(
+          (r) =>
+            matches(r.publicId) ||
+            matches(r.serviceId) ||
+            matches(typeof r.requestParameters?.serviceTitle === 'string' ? r.requestParameters.serviceTitle : ''),
+        )
+      : [];
+  const matchedCourses =
+    scope === 'ALL' || scope === 'LEARNING'
+      ? (resolvedCourses ?? []).filter((c) => matches(c.courseName))
+      : [];
+  const matchedCertificates =
+    scope === 'ALL' || scope === 'LEARNING'
+      ? resolvedCertificates.filter(
+          (c) => matches(c.courseDisplayName) || matches(c.serialNumber) || matches(c.publicId),
+        )
+      : [];
+  const matchedSaved =
+    scope === 'ALL' || scope === 'VAULT'
+      ? (resolvedSaved ?? []).filter((s) => matches(s.displayName) || matches(s.entityId))
+      : [];
+
+  const totalMatches =
+    matchedTrackers.length +
+    matchedRequests.length +
+    matchedCourses.length +
+    matchedCertificates.length +
+    matchedSaved.length;
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="البحث في حسابي"
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 p-3 pt-14 backdrop-blur-xs font-['Cairo',sans-serif]"
+      aria-label="البحث الموحد داخل حسابي"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 p-3 pt-12 backdrop-blur-xs font-['Cairo',sans-serif]"
       onClick={onClose}
     >
       <div
@@ -3084,7 +3725,7 @@ export function AccountQuickSearchModal({
           <div className="flex items-center gap-2">
             <SummarySectionIcon icon={Search} />
             <h3 className="text-[13px] font-bold text-[#142B5F] dark:text-white">
-              البحث السريع في حسابي
+              البحث الموحد في حسابي
             </h3>
           </div>
           <button
@@ -3103,77 +3744,127 @@ export function AccountQuickSearchModal({
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="ابحث في تقديماتك، دوراتك، مستنداتك، أو طلباتك..."
+            placeholder="ابحث بالاسم أو الرقم المرجعي في تقديماتك وطلباتك ودوراتك ومحفوظاتك..."
             className="w-full h-9 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/28 bg-[#F6F8FA] dark:bg-[#0B1529]/70 pr-8 pl-3 text-[11.5px] font-medium text-[#142B5F] dark:text-white placeholder:text-[#5C707C] dark:placeholder:text-[#9BB4C7] outline-none focus:border-[#0E7C86] dark:focus:border-[#38C6D4]"
           />
           <Search className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#0E7C86] dark:text-[#38C6D4]" />
         </div>
 
-        <div className="mt-3 max-h-64 overflow-y-auto space-y-1.5">
-          {matchedTrackers.map((t) => (
+        <div className="mt-2 flex flex-wrap gap-1">
+          {[
+            { id: 'ALL' as const, label: 'الكل' },
+            { id: 'JOURNEY' as const, label: 'رحلتي' },
+            { id: 'SERVICES' as const, label: 'خدماتي' },
+            { id: 'LEARNING' as const, label: 'تعلمي' },
+            { id: 'VAULT' as const, label: 'محفوظاتي' },
+          ].map((pill) => (
             <button
-              key={t.id}
+              key={pill.id}
               type="button"
-              onClick={() => {
-                handleSelectTab('OPPORTUNITIES');
-                onClose();
-              }}
-              className="w-full flex items-center justify-between rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2 text-right hover:bg-white dark:hover:bg-[#152E56] hover:border-[#0E7C86]/40 cursor-pointer transition-colors"
+              onClick={() => setScope(pill.id)}
+              className={`rounded-lg px-2 py-1 text-[10px] font-bold cursor-pointer transition-colors ${
+                scope === pill.id
+                  ? 'bg-[#142B5F] text-white'
+                  : 'bg-[#F6F8FA] dark:bg-[#0B1529]/70 text-[#142B5F] dark:text-[#DCE7F0]'
+              }`}
             >
-              <span className="text-[11px] font-bold text-[#142B5F] dark:text-white truncate">
-                {t.owner?.displayName || 'ملف تقديم'}
-              </span>
-              <span className="text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">فرصي</span>
+              {pill.label}
             </button>
           ))}
-          {matchedCourses.map((c) => (
-            <button
-              key={c.courseId}
-              type="button"
-              onClick={() => {
-                handleSelectTab('LEARNING');
-                onClose();
-              }}
-              className="w-full flex items-center justify-between rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2 text-right hover:bg-white dark:hover:bg-[#152E56] hover:border-[#0E7C86]/40 cursor-pointer transition-colors"
-            >
-              <span className="text-[11px] font-bold text-[#142B5F] dark:text-white truncate">
-                {c.courseName}
-              </span>
-              <span className="text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">تعلمي</span>
-            </button>
-          ))}
-          {matchedSaved.slice(0, 3).map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => {
-                handleSelectTab('VAULT');
-                onClose();
-              }}
-              className="w-full flex items-center justify-between rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2 text-right hover:bg-white dark:hover:bg-[#152E56] hover:border-[#0E7C86]/40 cursor-pointer transition-colors"
-            >
-              <span className="text-[11px] font-bold text-[#142B5F] dark:text-white truncate">
-                {s.displayName || s.entityId}
-              </span>
-              <span className="text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">محفوظاتي</span>
-            </button>
-          ))}
-          {matchedRequests.map((r) => (
-            <button
-              key={r.id}
-              type="button"
-              onClick={() => {
-                handleSelectTab('SERVICES');
-                onClose();
-              }}
-              className="w-full flex items-center justify-between rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2 text-right hover:bg-white dark:hover:bg-[#152E56] hover:border-[#0E7C86]/40 cursor-pointer transition-colors"
-            >
-              <span className="text-[11px] font-bold text-[#142B5F] dark:text-white">
-                طلب خدمة #{r.publicId}
-              </span>
-              <span className="text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">طلباتي</span>
-            </button>
-          ))}
+        </div>
+
+        <div className="mt-3 max-h-72 overflow-y-auto space-y-1.5">
+          {totalMatches === 0 ? (
+            <p className="py-6 text-center text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+              لا توجد نتائج مطابقة داخل حسابك لهذه العبارة.
+            </p>
+          ) : (
+            <>
+              {matchedTrackers.slice(0, 4).map((t) => (
+                <button
+                  key={`tr-${t.id}`}
+                  type="button"
+                  onClick={() => {
+                    handleSelectTab('OPPORTUNITIES');
+                    onClose();
+                  }}
+                  className="w-full flex items-center justify-between gap-2 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2 text-right hover:bg-white dark:hover:bg-[#152E56] hover:border-[#0E7C86]/40 cursor-pointer transition-colors"
+                >
+                  <span className="text-[11px] font-bold text-[#142B5F] dark:text-white truncate">
+                    {t.owner?.displayName || 'ملف تقديم منحة'}
+                  </span>
+                  <span className="shrink-0 text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">رحلتي الدراسية</span>
+                </button>
+              ))}
+              {matchedRequests.slice(0, 4).map((r) => (
+                <button
+                  key={`rq-${r.id}`}
+                  type="button"
+                  onClick={() => {
+                    if (onOpenRequest) onOpenRequest(r.id);
+                    else handleSelectTab('SERVICES');
+                    onClose();
+                  }}
+                  className="w-full flex items-center justify-between gap-2 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2 text-right hover:bg-white dark:hover:bg-[#152E56] hover:border-[#0E7C86]/40 cursor-pointer transition-colors"
+                >
+                  <span className="text-[11px] font-bold text-[#142B5F] dark:text-white truncate">
+                    {typeof r.requestParameters?.serviceTitle === 'string'
+                      ? `${r.requestParameters.serviceTitle} · ${r.publicId}`
+                      : `طلب خدمة #${r.publicId}`}
+                  </span>
+                  <span className="shrink-0 text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">خدماتي</span>
+                </button>
+              ))}
+              {matchedCourses.slice(0, 4).map((c) => (
+                <button
+                  key={`cr-${c.courseId}`}
+                  type="button"
+                  onClick={() => {
+                    handleSelectTab('LEARNING');
+                    onClose();
+                  }}
+                  className="w-full flex items-center justify-between gap-2 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2 text-right hover:bg-white dark:hover:bg-[#152E56] hover:border-[#0E7C86]/40 cursor-pointer transition-colors"
+                >
+                  <span className="text-[11px] font-bold text-[#142B5F] dark:text-white truncate">
+                    {c.courseName}
+                  </span>
+                  <span className="shrink-0 text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">تعلمي</span>
+                </button>
+              ))}
+              {matchedCertificates.slice(0, 3).map((cert) => (
+                <button
+                  key={`ct-${cert.id}`}
+                  type="button"
+                  onClick={() => {
+                    handleSelectTab('LEARNING');
+                    onClose();
+                  }}
+                  className="w-full flex items-center justify-between gap-2 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2 text-right hover:bg-white dark:hover:bg-[#152E56] hover:border-[#0E7C86]/40 cursor-pointer transition-colors"
+                >
+                  <span className="text-[11px] font-bold text-[#142B5F] dark:text-white truncate">
+                    شهادة: {cert.courseDisplayName}
+                  </span>
+                  <span className="shrink-0 text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">شهاداتي</span>
+                </button>
+              ))}
+              {matchedSaved.slice(0, 4).map((s) => (
+                <button
+                  key={`sv-${s.id}`}
+                  type="button"
+                  onClick={() => {
+                    handleSelectTab('VAULT');
+                    onClose();
+                  }}
+                  className="w-full flex items-center justify-between gap-2 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2 text-right hover:bg-white dark:hover:bg-[#152E56] hover:border-[#0E7C86]/40 cursor-pointer transition-colors"
+                >
+                  <span className="text-[11px] font-bold text-[#142B5F] dark:text-white truncate">
+                    {s.displayName || s.entityId}
+                  </span>
+                  <span className="shrink-0 text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">محفوظاتي</span>
+                </button>
+              ))}
+            </>
+          )}
         </div>
       </div>
     </div>

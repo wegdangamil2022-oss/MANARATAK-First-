@@ -1344,6 +1344,7 @@ export interface StudentServiceRequestDto {
   financeInvoiceId?: string | null;
   financeInvoicePublicId?: string | null;
   fulfillmentMetadata?: Record<string, unknown> | null;
+  dueAt?: string | null;
   createdAt: string;
   updatedAt: string;
   completedAt?: string | null;
@@ -1454,6 +1455,85 @@ export interface StudentNotificationProjectionDto {
   actionUrl?: string | null;
   readAt?: string | null;
   occurredAt: string;
+}
+
+export interface UnifiedThreadContextCardDto {
+  cardKind:
+    | 'SERVICE_REQUEST'
+    | 'SERVICE_NOTICE'
+    | 'CHAT_ATTACHMENT'
+    | 'OFFICIAL_DELIVERY'
+    | 'REVISION_REQUEST';
+  serviceRequestId?: string | null;
+  serviceRequestPublicId?: string | null;
+  serviceTitle?: string | null;
+  serviceStatus?: string | null;
+  deliverableId?: string | null;
+  attachmentId?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  byteSize?: number | null;
+}
+
+export interface UnifiedThreadMessageDto {
+  id: string;
+  caseId: string;
+  authorId: string;
+  authorKind: 'STUDENT' | 'AGENT';
+  visibility: 'PUBLIC' | 'INTERNAL';
+  body: string;
+  createdAt: string;
+  contextCard?: UnifiedThreadContextCardDto | null;
+}
+
+export interface UnifiedThreadAttachmentDto {
+  id: string;
+  caseId: string;
+  uploaderKind: 'STUDENT' | 'AGENT';
+  filename: string;
+  mimeType: string;
+  byteSize: number;
+  createdAt: string;
+}
+
+export interface UnifiedStudentThreadDto {
+  studentId: string;
+  studentDisplayName: string | null;
+  studentEmail?: string | null;
+  permanentCaseId: string;
+  permanentCasePublicId: string;
+  studentUnreadCount: number;
+  staffUnreadCount: number;
+  lastStudentReadAt: string | null;
+  lastStaffReadAt: string | null;
+  messages: UnifiedThreadMessageDto[];
+  linkedRequests: Array<{
+    id: string;
+    publicId: string;
+    serviceId: string;
+    serviceTitle: string;
+    status: string;
+    updatedAt: string;
+  }>;
+}
+
+export interface StudentServiceDeliverableDto {
+  id: string;
+  requestId: string;
+  attachmentId: string;
+  artifactType: string;
+  version: number;
+  filename: string;
+  mimeType: string;
+  byteSize: number;
+  deliveryMode: 'CHAT_ONLY' | 'OFFICIAL_DELIVERY_ONLY' | 'OFFICIAL_DELIVERY_AND_CHAT';
+  notes: string | null;
+  deliveredBy: string;
+  deliveredAt: string;
+  receiptConfirmedAt: string | null;
+  revisionRequestedAt: string | null;
+  revisionReason: string | null;
+  messageId: string | null;
 }
 
 export interface StudentQuickActionDto {
@@ -2439,6 +2519,145 @@ export class ApiClient {
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
+
+  static async getMyUnifiedThread(opts?: {
+    limit?: number;
+    requestId?: string;
+  }): Promise<{ thread: UnifiedStudentThreadDto; attachments: UnifiedThreadAttachmentDto[] }> {
+    const params = new URLSearchParams();
+    if (opts?.limit) params.set('limit', String(opts.limit));
+    if (opts?.requestId) params.set('requestId', opts.requestId);
+    const qs = params.toString() ? `?${params.toString()}` : '';
+    const res = await apiFetch(`${API_BASE_URL}/student/support/thread${qs}`, {
+      cache: 'no-store',
+      headers: getStudentHeaders(),
+    });
+    if (!res.ok) {
+      throw Error('[' + res.status + '] ' + (await parseErrorMessage(res, 'تعذر تحميل المحادثة')));
+    }
+    return res.json();
+  }
+
+  static async sendMyUnifiedThreadMessage(input: {
+    body: string;
+    contextCard?: UnifiedThreadContextCardDto | null;
+    idempotencyKey?: string;
+  }): Promise<{
+    message: UnifiedThreadMessageDto;
+    permanentCaseId: string;
+    deduplicated: boolean;
+  }> {
+    const key =
+      input.idempotencyKey ||
+      (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `msg-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`);
+    const res = await apiFetch(`${API_BASE_URL}/student/support/thread/messages`, {
+      method: 'POST',
+      cache: 'no-store',
+      headers: getStudentHeaders({
+        'Content-Type': 'application/json',
+        'Idempotency-Key': key,
+      }),
+      body: JSON.stringify({
+        body: input.body,
+        ...(input.contextCard ? { contextCard: input.contextCard } : {}),
+      }),
+    });
+    if (!res.ok) {
+      throw Error('[' + res.status + '] ' + (await parseErrorMessage(res, 'تعذر إرسال الرسالة')));
+    }
+    return res.json();
+  }
+
+  static async markMyUnifiedThreadRead(): Promise<{
+    ok: boolean;
+    studentUnreadCount: number;
+    staffUnreadCount: number;
+  }> {
+    const key =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `read-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+    const res = await apiFetch(`${API_BASE_URL}/student/support/thread/read`, {
+      method: 'POST',
+      cache: 'no-store',
+      headers: getStudentHeaders({
+        'Content-Type': 'application/json',
+        'Idempotency-Key': key,
+      }),
+      body: '{}',
+    });
+    if (!res.ok) {
+      throw Error('[' + res.status + '] ' + (await parseErrorMessage(res, 'تعذر تحديث حالة القراءة')));
+    }
+    return res.json();
+  }
+
+  static async uploadMyUnifiedThreadAttachment(
+    file: File,
+    opts?: {
+      sendMessage?: boolean;
+      caption?: string;
+      serviceRequestId?: string;
+      idempotencyKey?: string;
+    },
+  ): Promise<{
+    attachment: UnifiedThreadAttachmentDto;
+    message?: UnifiedThreadMessageDto | null;
+  }> {
+    const key =
+      opts?.idempotencyKey ||
+      (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `att-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`);
+    const params = new URLSearchParams({ filename: file.name });
+    if (opts?.sendMessage) params.set('sendMessage', 'true');
+    if (opts?.caption) params.set('caption', opts.caption);
+    if (opts?.serviceRequestId) params.set('serviceRequestId', opts.serviceRequestId);
+    const res = await apiFetch(
+      `${API_BASE_URL}/student/support/thread/attachments?${params.toString()}`,
+      {
+        method: 'POST',
+        cache: 'no-store',
+        headers: getStudentHeaders({
+          'Content-Type': file.type || 'application/octet-stream',
+          'Idempotency-Key': key,
+        }),
+        body: file,
+      },
+    );
+    if (!res.ok) {
+      throw Error('[' + res.status + '] ' + (await parseErrorMessage(res, 'تعذر رفع المرفق')));
+    }
+    return res.json();
+  }
+
+  static async downloadMyUnifiedThreadAttachment(
+    attachmentId: string,
+    fallbackFilename = 'attachment',
+  ): Promise<void> {
+    const res = await apiFetch(
+      `${API_BASE_URL}/student/support/thread/attachments/${encodeURIComponent(attachmentId)}`,
+      {
+        method: 'GET',
+        cache: 'no-store',
+        headers: getStudentHeaders(),
+      },
+    );
+    if (!res.ok) {
+      throw Error('[' + res.status + '] ' + (await parseErrorMessage(res, 'تعذر تنزيل المرفق')));
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fallbackFilename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
   static async getUniversityProgramPage<T>(params: URLSearchParams): Promise<T> {
     const response = await apiFetch(`${API_BASE_URL}/public/university-programs?${params}`, {
       cache: 'no-store',
@@ -3056,6 +3275,42 @@ export class ApiClient {
       },
     );
     if (!res.ok) throw new Error('تعذر حفظ حالة قراءة الإشعار');
+  }
+
+  static async listMyNotifications(opts?: {
+    filter?: 'ALL' | 'UNREAD' | 'READ';
+    limit?: number;
+  }): Promise<{ data: StudentNotificationProjectionDto[]; unreadCount: number }> {
+    const params = new URLSearchParams();
+    if (opts?.filter) params.set('filter', opts.filter);
+    if (opts?.limit) params.set('limit', String(opts.limit));
+    const qs = params.toString() ? `?${params.toString()}` : '';
+    const res = await apiFetch(`${API_BASE_URL}/student/notifications${qs}`, {
+      cache: 'no-store',
+      headers: getStudentHeaders(),
+    });
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر تحميل الإشعارات'));
+    return res.json();
+  }
+
+  static async markAllMyNotificationsRead(): Promise<{
+    updatedCount: number;
+    unreadNotifications: number;
+  }> {
+    const key =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `notif-all-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    const res = await apiFetch(`${API_BASE_URL}/student/notifications/read-all`, {
+      method: 'POST',
+      headers: getStudentHeaders({
+        'Content-Type': 'application/json',
+        'Idempotency-Key': key,
+      }),
+      body: '{}',
+    });
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر تحديث جميع الإشعارات'));
+    return res.json();
   }
 
   static async getStudentDashboard(
@@ -4264,14 +4519,74 @@ export class ApiClient {
     if (!res.ok) throw new Error(await parseErrorMessage(res, 'SERVICE_PACKAGES_UNAVAILABLE'));
     return res.json();
   }
-  static async listMyServiceDeliverables(
-    requestId: string,
-  ): Promise<{ data: Array<{ id: string; artifactType: string; deliveredAt: string }> }> {
+  static async listMyServiceDeliverables(requestId: string): Promise<{
+    data: StudentServiceDeliverableDto[];
+    legacyDeliverables?: Array<{ id: string; artifactType: string; deliveredAt: string }>;
+  }> {
     const res = await apiFetch(
       `${API_BASE_URL}/student/services/requests/${encodeURIComponent(requestId)}/deliverables`,
-      { headers: getStudentHeaders() },
+      { cache: 'no-store', headers: getStudentHeaders() },
     );
     if (!res.ok) throw new Error(await parseErrorMessage(res, 'SERVICE_DELIVERY_UNAVAILABLE'));
+    return res.json();
+  }
+  static async downloadMyServiceDeliverable(
+    requestId: string,
+    deliverableId: string,
+    fallbackFilename = 'deliverable',
+  ): Promise<void> {
+    const res = await apiFetch(
+      `${API_BASE_URL}/student/services/requests/${encodeURIComponent(requestId)}/deliverables/${encodeURIComponent(deliverableId)}/download`,
+      { method: 'GET', cache: 'no-store', headers: getStudentHeaders() },
+    );
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر تنزيل المخرج الرسمي'));
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fallbackFilename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+  static async confirmMyServiceDeliverableReceipt(
+    requestId: string,
+    deliverableId: string,
+  ): Promise<{ data: StudentServiceDeliverableDto }> {
+    const key =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `confirm-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    const res = await apiFetch(
+      `${API_BASE_URL}/student/services/requests/${encodeURIComponent(requestId)}/deliverables/${encodeURIComponent(deliverableId)}/confirm-receipt`,
+      {
+        method: 'POST',
+        headers: getStudentHeaders({ 'Content-Type': 'application/json', 'Idempotency-Key': key }),
+        body: '{}',
+      },
+    );
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر تأكيد الاستلام'));
+    return res.json();
+  }
+  static async requestMyServiceDeliverableRevision(
+    requestId: string,
+    deliverableId: string,
+    reason: string,
+  ): Promise<{ data: StudentServiceDeliverableDto; message: UnifiedThreadMessageDto }> {
+    const key =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `rev-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    const res = await apiFetch(
+      `${API_BASE_URL}/student/services/requests/${encodeURIComponent(requestId)}/deliverables/${encodeURIComponent(deliverableId)}/request-revision`,
+      {
+        method: 'POST',
+        headers: getStudentHeaders({ 'Content-Type': 'application/json', 'Idempotency-Key': key }),
+        body: JSON.stringify({ reason }),
+      },
+    );
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر إرسال طلب التصحيح'));
     return res.json();
   }
   static async getMyServiceDeliveryGrant(

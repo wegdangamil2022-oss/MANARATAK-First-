@@ -13,7 +13,15 @@ import {
   PackageCheck,
   History,
   RefreshCw,
+  MessageSquare,
+  BellPlus,
+  Users,
 } from 'lucide-react';
+import {
+  AdminCustomStudentNotificationModal,
+  AdminRequestOneUploadDeliveryPanel,
+  AdminRequestUnifiedChatPanel,
+} from './ServiceRequestV9BridgePanels';
 import {
   OwnerNavigation,
   OwnerPanel,
@@ -32,7 +40,31 @@ import { useAdminAuthorization } from '../security/AdminAuthorizationContext';
 type RequestRow = Pick<
   ServiceRequestDto,
   'id' | 'publicId' | 'serviceId' | 'status' | 'version' | 'dueAt' | 'createdAt' | 'updatedAt'
-> & { studentReferenceId?: string };
+> & {
+  studentReferenceId?: string;
+  studentDisplayName?: string | null;
+  studentEmail?: string | null;
+  deliverablesCount?: number;
+};
+type EnrichedServiceRequestDetail = ServiceRequestDto & {
+  studentDisplayName?: string | null;
+  studentEmail?: string | null;
+  deliverablesCount?: number;
+};
+type GroupedByStudentResponse = {
+  totalStudents: number;
+  totalRequests: number;
+  groups: Array<{
+    studentReferenceId: string;
+    studentDisplayName: string | null;
+    studentEmail: string | null;
+    activeCount: number;
+    completedCount: number;
+    totalCount: number;
+    latestActivityAt: string;
+    requests: RequestRow[];
+  }>;
+};
 type Page = { data: RequestRow[]; total: number; page: number; totalPages: number };
 const transitions: Record<ServiceRequestStatus, ServiceRequestStatus[]> = {
   REQUESTED: [ServiceRequestStatus.ACCEPTED, ServiceRequestStatus.CANCELLED],
@@ -125,9 +157,12 @@ export function ServiceRequestsWorkspace({
       return next;
     });
   const [result, setResult] = useState<Page | null>(null);
+  const [groupMode, setGroupMode] = useState<'REQUESTS' | 'STUDENTS'>('REQUESTS');
+  const [groupedResult, setGroupedResult] = useState<GroupedByStudentResponse | null>(null);
+  const [notifyModalOpen, setNotifyModalOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [listError, setListError] = useState<string | null>(null);
-  const [detail, setDetail] = useState<ServiceRequestDto | null>(null);
+  const [detail, setDetail] = useState<EnrichedServiceRequestDetail | null>(null);
   const [service, setService] = useState<ServiceCatalogItemDto | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
@@ -172,10 +207,17 @@ export function ServiceRequestsWorkspace({
       if (serviceFilter) query.set('serviceId', serviceFilter);
       if (search && canPII) query.set('search', search);
       if (view === 'mine') query.set('mine', 'true');
-      const next = await adminApiClient.request<Page>(`/admin/services/requests?${query}`);
-      if (request === sequence.current) {
-        if (next.totalPages > 0 && page > next.totalPages) setPage(next.totalPages);
-        else setResult(next);
+      if (groupMode === 'STUDENTS' && canPII) {
+        const grouped = await adminApiClient.request<GroupedByStudentResponse>(
+          `/admin/services/requests/grouped-by-student?${query}`,
+        );
+        if (request === sequence.current) setGroupedResult(grouped);
+      } else {
+        const next = await adminApiClient.request<Page>(`/admin/services/requests?${query}`);
+        if (request === sequence.current) {
+          if (next.totalPages > 0 && page > next.totalPages) setPage(next.totalPages);
+          else setResult(next);
+        }
       }
     } catch (cause) {
       if (request === sequence.current) setListError(serviceText(errorText(cause), language));
@@ -191,6 +233,7 @@ export function ServiceRequestsWorkspace({
     overdue,
     view,
     canPII,
+    groupMode,
     language,
     setPage,
   ]);
@@ -512,8 +555,97 @@ export function ServiceRequestsWorkspace({
                   {listError}
                 </p>
               )}
-              <OwnerPanel title={c('طلبات الطلاب', 'Student requests')}>
-                {loading ? (
+              <OwnerPanel
+                title={
+                  groupMode === 'STUDENTS'
+                    ? c('طلبات الخدمات مجمّعة حسب الطالب', 'Service requests grouped by student')
+                    : c('طلبات الطلاب', 'Student requests')
+                }
+              >
+                {canPII && (
+                  <div className="mb-3 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      className={groupMode === 'REQUESTS' ? 'sf-primary' : 'sf-secondary'}
+                      onClick={() => setGroupMode('REQUESTS')}
+                    >
+                      <ClipboardList size={14} />
+                      {c('حسب الطلبات', 'By requests')}
+                    </button>
+                    <button
+                      type="button"
+                      className={groupMode === 'STUDENTS' ? 'sf-primary' : 'sf-secondary'}
+                      onClick={() => setGroupMode('STUDENTS')}
+                    >
+                      <Users size={14} />
+                      {c('حسب الطلاب', 'Grouped by student')}
+                    </button>
+                  </div>
+                )}
+
+                {groupMode === 'STUDENTS' && canPII ? (
+                  loading ? (
+                    <p role="status">{c('جارٍ تحميل ملفات الطلاب…', 'Loading student groups…')}</p>
+                  ) : !listError && !groupedResult?.groups.length ? (
+                    <p className="sf-empty">{c('لا توجد طلبات مطابقة.', 'No matching requests.')}</p>
+                  ) : (
+                    !listError && (
+                      <div className="space-y-3">
+                        {groupedResult?.groups.map((grp) => (
+                          <article
+                            key={grp.studentReferenceId}
+                            className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-2"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+                              <div>
+                                <strong className="text-sm text-slate-900">
+                                  {grp.studentDisplayName || grp.studentReferenceId}
+                                </strong>
+                                {grp.studentEmail && (
+                                  <span className="mr-2 text-xs text-slate-500" dir="ltr">
+                                    {grp.studentEmail}
+                                  </span>
+                                )}
+                              </div>
+                              <span className="text-xs font-bold text-teal-800">
+                                {grp.activeCount} نشط · {grp.completedCount} مكتمل · الإجمالي {grp.totalCount}
+                              </span>
+                            </div>
+                            <div className="space-y-1.5">
+                              {grp.requests.map((req) => (
+                                <div
+                                  key={req.id}
+                                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs"
+                                >
+                                  <div>
+                                    <button
+                                      type="button"
+                                      className="sf-link font-bold"
+                                      onClick={() => choose(req.publicId)}
+                                    >
+                                      #{req.publicId}
+                                    </button>{' '}
+                                    <span className="text-slate-600">
+                                      · {serviceText(labels[req.status], language)}
+                                      {req.deliverablesCount ? ` · ${req.deliverablesCount} مخرج` : ''}
+                                    </span>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    className="sf-secondary"
+                                    onClick={() => choose(req.publicId)}
+                                  >
+                                    {c('فتح الطلب', 'Open request')}
+                                  </button>
+                                </div>
+                              ))}
+                            </div>
+                          </article>
+                        ))}
+                      </div>
+                    )
+                  )
+                ) : loading ? (
                   <p role="status">{c('جارٍ تحميل الطلبات…', 'Loading requests…')}</p>
                 ) : !listError && !result?.data.length ? (
                   <p className="sf-empty">{c('لا توجد طلبات مطابقة.', 'No matching requests.')}</p>
@@ -542,13 +674,23 @@ export function ServiceRequestsWorkspace({
                                 ) : (
                                   row.publicId
                                 )}
+                                {row.deliverablesCount ? (
+                                  <small className="block text-teal-700 font-bold">
+                                    {row.deliverablesCount} مخرج مسلم
+                                  </small>
+                                ) : null}
                               </td>
                               {canPII && (
                                 <td className="sf-reference">
+                                  {row.studentDisplayName && (
+                                    <strong className="block text-slate-900">
+                                      {row.studentDisplayName}
+                                    </strong>
+                                  )}
                                   {row.studentReferenceId &&
                                   hasPermission('admin:students:support') ? (
                                     <Link
-                                      className="sf-link"
+                                      className="sf-link text-xs"
                                       to={
                                         '/students?student=' +
                                         encodeURIComponent(row.studentReferenceId)
@@ -581,7 +723,7 @@ export function ServiceRequestsWorkspace({
                     </div>
                   )
                 )}
-                {result && !listError && (
+                {groupMode === 'REQUESTS' && result && !listError && (
                   <div className="sf-pager">
                     <button disabled={loading || page <= 1} onClick={() => setPage(page - 1)}>
                       {c('السابق', 'Previous')}
@@ -607,12 +749,30 @@ export function ServiceRequestsWorkspace({
         <section ref={anchor} className="sf-panel">
           <div className="sf-panel-heading">
             <div>
-              <h2>{c('تفاصيل الطلب', 'Request details')}</h2>
-              <p className="sf-reference">{reference}</p>
+              <h2>
+                {c('تفاصيل الطلب', 'Request details')}
+                {detail?.studentDisplayName ? ` — ${detail.studentDisplayName}` : ''}
+              </h2>
+              <p className="sf-reference">
+                {reference}
+                {detail?.studentEmail ? ` · ${detail.studentEmail}` : ''}
+              </p>
             </div>
-            <button className="sf-secondary" disabled={saving} onClick={() => choose('')}>
-              {c('العودة للطلبات', 'Back to requests')}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {detail && hasPermission('admin:services:requests:fulfill') && (
+                <button
+                  type="button"
+                  className="sf-primary"
+                  onClick={() => setNotifyModalOpen(true)}
+                >
+                  <BellPlus size={14} />
+                  {c('إنشاء إشعار للطالب', 'Notify student')}
+                </button>
+              )}
+              <button className="sf-secondary" disabled={saving} onClick={() => choose('')}>
+                {c('العودة للطلبات', 'Back to requests')}
+              </button>
+            </div>
           </div>
           {detailLoading && (
             <p role="status">{c('جارٍ تحميل تفاصيل الطلب…', 'Loading request…')}</p>
@@ -660,6 +820,11 @@ export function ServiceRequestsWorkspace({
                     id: 'delivery',
                     label: c('المخرجات والتسليم', 'Results & delivery'),
                     icon: PackageCheck,
+                  },
+                  {
+                    id: 'chat',
+                    label: c('المحادثة الموحدة', 'Unified chat'),
+                    icon: MessageSquare,
                   },
                   { id: 'history', label: c('السجل', 'Timeline'), icon: History },
                 ]}
@@ -853,6 +1018,13 @@ export function ServiceRequestsWorkspace({
               )}
               {detailSection === 'delivery' && (
                 <div className="space-y-4">
+                  {hasPermission('admin:services:requests:fulfill') && (
+                    <AdminRequestOneUploadDeliveryPanel
+                      requestId={detail.id}
+                      requestPublicId={detail.publicId}
+                      onDelivered={() => void inspect(detail.id)}
+                    />
+                  )}
                   <Data
                     title={c(
                       'متطلبات ومخرجات النسخة المتعاقد عليها',
@@ -876,6 +1048,25 @@ export function ServiceRequestsWorkspace({
                   )}
                 </div>
               )}
+              {detailSection === 'chat' && (
+                <AdminRequestUnifiedChatPanel
+                  requestId={detail.id}
+                  requestPublicId={detail.publicId}
+                  studentDisplayName={detail.studentDisplayName}
+                />
+              )}
+              <AdminCustomStudentNotificationModal
+                open={notifyModalOpen}
+                onClose={() => setNotifyModalOpen(false)}
+                requestId={detail.id}
+                requestPublicId={detail.publicId}
+                serviceTitle={String(
+                  detail.serviceSnapshot?.displayName ||
+                    service?.displayName ||
+                    detail.serviceId,
+                )}
+                studentDisplayName={detail.studentDisplayName}
+              />
               {detailSection === 'history' &&
                 (timelineError ? (
                   <p role="alert" className="sf-notice">

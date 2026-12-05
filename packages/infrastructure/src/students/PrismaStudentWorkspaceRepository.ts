@@ -31,6 +31,31 @@ import {
 const json = (value: unknown): Prisma.InputJsonValue | undefined =>
   value === undefined ? undefined : (JSON.parse(JSON.stringify(value)) as Prisma.InputJsonValue);
 
+const isPlainObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const mergeJsonField = (
+  existing: unknown,
+  patch: unknown,
+  defaults?: Record<string, unknown>,
+): Prisma.InputJsonValue | undefined => {
+  if (patch === undefined) return undefined;
+  if (patch === null) return json(null);
+  if (!isPlainObject(patch)) return json(patch);
+  const merged: Record<string, unknown> = {
+    ...(defaults ?? {}),
+    ...(isPlainObject(existing) ? existing : {}),
+  };
+  for (const [key, val] of Object.entries(patch)) {
+    if (isPlainObject(val) && isPlainObject(merged[key])) {
+      merged[key] = { ...(merged[key] as Record<string, unknown>), ...val };
+    } else {
+      merged[key] = val;
+    }
+  }
+  return json(merged);
+};
+
 const DEFAULT_LAYOUT = {
   desktop: ['LEARNING_PROGRESS', 'QUICK_ACTIONS', 'CERTIFICATES', 'SAVED_ITEMS', 'TIMELINE'],
   mobile: ['QUICK_ACTIONS', 'LEARNING_PROGRESS', 'CERTIFICATES', 'SAVED_ITEMS', 'TIMELINE'],
@@ -271,10 +296,18 @@ export class PrismaStudentWorkspaceRepository implements IStudentWorkspaceReposi
       const row = await this.casWorkspaceUpdate(tx, current, {
         data: {
           ...values,
-          layoutPreferences: json(values.layoutPreferences),
-          notificationMatrix: json(values.notificationMatrix),
-          accessibilityPreferences: json(values.accessibilityPreferences),
-          metadata: json(values.metadata),
+          layoutPreferences: mergeJsonField(current.layoutPreferences, values.layoutPreferences),
+          notificationMatrix: mergeJsonField(
+            current.notificationMatrix,
+            values.notificationMatrix,
+            DEFAULT_NOTIFICATIONS,
+          ),
+          accessibilityPreferences: mergeJsonField(
+            current.accessibilityPreferences,
+            values.accessibilityPreferences,
+            DEFAULT_ACCESSIBILITY,
+          ),
+          metadata: mergeJsonField(current.metadata, values.metadata),
           version: { increment: 1 },
           lastActiveAt: new Date(),
           suspendedAt:

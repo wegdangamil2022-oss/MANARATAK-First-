@@ -222,3 +222,75 @@ export async function getSupportAttachment(
     createdAt: row.createdAt instanceof Date ? row.createdAt.toISOString() : String(row.createdAt),
   };
 }
+
+export async function listSupportAttachmentsForStudent(
+  prisma: PrismaClient,
+  studentId: string,
+): Promise<SupportAttachmentSummary[]> {
+  await ensureSupportAttachmentsTable(prisma);
+  const rows = await prisma.$queryRaw<
+    Array<{
+      id: string;
+      caseId: string;
+      uploaderKind: string;
+      filename: string;
+      mimeType: string;
+      byteSize: number;
+      createdAt: Date;
+    }>
+  >`
+    SELECT "id", "caseId", "uploaderKind", "filename", "mimeType", "byteSize", "createdAt"
+    FROM "StudentSupportAttachmentRecord"
+    WHERE "studentId" = ${studentId}
+    ORDER BY "createdAt" DESC
+    LIMIT 150
+  `;
+  return rows.map((row) => ({
+    id: row.id,
+    caseId: row.caseId,
+    uploaderKind: row.uploaderKind === 'AGENT' ? 'AGENT' : 'STUDENT',
+    filename: row.filename,
+    mimeType: row.mimeType,
+    byteSize: Number(row.byteSize),
+    createdAt: row.createdAt instanceof Date ? row.createdAt.toISOString() : String(row.createdAt),
+  }));
+}
+
+export async function getSupportAttachmentForStudent(
+  prisma: PrismaClient,
+  studentId: string,
+  attachmentId: string,
+): Promise<SupportAttachmentDownload | null> {
+  await ensureSupportAttachmentsTable(prisma);
+  const rows = await prisma.$queryRaw<
+    Array<{
+      id: string;
+      caseId: string;
+      uploaderKind: string;
+      filename: string;
+      mimeType: string;
+      byteSize: number;
+      contentBytes: Uint8Array | Buffer;
+      createdAt: Date;
+    }>
+  >`
+    SELECT "id", "caseId", "uploaderKind", "filename", "mimeType", "byteSize", "contentBytes", "createdAt"
+    FROM "StudentSupportAttachmentRecord"
+    WHERE "id" = ${attachmentId} AND "studentId" = ${studentId}
+    LIMIT 1
+  `;
+  const row = rows[0];
+  if (!row) return null;
+  return {
+    id: row.id,
+    caseId: row.caseId,
+    uploaderKind: row.uploaderKind === 'AGENT' ? 'AGENT' : 'STUDENT',
+    filename: row.filename,
+    mimeType: row.mimeType,
+    byteSize: Number(row.byteSize),
+    contentBytes: Buffer.isBuffer(row.contentBytes)
+      ? row.contentBytes
+      : Buffer.from(row.contentBytes),
+    createdAt: row.createdAt instanceof Date ? row.createdAt.toISOString() : String(row.createdAt),
+  };
+}

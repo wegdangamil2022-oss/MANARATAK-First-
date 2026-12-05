@@ -275,7 +275,120 @@ async function callPreviewApi(method: string, ...args: unknown[]): Promise<unkno
     case 'listMyCertificates':return {data:copy(dashboard.certificates),nextCursor:null};
     case 'markStudentNotificationRead':
       dashboard.notifications=dashboard.notifications.map(n=>n.id===a[0]?{...n,readAt:timestamp}:n);
+      refreshCounters();
       return undefined;
+    case 'listMyNotifications': {
+      const filter = a[0]?.filter || 'ALL';
+      const filtered = dashboard.notifications.filter((n) =>
+        filter === 'UNREAD' ? !n.readAt : filter === 'READ' ? Boolean(n.readAt) : true,
+      );
+      return {
+        data: copy(filtered),
+        unreadCount: dashboard.notifications.filter((n) => !n.readAt).length,
+      };
+    }
+    case 'markAllMyNotificationsRead': {
+      let updatedCount = 0;
+      dashboard.notifications = dashboard.notifications.map((n) => {
+        if (!n.readAt) {
+          updatedCount += 1;
+          return { ...n, readAt: timestamp };
+        }
+        return n;
+      });
+      refreshCounters();
+      return { updatedCount, unreadNotifications: 0 };
+    }
+    case 'getMyUnifiedThread': {
+      return {
+        thread: {
+          studentId: previewStudentId,
+          studentDisplayName: dashboard.workspace.displayName || previewIdentity.displayName,
+          permanentCaseId: 'preview-permanent-thread',
+          permanentCasePublicId: 'MN-CHAT-DEMO',
+          studentUnreadCount: 0,
+          staffUnreadCount: 0,
+          lastStudentReadAt: timestamp,
+          lastStaffReadAt: timestamp,
+          messages: [
+            {
+              id: 'preview-msg-welcome',
+              caseId: 'preview-permanent-thread',
+              authorId: 'system:manaratak',
+              authorKind: 'AGENT',
+              visibility: 'PUBLIC',
+              body: 'أهلاً بك في محادثتك الدائمة مع فريق منارتك! يمكنك الاستفسار عن أي منحة أو متابعة جميع طلباتك هنا في مكان واحد.',
+              createdAt: timestamp,
+              contextCard: null,
+            },
+            {
+              id: 'preview-msg-req-1',
+              caseId: 'preview-permanent-thread',
+              authorId: 'system:manaratak-services',
+              authorKind: 'AGENT',
+              visibility: 'PUBLIC',
+              body: 'تم استلام طلبك «استشارة أكاديمية» برقم مرجعي DEMO-REQ-001. سيقوم فريق منارتك بمراجعته والتواصل معك هنا.',
+              createdAt: timestamp,
+              contextCard: {
+                cardKind: 'SERVICE_REQUEST',
+                serviceRequestId: 'preview-request-1',
+                serviceRequestPublicId: 'DEMO-REQ-001',
+                serviceTitle: 'استشارة اختيار الجامعة والتخصص',
+                serviceStatus: 'REQUESTED',
+              },
+            },
+          ],
+          linkedRequests: requests.map((r) => ({
+            id: r.id,
+            publicId: r.publicId,
+            serviceId: r.serviceId,
+            serviceTitle:
+              typeof r.requestParameters?.serviceTitle === 'string'
+                ? r.requestParameters.serviceTitle
+                : r.serviceId,
+            status: r.status,
+            updatedAt: r.updatedAt,
+          })),
+        },
+        attachments: [],
+      };
+    }
+    case 'sendMyUnifiedThreadMessage': {
+      const input = a[0] || {};
+      return {
+        permanentCaseId: 'preview-permanent-thread',
+        deduplicated: false,
+        message: {
+          id: 'preview-msg-' + Date.now(),
+          caseId: 'preview-permanent-thread',
+          authorId: previewStudentId,
+          authorKind: 'STUDENT',
+          visibility: 'PUBLIC',
+          body: String(input.body || ''),
+          createdAt: new Date().toISOString(),
+          contextCard: input.contextCard || null,
+        },
+      };
+    }
+    case 'markMyUnifiedThreadRead':
+      return { ok: true, studentUnreadCount: 0, staffUnreadCount: 0 };
+    case 'createMyStudentServiceRequest': {
+      const input = a[0] || {};
+      const nextNum = requests.length + 1;
+      const created: StudentServiceRequestDto = {
+        id: 'preview-request-' + nextNum,
+        publicId: `DEMO-REQ-00${nextNum}`,
+        studentReferenceId: previewStudentId,
+        serviceId: String(input.serviceId || 'general-service'),
+        status: 'REQUESTED',
+        requestParameters: input.requestParameters || {},
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        version: 1,
+      };
+      requests = [created, ...requests];
+      return copy(created);
+    }
     case 'careerWorkspaceRequest':{
       const path=String(a[0]||'');const verb=String(a[1]||'GET').toUpperCase();const body=a[2]||{};
       if(path==='profile'){if(verb!=='GET') careerProfile={...careerProfile,...body,version:careerProfile.version+1};return copy(careerProfile);}
