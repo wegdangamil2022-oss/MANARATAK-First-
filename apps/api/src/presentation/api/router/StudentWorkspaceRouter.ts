@@ -778,7 +778,10 @@ export class StudentWorkspaceRouter {
           .strict()
           .parse(req.body);
         const overview = await getAccountSecurityOverview(cradle.prisma, studentId, req.authSessionId);
-        if (overview.loginMethods.hasPassword && body.currentPassword && cradle.credentialVerifier) {
+        if (overview.loginMethods.hasPassword) {
+          if (!body.currentPassword || !cradle.credentialVerifier) {
+            return void res.status(400).json({ error: 'CURRENT_PASSWORD_REQUIRED' });
+          }
           const ok = await cradle.credentialVerifier.verify(studentId, body.currentPassword);
           if (!ok) return void res.status(403).json({ error: 'CURRENT_PASSWORD_INVALID' });
         }
@@ -1431,13 +1434,27 @@ export class StudentWorkspaceRouter {
         const body = z
           .object({
             serviceId: z.string().min(1),
+            serviceTitle: z.string().trim().min(1).max(200).optional(),
             applicationOpportunityId: z.string().trim().min(1).max(240).optional(),
+            relatedOpportunityId: z.string().trim().min(1).max(240).optional(),
             cycleId: z.string().trim().min(1).max(160).optional(),
             opportunityKind: z
               .enum(['SCHOLARSHIP', 'UNIVERSITY_ADMISSION', 'EXCHANGE', 'FELLOWSHIP'])
               .optional(),
             consent: z.literal(true),
             requestParameters: z.record(z.string(), z.unknown()).optional(),
+            wizardMetadata: z
+              .object({
+                serviceCode: z.string().trim().max(80).optional(),
+                sector: z.string().trim().max(40).optional(),
+                sourceTitle: z.string().trim().max(240).optional(),
+                sourceSlug: z.string().trim().max(240).optional(),
+                targetDestination: z.string().trim().max(240).optional(),
+                phoneContact: z.string().trim().max(40).optional(),
+                notes: z.string().trim().max(2000).optional(),
+              })
+              .strict()
+              .optional(),
             addOnServices: z
               .array(
                 z.object({
@@ -1480,13 +1497,25 @@ export class StudentWorkspaceRouter {
           requestParameters: body.requestParameters,
         });
         let receiptMessageSent = false;
-        let v9Extensions: { subItems: unknown[]; applicationLink: unknown } | null = null;
+        let receiptMessageError: string | null = null;
+        let v9ExtensionsAttached = true;
+        let v9ExtensionsError: string | null = null;
+        let draftDeleted = false;
+        let v9Extensions: {
+          subItems: unknown[];
+          applicationLink: unknown;
+          requirementReviews: unknown[];
+        } | null = null;
+
         if (cradle.prisma && created?.id) {
           const svcTitle =
-            typeof body.requestParameters?.serviceTitle === 'string' &&
+            body.serviceTitle?.trim() ||
+            (typeof body.requestParameters?.serviceTitle === 'string' &&
             body.requestParameters.serviceTitle.trim()
               ? body.requestParameters.serviceTitle.trim().slice(0, 180)
-              : created.serviceId;
+              : created.serviceId);
+          const linkOpportunityId =
+            body.applicationOpportunityId ?? body.relatedOpportunityId ?? null;
           try {
             v9Extensions = await attachV9ExtensionsOnRequestCreated(cradle.prisma, {
               requestId: created.id,
@@ -1494,26 +1523,48 @@ export class StudentWorkspaceRouter {
               studentId,
               serviceId: created.serviceId,
               serviceTitle: svcTitle,
-              applicationOpportunityId: body.applicationOpportunityId ?? null,
+              applicationOpportunityId: linkOpportunityId,
               cycleId: body.cycleId ?? null,
               opportunityKind: body.opportunityKind,
               addOnServices: body.addOnServices,
               requirements: body.requirements,
               linkedAssetIds: body.linkedAssetIds,
             });
-            if (body.draftId) {
-              await deleteStudentServiceDraft(cradle.prisma, studentId, body.draftId).catch(() => {});
-            }
-          } catch {
-            // Preserve created service request even if secondary V9 metadata extension fails
+            v9ExtensionsAttached = true;
+          } catch (err) {
+            v9ExtensionsAttached = false;
+            v9ExtensionsError =
+              err instanceof Error ? err.message : 'V9_EXTENSIONS_ATTACH_FAILED';
           }
+
+          const receiptLines = [
+            `تم استلام طلبك «${svcTitle}» برقم مرجعي ${created.publicId}. سيقوم فريق منارتك بمراجعته والتواصل معك هنا.`,
+          ];
+          if (body.wizardMetadata?.sourceTitle) {
+            receiptLines.push(`الفرصة / المصدر: ${body.wizardMetadata.sourceTitle}`);
+          }
+          if (body.wizardMetadata?.targetDestination) {
+            receiptLines.push(`الوجهة المستهدفة: ${body.wizardMetadata.targetDestination}`);
+          }
+          if (body.wizardMetadata?.phoneContact) {
+            receiptLines.push(`هاتف التواصل: ${body.wizardMetadata.phoneContact}`);
+          }
+          if (body.wizardMetadata?.notes) {
+            receiptLines.push(`ملاحظات الطالب: ${body.wizardMetadata.notes}`);
+          }
+          if ((v9Extensions?.subItems?.length ?? 0) > 0) {
+            receiptLines.push(
+              `الخدمات الفرعية المرفقة: ${v9Extensions!.subItems.length} خدمة إضافية مستقلة.`,
+            );
+          }
+
           try {
             await appendUnifiedThreadMessage(cradle.prisma, {
               studentId,
               authorId: 'system:manaratak-services',
               authorKind: 'AGENT',
               visibility: 'PUBLIC',
-              body: `تم استلام طلبك «${svcTitle}» برقم مرجعي ${created.publicId}. سيقوم فريق منارتك بمراجعته والتواصل معك هنا.`,
+              body: receiptLines.join('\n'),
               suppressAggregatedNotification: false,
               idempotencyKey: `receipt:${created.id}`,
               contextCard: {
@@ -1525,15 +1576,32 @@ export class StudentWorkspaceRouter {
               },
             });
             receiptMessageSent = true;
-          } catch {
+          } catch (err) {
             receiptMessageSent = false;
+            receiptMessageError =
+              err instanceof Error ? err.message : 'RECEIPT_MESSAGE_FAILED';
+          }
+
+          // Only delete draft when secondary extensions AND receipt succeeded so student never loses draft data
+          if (body.draftId && v9ExtensionsAttached && receiptMessageSent) {
+            try {
+              await deleteStudentServiceDraft(cradle.prisma, studentId, body.draftId);
+              draftDeleted = true;
+            } catch {
+              draftDeleted = false;
+            }
           }
         }
         res.status(201).json({
           ...created,
           receiptMessageSent,
+          receiptMessageError,
+          v9ExtensionsAttached,
+          v9ExtensionsError,
+          draftDeleted,
           subItems: v9Extensions?.subItems ?? [],
           applicationLink: v9Extensions?.applicationLink ?? null,
+          requirementReviews: v9Extensions?.requirementReviews ?? [],
         });
       }),
     );

@@ -387,7 +387,17 @@ async function callPreviewApi(method: string, ...args: unknown[]): Promise<unkno
         version: 1,
       };
       requests = [created, ...requests];
-      return copy(created);
+      return {
+        ...copy(created),
+        receiptMessageSent: true,
+        receiptMessageError: null,
+        v9ExtensionsAttached: true,
+        v9ExtensionsError: null,
+        draftDeleted: true,
+        subItems: Array.isArray(input.addOnServices) ? input.addOnServices : [],
+        applicationLink: null,
+        requirementReviews: [],
+      };
     }
     case 'careerWorkspaceRequest':{
       const path=String(a[0]||'');const verb=String(a[1]||'GET').toUpperCase();const body=a[2]||{};

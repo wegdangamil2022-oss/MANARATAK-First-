@@ -467,6 +467,7 @@ export interface OfficialScholarshipSectionsProps {
   onOpenScholarship?: (scholarshipId: string) => void;
   onOpenArticle?: (articleId: string) => void;
   onOpenService?: (service: Service) => void;
+  onApplyThroughManaratak?: (scholarship: Scholarship, activeCycleId?: string | null) => void;
   onShare?: () => void;
   isLoadingDetails?: boolean;
   showActionButtons?: boolean;
@@ -492,6 +493,7 @@ export function renderOfficialScholarshipSections(
     onOpenScholarship,
     onOpenArticle,
     onOpenService,
+    onApplyThroughManaratak,
     onShare,
     isLoadingDetails = false,
     showActionButtons = false,
@@ -975,16 +977,46 @@ export function renderOfficialScholarshipSections(
           )}
 
           <div className="flex flex-col gap-2.5 md:grid md:grid-cols-2 md:gap-3.5 items-stretch">
-            <div
-              aria-label={publicT('public_applications_through_manaratak_are_currently_unavailable')}
-              className="h-full relative overflow-hidden inline-flex items-center justify-between gap-3 rounded-2xl px-4 py-3 md:py-3.5 bg-[#F6F8FA] dark:bg-[#0B1529]/70 border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 transition-all cursor-default"
+            <button
+              type="button"
+              onClick={() => {
+                const rawCycles = (
+                  scholarship.publishedData as
+                    | { applicationCycles?: Array<{ id?: string; status?: string }> }
+                    | undefined
+                )?.applicationCycles;
+                const activeCycle =
+                  rawCycles?.find((c) => c?.status === 'OPEN' || c?.status === 'ACTIVE') ??
+                  rawCycles?.[0];
+                const activeCycleId = activeCycle?.id ?? null;
+                if (onApplyThroughManaratak) {
+                  onApplyThroughManaratak(scholarship, activeCycleId);
+                  return;
+                }
+                if (typeof window !== 'undefined') {
+                  const locale = language === 'en' ? 'en' : 'ar';
+                  const qs = new URLSearchParams({
+                    tab: 'services',
+                    action: 'request',
+                    serviceKey: 'SCH-01',
+                    sourceType: 'SCHOLARSHIP',
+                    opportunityKind: 'SCHOLARSHIP',
+                    opportunityId: scholarship.ownerId || scholarship.id,
+                    sourceSlug: scholarship.slug || scholarship.id,
+                    sourceTitle: scholarship.title,
+                  });
+                  if (activeCycleId) qs.set('cycleId', activeCycleId);
+                  window.location.assign(`/${locale}/student?${qs.toString()}`);
+                }
+              }}
+              className="h-full relative overflow-hidden inline-flex items-center justify-between gap-3 rounded-2xl px-4 py-3 md:py-3.5 bg-[#FCFAF3] dark:bg-[#10264A] hover:bg-white dark:hover:bg-[#152E56] border border-[#0E7C86]/35 dark:border-[#34BFC9]/40 shadow-[0_4px_14px_rgba(14,124,134,0.1)] active:scale-[0.99] transition-all group cursor-pointer"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="w-7.5 h-7.5 md:w-8 md:h-8 rounded-xl bg-white dark:bg-[#10264A] border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 text-[#5C707C] dark:text-[#9BB4C7] flex items-center justify-center shrink-0">
-                  <Clock className="w-3.75 h-3.75 md:w-4 md:h-4" />
+                <span className="w-7.5 h-7.5 md:w-8 md:h-8 rounded-xl bg-[#0E7C86] text-white flex items-center justify-center shrink-0 shadow-2xs">
+                  <Send className="w-3.75 h-3.75 md:w-4 md:h-4" />
                 </span>
                 <div className="flex flex-col text-start min-w-0">
-                  <span className="text-[11px] sm:text-[11.5px] md:text-xs font-bold text-[#142B5F] dark:text-[#E2ECF4] leading-tight truncate font-['Cairo',sans-serif]">
+                  <span className="text-[11px] sm:text-[11.5px] md:text-xs font-bold text-[#142B5F] dark:text-[#F1F5F9] leading-tight truncate font-['Cairo',sans-serif]">
                     {publicT('public_apply_through_manaratak')}
                   </span>
                   <span className="text-[9.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] mt-0.5 truncate font-['Cairo',sans-serif]">
@@ -992,10 +1024,10 @@ export function renderOfficialScholarshipSections(
                   </span>
                 </div>
               </div>
-              <span className="px-2.5 py-1 rounded-full bg-[#FCFAF3] dark:bg-[#DFC276]/15 border border-[#DFC276]/38 dark:border-[#DFC276]/30 text-[9.5px] font-bold text-[#B89030] dark:text-[#DFC276] shrink-0">
-                {publicDir === 'ltr' ? 'Soon' : 'قريباً'}
+              <span className="w-7 h-7 rounded-full bg-[#0E7C86]/12 dark:bg-[#34BFC9]/15 group-hover:bg-[#142B5F] text-[#0E7C86] dark:text-[#34BFC9] group-hover:text-[#DFC276] flex items-center justify-center shrink-0 transition-all">
+                <ArrowUpLeft className="w-3.5 h-3.5 stroke-[2.25]" />
               </span>
-            </div>
+            </button>
 
             {vm.application.officialUrl && (
               <a

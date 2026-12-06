@@ -1,6 +1,5 @@
 import { useTranslation } from '../../../i18n/I18nProvider';
 import React, { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
   ChevronDown,
   ChevronLeft,
@@ -64,7 +63,6 @@ export const ServicesDirectoryPage: React.FC<ServicesDirectoryPageProps> = ({
   onToggleFavorite,
 }) => {
   const { language, dir } = useTranslation();
-  const navigate = useNavigate();
   const isAr = language !== 'en';
 
   const catalog = services && services.length > 0 ? services : UNIFIED_SERVICES_CATALOG;
@@ -749,9 +747,12 @@ export const ServicesDirectoryPage: React.FC<ServicesDirectoryPageProps> = ({
                                 const locale = isAr ? 'ar' : 'en';
                                 const key = encodeURIComponent(service.slug || service.code || service.id);
                                 const srcId = encodeURIComponent(service.id);
-                                navigate(
-                                  `/${locale}/student?tab=services&action=request&serviceKey=${key}&sourceType=SERVICE&sourceId=${srcId}`,
-                                );
+                                const srcTitle = encodeURIComponent(service.title);
+                                if (typeof window !== 'undefined') {
+                                  window.location.assign(
+                                    `/${locale}/student?tab=services&action=request&serviceKey=${key}&sourceType=SERVICE&sourceId=${srcId}&sourceTitle=${srcTitle}`,
+                                  );
+                                }
                               }}
                               className="rounded-xl bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 border border-transparent dark:border-[#38C6D4]/30 py-2 px-2.5 flex items-center justify-center gap-1.5 text-[10.5px] sm:text-[11px] font-bold text-white shadow-2xs cursor-pointer transition-opacity mn-inverse"
                             >

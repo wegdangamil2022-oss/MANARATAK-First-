@@ -1,6 +1,5 @@
 import { useTranslation } from '../../../i18n/I18nProvider';
 import React, { useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
@@ -42,6 +41,15 @@ interface ServiceDetailProps {
     requestParameters: Record<string, unknown>,
     idempotencyKey: string,
   ) => Promise<void> | void;
+  onOpenWizard?: (service: Service) => void;
+  sourceContext?: {
+    kind: 'SCHOLARSHIP' | 'OPPORTUNITY' | 'SERVICE';
+    opportunityKind?: 'SCHOLARSHIP' | 'UNIVERSITY_ADMISSION' | 'EXCHANGE' | 'FELLOWSHIP';
+    opportunityId?: string;
+    slug?: string;
+    title?: string;
+    cycleId?: string;
+  } | null;
   searchAnchor?: string;
   searchTerm?: string;
 }
@@ -119,16 +127,21 @@ export const ServiceDetail: React.FC<ServiceDetailProps> = ({
   isFavorite = false,
   onToggleFavorite,
   onRequestService,
+  onOpenWizard,
+  sourceContext,
   searchAnchor,
   searchTerm,
 }) => {
   const { language, dir } = useTranslation();
-  const navigate = useNavigate();
   const isAr = language !== 'en';
   const publicDir: 'rtl' | 'ltr' = dir === 'ltr' ? 'ltr' : 'rtl';
   useDetailSearchTarget(searchAnchor, searchTerm);
 
   const handleRequestServiceClick = () => {
+    if (onOpenWizard) {
+      onOpenWizard(service);
+      return;
+    }
     if (onRequestService) {
       const idemKey =
         typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
@@ -145,11 +158,21 @@ export const ServiceDetail: React.FC<ServiceDetailProps> = ({
       return;
     }
     const locale = language === 'en' ? 'en' : 'ar';
-    const serviceKey = encodeURIComponent(service.slug || service.code || service.id);
-    const sourceId = encodeURIComponent(service.id);
-    navigate(
-      `/${locale}/student?tab=services&action=request&serviceKey=${serviceKey}&sourceType=SERVICE&sourceId=${sourceId}`,
-    );
+    const qs = new URLSearchParams({
+      tab: 'services',
+      action: 'request',
+      serviceKey: service.slug || service.code || service.id,
+      sourceType: sourceContext?.kind || 'SERVICE',
+      sourceId: sourceContext?.opportunityId || service.id,
+    });
+    if (sourceContext?.opportunityKind) qs.set('opportunityKind', sourceContext.opportunityKind);
+    if (sourceContext?.opportunityId) qs.set('opportunityId', sourceContext.opportunityId);
+    if (sourceContext?.slug) qs.set('sourceSlug', sourceContext.slug);
+    if (sourceContext?.title) qs.set('sourceTitle', sourceContext.title);
+    if (sourceContext?.cycleId) qs.set('cycleId', sourceContext.cycleId);
+    if (typeof window !== 'undefined') {
+      window.location.assign(`/${locale}/student?${qs.toString()}`);
+    }
   };
 
   const sectorMeta = getSectorMeta(service.audience);
@@ -686,7 +709,7 @@ export const ServiceDetail: React.FC<ServiceDetailProps> = ({
           </div>
         </section>
 
-        {/* FINAL BOTTOM ACTION CARD: Clean «طلب الخدمة» Card (Button Non-Interactive Temporarily) */}
+        {/* FINAL BOTTOM ACTION CARD: Active «طلب الخدمة» Card */}
         <section className={SECTION_CARD_CLASS} dir={publicDir}>
           <OfficialSectionHeader
             id="service-request"

@@ -4454,10 +4454,21 @@ export class ApiClient {
 
   static async createMyStudentServiceRequest(input: {
     serviceId: string;
+    serviceTitle?: string;
     applicationOpportunityId?: string;
+    relatedOpportunityId?: string;
     cycleId?: string;
     opportunityKind?: 'SCHOLARSHIP' | 'UNIVERSITY_ADMISSION' | 'EXCHANGE' | 'FELLOWSHIP';
     requestParameters?: Record<string, unknown>;
+    wizardMetadata?: {
+      serviceCode?: string;
+      sector?: string;
+      sourceTitle?: string;
+      sourceSlug?: string;
+      targetDestination?: string;
+      phoneContact?: string;
+      notes?: string;
+    };
     idempotencyKey?: string;
     consent?: boolean;
     addOnServices?: Array<{
@@ -4479,7 +4490,18 @@ export class ApiClient {
     }>;
     linkedAssetIds?: string[];
     draftId?: string;
-  }): Promise<StudentServiceRequestDto & { receiptMessageSent?: boolean; subItems?: unknown[]; applicationLink?: unknown }> {
+  }): Promise<
+    StudentServiceRequestDto & {
+      receiptMessageSent?: boolean;
+      receiptMessageError?: string | null;
+      v9ExtensionsAttached?: boolean;
+      v9ExtensionsError?: string | null;
+      draftDeleted?: boolean;
+      subItems?: unknown[];
+      applicationLink?: unknown;
+      requirementReviews?: unknown[];
+    }
+  > {
     const res = await apiFetch(`${API_BASE_URL}/student/services/requests`, {
       method: 'POST',
       headers: getStudentHeaders({
@@ -4488,11 +4510,16 @@ export class ApiClient {
       }),
       body: JSON.stringify({
         serviceId: input.serviceId,
-        requestParameters: input.requestParameters,
+        ...(input.serviceTitle ? { serviceTitle: input.serviceTitle } : {}),
+        ...(input.requestParameters && Object.keys(input.requestParameters).length > 0
+          ? { requestParameters: input.requestParameters }
+          : {}),
         consent: input.consent,
         ...(input.applicationOpportunityId ? { applicationOpportunityId: input.applicationOpportunityId } : {}),
+        ...(input.relatedOpportunityId ? { relatedOpportunityId: input.relatedOpportunityId } : {}),
         ...(input.cycleId ? { cycleId: input.cycleId } : {}),
         ...(input.opportunityKind ? { opportunityKind: input.opportunityKind } : {}),
+        ...(input.wizardMetadata ? { wizardMetadata: input.wizardMetadata } : {}),
         ...(input.addOnServices?.length ? { addOnServices: input.addOnServices } : {}),
         ...(input.requirements?.length ? { requirements: input.requirements } : {}),
         ...(input.linkedAssetIds?.length ? { linkedAssetIds: input.linkedAssetIds } : {}),
@@ -5624,9 +5651,18 @@ export class ApiClient {
       byteSize: number | null;
       relationType: 'ORIGINAL' | 'TRANSLATED' | 'CERTIFIED';
       relatedDocumentId: string | null;
+      relatedDocumentTitle?: string | null;
       replacesDocumentId: string | null;
       version: number;
       isActiveVersion: boolean;
+      versionHistory?: Array<{
+        id: string;
+        version: number;
+        title: string;
+        isActiveVersion: boolean;
+        createdAt: string | null;
+        assetId: string | null;
+      }>;
       language: string | null;
       issuingAuthority: string | null;
       issuedAt: string | null;
@@ -5823,6 +5859,14 @@ export class ApiClient {
       externalFeeMinor: number;
       currencyCode: string;
       pricingMode: string;
+      deliverableId?: string | null;
+      deliverable?: {
+        id: string;
+        filename: string;
+        version: number;
+        deliveredAt: string | null;
+      } | null;
+      linkedDocumentId?: string | null;
       notes: string | null;
     }>;
     quotes: Array<{
@@ -5861,6 +5905,7 @@ export class ApiClient {
         id: string;
         scholarshipId: string;
         scholarshipSlug: string | null;
+        cycleReferenceId?: string | null;
         stage: string;
         status: string;
         deadlineAt: string | null;
@@ -5873,6 +5918,11 @@ export class ApiClient {
       requirementSource: string;
       required: boolean;
       documentId: string | null;
+      documentTitle?: string | null;
+      documentVersion?: number | null;
+      documentRelationType?: string | null;
+      documentValidityStatus?: string | null;
+      sharingRevoked?: boolean;
       assetId: string | null;
       status: string;
       reviewReason: string | null;

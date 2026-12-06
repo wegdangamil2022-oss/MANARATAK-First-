@@ -881,6 +881,7 @@ export class ServiceAdminRouter {
         let buffer: Buffer | undefined;
         let sessionDetails: Record<string, unknown> | null = null;
         let notes: string | undefined;
+        let subItemId: string | undefined;
 
         if (Buffer.isBuffer(req.body)) {
           const q = z
@@ -889,6 +890,7 @@ export class ServiceAdminRouter {
               artifactType: z.string().trim().min(1).max(80).default('FINAL_DELIVERABLE'),
               filename: z.string().trim().min(1).max(240),
               notes: z.string().trim().max(1500).optional(),
+              subItemId: z.string().trim().min(1).max(160).optional(),
             })
             .parse(req.query);
           mode = q.mode;
@@ -897,6 +899,7 @@ export class ServiceAdminRouter {
           mimeType = String(req.header('content-type') ?? 'application/octet-stream');
           buffer = req.body;
           notes = q.notes;
+          subItemId = q.subItemId;
         } else {
           const parsed = z
             .object({
@@ -920,6 +923,7 @@ export class ServiceAdminRouter {
                 .optional(),
               notes: z.string().trim().max(1500).optional(),
               idempotencyKey: z.string().trim().min(4).max(160).optional(),
+              subItemId: z.string().trim().min(1).max(160).optional(),
             })
             .strict()
             .parse(req.body);
@@ -930,6 +934,7 @@ export class ServiceAdminRouter {
           buffer = parsed.contentBase64 ? Buffer.from(parsed.contentBase64, 'base64') : undefined;
           sessionDetails = parsed.sessionDetails ?? null;
           notes = parsed.notes;
+          subItemId = parsed.subItemId;
         }
 
         const result = await deliverFileForServiceRequest(cradle.prisma, {
@@ -946,6 +951,7 @@ export class ServiceAdminRouter {
           buffer,
           sessionDetails: sessionDetails as any,
           notes,
+          subItemId,
           idempotencyKey:
             req.header('Idempotency-Key') ??
             (typeof req.body?.idempotencyKey === 'string' ? req.body.idempotencyKey : undefined),
@@ -1067,6 +1073,8 @@ export class ServiceAdminRouter {
             manaratakFeeMinor: z.number().int().min(0).optional(),
             externalFeeMinor: z.number().int().min(0).optional(),
             currencyCode: z.string().trim().length(3).optional(),
+            pricingMode: z.enum(['FREE', 'FIXED', 'QUOTE_REQUIRED']).optional(),
+            deliverableId: z.string().trim().max(160).nullable().optional(),
             notes: z.string().trim().max(1000).nullable().optional(),
           })
           .strict()

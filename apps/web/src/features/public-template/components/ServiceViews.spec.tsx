@@ -38,7 +38,7 @@ describe('ServicesDirectoryPage and ServiceDetail official MANARATAK UI', () => 
     expect(html).toContain('text-[11.5px] sm:text-[12.5px] md:text-[14px] font-bold');
     expect(html).toContain('سعر الخدمة');
     expect(html).toContain('يُحدد لاحقاً');
-    expect(html).toContain('aria-disabled="true"');
+    expect(html).not.toContain('aria-disabled="true"');
     expect(html).toContain('طلب الخدمة');
     expect(html).toContain('عرض التفاصيل');
     // Old redundant top bundle pill should no longer be rendered above titles
@@ -46,7 +46,7 @@ describe('ServicesDirectoryPage and ServiceDetail official MANARATAK UI', () => 
     expect(html).not.toContain('style="');
   });
 
-  it('renders redesigned ServiceDetail with curved hero SVG, -mt-3 floating body, 2x2 quick info grid, calm gold policy note, and non-interactive CTA', () => {
+  it('renders redesigned ServiceDetail with curved hero SVG, -mt-3 floating body, 2x2 quick info grid, calm gold policy note, and active interactive CTA', () => {
     const service = findUnifiedServiceByKey('monthly-scholarship-subscription')!;
     expect(service).toBeDefined();
 
@@ -74,7 +74,7 @@ describe('ServicesDirectoryPage and ServiceDetail official MANARATAK UI', () => 
     expect(html).toContain('القسم التخصصي');
     expect(html).toContain('bg-[#F7EED5]');
     expect(html).toContain('border-[#DFC276]/60');
-    expect(html).toContain('aria-disabled="true"');
+    expect(html).not.toContain('aria-disabled="true"');
     expect(html).toContain('طلب الخدمة');
     expect(html).not.toContain('style="');
   });

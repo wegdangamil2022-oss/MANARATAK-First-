@@ -406,4 +406,22 @@ describe('ScholarshipDetailModal unified conditional CSC template', () => {
     expect(html).toContain('الإندونيسية / الإنجليزية');
     expect(html).not.toContain('أساسًا، مع توافر برامج');
   });
+
+  it('renders «التقديم عن طريق منصة منارتك» as an active interactive button without coming-soon placeholder', () => {
+    const csc = INITIAL_SCHOLARSHIPS.find((item) => item.id === 'csc-china')!;
+    const html = renderToStaticMarkup(
+      <ScholarshipDetailModal
+        scholarship={csc}
+        allScholarships={INITIAL_SCHOLARSHIPS}
+        onClose={noop}
+        onToggleFavorite={noop}
+        isFavorite={false}
+      />,
+    );
+
+    expect(html).toContain('التقديم عن طريق منصة منارتك');
+    expect(html).toContain('<button type="button"');
+    expect(html).not.toContain('التقديم غير متاح');
+    expect(html).not.toContain('>قريباً<');
+  });
 });

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   BriefcaseBusiness,
@@ -9,6 +10,7 @@ import {
   GraduationCap,
   Loader2,
   Plane,
+  RefreshCw,
   Save,
   Search,
   ShieldCheck,
@@ -17,7 +19,7 @@ import {
 } from 'lucide-react';
 import {
   ApiClient as LiveApiClient,
-  type StudentOwnedAssetDto,
+  type PublicServiceCatalogItemDto,
   type StudentServiceRequestDto,
 } from '../../api/client';
 import { isLiveStudentAccountEnabled } from '../../config/studentAccountMode';
@@ -41,8 +43,22 @@ export interface ServiceWizardSourceContext {
   slug?: string;
   opportunityId?: string;
   cycleId?: string;
+  opportunityKind?: 'SCHOLARSHIP' | 'UNIVERSITY_ADMISSION' | 'EXCHANGE' | 'FELLOWSHIP';
   kind: 'SCHOLARSHIP' | 'OPPORTUNITY' | 'SERVICE';
 }
+
+type SmartDocListItem = Awaited<ReturnType<typeof LiveApiClient.listMySmartDocuments>>[number];
+
+type CreatedServiceRequestResult = StudentServiceRequestDto & {
+  receiptMessageSent?: boolean;
+  receiptMessageError?: string | null;
+  v9ExtensionsAttached?: boolean;
+  v9ExtensionsError?: string | null;
+  draftDeleted?: boolean;
+  subItems?: unknown[];
+  applicationLink?: unknown;
+  requirementReviews?: unknown[];
+};
 
 function makeWizardIdempotencyKey(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -112,24 +128,35 @@ export function StudentServiceRequestWizard({
   const [savingDraft, setSavingDraft] = useState(false);
   const [draftNotice, setDraftNotice] = useState<string | null>(null);
 
-  // Step 2: Service-specific fields only (account + academic profile prefilled automatically!)
+  // Step 2: Service-specific fields + official server schema & scholarship cycle selection
+  const [serverService, setServerService] = useState<
+    (PublicServiceCatalogItemDto & { id?: string; managedApplication?: boolean }) | null
+  >(null);
+  const [schemaValues, setSchemaValues] = useState<Record<string, string | number | boolean>>({});
+  const [availableCycles, setAvailableCycles] = useState<
+    Array<{ id: string; cycleKey: string; closesAt: string | null }>
+  >([]);
+  const [selectedCycleId, setSelectedCycleId] = useState<string>(sourceContext?.cycleId || '');
   const [targetDestination, setTargetDestination] = useState(
     sourceContext?.title || academicProfile?.preferredCountries || '',
   );
   const [phoneContact, setPhoneContact] = useState(studentPhone || '');
   const [serviceNotes, setServiceNotes] = useState('');
 
-  // Step 3: Documents (pick from مستنداتي without copying) + Optional Add-on services
-  const [savedAssets, setSavedAssets] = useState<StudentOwnedAssetDto[]>([]);
-  const [loadingAssets, setLoadingAssets] = useState(false);
-  const [selectedAssetIds, setSelectedAssetIds] = useState<string[]>([]);
+  // Step 3: Real Smart Documents (explicit per-requirement binding + optional supporting docs) & Add-ons
+  const [smartDocs, setSmartDocs] = useState<SmartDocListItem[]>([]);
+  const [loadingDocs, setLoadingDocs] = useState(false);
+  const [requirementDocMap, setRequirementDocMap] = useState<
+    Record<string, { documentId: string; assetId: string | null }>
+  >({});
+  const [extraDocIds, setExtraDocIds] = useState<string[]>([]);
   const [selectedAddOnSlugs, setSelectedAddOnSlugs] = useState<string[]>([]);
 
-  // Step 4: Consent & stable idempotent submission
+  // Step 4: Consent & stable idempotent submission with honest partial-failure recovery
   const [consentChecked, setConsentChecked] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [createdResult, setCreatedResult] = useState<StudentServiceRequestDto | null>(null);
+  const [createdResult, setCreatedResult] = useState<CreatedServiceRequestResult | null>(null);
   const submitIdemKeyRef = useRef<string>(makeWizardIdempotencyKey());
 
   useEffect(() => {
@@ -137,6 +164,60 @@ export function StudentServiceRequestWizard({
       setPhoneContact(studentPhone);
     }
   }, [studentPhone, phoneContact]);
+
+  useEffect(() => {
+    if (sourceContext?.cycleId) {
+      setSelectedCycleId(sourceContext.cycleId);
+    }
+    if (sourceContext?.title && !targetDestination) {
+      setTargetDestination(sourceContext.title);
+    }
+  }, [sourceContext, targetDestination]);
+
+  // Fetch canonical published server service schema & managedApplication flag when live
+  useEffect(() => {
+    if (!selectedService || !isLiveStudentAccountEnabled()) {
+      setServerService(null);
+      return;
+    }
+    let active = true;
+    const key = selectedService.slug || selectedService.ownerId || selectedService.id;
+    LiveApiClient.getServiceBySlug(key, 'ar')
+      .then((dto) => {
+        if (active) setServerService(dto as PublicServiceCatalogItemDto & { id?: string; managedApplication?: boolean });
+      })
+      .catch(() => {
+        if (active) setServerService(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedService]);
+
+  // Fetch official scholarship application cycles when scholarship context is present
+  useEffect(() => {
+    const oppId = sourceContext?.opportunityId;
+    if (!oppId || sourceContext?.kind !== 'SCHOLARSHIP') {
+      setAvailableCycles([]);
+      return;
+    }
+    let active = true;
+    ActiveApi.getScholarshipApplicationCycles(oppId)
+      .then((res) => {
+        if (!active) return;
+        const cycles = res?.cycles ?? [];
+        setAvailableCycles(cycles);
+        if (!sourceContext?.cycleId && cycles.length > 0) {
+          setSelectedCycleId((prev) => prev || cycles[0].id);
+        }
+      })
+      .catch(() => {
+        if (active) setAvailableCycles([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [sourceContext?.opportunityId, sourceContext?.kind, sourceContext?.cycleId]);
 
   useEffect(() => {
     let active = true;
@@ -168,29 +249,17 @@ export function StudentServiceRequestWizard({
   useEffect(() => {
     if (step !== 3) return;
     let active = true;
-    setLoadingAssets(true);
-    Promise.allSettled([
-      ActiveApi.listMyActiveStudentAssets('application/pdf'),
-      ActiveApi.listMyActiveStudentAssets('image/'),
-    ])
-      .then(([pdfs, imgs]) => {
+    setLoadingDocs(true);
+    ActiveApi.listMySmartDocuments()
+      .then((list) => {
         if (!active) return;
-        const list: StudentOwnedAssetDto[] = [];
-        const seen = new Set<string>();
-        for (const r of [pdfs, imgs]) {
-          if (r.status === 'fulfilled') {
-            for (const item of r.value.items || []) {
-              if (!seen.has(item.id)) {
-                seen.add(item.id);
-                list.push(item);
-              }
-            }
-          }
-        }
-        setSavedAssets(list);
+        setSmartDocs((list ?? []).filter((d) => d.isActiveVersion));
+      })
+      .catch(() => {
+        if (active) setSmartDocs([]);
       })
       .finally(() => {
-        if (active) setLoadingAssets(false);
+        if (active) setLoadingDocs(false);
       });
     return () => {
       active = false;
@@ -218,9 +287,33 @@ export function StudentServiceRequestWizard({
     [selectedService],
   );
 
-  const toggleAsset = (id: string) => {
-    setSelectedAssetIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+  const catalogRequirements = useMemo(() => {
+    const serverReqs = serverService?.requiredInputsOrDocuments ?? [];
+    const baseReqs = serverReqs.length > 0 ? serverReqs : selectedService?.requirements ?? [];
+    return baseReqs.map((label, idx) => ({
+      key: `req_${idx + 1}`,
+      label,
+      source: (sourceContext?.kind === 'SCHOLARSHIP' ? 'OFFICIAL_SOURCE' : 'SERVICE') as
+        | 'OFFICIAL_SOURCE'
+        | 'SERVICE',
+      required: true,
+    }));
+  }, [serverService?.requiredInputsOrDocuments, selectedService?.requirements, sourceContext?.kind]);
+
+  const totalAttachedDocsCount = useMemo(() => {
+    const ids = new Set<string>();
+    for (const binding of Object.values(requirementDocMap)) {
+      if (binding?.documentId) ids.add(binding.documentId);
+    }
+    for (const id of extraDocIds) {
+      if (id) ids.add(id);
+    }
+    return ids.size;
+  }, [requirementDocMap, extraDocIds]);
+
+  const toggleExtraDoc = (docId: string) => {
+    setExtraDocIds((prev) =>
+      prev.includes(docId) ? prev.filter((x) => x !== docId) : [...prev, docId],
     );
   };
 
@@ -245,7 +338,10 @@ export function StudentServiceRequestWizard({
           targetDestination,
           phoneContact,
           serviceNotes,
-          selectedAssetIds,
+          selectedCycleId,
+          schemaValues,
+          requirementDocMap,
+          extraDocIds,
           selectedAddOnSlugs,
           serviceTitle: selectedService?.title ?? null,
         },
@@ -273,8 +369,17 @@ export function StudentServiceRequestWizard({
     if (typeof p.targetDestination === 'string') setTargetDestination(p.targetDestination);
     if (typeof p.phoneContact === 'string') setPhoneContact(p.phoneContact);
     if (typeof p.serviceNotes === 'string') setServiceNotes(p.serviceNotes);
-    if (Array.isArray(p.selectedAssetIds)) {
-      setSelectedAssetIds(p.selectedAssetIds.filter((x): x is string => typeof x === 'string'));
+    if (typeof p.selectedCycleId === 'string') setSelectedCycleId(p.selectedCycleId);
+    if (p.schemaValues && typeof p.schemaValues === 'object' && !Array.isArray(p.schemaValues)) {
+      setSchemaValues(p.schemaValues as Record<string, string | number | boolean>);
+    }
+    if (p.requirementDocMap && typeof p.requirementDocMap === 'object' && !Array.isArray(p.requirementDocMap)) {
+      setRequirementDocMap(
+        p.requirementDocMap as Record<string, { documentId: string; assetId: string | null }>,
+      );
+    }
+    if (Array.isArray(p.extraDocIds)) {
+      setExtraDocIds(p.extraDocIds.filter((x): x is string => typeof x === 'string'));
     }
     if (Array.isArray(p.selectedAddOnSlugs)) {
       setSelectedAddOnSlugs(p.selectedAddOnSlugs.filter((x): x is string => typeof x === 'string'));
@@ -300,63 +405,104 @@ export function StudentServiceRequestWizard({
     setSubmitting(true);
     setSubmitError(null);
     try {
+      // Build strictly schema-declared requestParameters so ServiceSafety.ts never rejects unknown keys
+      const schemaParams: Record<string, unknown> = {};
+      for (const field of serverService?.inputSchema ?? []) {
+        const val = schemaValues[field.key];
+        if (val !== undefined && val !== '') {
+          schemaParams[field.key] =
+            field.type === 'NUMBER'
+              ? Number(val)
+              : field.type === 'BOOLEAN'
+                ? Boolean(val)
+                : String(val);
+        }
+      }
+
       const selectedAddOnObjs = relatedAddOns.filter((s) => selectedAddOnSlugs.includes(s.slug));
-      const addOnTitles = selectedAddOnObjs.map((s) => `${s.title} (${s.code || s.slug})`);
       const structuredAddOns = selectedAddOnObjs.map((s) => ({
         serviceId: s.ownerId || s.slug,
         serviceTitle: s.title,
         manaratakFeeMinor: 0,
         externalFeeMinor: 0,
-        pricingMode: 'QUOTE',
-      }));
-      const structuredRequirements = (selectedService.requirements ?? []).map((label, idx) => ({
-        requirementKey: `req_${idx + 1}`,
-        requirementLabel: label,
-        requirementSource: 'SERVICE',
-        required: true,
-        assetId: selectedAssetIds[idx] ?? null,
+        currencyCode: 'USD',
+        pricingMode: 'QUOTE_REQUIRED' as const,
       }));
 
+      // Explicit per-requirement Smart Document bindings (ZERO positional array-index guessing!)
+      const structuredRequirements = catalogRequirements.map((reqItem) => {
+        const bound = requirementDocMap[reqItem.key];
+        return {
+          key: reqItem.key,
+          label: reqItem.label,
+          source: reqItem.source,
+          required: reqItem.required,
+          documentId: bound?.documentId ?? null,
+          assetId: bound?.assetId ?? null,
+        };
+      });
+
+      const linkedAssetIds = Array.from(
+        new Set<string>([
+          ...Object.values(requirementDocMap)
+            .map((b) => b?.assetId || b?.documentId)
+            .filter((x): x is string => Boolean(x)),
+          ...extraDocIds,
+        ]),
+      );
+
+      const oppId = sourceContext?.opportunityId?.trim() || undefined;
+      const isManagedApplication =
+        serverService?.managedApplication === true ||
+        (!serverService && sourceContext?.kind === 'SCHOLARSHIP');
+      const opportunityKind =
+        sourceContext?.opportunityKind ??
+        (sourceContext?.kind === 'SCHOLARSHIP' ? 'SCHOLARSHIP' : undefined);
+
       const created = await ActiveApi.createMyStudentServiceRequest({
-        serviceId: selectedService.ownerId || selectedService.slug,
+        serviceId: serverService?.id || selectedService.ownerId || selectedService.slug,
+        serviceTitle: selectedService.title,
+        ...(oppId && isManagedApplication ? { applicationOpportunityId: oppId } : {}),
+        ...(oppId && !isManagedApplication ? { relatedOpportunityId: oppId } : {}),
+        ...(selectedCycleId.trim() ? { cycleId: selectedCycleId.trim() } : {}),
+        ...(opportunityKind ? { opportunityKind } : {}),
         consent: true,
         idempotencyKey: submitIdemKeyRef.current,
-        requestParameters: {
-          serviceTitle: selectedService.title,
+        ...(Object.keys(schemaParams).length > 0 ? { requestParameters: schemaParams } : {}),
+        wizardMetadata: {
           serviceCode: selectedService.code || selectedService.slug,
           sector: selectedService.audience,
-          sourceTitle: sourceContext?.title || undefined,
-          sourceSlug: sourceContext?.slug || undefined,
-          applicationOpportunityId: sourceContext?.opportunityId || undefined,
-          cycleId: sourceContext?.cycleId || undefined,
-          draftId: activeDraftId || undefined,
-          targetDestination: targetDestination.trim() || undefined,
-          phoneContact: phoneContact.trim() || undefined,
-          notes: serviceNotes.trim() || undefined,
-          linkedAssetIds: selectedAssetIds,
-          selectedAddOns: addOnTitles,
-          addOnServices: structuredAddOns,
-          requirements: structuredRequirements,
-          academicProfileSnapshot: academicProfile
-            ? {
-                qualification: academicProfile.qualification || '',
-                gpa: academicProfile.gpa || '',
-                targetDegree: academicProfile.targetDegree || '',
-                nationality: academicProfile.nationality || '',
-              }
-            : undefined,
+          ...(sourceContext?.title ? { sourceTitle: sourceContext.title } : {}),
+          ...(sourceContext?.slug ? { sourceSlug: sourceContext.slug } : {}),
+          ...(targetDestination.trim() ? { targetDestination: targetDestination.trim() } : {}),
+          ...(phoneContact.trim() ? { phoneContact: phoneContact.trim() } : {}),
+          ...(serviceNotes.trim() ? { notes: serviceNotes.trim() } : {}),
         },
+        ...(structuredAddOns.length > 0 ? { addOnServices: structuredAddOns } : {}),
+        ...(structuredRequirements.length > 0 ? { requirements: structuredRequirements } : {}),
+        ...(linkedAssetIds.length > 0 ? { linkedAssetIds } : {}),
+        ...(activeDraftId ? { draftId: activeDraftId } : {}),
       });
-      if (activeDraftId) {
-        void ActiveApi.deleteMyServiceDraft(activeDraftId).catch(() => undefined);
+
+      const hasPartialFailure =
+        created.v9ExtensionsAttached === false || created.receiptMessageSent === false;
+
+      if (!hasPartialFailure && activeDraftId) {
+        if (!created.draftDeleted) {
+          void ActiveApi.deleteMyServiceDraft(activeDraftId).catch(() => undefined);
+        }
         setDrafts((prev) => prev.filter((d) => d.id !== activeDraftId));
         setActiveDraftId(null);
       }
+
       setCreatedResult(created);
-      onClearSourceContext?.();
-      // Clause 7.2: Redirect student directly to unified messaging after confirmed submission
-      if (onCreated) {
-        onCreated(created, true);
+
+      // Clause 7.2 & Reliability: Only auto-redirect when BOTH extensions & receipt succeeded!
+      if (!hasPartialFailure) {
+        onClearSourceContext?.();
+        if (onCreated) {
+          onCreated(created, true);
+        }
       }
     } catch (err) {
       setSubmitError(
@@ -370,22 +516,87 @@ export function StudentServiceRequestWizard({
   };
 
   if (createdResult) {
+    const extFailed = createdResult.v9ExtensionsAttached === false;
+    const receiptFailed = createdResult.receiptMessageSent === false;
+    const hasPartialIssue = extFailed || receiptFailed;
+
     return (
-      <SummarySectionCard title="تم استلام طلبك بنجاح" icon={CheckCircle2} metaLabel={`#${createdResult.publicId}`}>
-        <div className="rounded-xl border border-[#0E7C86]/30 bg-[#F6F8FA] dark:bg-[#0B1529]/80 p-4 text-center space-y-2.5">
-          <span className="mx-auto grid h-10 w-10 place-items-center rounded-2xl bg-[#0E7C86] text-white shadow-xs">
-            <CheckCircle2 className="h-5 w-5 text-white" aria-hidden="true" />
+      <SummarySectionCard
+        title={hasPartialIssue ? 'تم تسجيل الطلب مع تنبيه استكمال' : 'تم استلام طلبك بنجاح'}
+        icon={hasPartialIssue ? AlertTriangle : CheckCircle2}
+        metaLabel={`#${createdResult.publicId}`}
+      >
+        <div
+          className={`rounded-xl border p-4 text-center space-y-2.5 ${
+            hasPartialIssue
+              ? 'border-amber-400/60 bg-amber-50/70 dark:bg-amber-950/25'
+              : 'border-[#0E7C86]/30 bg-[#F6F8FA] dark:bg-[#0B1529]/80'
+          }`}
+        >
+          <span
+            className={`mx-auto grid h-10 w-10 place-items-center rounded-2xl text-white shadow-xs ${
+              hasPartialIssue ? 'bg-amber-600' : 'bg-[#0E7C86]'
+            }`}
+          >
+            {hasPartialIssue ? (
+              <AlertTriangle className="h-5 w-5 text-white" aria-hidden="true" />
+            ) : (
+              <CheckCircle2 className="h-5 w-5 text-white" aria-hidden="true" />
+            )}
           </span>
           <h4 className="text-[13px] font-bold text-[#142B5F] dark:text-white">
             تم تسجيل طلب «{selectedService?.title}»
           </h4>
-          <p className="text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
-            الرقم المرجعي: <strong className="text-[#142B5F] dark:text-[#DFC276] tabular-nums">{createdResult.publicId}</strong> · تم إرسال رسالة استلام تلقائية إلى محادثتك الدائمة في «مراسلاتي».
-          </p>
+          {hasPartialIssue ? (
+            <div className="space-y-1.5 text-[11px] font-semibold text-amber-900 dark:text-amber-200">
+              <p>
+                الرقم المرجعي:{' '}
+                <strong className="tabular-nums">{createdResult.publicId}</strong> — الطلب مسجّل بالفعل في النظام،
+                لكن لم تكتمل إحدى الخطوات التابعة:
+              </p>
+              {extFailed && (
+                <p>
+                  • تعذر إكمال ربط الملحقات (الخدمات الفرعية / المتطلبات / ملف التقديم):{' '}
+                  {createdResult.v9ExtensionsError || 'خطأ مؤقت'}.
+                </p>
+              )}
+              {receiptFailed && (
+                <p>
+                  • تعذر إرسال رسالة الاستلام التلقائية إلى «مراسلاتي»:{' '}
+                  {createdResult.receiptMessageError || 'خطأ مؤقت'}.
+                </p>
+              )}
+              <p className="text-[10px]">
+                تم الاحتفاظ ببياناتك وبمفتاح منع التكرار — يمكنك إعادة المحاولة الآن لإكمال الربط والرسالة دون إنشاء طلب مكرر.
+              </p>
+            </div>
+          ) : (
+            <p className="text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+              الرقم المرجعي:{' '}
+              <strong className="text-[#142B5F] dark:text-[#DFC276] tabular-nums">
+                {createdResult.publicId}
+              </strong>{' '}
+              · تم إرسال رسالة استلام تلقائية إلى محادثتك الدائمة في «مراسلاتي».
+            </p>
+          )}
           <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+            {hasPartialIssue && (
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => void handleConfirmSubmit()}
+                className="mn-workspace-btn-sm inline-flex items-center gap-1.5 rounded-lg bg-[#142B5F] hover:bg-[#0E7C86] px-3.5 text-[11px] font-bold text-white cursor-pointer disabled:opacity-50"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${submitting ? 'animate-spin' : ''}`} aria-hidden="true" />
+                <span>إعادة إكمال الربط والرسالة بأمان (دون تكرار الطلب)</span>
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => onCreated?.(createdResult, true)}
+              onClick={() => {
+                onClearSourceContext?.();
+                onCreated?.(createdResult, true);
+              }}
               className="mn-workspace-btn-sm inline-flex items-center gap-1.5 rounded-lg bg-[#0E7C86] hover:bg-[#142B5F] px-3.5 text-[11px] font-bold text-white cursor-pointer"
             >
               <span>متابعة في مراسلاتي</span>
@@ -393,7 +604,10 @@ export function StudentServiceRequestWizard({
             </button>
             <button
               type="button"
-              onClick={() => onCreated?.(createdResult, false)}
+              onClick={() => {
+                onClearSourceContext?.();
+                onCreated?.(createdResult, false);
+              }}
               className="mn-workspace-btn-sm inline-flex items-center gap-1.5 rounded-lg border border-[#142B5F]/20 dark:border-white/20 bg-white dark:bg-[#10264A] px-3.5 text-[11px] font-bold text-[#142B5F] dark:text-white cursor-pointer"
             >
               <span>عرض في طلباتي</span>
@@ -712,6 +926,65 @@ export function StudentServiceRequestWizard({
             </div>
           </div>
 
+          {/* Official Scholarship Cycle Selector when coming from a scholarship */}
+          {availableCycles.length > 0 && (
+            <label className="block rounded-xl border border-[#DFC276]/50 bg-[#FCFAF3] dark:bg-[#0B1529] p-3">
+              <span className="block text-[10.5px] font-bold text-[#142B5F] dark:text-[#DFC276] mb-1">
+                دورة التقديم الرسمية للمنحة (تُربط بسجل تقديمك بدقة)
+              </span>
+              <select
+                value={selectedCycleId}
+                onChange={(e) => setSelectedCycleId(e.target.value)}
+                className="w-full h-9 rounded-lg border border-[#142B5F]/15 dark:border-[#7EAEE5]/25 bg-white dark:bg-[#10264A] px-2.5 text-[11px] font-bold text-[#142B5F] dark:text-white outline-none focus:border-[#0E7C86]"
+              >
+                {availableCycles.map((cyc) => (
+                  <option key={cyc.id} value={cyc.id}>
+                    {cyc.cycleKey}
+                    {cyc.closesAt ? ` — إغلاق ${cyc.closesAt.slice(0, 10)}` : ''}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+
+          {/* Server-defined Dynamic Schema Inputs (ONLY these go into requestParameters) */}
+          {(serverService?.inputSchema ?? []).length > 0 && (
+            <div className="rounded-xl border border-[#0E7C86]/25 bg-white dark:bg-[#10264A] p-3 space-y-2">
+              <span className="block text-[10.5px] font-bold text-[#142B5F] dark:text-white">
+                حقول نموذج الخدمة المعتمد
+              </span>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {(serverService?.inputSchema ?? []).map((field) => (
+                  <label key={field.key} className="block">
+                    <span className="block text-[10px] font-bold text-[#142B5F] dark:text-white mb-1">
+                      {field.key} {field.required ? '*' : ''}
+                    </span>
+                    {field.type === 'BOOLEAN' ? (
+                      <input
+                        type="checkbox"
+                        checked={Boolean(schemaValues[field.key])}
+                        onChange={(e) =>
+                          setSchemaValues((prev) => ({ ...prev, [field.key]: e.target.checked }))
+                        }
+                        className="h-4 w-4 accent-[#0E7C86]"
+                      />
+                    ) : (
+                      <input
+                        type={field.type === 'NUMBER' ? 'number' : 'text'}
+                        required={field.required}
+                        value={String(schemaValues[field.key] ?? '')}
+                        onChange={(e) =>
+                          setSchemaValues((prev) => ({ ...prev, [field.key]: e.target.value }))
+                        }
+                        className="w-full rounded-xl border border-[#142B5F]/15 dark:border-[#7EAEE5]/25 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-1.5 text-[11px] font-medium text-[#142B5F] dark:text-white outline-none focus:border-[#0E7C86]"
+                      />
+                    )}
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Service-Specific Inputs Only */}
           <div className="grid gap-2.5 sm:grid-cols-2">
             <label className="block">
@@ -785,26 +1058,89 @@ export function StudentServiceRequestWizard({
         </div>
       )}
 
-      {/* STEP 3: Requirements + Pick from مستنداتي + Optional Add-on Services */}
+      {/* STEP 3: Explicit Per-Requirement Smart Document Binding + Supporting Docs + Add-on Services */}
       {step === 3 && selectedService && (
         <div className="space-y-3">
-          {/* Official Requirements from Catalog */}
-          <div className="rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-3 space-y-1.5">
-            <h4 className="text-[11.5px] font-bold text-[#142B5F] dark:text-white">
-              متطلبات الخدمة
-            </h4>
-            {(selectedService.requirements ?? []).length > 0 ? (
-              <ul className="space-y-1">
-                {selectedService.requirements.map((req, idx) => (
-                  <li
-                    key={idx}
-                    className="flex items-start gap-1.5 text-[10.5px] font-medium text-[#142B5F] dark:text-[#DCE7F0]"
-                  >
-                    <FileCheck2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0E7C86]" />
-                    <span>{req}</span>
-                  </li>
-                ))}
-              </ul>
+          {/* Official Requirements with EXPLICIT per-requirement Smart Document binding */}
+          <div className="rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-3 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <h4 className="text-[11.5px] font-bold text-[#142B5F] dark:text-white">
+                ربط كل متطلب بمستنده الصحيح من «مستنداتي الذكية»
+              </h4>
+              {loadingDocs && <span className="text-[10px] text-[#5C707C]">جارٍ التحميل...</span>}
+            </div>
+            {catalogRequirements.length > 0 ? (
+              <div className="space-y-2">
+                {catalogRequirements.map((reqItem) => {
+                  const bound = requirementDocMap[reqItem.key];
+                  const boundDoc = bound
+                    ? smartDocs.find((d) => d.id === bound.documentId) ?? null
+                    : null;
+                  return (
+                    <div
+                      key={reqItem.key}
+                      className="rounded-lg border border-[#142B5F]/10 bg-white dark:bg-[#10264A] p-2.5 space-y-1.5"
+                    >
+                      <div className="flex items-start justify-between gap-2 text-[10.5px] font-bold text-[#142B5F] dark:text-white">
+                        <span className="flex items-start gap-1.5">
+                          <FileCheck2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0E7C86]" />
+                          <span>{reqItem.label}</span>
+                        </span>
+                        <span className="shrink-0 text-[9.5px] text-[#0E7C86] dark:text-[#38C6D4]">
+                          {bound ? 'مربوط بمستند' : 'يمكن إرفاقه لاحقاً'}
+                        </span>
+                      </div>
+                      <select
+                        aria-label={`اختر مستنداً لمتطلب ${reqItem.label}`}
+                        value={bound?.documentId ?? ''}
+                        onChange={(e) => {
+                          const docId = e.target.value;
+                          if (!docId) {
+                            setRequirementDocMap((prev) => {
+                              const next = { ...prev };
+                              delete next[reqItem.key];
+                              return next;
+                            });
+                            return;
+                          }
+                          const chosen = smartDocs.find((d) => d.id === docId);
+                          setRequirementDocMap((prev) => ({
+                            ...prev,
+                            [reqItem.key]: {
+                              documentId: docId,
+                              assetId: chosen?.assetId ?? null,
+                            },
+                          }));
+                        }}
+                        className="w-full h-8 rounded-lg border border-[#142B5F]/15 dark:border-[#7EAEE5]/25 bg-[#F6F8FA] dark:bg-[#0B1529] px-2 text-[10.5px] font-semibold text-[#142B5F] dark:text-white outline-none focus:border-[#0E7C86]"
+                      >
+                        <option value="">— سأرفقه لاحقاً أو عبر مراسلاتي —</option>
+                        {smartDocs.map((doc) => (
+                          <option key={doc.id} value={doc.id}>
+                            {doc.title} (v{doc.version}
+                            {doc.relationType === 'TRANSLATED'
+                              ? ' · مترجم'
+                              : doc.relationType === 'CERTIFIED'
+                                ? ' · مصدّق'
+                                : ' · أصل'}
+                            {doc.validityStatus === 'EXPIRED'
+                              ? ' · منتهي الصلاحية'
+                              : doc.validityStatus === 'EXPIRING_SOON'
+                                ? ' · قريب الانتهاء'
+                                : ''}
+                            )
+                          </option>
+                        ))}
+                      </select>
+                      {boundDoc?.validityStatus === 'EXPIRED' && (
+                        <p className="text-[9.5px] font-bold text-rose-700 dark:text-rose-300">
+                          تنبيه: صلاحية المستند المختار منتهية؛ يُنصح باستبداله بإصدار أحدث من «مستنداتي».
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             ) : (
               <p className="text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
                 تُراجع المتطلبات التفصيلية مع مستشار منارتك بعد الاستلام الأولي للطلب.
@@ -812,24 +1148,24 @@ export function StudentServiceRequestWizard({
             )}
           </div>
 
-          {/* Select existing files from مستنداتي (Single Upload, Reuse by Reference) */}
+          {/* Optional Additional Supporting Smart Documents + Direct Upload into Smart Documents */}
           <div className="rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-white dark:bg-[#10264A] p-3 space-y-2">
             <h4 className="text-[11.5px] font-bold text-[#142B5F] dark:text-white">
-              اختر مستندات متوفرة في «مستنداتي» (دون إعادة رفع)
+              مستندات داعمة إضافية من «مستنداتي» أو رفع مستند جديد
             </h4>
-            {loadingAssets ? (
-              <p className="text-[10.5px] text-[#5C707C]">جارٍ تحميل مستنداتك...</p>
-            ) : savedAssets.length === 0 ? (
+            {loadingDocs ? (
+              <p className="text-[10.5px] text-[#5C707C]">جارٍ تحميل مستنداتك الذكية...</p>
+            ) : smartDocs.length === 0 ? (
               <p className="text-[10.5px] text-[#5C707C] dark:text-[#9BB4C7]">
-                لا توجد مستندات محفوظة في مكتبتك حالياً. يمكنك رفع مستند الآن أو إرساله لاحقاً عبر مراسلاتي.
+                لا توجد مستندات محفوظة في مكتبتك حالياً. ارفع مستنداً الآن ليُحفظ تلقائياً في «مستنداتي الذكية» ويصبح متاحاً للربط أعلاه.
               </p>
             ) : (
-              <div className="space-y-1.5 max-h-40 overflow-y-auto">
-                {savedAssets.map((asset) => {
-                  const checked = selectedAssetIds.includes(asset.id);
+              <div className="space-y-1.5 max-h-36 overflow-y-auto">
+                {smartDocs.map((doc) => {
+                  const checked = extraDocIds.includes(doc.id);
                   return (
                     <label
-                      key={asset.id}
+                      key={doc.id}
                       className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 cursor-pointer transition-colors ${
                         checked
                           ? 'border-[#0E7C86] bg-[#0E7C86]/10'
@@ -840,16 +1176,16 @@ export function StudentServiceRequestWizard({
                         <input
                           type="checkbox"
                           checked={checked}
-                          onChange={() => toggleAsset(asset.id)}
+                          onChange={() => toggleExtraDoc(doc.id)}
                           className="h-4 w-4 accent-[#0E7C86]"
                         />
                         <FileText className="h-3.5 w-3.5 shrink-0 text-[#0E7C86]" />
                         <span className="text-[10.5px] font-bold text-[#142B5F] dark:text-white truncate">
-                          {asset.metadata?.originalFilename || asset.reference}
+                          {doc.title} (v{doc.version})
                         </span>
                       </span>
                       <span className="shrink-0 text-[9.5px] font-bold text-[#0E7C86]">
-                        متوفر في مستنداتي
+                        {doc.validityStatus === 'EXPIRED' ? 'منتهي الصلاحية' : 'متوفر في مستنداتي'}
                       </span>
                     </label>
                   );
@@ -859,11 +1195,24 @@ export function StudentServiceRequestWizard({
 
             <div className="pt-2 border-t border-[#142B5F]/8">
               <StudentDocumentUpload
-                onUploaded={(uploaded) => {
-                  setSavedAssets((prev) => [uploaded, ...prev.filter((a) => a.id !== uploaded.id)]);
-                  setSelectedAssetIds((prev) =>
-                    prev.includes(uploaded.id) ? prev : [...prev, uploaded.id],
-                  );
+                onUploaded={async (uploaded) => {
+                  try {
+                    const createdDoc = await ActiveApi.createMySmartDocument({
+                      assetId: uploaded.id,
+                      documentType: 'OTHER',
+                      title: uploaded.metadata?.originalFilename || uploaded.reference || 'مستند جديد',
+                      relationType: 'ORIGINAL',
+                    });
+                    const refreshed = await ActiveApi.listMySmartDocuments().catch(() => []);
+                    setSmartDocs(refreshed.filter((d) => d.isActiveVersion));
+                    if (createdDoc?.id) {
+                      setExtraDocIds((prev) =>
+                        prev.includes(createdDoc.id) ? prev : [...prev, createdDoc.id],
+                      );
+                    }
+                  } catch {
+                    setExtraDocIds((prev) => (prev.includes(uploaded.id) ? prev : [...prev, uploaded.id]));
+                  }
                 }}
               />
             </div>
@@ -963,7 +1312,7 @@ export function StudentServiceRequestWizard({
               )}
               <div className="flex justify-between gap-2">
                 <span className="text-[#5C707C] dark:text-[#9BB4C7]">المستندات المرفقة:</span>
-                <strong className="text-[#0E7C86] dark:text-[#38C6D4]">{selectedAssetIds.length} مستند</strong>
+                <strong className="text-[#0E7C86] dark:text-[#38C6D4]">{totalAttachedDocsCount} مستند</strong>
               </div>
               {selectedAddOnSlugs.length > 0 && (
                 <div className="flex justify-between gap-2">

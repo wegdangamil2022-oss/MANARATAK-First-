@@ -254,18 +254,66 @@ export function StudentWorkspacePage({
   >([]);
   const [unreadMessagesCount, setUnreadMessagesCount] = useState(0);
   const [chatContextRequest, setChatContextRequest] = useState<UnifiedChatContextRequest | null>(null);
-  const [serviceWizardContext, setServiceWizardContext] = useState<ServiceWizardSourceContext | null>(null);
+  const parseWizardContextFromSearch = (searchStr: string): ServiceWizardSourceContext | null => {
+    const qs = new URLSearchParams(searchStr);
+    const sourceType = qs.get('sourceType')?.toUpperCase();
+    const opportunityId = qs.get('opportunityId') || qs.get('scholarshipId') || qs.get('sourceId') || undefined;
+    const sourceTitle = qs.get('sourceTitle') || undefined;
+    const sourceSlug = qs.get('sourceSlug') || undefined;
+    const cycleId = qs.get('cycleId') || undefined;
+    const oppKindRaw = qs.get('opportunityKind')?.toUpperCase();
+    const opportunityKind =
+      oppKindRaw === 'SCHOLARSHIP' ||
+      oppKindRaw === 'UNIVERSITY_ADMISSION' ||
+      oppKindRaw === 'EXCHANGE' ||
+      oppKindRaw === 'FELLOWSHIP'
+        ? oppKindRaw
+        : sourceType === 'SCHOLARSHIP'
+          ? 'SCHOLARSHIP'
+          : sourceType === 'UNIVERSITY'
+            ? 'UNIVERSITY_ADMISSION'
+            : undefined;
+    if (!opportunityId && !sourceTitle && !sourceSlug) return null;
+    return {
+      title: sourceTitle || sourceSlug || opportunityId || 'خدمة مطلوبة',
+      slug: sourceSlug,
+      opportunityId,
+      cycleId,
+      opportunityKind,
+      kind:
+        sourceType === 'SCHOLARSHIP'
+          ? 'SCHOLARSHIP'
+          : sourceType === 'SERVICE'
+            ? 'SERVICE'
+            : 'OPPORTUNITY',
+    };
+  };
+  const [serviceWizardContext, setServiceWizardContext] = useState<ServiceWizardSourceContext | null>(() =>
+    typeof window !== 'undefined' ? parseWizardContextFromSearch(window.location.search) : null,
+  );
   const [headerAvatarUrl, setHeaderAvatarUrl] = useState<string | null>(null);
 
   useEffect(() => {
     const onAuthChange = () => setRetryKey((v) => v + 1);
     const onTabRequest = (event: Event) => {
-      const requested = (event as CustomEvent<{ tab?: string }>).detail?.tab ?? null;
+      const detail = (event as CustomEvent<{ tab?: string; search?: string }>).detail;
+      const requested = detail?.tab ?? null;
       const next = resolveTabFromQuery(requested);
       if (next) {
         setTab(next);
         if (requested?.toLowerCase() === 'documents' || requested?.toLowerCase() === 'docs') {
           setOpportunitiesSubTabRequest('DOCUMENTS');
+        }
+      }
+      const searchToParse = detail?.search ?? (typeof window !== 'undefined' ? window.location.search : '');
+      if (searchToParse) {
+        const qs = new URLSearchParams(searchToParse);
+        if (qs.get('action') === 'request') {
+          setServicesHubTab('REQUEST_SERVICE');
+          const svcKey = qs.get('serviceKey');
+          if (svcKey) setInitialServiceKey(svcKey);
+          const parsedCtx = parseWizardContextFromSearch(searchToParse);
+          if (parsedCtx) setServiceWizardContext(parsedCtx);
         }
       }
     };
@@ -460,6 +508,13 @@ export function StudentWorkspacePage({
       if (requested?.toLowerCase() === 'documents' || requested?.toLowerCase() === 'docs') {
         setOpportunitiesSubTabRequest('DOCUMENTS');
       }
+    }
+    if (params.get('action') === 'request') {
+      setServicesHubTab('REQUEST_SERVICE');
+      const svcKey = params.get('serviceKey');
+      if (svcKey) setInitialServiceKey(svcKey);
+      const parsedCtx = parseWizardContextFromSearch(location.search);
+      if (parsedCtx) setServiceWizardContext(parsedCtx);
     }
     if ((next === 'LEARNING' || next === 'VAULT') && location.hash === '#certificates') {
       window.setTimeout(() => document.getElementById('certificates')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
@@ -1349,6 +1404,10 @@ export function StudentWorkspacePage({
                   setServiceTotal((t) => t + 1);
                   setSelectedServiceRequest(created);
                   setServicesHubTab('ORDERS');
+                  void Promise.allSettled([
+                    ApiClient.listMyApplicationServiceLinks().then(setApplicationServiceLinks),
+                    ApiClient.listMyStudentApplicationTrackers().then(setApplicationTrackers),
+                  ]);
                   if (goToMessages) {
                     setChatContextRequest({
                       id: created.id,

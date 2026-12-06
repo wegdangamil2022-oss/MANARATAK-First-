@@ -341,6 +341,8 @@ export function AdminRequestOneUploadDeliveryPanel({
   const [sessionScheduledAt, setSessionScheduledAt] = useState('');
   const [sessionTimezone, setSessionTimezone] = useState('Asia/Riyadh');
   const [sessionInstructions, setSessionInstructions] = useState('');
+  const [subItemOptions, setSubItemOptions] = useState<Array<{ id: string; serviceTitle: string }>>([]);
+  const [targetSubItemId, setTargetSubItemId] = useState('');
   const [uploading, setUploading] = useState(false);
   const [retryingChatId, setRetryingChatId] = useState<string | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
@@ -363,7 +365,17 @@ export function AdminRequestOneUploadDeliveryPanel({
 
   useEffect(() => {
     void loadDeliverables();
-  }, [loadDeliverables]);
+    void adminApiClient
+      .request<{ data: AdminRequestV9Details }>(
+        `/admin/services/requests/${encodeURIComponent(requestId)}/v9-details`,
+      )
+      .then((res) => {
+        setSubItemOptions(
+          (res.data?.subItems ?? []).map((s) => ({ id: s.id, serviceTitle: s.serviceTitle })),
+        );
+      })
+      .catch(() => setSubItemOptions([]));
+  }, [loadDeliverables, requestId]);
 
   const handleDeliver = async (e: FormEvent) => {
     e.preventDefault();
@@ -392,6 +404,7 @@ export function AdminRequestOneUploadDeliveryPanel({
               mimeType: selectedFile.type || 'application/octet-stream',
               contentBase64: await fileToBase64(selectedFile),
               ...(notes.trim() ? { notes: notes.trim() } : {}),
+              ...(targetSubItemId ? { subItemId: targetSubItemId } : {}),
             }
           : {
               mode,
@@ -401,9 +414,10 @@ export function AdminRequestOneUploadDeliveryPanel({
                 meetingUrl: sessionMeetingUrl.trim() || null,
                 scheduledAt: sessionScheduledAt ? new Date(sessionScheduledAt).toISOString() : null,
                 timezone: sessionTimezone.trim() || 'Asia/Riyadh',
-                instructions: sessionInstructions.trim() || null,
+                summary: sessionInstructions.trim() || null,
               },
               ...(notes.trim() ? { notes: notes.trim() } : {}),
+              ...(targetSubItemId ? { subItemId: targetSubItemId } : {}),
             };
 
       const res = await adminApiClient.request<{
@@ -500,6 +514,23 @@ export function AdminRequestOneUploadDeliveryPanel({
         </div>
 
         <div className="grid gap-2 sm:grid-cols-3 text-xs">
+          {subItemOptions.length > 0 && (
+            <label className="sm:col-span-3 block">
+              <span className="font-bold text-slate-700">ربط المخرج بخدمة فرعية محددة (اختياري)</span>
+              <select
+                value={targetSubItemId}
+                onChange={(e) => setTargetSubItemId(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+              >
+                <option value="">مخرج للطلب الرئيسي بالكامل</option>
+                {subItemOptions.map((sub) => (
+                  <option key={sub.id} value={sub.id}>
+                    خدمة فرعية: {sub.serviceTitle}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           {[
             {
               id: 'CHAT_ONLY' as const,
@@ -1059,6 +1090,13 @@ export interface AdminRequestV9Details {
     externalFeeMinor: number;
     currencyCode: string;
     pricingMode: string;
+    deliverableId?: string | null;
+    deliverable?: {
+      id: string;
+      filename: string;
+      version: number;
+      deliveredAt: string | null;
+    } | null;
     notes: string | null;
   }>;
   quotes: Array<{
@@ -1097,6 +1135,10 @@ export interface AdminRequestV9Details {
     requirementSource: string;
     required: boolean;
     documentId: string | null;
+    documentTitle?: string | null;
+    documentVersion?: number | null;
+    documentValidityStatus?: string | null;
+    sharingRevoked?: boolean;
     assetId: string | null;
     status: string;
     reviewReason: string | null;
@@ -1145,7 +1187,7 @@ export function AdminRequestRequirementsReviewPanel({
   const submitReview = async (
     requirementKey: string,
     requirementLabel: string,
-    status: 'APPROVED' | 'REJECTED' | 'REPLACEMENT_REQUIRED' | 'PENDING',
+    status: 'APPROVED' | 'REJECTED' | 'REPLACEMENT_REQUESTED' | 'MISSING',
     notifyChat = false,
   ) => {
     setBusyKey(requirementKey);
@@ -1162,24 +1204,11 @@ export function AdminRequestRequirementsReviewPanel({
             requirementKey,
             requirementLabel,
             status,
+            notifyStudentInChat: notifyChat,
             ...(reason ? { reviewReason: reason } : {}),
           }),
         },
       );
-      if (notifyChat) {
-        await adminApiClient.request(
-          `/admin/services/requests/${encodeURIComponent(requestId)}/messages`,
-          {
-            method: 'POST',
-            headers: { 'Idempotency-Key': createAdminIdempotencyKey() },
-            body: JSON.stringify({
-              body: `يرجى استكمال أو استبدال المتطلب «${requirementLabel}» للطلب #${requestPublicId}${reason ? `: ${reason}` : '.'}`,
-              internal: false,
-              attachRequestContext: true,
-            }),
-          },
-        );
-      }
       setFeedback(`تم تحديث مراجعة المتطلب «${requirementLabel}» بنجاح.`);
       await load();
     } catch (err) {
@@ -1194,7 +1223,7 @@ export function AdminRequestRequirementsReviewPanel({
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-xs font-bold text-slate-900 inline-flex items-center gap-1.5">
           <ClipboardCheck size={15} className="text-teal-700" />
-          مراجعة المتطلبات والمستندات ({reviews.length})
+          مراجعة المتطلبات والمستندات — #{requestPublicId} ({reviews.length})
         </h3>
         <button type="button" className="sf-secondary" onClick={() => void load()}>
           <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
@@ -1217,8 +1246,16 @@ export function AdminRequestRequirementsReviewPanel({
                 <div>
                   <strong className="text-slate-900">{rev.requirementLabel}</strong>
                   <span className="mr-2 text-[11px] text-slate-500">
-                    ({rev.requirementSource === 'OFFICIAL' ? 'متطلب رسمي' : 'متطلب خدمة'})
+                    ({rev.requirementSource === 'OFFICIAL_SOURCE' ? 'متطلب رسمي' : 'متطلب خدمة'})
                   </span>
+                  {rev.documentTitle && (
+                    <span className="block text-[11px] text-teal-800">
+                      المستند: {rev.documentTitle}
+                      {rev.documentVersion ? ` (v${rev.documentVersion})` : ''}
+                      {rev.documentValidityStatus === 'EXPIRED' ? ' · منتهي الصلاحية' : ''}
+                      {rev.sharingRevoked ? ' · سُحبت موافقة المشاركة من الطالب' : ''}
+                    </span>
+                  )}
                 </div>
                 <span className="rounded-full bg-white border border-slate-200 px-2 py-0.5 text-[11px] font-bold text-slate-700">
                   {rev.status}
@@ -1250,7 +1287,7 @@ export function AdminRequestRequirementsReviewPanel({
                     type="button"
                     disabled={busyKey === rev.requirementKey}
                     onClick={() =>
-                      void submitReview(rev.requirementKey, rev.requirementLabel, 'REPLACEMENT_REQUIRED', true)
+                      void submitReview(rev.requirementKey, rev.requirementLabel, 'REPLACEMENT_REQUESTED', true)
                     }
                     className="sf-secondary"
                   >
@@ -1259,7 +1296,7 @@ export function AdminRequestRequirementsReviewPanel({
                   <button
                     type="button"
                     disabled={busyKey === rev.requirementKey}
-                    onClick={() => void submitReview(rev.requirementKey, rev.requirementLabel, 'REJECTED')}
+                    onClick={() => void submitReview(rev.requirementKey, rev.requirementLabel, 'REJECTED', true)}
                     className="sf-secondary text-red-700"
                   >
                     رفض
@@ -1285,7 +1322,7 @@ export function AdminRequestRequirementsReviewPanel({
             disabled={!newLabel.trim() || busyKey === '__new__'}
             onClick={() => {
               const key = `req_${Date.now()}`;
-              void submitReview(key, newLabel.trim(), 'REPLACEMENT_REQUIRED', true).then(() =>
+              void submitReview(key, newLabel.trim(), 'MISSING', true).then(() =>
                 setNewLabel(''),
               );
             }}
@@ -1314,6 +1351,8 @@ export function AdminRequestSubItemsPanel({
   const [loading, setLoading] = useState(true);
   const [serviceTitle, setServiceTitle] = useState('');
   const [feeUsd, setFeeUsd] = useState('0');
+  const [externalFeeUsd, setExternalFeeUsd] = useState('0');
+  const [staffBySubId, setStaffBySubId] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -1350,14 +1389,15 @@ export function AdminRequestSubItemsPanel({
             serviceId: `addon-${Date.now()}`,
             serviceTitle: serviceTitle.trim(),
             manaratakFeeMinor: Math.max(0, Math.round(Number(feeUsd || 0) * 100)),
-            externalFeeMinor: 0,
+            externalFeeMinor: Math.max(0, Math.round(Number(externalFeeUsd || 0) * 100)),
             currencyCode: 'USD',
-            pricingMode: Number(feeUsd || 0) > 0 ? 'FIXED' : 'QUOTE',
+            pricingMode: Number(feeUsd || 0) + Number(externalFeeUsd || 0) > 0 ? 'FIXED' : 'QUOTE_REQUIRED',
           }),
         },
       );
       setServiceTitle('');
       setFeeUsd('0');
+      setExternalFeeUsd('0');
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'تعذر إضافة الخدمة الفرعية.');
@@ -1366,7 +1406,10 @@ export function AdminRequestSubItemsPanel({
     }
   };
 
-  const handleStatusChange = async (subItemId: string, status: string) => {
+  const handlePatchSubItem = async (
+    subItemId: string,
+    patch: { status?: string; assignedStaffId?: string | null },
+  ) => {
     setSaving(true);
     try {
       await adminApiClient.request(
@@ -1374,12 +1417,12 @@ export function AdminRequestSubItemsPanel({
         {
           method: 'PATCH',
           headers: { 'Idempotency-Key': createAdminIdempotencyKey() },
-          body: JSON.stringify({ status }),
+          body: JSON.stringify(patch),
         },
       );
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'تعذر تحديث حالة الخدمة الفرعية.');
+      setError(err instanceof Error ? err.message : 'تعذر تحديث بيانات الخدمة الفرعية.');
     } finally {
       setSaving(false);
     }
@@ -1404,21 +1447,54 @@ export function AdminRequestSubItemsPanel({
                 <strong className="text-slate-900">{sub.serviceTitle}</strong>
                 <span className="block text-[11px] text-slate-500">
                   رسوم منارتك: {(sub.manaratakFeeMinor / 100).toFixed(2)} {sub.currencyCode}
+                  {sub.externalFeeMinor > 0
+                    ? ` · رسوم خارجية: ${(sub.externalFeeMinor / 100).toFixed(2)} ${sub.currencyCode}`
+                    : ''}
+                  {sub.assignedStaffId ? ` · المسؤول: ${sub.assignedStaffId}` : ''}
                 </span>
+                {sub.deliverable && (
+                  <span className="block text-[11px] font-bold text-teal-800">
+                    مخرج مرتبط: {sub.deliverable.filename} (v{sub.deliverable.version})
+                  </span>
+                )}
               </div>
               {canManage ? (
-                <select
-                  value={sub.status}
-                  disabled={saving}
-                  onChange={(e) => void handleStatusChange(sub.id, e.target.value)}
-                  className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
-                >
-                  <option value="PENDING">بانتظار البدء</option>
-                  <option value="IN_PROGRESS">قيد التنفيذ</option>
-                  <option value="READY_FOR_DELIVERY">جاهزة للتسليم</option>
-                  <option value="COMPLETED">مكتملة</option>
-                  <option value="CANCELLED">ملغاة</option>
-                </select>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <input
+                    type="text"
+                    value={staffBySubId[sub.id] ?? sub.assignedStaffId ?? ''}
+                    onChange={(e) =>
+                      setStaffBySubId((prev) => ({ ...prev, [sub.id]: e.target.value }))
+                    }
+                    placeholder="معرّف الموظف المسؤول"
+                    className="w-32 rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px]"
+                  />
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() =>
+                      void handlePatchSubItem(sub.id, {
+                        assignedStaffId: (staffBySubId[sub.id] ?? sub.assignedStaffId ?? '').trim() || null,
+                      })
+                    }
+                    className="sf-secondary"
+                  >
+                    تعيين
+                  </button>
+                  <select
+                    value={sub.status}
+                    disabled={saving}
+                    onChange={(e) => void handlePatchSubItem(sub.id, { status: e.target.value })}
+                    className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
+                  >
+                    <option value="REQUESTED">تم الاستلام</option>
+                    <option value="PENDING">بانتظار البدء</option>
+                    <option value="IN_PROGRESS">قيد التنفيذ</option>
+                    <option value="READY_FOR_DELIVERY">جاهزة للتسليم</option>
+                    <option value="COMPLETED">مكتملة</option>
+                    <option value="CANCELLED">ملغاة</option>
+                  </select>
+                </div>
               ) : (
                 <span className="font-bold text-slate-700">{sub.status}</span>
               )}
@@ -1441,7 +1517,16 @@ export function AdminRequestSubItemsPanel({
             step="0.5"
             value={feeUsd}
             onChange={(e) => setFeeUsd(e.target.value)}
-            placeholder="الرسوم USD"
+            placeholder="منارتك USD"
+            className="w-24 rounded-lg border border-slate-300 px-2 py-1.5"
+          />
+          <input
+            type="number"
+            min="0"
+            step="0.5"
+            value={externalFeeUsd}
+            onChange={(e) => setExternalFeeUsd(e.target.value)}
+            placeholder="خارجية USD"
             className="w-24 rounded-lg border border-slate-300 px-2 py-1.5"
           />
           <button type="submit" disabled={saving || !serviceTitle.trim()} className="sf-secondary">

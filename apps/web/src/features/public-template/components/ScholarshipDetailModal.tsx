@@ -21,6 +21,7 @@ interface ScholarshipDetailModalProps {
   onOpenScholarship?: (scholarshipId: string) => void;
   onOpenArticle?: (articleId: string) => void;
   onOpenService?: (service: Service) => void;
+  onApplyThroughManaratak?: (scholarship: Scholarship, activeCycleId?: string | null) => void;
   contextualServices?: Service[];
   isLoadingDetails?: boolean;
   searchAnchor?: string;
@@ -40,6 +41,7 @@ export const ScholarshipDetailModal: React.FC<ScholarshipDetailModalProps> = ({
   onOpenScholarship,
   onOpenArticle,
   onOpenService,
+  onApplyThroughManaratak,
   contextualServices = [],
   isLoadingDetails = false,
   searchAnchor,
@@ -172,6 +174,7 @@ export const ScholarshipDetailModal: React.FC<ScholarshipDetailModalProps> = ({
           onOpenScholarship,
           onOpenArticle,
           onOpenService,
+          onApplyThroughManaratak,
           isLoadingDetails,
           showActionButtons: true,
         },

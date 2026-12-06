@@ -161,6 +161,49 @@ export default function App() {
     }
     navigate({activeTab: 'account'});
   }
+  const [pendingServiceOrigin, setPendingServiceOrigin] = useState<{
+    kind: 'SCHOLARSHIP' | 'OPPORTUNITY' | 'SERVICE';
+    opportunityKind?: 'SCHOLARSHIP' | 'UNIVERSITY_ADMISSION' | 'EXCHANGE' | 'FELLOWSHIP';
+    opportunityId?: string;
+    slug?: string;
+    title?: string;
+    cycleId?: string;
+  } | null>(null);
+  function openServiceRequestWizard(params: {
+    serviceKey?: string;
+    sourceType: 'SCHOLARSHIP' | 'OPPORTUNITY' | 'SERVICE';
+    opportunityKind?: 'SCHOLARSHIP' | 'UNIVERSITY_ADMISSION' | 'EXCHANGE' | 'FELLOWSHIP';
+    opportunityId?: string;
+    sourceSlug?: string;
+    sourceTitle?: string;
+    cycleId?: string;
+  }) {
+    const query = new URLSearchParams({
+      tab: 'services',
+      action: 'request',
+      sourceType: params.sourceType,
+    });
+    if (params.serviceKey) query.set('serviceKey', params.serviceKey);
+    if (params.opportunityKind) query.set('opportunityKind', params.opportunityKind);
+    if (params.opportunityId) query.set('opportunityId', params.opportunityId);
+    if (params.sourceSlug) query.set('sourceSlug', params.sourceSlug);
+    if (params.sourceTitle) query.set('sourceTitle', params.sourceTitle);
+    if (params.cycleId) query.set('cycleId', params.cycleId);
+    const targetUrl = `/${language}/student?${query.toString()}`;
+    preservePostLoginReturn(targetUrl);
+    if (typeof window !== 'undefined') {
+      window.history.replaceState(window.history.state, '', targetUrl);
+      window.dispatchEvent(
+        new CustomEvent('manaratak-student-tab-request', {
+          detail: { tab: 'services', search: `?${query.toString()}` },
+        }),
+      );
+    }
+    setSelectedScholarship(null);
+    setSelectedUniversity(null);
+    setSelectedService(null);
+    navigate({ activeTab: 'account' });
+  }
   // UI States
   const [activeTab, setActiveTab] = navigation.field('activeTab');
   const [selectedCategory, setSelectedCategory] = navigation.field('selectedCategory');
@@ -2347,6 +2390,18 @@ export default function App() {
               setSelectedService(nextService);
               window.scrollTo({ top: 0, behavior: 'instant' });
             }}
+            sourceContext={pendingServiceOrigin}
+            onOpenWizard={(service) => {
+              openServiceRequestWizard({
+                serviceKey: service.slug || service.code || service.id,
+                sourceType: pendingServiceOrigin?.kind ?? 'SERVICE',
+                opportunityKind: pendingServiceOrigin?.opportunityKind,
+                opportunityId: pendingServiceOrigin?.opportunityId,
+                sourceSlug: pendingServiceOrigin?.slug ?? service.slug ?? service.id,
+                sourceTitle: pendingServiceOrigin?.title ?? service.title,
+                cycleId: pendingServiceOrigin?.cycleId,
+              });
+            }}
             onRequestService={publicDataMode === 'api' ? (requestParameters, idempotencyKey) => handleRequestService(selectedService, requestParameters, idempotencyKey) : undefined}
             onBack={goBack}
             onOpenContext={(category) => {
@@ -2490,7 +2545,35 @@ export default function App() {
               setSelectedArticle(article);
               window.scrollTo({ top: 0, behavior: 'instant' });
             }}
+            contextualServices={services.filter((s) => s.audience === 'student').slice(0, 6)}
+            onApplyThroughManaratak={(sch, activeCycleId) => {
+              openServiceRequestWizard({
+                serviceKey: 'SCH-01',
+                sourceType: 'SCHOLARSHIP',
+                opportunityKind: 'SCHOLARSHIP',
+                opportunityId: sch.ownerId || sch.id,
+                sourceSlug: sch.slug || sch.id,
+                sourceTitle: sch.title,
+                cycleId: activeCycleId ?? undefined,
+              });
+            }}
             onOpenService={(service) => {
+              const rawCycles = (
+                activeScholarshipForModal.publishedData as
+                  | { applicationCycles?: Array<{ id?: string; status?: string }> }
+                  | undefined
+              )?.applicationCycles;
+              const activeCycle =
+                rawCycles?.find((c) => c?.status === 'OPEN' || c?.status === 'ACTIVE') ??
+                rawCycles?.[0];
+              setPendingServiceOrigin({
+                kind: 'SCHOLARSHIP',
+                opportunityKind: 'SCHOLARSHIP',
+                opportunityId: activeScholarshipForModal.ownerId || activeScholarshipForModal.id,
+                slug: activeScholarshipForModal.slug || activeScholarshipForModal.id,
+                title: activeScholarshipForModal.title,
+                cycleId: activeCycle?.id,
+              });
               setSelectedScholarship(null);
               setSelectedServiceTrack(service.audience);
               setSelectedService(service);
@@ -2541,10 +2624,17 @@ export default function App() {
               setSelectedArticle(article);
               window.scrollTo({ top: 0, behavior: 'instant' });
             }}
-            contextualServices={services}
+            contextualServices={services.filter((s) => s.audience === 'student').slice(0, 6)}
             onOpenService={(service) => {
               // Keep the university selected underneath the service detail so Back returns
               // to the originating university context instead of losing the navigation origin.
+              setPendingServiceOrigin({
+                kind: 'OPPORTUNITY',
+                opportunityKind: 'UNIVERSITY_ADMISSION',
+                opportunityId: selectedUniversity.ownerId || selectedUniversity.id,
+                slug: selectedUniversity.slug || selectedUniversity.id,
+                title: selectedUniversity.name,
+              });
               setServiceReturnTab(null);
               setSelectedServiceTrack(service.audience);
               setSelectedService(service);

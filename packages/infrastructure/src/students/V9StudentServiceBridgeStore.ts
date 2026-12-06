@@ -16,7 +16,9 @@ export type MessageContextCardKind =
   | 'OFFICIAL_DELIVERY'
   | 'REVISION_REQUEST'
   | 'REQUIREMENT_REQUEST'
-  | 'QUOTE_PROPOSED';
+  | 'QUOTE_PROPOSED'
+  | 'QUOTE_ACCEPTED'
+  | 'QUOTE_DECLINED';
 
 export interface MessageContextCardDto {
   cardKind: MessageContextCardKind;
@@ -1124,6 +1126,7 @@ export async function deliverFileForServiceRequest(
     sessionDetails?: ServiceDeliverableSessionDetails | null;
     notes?: string;
     idempotencyKey?: string;
+    subItemId?: string | null;
   },
 ): Promise<{
   mode: DeliveryMode;
@@ -1135,6 +1138,23 @@ export async function deliverFileForServiceRequest(
   deduplicated?: boolean;
 }> {
   await ensureV9StudentServiceBridgeTables(prisma);
+
+  const normalizedSubItemId = input.subItemId?.trim() || null;
+  if (normalizedSubItemId) {
+    const ownedSubItem = await prisma.serviceRequestSubItemRecord
+      .findFirst({
+        where: {
+          id: normalizedSubItemId,
+          parentRequestId: input.requestId,
+          studentReferenceId: input.studentId,
+        },
+        select: { id: true },
+      })
+      .catch(() => null);
+    if (!ownedSubItem) {
+      throw new Error('SUB_SERVICE_ITEM_NOT_FOUND');
+    }
+  }
 
   // V9 Clause 13.3: Honor idempotencyKey to prevent duplicate deliverables/attachments/messages on retry
   if (input.idempotencyKey && input.mode !== 'CHAT_ONLY') {
@@ -1253,6 +1273,19 @@ export async function deliverFileForServiceRequest(
       ${input.idempotencyKey ?? null}, 'PUBLISHED', ${sessionJson}::jsonb
     )
   `;
+
+  if (normalizedSubItemId) {
+    await prisma.serviceRequestSubItemRecord
+      .updateMany({
+        where: {
+          id: normalizedSubItemId,
+          parentRequestId: input.requestId,
+          studentReferenceId: input.studentId,
+        },
+        data: { deliverableId },
+      })
+      .catch(() => {});
+  }
 
   const notificationId = randomUUID();
   await prisma.studentNotificationProjection.create({

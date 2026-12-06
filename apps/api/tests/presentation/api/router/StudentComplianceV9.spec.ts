@@ -8,6 +8,9 @@ import {
   unlinkGoogleLoginMethod,
   proposeServiceRequestQuote,
   decideServiceRequestQuote,
+  attachV9ExtensionsOnRequestCreated,
+  reviewServiceRequestRequirement,
+  getServiceRequestV9Extensions,
 } from '@manaratak/infrastructure';
 
 function createInMemoryV9Prisma() {
@@ -67,6 +70,12 @@ function createInMemoryV9Prisma() {
   ];
   const searchHistory: any[] = [];
   const notifications: any[] = [];
+  const subItems: any[] = [];
+  const applicationLinks: any[] = [];
+  const requirementReviews: any[] = [];
+  const scholarships: any[] = [
+    { id: 'sch-csc', slug: 'csc-2026', applicationDeadline: new Date('2027-03-31T00:00:00Z') },
+  ];
   const supportMessages: any[] = [
     {
       id: 'msg-pub',
@@ -92,7 +101,9 @@ function createInMemoryV9Prisma() {
   ];
 
   const prisma: any = {
+    $executeRaw: async () => 0,
     $executeRawUnsafe: async () => 0,
+    $queryRaw: async () => [],
     $queryRawUnsafe: async () => [],
     $transaction: async (fn: (tx: any) => Promise<any>) => fn(prisma),
     assetRecord: {
@@ -143,8 +154,40 @@ function createInMemoryV9Prisma() {
     studentDocumentUsageRecord: {
       findMany: async ({ where }: any) =>
         usages.filter(
-          (u) => !where?.studentReferenceId || u.studentReferenceId === where.studentReferenceId,
+          (u) =>
+            (!where?.studentReferenceId || u.studentReferenceId === where.studentReferenceId) &&
+            (!where?.targetKind || u.targetKind === where.targetKind) &&
+            (!where?.targetId || u.targetId === where.targetId),
         ),
+      findFirst: async ({ where }: any) =>
+        usages.find(
+          (u) =>
+            (!where?.documentId || u.documentId === where.documentId) &&
+            (!where?.studentReferenceId || u.studentReferenceId === where.studentReferenceId) &&
+            (!where?.targetKind || u.targetKind === where.targetKind) &&
+            (!where?.targetId || u.targetId === where.targetId) &&
+            (where?.requirementKey === undefined || u.requirementKey === where.requirementKey),
+        ) ?? null,
+      create: async ({ data }: any) => {
+        const rec = { consentGrantedAt: new Date(), consentRevokedAt: null, reviewStatus: 'PENDING', ...data };
+        usages.push(rec);
+        return rec;
+      },
+      updateMany: async ({ where, data }: any) => {
+        let count = 0;
+        for (let i = 0; i < usages.length; i++) {
+          if (
+            (!where?.studentReferenceId || usages[i].studentReferenceId === where.studentReferenceId) &&
+            (!where?.targetKind || usages[i].targetKind === where.targetKind) &&
+            (!where?.targetId || usages[i].targetId === where.targetId) &&
+            (!where?.requirementKey || usages[i].requirementKey === where.requirementKey)
+          ) {
+            usages[i] = { ...usages[i], ...data };
+            count++;
+          }
+        }
+        return { count };
+      },
     },
     studentApplicationDocumentBinding: {
       findMany: async () => bindings,
@@ -181,8 +224,36 @@ function createInMemoryV9Prisma() {
         return data;
       },
     },
-    scholarship: { findMany: async () => [] },
-    studentApplicationTracker: { findMany: async () => trackers },
+    scholarship: {
+      findMany: async () => scholarships,
+      findFirst: async ({ where }: any) =>
+        scholarships.find(
+          (s) =>
+            where?.OR?.some((c: any) => (c.id && s.id === c.id) || (c.slug && s.slug === c.slug)) ||
+            (where?.id && s.id === where.id),
+        ) ?? null,
+      findUnique: async ({ where }: any) => scholarships.find((s) => s.id === where.id) ?? null,
+    },
+    scholarshipApplicationCycle: {
+      findFirst: async () => null,
+    },
+    studentApplicationTracker: {
+      findMany: async () => trackers,
+      findUnique: async ({ where }: any) => trackers.find((t) => t.id === where.id) ?? null,
+      findFirst: async ({ where }: any) =>
+        trackers.find(
+          (t) =>
+            (!where?.studentReferenceId || t.studentReferenceId === where.studentReferenceId) &&
+            (!where?.scholarshipId || t.scholarshipId === where.scholarshipId) &&
+            (!where?.cycleReferenceId || t.cycleReferenceId === where.cycleReferenceId) &&
+            (!where?.status || t.status === where.status),
+        ) ?? null,
+      create: async ({ data }: any) => {
+        const rec = { id: data.id || `trk-${trackers.length + 1}`, updatedAt: new Date(), ...data };
+        trackers.push(rec);
+        return rec;
+      },
+    },
     serviceRequestRecord: {
       findMany: async () => requests,
       findFirst: async ({ where }: any) => requests.find((r) => r.id === where.id) ?? null,
@@ -218,7 +289,57 @@ function createInMemoryV9Prisma() {
       },
     },
     invoiceRecord: { findMany: async () => [] },
-    serviceRequestSubItemRecord: { findMany: async () => [] },
+    serviceRequestSubItemRecord: {
+      findMany: async ({ where }: any) =>
+        subItems.filter(
+          (s) =>
+            (!where?.parentRequestId || s.parentRequestId === where.parentRequestId) &&
+            (!where?.studentReferenceId || s.studentReferenceId === where.studentReferenceId),
+        ),
+      findFirst: async ({ where }: any) =>
+        subItems.find(
+          (s) =>
+            (!where?.id || s.id === where.id) &&
+            (!where?.parentRequestId || s.parentRequestId === where.parentRequestId) &&
+            (!where?.studentReferenceId || s.studentReferenceId === where.studentReferenceId) &&
+            (!where?.serviceId || s.serviceId === where.serviceId) &&
+            (where?.requirementKey === undefined || s.requirementKey === where.requirementKey),
+        ) ?? null,
+      create: async ({ data }: any) => {
+        const rec = { createdAt: new Date(), updatedAt: new Date(), ...data };
+        subItems.push(rec);
+        return rec;
+      },
+    },
+    serviceRequestApplicationLinkRecord: {
+      findUnique: async ({ where }: any) =>
+        applicationLinks.find((l) => l.serviceRequestId === where.serviceRequestId) ?? null,
+      upsert: async ({ where, update, create }: any) => {
+        const idx = applicationLinks.findIndex((l) => l.serviceRequestId === where.serviceRequestId);
+        if (idx >= 0) {
+          applicationLinks[idx] = { ...applicationLinks[idx], ...update };
+          return applicationLinks[idx];
+        }
+        applicationLinks.push(create);
+        return create;
+      },
+    },
+    serviceRequestRequirementReviewRecord: {
+      findMany: async ({ where }: any) =>
+        requirementReviews.filter((r) => !where?.requestId || r.requestId === where.requestId),
+      upsert: async ({ where, update, create }: any) => {
+        const key = where.requestId_requirementKey;
+        const idx = requirementReviews.findIndex(
+          (r) => r.requestId === key.requestId && r.requirementKey === key.requirementKey,
+        );
+        if (idx >= 0) {
+          requirementReviews[idx] = { ...requirementReviews[idx], ...update };
+          return requirementReviews[idx];
+        }
+        requirementReviews.push(create);
+        return create;
+      },
+    },
     studentSavedCollection: { findMany: async () => [] },
     studentSupportCaseRecord: { findMany: async () => [{ id: 'case-1', studentReferenceId: 'stu-1' }] },
     studentSupportMessageRecord: {
@@ -253,7 +374,20 @@ function createInMemoryV9Prisma() {
     },
   };
 
-  return { prisma, docs, usages, credentials, quotes, requests, searchHistory, workspaces };
+  return {
+    prisma,
+    docs,
+    usages,
+    credentials,
+    quotes,
+    requests,
+    trackers,
+    subItems,
+    applicationLinks,
+    requirementReviews,
+    searchHistory,
+    workspaces,
+  };
 }
 
 describe('MANARATAK V9 Final Compliance Store', () => {
@@ -363,5 +497,111 @@ describe('MANARATAK V9 Final Compliance Store', () => {
       decision: 'ACCEPTED',
     });
     expect(decided.status).toBe('ACCEPTED');
+  });
+
+  it('idempotently creates sub-services, binds exact scholarship cycle without cross-cycle leaks, and syncs requirement reviews to document usages', async () => {
+    const { prisma, trackers, subItems, usages } = createInMemoryV9Prisma();
+    // Seed existing tracker on an older cycle
+    trackers[0].cycleReferenceId = 'cycle-2026';
+    trackers[0].stage = 'SUBMITTED';
+
+    const passportDoc = await upsertSmartStudentDocument(prisma, 'stu-1', {
+      assetId: 'asset-1',
+      documentType: 'PASSPORT',
+      title: 'جواز السفر الرسمي',
+      relationType: 'ORIGINAL',
+    });
+    expect(passportDoc).not.toBeNull();
+
+    const payload = {
+      requestId: 'req-1',
+      requestPublicId: 'SRV-1001',
+      studentId: 'stu-1',
+      serviceId: 'svc-csc',
+      serviceTitle: 'التقديم على منحة الحكومة الصينية',
+      applicationOpportunityId: 'csc-2026',
+      cycleId: 'cycle-2027',
+      opportunityKind: 'SCHOLARSHIP' as const,
+      addOnServices: [
+        {
+          serviceId: 'svc-translate',
+          serviceTitle: 'ترجمة أكاديمية معتمدة',
+          manaratakFeeMinor: 3500,
+          externalFeeMinor: 0,
+          currencyCode: 'USD',
+          pricingMode: 'FIXED' as const,
+        },
+      ],
+      requirements: [
+        {
+          key: 'req_passport',
+          label: 'نسخة جواز السفر',
+          source: 'OFFICIAL_SOURCE' as const,
+          required: true,
+          documentId: passportDoc!.id,
+          assetId: 'asset-1',
+        },
+      ],
+      linkedAssetIds: ['asset-1'],
+    };
+
+    const first = await attachV9ExtensionsOnRequestCreated(prisma, payload);
+    // Retry with identical payload must NOT duplicate sub-items or document usages!
+    const retry = await attachV9ExtensionsOnRequestCreated(prisma, payload);
+
+    expect(subItems.length).toBe(1);
+    expect(retry.subItems.length).toBe(1);
+    expect(usages.length).toBe(1);
+    expect(usages[0].requirementKey).toBe('req_passport');
+
+    // Exact cycle-2027 tracker created WITHOUT mutating existing cycle-2026 SUBMITTED tracker
+    expect(trackers.length).toBe(2);
+    expect(trackers[0].cycleReferenceId).toBe('cycle-2026');
+    expect(trackers[0].stage).toBe('SUBMITTED');
+    expect(first.applicationLink?.cycleId).toBe('cycle-2027');
+    expect(first.applicationLink?.opportunityId).toBe('sch-csc');
+
+    // Admin requirement review syncs back to StudentDocumentUsageRecord
+    await reviewServiceRequestRequirement(prisma, {
+      requestId: 'req-1',
+      requestPublicId: 'SRV-1001',
+      serviceTitle: 'التقديم على منحة الحكومة الصينية',
+      studentId: 'stu-1',
+      staffId: 'staff-1',
+      requirementKey: 'req_passport',
+      requirementLabel: 'نسخة جواز السفر',
+      status: 'APPROVED',
+      notifyStudentInChat: false,
+    });
+    expect(usages[0].reviewStatus).toBe('APPROVED');
+
+    // Extended V9 details return enriched document metadata
+    const details = await getServiceRequestV9Extensions(prisma, 'req-1', 'stu-1');
+    expect(details.requirementReviews[0]?.documentTitle).toBe('جواز السفر الرسمي');
+    expect(details.requirementReviews[0]?.sharingRevoked).toBe(false);
+  });
+
+  it('rejects linking a translated document to another student document (cross-student isolation)', async () => {
+    const { prisma, docs } = createInMemoryV9Prisma();
+    docs.push({
+      id: 'other-student-doc',
+      studentReferenceId: 'stu-other',
+      assetId: 'asset-other',
+      documentType: 'PASSPORT',
+      title: 'مستند طالب آخر',
+      archivedAt: null,
+      version: 1,
+      isActiveVersion: true,
+    });
+
+    await expect(
+      upsertSmartStudentDocument(prisma, 'stu-1', {
+        assetId: 'asset-1',
+        documentType: 'PASSPORT',
+        title: 'ترجمة جواز',
+        relationType: 'TRANSLATED',
+        relatedDocumentId: 'other-student-doc',
+      }),
+    ).rejects.toThrow('STUDENT_RELATED_DOCUMENT_NOT_FOUND');
   });
 });

@@ -1069,6 +1069,38 @@ export async function listSmartStudentDocuments(prisma: PrismaClient, studentId:
   }
 
   const allDocs = [...newlyRegistered, ...docs];
+  const docByIdMap = new Map(allDocs.map((d) => [d.id, d]));
+
+  // Build version lineage chains (via replacesDocumentId) so students can inspect full version history
+  const rootOf = (docId: string): string => {
+    let cur = docByIdMap.get(docId);
+    const visited = new Set<string>();
+    while (cur?.replacesDocumentId && !visited.has(cur.id)) {
+      visited.add(cur.id);
+      const parent = docByIdMap.get(cur.replacesDocumentId);
+      if (!parent) break;
+      cur = parent;
+    }
+    return cur?.id ?? docId;
+  };
+  const versionsByRoot = new Map<string, Array<{ id: string; version: number; title: string; isActiveVersion: boolean; createdAt: string | null; assetId: string | null }>>();
+  for (const d of allDocs) {
+    const rId = rootOf(d.id);
+    const list = versionsByRoot.get(rId) ?? [];
+    list.push({
+      id: d.id,
+      version: d.version,
+      title: d.title,
+      isActiveVersion: d.isActiveVersion,
+      createdAt: toIso(d.createdAt),
+      assetId: d.assetId,
+    });
+    versionsByRoot.set(rId, list);
+  }
+  for (const list of versionsByRoot.values()) {
+    list.sort((a, b) => b.version - a.version);
+  }
+
   const usagesByDoc = new Map<string, typeof usages>();
   for (const u of usages) {
     const arr = usagesByDoc.get(u.documentId) ?? [];
@@ -1159,9 +1191,13 @@ export async function listSmartStudentDocuments(prisma: PrismaClient, studentId:
       byteSize: doc.byteSize,
       relationType: doc.relationType,
       relatedDocumentId: doc.relatedDocumentId,
+      relatedDocumentTitle: doc.relatedDocumentId
+        ? docByIdMap.get(doc.relatedDocumentId)?.title ?? null
+        : null,
       replacesDocumentId: doc.replacesDocumentId,
       version: doc.version,
       isActiveVersion: doc.isActiveVersion,
+      versionHistory: versionsByRoot.get(rootOf(doc.id)) ?? [],
       language: doc.language,
       issuingAuthority: doc.issuingAuthority,
       issuedAt: toIso(doc.issuedAt),
@@ -1197,6 +1233,19 @@ export async function upsertSmartStudentDocument(
 ) {
   await ensureV9ComplianceTables(prisma);
 
+  let validatedRelatedDocId: string | null = null;
+  if (input.relatedDocumentId) {
+    if (input.id && input.relatedDocumentId === input.id) {
+      throw new Error('STUDENT_DOCUMENT_SELF_LINK_FORBIDDEN');
+    }
+    const related = await prisma.studentDocumentRecord.findFirst({
+      where: { id: input.relatedDocumentId, studentReferenceId: studentId, archivedAt: null },
+      select: { id: true },
+    });
+    if (!related) throw new Error('STUDENT_RELATED_DOCUMENT_NOT_FOUND');
+    validatedRelatedDocId = related.id;
+  }
+
   if (input.assetId) {
     const ownedAsset = await prisma.assetRecord.findFirst({
       where: { id: input.assetId, ownerId: studentId, ownerType: 'STUDENT', deletedAt: null },
@@ -1211,7 +1260,7 @@ export async function upsertSmartStudentDocument(
           documentType: input.documentType,
           title: input.title.trim(),
           relationType: input.relationType ?? 'ORIGINAL',
-          relatedDocumentId: input.relatedDocumentId ?? null,
+          relatedDocumentId: validatedRelatedDocId,
           language: input.language?.trim() || null,
           issuingAuthority: input.issuingAuthority?.trim() || null,
           issuedAt: input.issuedAt ?? null,
@@ -1235,7 +1284,7 @@ export async function upsertSmartStudentDocument(
         mimeType: typeof meta.mimeType === 'string' ? meta.mimeType : null,
         byteSize: typeof meta.byteSize === 'number' ? meta.byteSize : null,
         relationType: input.relationType ?? 'ORIGINAL',
-        relatedDocumentId: input.relatedDocumentId ?? null,
+        relatedDocumentId: validatedRelatedDocId,
         version: 1,
         isActiveVersion: true,
         language: input.language?.trim() || null,
@@ -1255,7 +1304,7 @@ export async function upsertSmartStudentDocument(
       documentType: input.documentType,
       title: input.title.trim(),
       relationType: input.relationType ?? 'ORIGINAL',
-      relatedDocumentId: input.relatedDocumentId ?? null,
+      relatedDocumentId: validatedRelatedDocId,
       language: input.language?.trim() || null,
       issuingAuthority: input.issuingAuthority?.trim() || null,
       issuedAt: input.issuedAt ?? null,
@@ -1472,128 +1521,191 @@ export async function attachV9ExtensionsOnRequestCreated(
 ) {
   await ensureV9ComplianceTables(prisma);
 
-  const createdSubItems = [];
-  for (const addOn of input.addOnServices ?? []) {
-    const item = await prisma.serviceRequestSubItemRecord.create({
-      data: {
-        id: randomUUID(),
-        parentRequestId: input.requestId,
-        studentReferenceId: input.studentId,
-        serviceId: addOn.serviceId,
-        serviceTitle: addOn.serviceTitle,
-        requirementKey: addOn.requirementKey ?? null,
-        status: 'REQUESTED',
-        manaratakFeeMinor: Math.max(0, Math.round(addOn.manaratakFeeMinor ?? 0)),
-        externalFeeMinor: Math.max(0, Math.round(addOn.externalFeeMinor ?? 0)),
-        currencyCode: addOn.currencyCode ?? 'USD',
-        pricingMode: addOn.pricingMode ?? 'QUOTE_REQUIRED',
-      },
-    });
-    createdSubItems.push(item);
-  }
-
-  // V9 Clauses 4 & 9: Link managed service request to StudentApplicationTracker WITHOUT duplicating tracker
-  // and WITHOUT conflating service status with official academic submission/acceptance status.
-  let applicationLink = null;
-  if (input.applicationOpportunityId) {
-    const cycleRef = input.cycleId?.trim() || 'LEGACY';
-    let tracker = await prisma.studentApplicationTracker.findFirst({
-      where: {
-        studentReferenceId: input.studentId,
-        scholarshipId: input.applicationOpportunityId,
-        cycleReferenceId: cycleRef,
-      },
-    });
-    if (!tracker) {
-      tracker = await prisma.studentApplicationTracker.findFirst({
+  return prisma.$transaction(async (tx) => {
+    // 1. Sub-Services (100% Idempotent: reuse existing sub-item on retry instead of duplicating)
+    const createdSubItems = [];
+    for (const addOn of input.addOnServices ?? []) {
+      const reqKey = addOn.requirementKey?.trim() || null;
+      const existingSub = await tx.serviceRequestSubItemRecord.findFirst({
         where: {
+          parentRequestId: input.requestId,
           studentReferenceId: input.studentId,
-          scholarshipId: input.applicationOpportunityId,
-          status: 'ACTIVE',
+          serviceId: addOn.serviceId,
+          requirementKey: reqKey,
         },
-        orderBy: { updatedAt: 'desc' },
       });
+      if (existingSub) {
+        createdSubItems.push(existingSub);
+        continue;
+      }
+      const item = await tx.serviceRequestSubItemRecord.create({
+        data: {
+          id: randomUUID(),
+          parentRequestId: input.requestId,
+          studentReferenceId: input.studentId,
+          serviceId: addOn.serviceId,
+          serviceTitle: addOn.serviceTitle,
+          requirementKey: reqKey,
+          status: 'REQUESTED',
+          manaratakFeeMinor: Math.max(0, Math.round(addOn.manaratakFeeMinor ?? 0)),
+          externalFeeMinor: Math.max(0, Math.round(addOn.externalFeeMinor ?? 0)),
+          currencyCode: (addOn.currencyCode ?? 'USD').toUpperCase(),
+          pricingMode: addOn.pricingMode ?? 'QUOTE_REQUIRED',
+        },
+      });
+      createdSubItems.push(item);
     }
-    if (!tracker) {
-      const scholarship = await prisma.scholarship
-        .findUnique({
-          where: { id: input.applicationOpportunityId },
+
+    // 2. V9 Clauses 4 & 9: Link managed/contextual service request to exact Scholarship + Cycle
+    //    WITHOUT duplicating trackers and WITHOUT conflating service status with official academic status.
+    let applicationLink = null;
+    if (input.applicationOpportunityId) {
+      const oppRef = input.applicationOpportunityId.trim();
+      const scholarship = await tx.scholarship
+        .findFirst({
+          where: { OR: [{ id: oppRef }, { slug: oppRef }] },
           select: { id: true, slug: true, applicationDeadline: true },
         })
         .catch(() => null);
-      tracker = await prisma.studentApplicationTracker.create({
-        data: {
-          id: randomUUID(),
+      const canonicalScholarshipId = scholarship?.id ?? oppRef;
+      const explicitCycleId = input.cycleId?.trim() || null;
+
+      let resolvedCycleRef = explicitCycleId || 'LEGACY';
+      if (!explicitCycleId && scholarship?.id) {
+        const activeCycle = await tx.scholarshipApplicationCycle
+          ?.findFirst({
+            where: { scholarshipId: scholarship.id },
+            orderBy: { closesAt: 'asc' },
+            select: { id: true },
+          })
+          .catch(() => null);
+        if (activeCycle?.id) {
+          resolvedCycleRef = activeCycle.id;
+        }
+      }
+
+      let tracker = await tx.studentApplicationTracker.findFirst({
+        where: {
           studentReferenceId: input.studentId,
-          scholarshipId: input.applicationOpportunityId,
-          scholarshipSlug: scholarship?.slug ?? null,
-          cycleReferenceId: cycleRef,
-          stage: 'PREPARING_DOCUMENTS',
-          status: 'ACTIVE',
-          deadlineAt: scholarship?.applicationDeadline ?? null,
-          notes: `مرتبط بطلب الخدمة ${input.requestPublicId} (حالة التقديم الرسمي مستقلة عن تنفيذ الخدمة).`,
+          scholarshipId: canonicalScholarshipId,
+          cycleReferenceId: resolvedCycleRef,
+        },
+      });
+      // Only fall back to another active tracker for the same scholarship when caller did NOT request a specific cycle
+      if (!tracker && !explicitCycleId) {
+        tracker = await tx.studentApplicationTracker.findFirst({
+          where: {
+            studentReferenceId: input.studentId,
+            scholarshipId: canonicalScholarshipId,
+            status: 'ACTIVE',
+          },
+          orderBy: { updatedAt: 'desc' },
+        });
+      }
+      if (!tracker) {
+        tracker = await tx.studentApplicationTracker.create({
+          data: {
+            id: randomUUID(),
+            studentReferenceId: input.studentId,
+            scholarshipId: canonicalScholarshipId,
+            scholarshipSlug: scholarship?.slug ?? null,
+            cycleReferenceId: resolvedCycleRef,
+            stage: 'PREPARING_DOCUMENTS',
+            status: 'ACTIVE',
+            deadlineAt: scholarship?.applicationDeadline ?? null,
+            notes: `مرتبط بطلب الخدمة ${input.requestPublicId} (حالة التقديم الرسمي مستقلة عن تنفيذ الخدمة).`,
+          },
+        });
+      }
+
+      const finalCycleId = explicitCycleId ?? (tracker.cycleReferenceId !== 'LEGACY' ? tracker.cycleReferenceId : null);
+      applicationLink = await tx.serviceRequestApplicationLinkRecord.upsert({
+        where: { serviceRequestId: input.requestId },
+        update: {
+          trackerId: tracker.id,
+          opportunityId: canonicalScholarshipId,
+          cycleId: finalCycleId,
+        },
+        create: {
+          id: randomUUID(),
+          serviceRequestId: input.requestId,
+          trackerId: tracker.id,
+          studentReferenceId: input.studentId,
+          opportunityKind: input.opportunityKind ?? 'SCHOLARSHIP',
+          opportunityId: canonicalScholarshipId,
+          cycleId: finalCycleId,
         },
       });
     }
-    applicationLink = await prisma.serviceRequestApplicationLinkRecord.upsert({
-      where: { serviceRequestId: input.requestId },
-      update: {
-        trackerId: tracker.id,
-        opportunityId: input.applicationOpportunityId,
-        cycleId: input.cycleId ?? null,
-      },
-      create: {
-        id: randomUUID(),
-        serviceRequestId: input.requestId,
-        trackerId: tracker.id,
-        studentReferenceId: input.studentId,
-        opportunityKind: input.opportunityKind ?? 'SCHOLARSHIP',
-        opportunityId: input.applicationOpportunityId,
-        cycleId: input.cycleId ?? null,
-      },
-    });
-  }
 
-  // Record structured requirement review rows + document usage/sharing records with immutable version snapshot
-  for (const reqItem of input.requirements ?? []) {
-    await prisma.serviceRequestRequirementReviewRecord.upsert({
-      where: {
-        requestId_requirementKey: {
-          requestId: input.requestId,
-          requirementKey: reqItem.key,
+    // Helper: resolve & verify a student-owned SmartDocument or Asset and record idempotent usage
+    const resolveOwnedDocument = async (docId?: string | null, assetId?: string | null) => {
+      if (docId) {
+        const byDocId = await tx.studentDocumentRecord.findFirst({
+          where: { id: docId, studentReferenceId: input.studentId, archivedAt: null },
+        });
+        if (!byDocId) throw new Error('STUDENT_DOCUMENT_NOT_FOUND');
+        return byDocId;
+      }
+      if (assetId) {
+        const byAsset = await tx.studentDocumentRecord.findFirst({
+          where: {
+            studentReferenceId: input.studentId,
+            OR: [{ id: assetId }, { assetId }],
+            archivedAt: null,
+          },
+          orderBy: [{ isActiveVersion: 'desc' }, { version: 'desc' }],
+        });
+        if (byAsset) return byAsset;
+        // Verify raw asset ownership if not yet projected into StudentDocumentRecord
+        const ownedAsset = await tx.assetRecord.findFirst({
+          where: { id: assetId, ownerId: input.studentId, ownerType: 'STUDENT', deletedAt: null },
+          select: { id: true, reference: true, metadata: true, lifecycleState: true },
+        });
+        if (!ownedAsset) throw new Error('STUDENT_DOCUMENT_ASSET_NOT_FOUND');
+        const meta = (ownedAsset.metadata ?? {}) as Record<string, unknown>;
+        const filename =
+          typeof meta.originalFilename === 'string' && meta.originalFilename.trim()
+            ? meta.originalFilename.trim()
+            : ownedAsset.reference;
+        return tx.studentDocumentRecord.create({
+          data: {
+            id: randomUUID(),
+            studentReferenceId: input.studentId,
+            assetId: ownedAsset.id,
+            sourceKind: 'UPLOAD',
+            documentType: 'OTHER',
+            title: filename,
+            originalFilename: filename,
+            mimeType: typeof meta.mimeType === 'string' ? meta.mimeType : null,
+            byteSize: typeof meta.byteSize === 'number' ? meta.byteSize : null,
+            relationType: 'ORIGINAL',
+            version: 1,
+            isActiveVersion: true,
+            scanStatus: ownedAsset.lifecycleState === 'ACTIVE' ? 'CLEAN' : 'PENDING',
+            verificationStatus: 'UNVERIFIED',
+          },
+        });
+      }
+      return null;
+    };
+
+    const ensureUsageRecord = async (
+      doc: { id: string; version: number; assetId: string | null },
+      requirementKey: string | null,
+      requirementLabel: string | null,
+    ) => {
+      const existingUsage = await tx.studentDocumentUsageRecord.findFirst({
+        where: {
+          documentId: doc.id,
+          studentReferenceId: input.studentId,
+          targetKind: 'SERVICE_REQUEST',
+          targetId: input.requestId,
+          requirementKey,
         },
-      },
-      update: {
-        documentId: reqItem.documentId ?? null,
-        assetId: reqItem.assetId ?? null,
-        status: reqItem.documentId || reqItem.assetId ? 'SUBMITTED' : 'MISSING',
-      },
-      create: {
-        id: randomUUID(),
-        requestId: input.requestId,
-        studentReferenceId: input.studentId,
-        requirementKey: reqItem.key,
-        requirementLabel: reqItem.label,
-        requirementSource: reqItem.source ?? 'SERVICE',
-        required: reqItem.required ?? true,
-        documentId: reqItem.documentId ?? null,
-        assetId: reqItem.assetId ?? null,
-        status: reqItem.documentId || reqItem.assetId ? 'SUBMITTED' : 'MISSING',
-      },
-    });
-  }
-
-  for (const assetId of input.linkedAssetIds ?? []) {
-    const doc = await prisma.studentDocumentRecord.findFirst({
-      where: {
-        studentReferenceId: input.studentId,
-        OR: [{ id: assetId }, { assetId }],
-        archivedAt: null,
-      },
-      orderBy: { version: 'desc' },
-    });
-    if (doc) {
-      await prisma.studentDocumentUsageRecord.create({
+      });
+      if (existingUsage) return existingUsage;
+      return tx.studentDocumentUsageRecord.create({
         data: {
           id: randomUUID(),
           documentId: doc.id,
@@ -1603,17 +1715,74 @@ export async function attachV9ExtensionsOnRequestCreated(
           targetKind: 'SERVICE_REQUEST',
           targetId: input.requestId,
           targetLabel: `${input.serviceTitle} (${input.requestPublicId})`,
+          requirementKey,
+          requirementLabel,
           purpose: 'تنفيذ طلب خدمة عبر مركز خدمات منارتك',
           authorizedAudience: 'فريق تنفيذ الخدمات المصرح له — منارتك',
         },
       });
-    }
-  }
+    };
 
-  return {
-    subItems: createdSubItems,
-    applicationLink,
-  };
+    // 3. Explicit per-requirement bindings & review rows (zero positional guessing)
+    const requirementReviews = [];
+    const boundDocOrAssetIds = new Set<string>();
+    for (const reqItem of input.requirements ?? []) {
+      const resolvedDoc = await resolveOwnedDocument(reqItem.documentId ?? null, reqItem.assetId ?? null);
+      const finalDocumentId = resolvedDoc?.id ?? null;
+      const finalAssetId = resolvedDoc?.assetId ?? reqItem.assetId ?? null;
+      if (finalDocumentId) boundDocOrAssetIds.add(finalDocumentId);
+      if (finalAssetId) boundDocOrAssetIds.add(finalAssetId);
+
+      const savedReview = await tx.serviceRequestRequirementReviewRecord.upsert({
+        where: {
+          requestId_requirementKey: {
+            requestId: input.requestId,
+            requirementKey: reqItem.key,
+          },
+        },
+        update: {
+          requirementLabel: reqItem.label,
+          documentId: finalDocumentId,
+          assetId: finalAssetId,
+          status: finalDocumentId || finalAssetId ? 'SUBMITTED' : 'MISSING',
+        },
+        create: {
+          id: randomUUID(),
+          requestId: input.requestId,
+          studentReferenceId: input.studentId,
+          requirementKey: reqItem.key,
+          requirementLabel: reqItem.label,
+          requirementSource: reqItem.source ?? 'SERVICE',
+          required: reqItem.required ?? true,
+          documentId: finalDocumentId,
+          assetId: finalAssetId,
+          status: finalDocumentId || finalAssetId ? 'SUBMITTED' : 'MISSING',
+        },
+      });
+      requirementReviews.push(savedReview);
+
+      if (resolvedDoc) {
+        await ensureUsageRecord(resolvedDoc, reqItem.key, reqItem.label);
+      }
+    }
+
+    // 4. Additional supporting documents linked by reference (deduplicated)
+    for (const rawRef of input.linkedAssetIds ?? []) {
+      if (boundDocOrAssetIds.has(rawRef)) continue;
+      const doc = await resolveOwnedDocument(null, rawRef);
+      if (doc && !boundDocOrAssetIds.has(doc.id)) {
+        boundDocOrAssetIds.add(doc.id);
+        if (doc.assetId) boundDocOrAssetIds.add(doc.assetId);
+        await ensureUsageRecord(doc, null, 'مستند داعم إضافي');
+      }
+    }
+
+    return {
+      subItems: createdSubItems,
+      applicationLink,
+      requirementReviews,
+    };
+  });
 }
 
 export async function getServiceRequestV9Extensions(
@@ -1626,7 +1795,7 @@ export async function getServiceRequestV9Extensions(
     ? { parentRequestId: requestId, studentReferenceId: expectedStudentId }
     : { parentRequestId: requestId };
 
-  const [subItems, quotes, appLink, requirementReviews, deliverables] = await Promise.all([
+  const [subItems, quotes, appLink, requirementReviews, deliverables, requestUsages] = await Promise.all([
     prisma.serviceRequestSubItemRecord.findMany({
       where: whereReq,
       orderBy: { createdAt: 'asc' },
@@ -1647,35 +1816,69 @@ export async function getServiceRequestV9Extensions(
       orderBy: { requirementKey: 'asc' },
     }),
     listServiceRequestDeliverables(prisma, requestId, expectedStudentId),
+    prisma.studentDocumentUsageRecord.findMany({
+      where: {
+        targetKind: 'SERVICE_REQUEST',
+        targetId: requestId,
+        ...(expectedStudentId ? { studentReferenceId: expectedStudentId } : {}),
+      },
+    }),
   ]);
+
+  const referencedDocIds = Array.from(
+    new Set(requirementReviews.map((r) => r.documentId).filter((x): x is string => Boolean(x))),
+  );
+  const referencedDocs = referencedDocIds.length
+    ? await prisma.studentDocumentRecord.findMany({
+        where: { id: { in: referencedDocIds } },
+        select: { id: true, title: true, version: true, expiresAt: true, relationType: true },
+      })
+    : [];
+  const docById = new Map(referencedDocs.map((d) => [d.id, d]));
+  const deliverableById = new Map(deliverables.map((d) => [d.id, d]));
+  const usageByReqKey = new Map<string, (typeof requestUsages)[number]>();
+  for (const u of requestUsages) {
+    if (u.requirementKey) usageByReqKey.set(u.requirementKey, u);
+  }
 
   let linkedTracker = null;
   if (appLink && (!expectedStudentId || appLink.studentReferenceId === expectedStudentId)) {
     linkedTracker = await prisma.studentApplicationTracker.findUnique({
       where: { id: appLink.trackerId },
-      select: { id: true, scholarshipId: true, scholarshipSlug: true, stage: true, status: true, deadlineAt: true },
+      select: { id: true, scholarshipId: true, scholarshipSlug: true, cycleReferenceId: true, stage: true, status: true, deadlineAt: true },
     });
   }
 
   return {
-    subItems: subItems.map((s) => ({
-      id: s.id,
-      parentRequestId: s.parentRequestId,
-      serviceId: s.serviceId,
-      serviceTitle: s.serviceTitle,
-      requirementKey: s.requirementKey,
-      status: s.status,
-      assignedStaffId: s.assignedStaffId,
-      manaratakFeeMinor: s.manaratakFeeMinor,
-      externalFeeMinor: s.externalFeeMinor,
-      currencyCode: s.currencyCode,
-      pricingMode: s.pricingMode,
-      deliverableId: s.deliverableId,
-      linkedDocumentId: s.linkedDocumentId,
-      notes: s.notes,
-      createdAt: toIso(s.createdAt),
-      updatedAt: toIso(s.updatedAt),
-    })),
+    subItems: subItems.map((s) => {
+      const linkedDel = s.deliverableId ? deliverableById.get(s.deliverableId) ?? null : null;
+      return {
+        id: s.id,
+        parentRequestId: s.parentRequestId,
+        serviceId: s.serviceId,
+        serviceTitle: s.serviceTitle,
+        requirementKey: s.requirementKey,
+        status: s.status,
+        assignedStaffId: s.assignedStaffId,
+        manaratakFeeMinor: s.manaratakFeeMinor,
+        externalFeeMinor: s.externalFeeMinor,
+        currencyCode: s.currencyCode,
+        pricingMode: s.pricingMode,
+        deliverableId: s.deliverableId,
+        deliverable: linkedDel
+          ? {
+              id: linkedDel.id,
+              filename: linkedDel.filename,
+              version: linkedDel.version,
+              deliveredAt: linkedDel.deliveredAt,
+            }
+          : null,
+        linkedDocumentId: s.linkedDocumentId,
+        notes: s.notes,
+        createdAt: toIso(s.createdAt),
+        updatedAt: toIso(s.updatedAt),
+      };
+    }),
     quotes: quotes.map((q) => ({
       id: q.id,
       requestId: q.requestId,
@@ -1724,19 +1927,29 @@ export async function getServiceRequestV9Extensions(
               : null,
           }
         : null,
-    requirementReviews: requirementReviews.map((r) => ({
-      id: r.id,
-      requirementKey: r.requirementKey,
-      requirementLabel: r.requirementLabel,
-      requirementSource: r.requirementSource,
-      required: r.required,
-      documentId: r.documentId,
-      assetId: r.assetId,
-      status: r.status,
-      reviewReason: r.reviewReason,
-      reviewedBy: r.reviewedBy,
-      reviewedAt: toIso(r.reviewedAt),
-    })),
+    requirementReviews: requirementReviews.map((r) => {
+      const doc = r.documentId ? docById.get(r.documentId) ?? null : null;
+      const usage = usageByReqKey.get(r.requirementKey) ?? null;
+      const validity = doc ? computeDocumentValidity(doc.expiresAt) : null;
+      return {
+        id: r.id,
+        requirementKey: r.requirementKey,
+        requirementLabel: r.requirementLabel,
+        requirementSource: r.requirementSource,
+        required: r.required,
+        documentId: r.documentId,
+        documentTitle: doc?.title ?? null,
+        documentVersion: doc?.version ?? usage?.documentVersion ?? null,
+        documentRelationType: doc?.relationType ?? null,
+        documentValidityStatus: validity?.validityStatus ?? null,
+        sharingRevoked: Boolean(usage?.consentRevokedAt),
+        assetId: r.assetId,
+        status: r.status,
+        reviewReason: r.reviewReason,
+        reviewedBy: r.reviewedBy,
+        reviewedAt: toIso(r.reviewedAt),
+      };
+    }),
     deliverables,
   };
 }
@@ -1888,6 +2101,24 @@ export async function decideServiceRequestQuote(
       decisionNote: input.note?.trim().slice(0, 1000) || null,
     },
   });
+
+  await appendUnifiedThreadMessage(prisma, {
+    studentId: input.studentId,
+    authorId: input.studentId,
+    authorKind: 'STUDENT',
+    visibility: 'PUBLIC',
+    body:
+      input.decision === 'ACCEPTED'
+        ? `تمت الموافقة على عرض السعر (الإصدار ${quote.version}) بإجمالي ${(quote.totalMinor / 100).toFixed(2)} ${quote.currencyCode}.${input.note?.trim() ? `\nملاحظة الطالب: ${input.note.trim()}` : ''}`
+        : `تم رفض عرض السعر (الإصدار ${quote.version}).${input.note?.trim() ? `\nملاحظة الطالب: ${input.note.trim()}` : ''}`,
+    suppressAggregatedNotification: true,
+    idempotencyKey: `quote-decision:${quote.id}`,
+    contextCard: {
+      cardKind: input.decision === 'ACCEPTED' ? 'QUOTE_ACCEPTED' : 'QUOTE_DECLINED',
+      serviceRequestId: input.requestId,
+    },
+  }).catch(() => {});
+
   return updated;
 }
 
@@ -1906,6 +2137,8 @@ export async function upsertSubServiceItem(
     externalFeeMinor?: number;
     currencyCode?: string;
     pricingMode?: string;
+    deliverableId?: string | null;
+    linkedDocumentId?: string | null;
     notes?: string | null;
   },
 ) {
@@ -1923,11 +2156,25 @@ export async function upsertSubServiceItem(
         ...(input.manaratakFeeMinor !== undefined ? { manaratakFeeMinor: Math.max(0, input.manaratakFeeMinor) } : {}),
         ...(input.externalFeeMinor !== undefined ? { externalFeeMinor: Math.max(0, input.externalFeeMinor) } : {}),
         ...(input.currencyCode !== undefined ? { currencyCode: input.currencyCode.toUpperCase() } : {}),
+        ...(input.pricingMode !== undefined ? { pricingMode: input.pricingMode } : {}),
+        ...(input.deliverableId !== undefined ? { deliverableId: input.deliverableId } : {}),
+        ...(input.linkedDocumentId !== undefined ? { linkedDocumentId: input.linkedDocumentId } : {}),
         ...(input.notes !== undefined ? { notes: input.notes } : {}),
       },
     });
   }
   if (!input.serviceId || !input.serviceTitle) throw new Error('SUB_SERVICE_FIELDS_REQUIRED');
+  const existingDuplicate = await prisma.serviceRequestSubItemRecord.findFirst({
+    where: {
+      parentRequestId: input.parentRequestId,
+      studentReferenceId: input.studentId,
+      serviceId: input.serviceId,
+      requirementKey: input.requirementKey ?? null,
+    },
+  });
+  if (existingDuplicate) {
+    return existingDuplicate;
+  }
   return prisma.serviceRequestSubItemRecord.create({
     data: {
       id: randomUUID(),
@@ -1942,6 +2189,8 @@ export async function upsertSubServiceItem(
       externalFeeMinor: Math.max(0, input.externalFeeMinor ?? 0),
       currencyCode: (input.currencyCode ?? 'USD').toUpperCase(),
       pricingMode: input.pricingMode ?? 'QUOTE_REQUIRED',
+      deliverableId: input.deliverableId ?? null,
+      linkedDocumentId: input.linkedDocumentId ?? null,
       notes: input.notes ?? null,
     },
   });
@@ -1992,6 +2241,24 @@ export async function reviewServiceRequestRequirement(
       reviewedAt: now,
     },
   });
+
+  // Sync review decision onto StudentDocumentUsageRecord so Smart Documents Center & Admin remain consistent
+  await prisma.studentDocumentUsageRecord
+    .updateMany({
+      where: {
+        studentReferenceId: input.studentId,
+        targetKind: 'SERVICE_REQUEST',
+        targetId: input.requestId,
+        requirementKey: input.requirementKey,
+      },
+      data: {
+        reviewStatus: input.status,
+        reviewReason: input.reviewReason?.trim() || null,
+        reviewedBy: input.staffId,
+        reviewedAt: now,
+      },
+    })
+    .catch(() => {});
 
   if (
     input.notifyStudentInChat &&

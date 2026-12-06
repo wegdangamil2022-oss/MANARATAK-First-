@@ -37,12 +37,33 @@ function resolveStageIndex(status: string): number {
 const REQ_REVIEW_STATUS_AR: Record<string, { label: string; cls: string }> = {
   APPROVED: { label: 'معتمد', cls: 'bg-[#0E7C86]/15 text-[#0E7C86] dark:text-[#38C6D4]' },
   REJECTED: { label: 'مرفوض', cls: 'bg-rose-100 text-rose-800 dark:bg-rose-950/50 dark:text-rose-200' },
+  REPLACEMENT_REQUESTED: {
+    label: 'يلزم استبدال',
+    cls: 'bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-200',
+  },
   REPLACEMENT_REQUIRED: {
     label: 'يلزم استبدال',
     cls: 'bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-200',
   },
   SUBMITTED: { label: 'تم الإرفاق', cls: 'bg-[#142B5F]/10 text-[#142B5F] dark:text-white' },
+  MISSING: { label: 'مستند ناقص', cls: 'bg-amber-100/80 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200' },
   PENDING: { label: 'بانتظار الإرفاق', cls: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200' },
+};
+
+const SUB_ITEM_STATUS_AR: Record<string, string> = {
+  REQUESTED: 'تم الاستلام',
+  PENDING: 'بانتظار البدء',
+  UNDER_REVIEW: 'قيد المراجعة',
+  IN_PROGRESS: 'قيد التنفيذ',
+  READY_FOR_DELIVERY: 'جاهز للتسليم',
+  COMPLETED: 'مكتمل',
+  CANCELLED: 'ملغى',
+};
+
+const SUB_ITEM_PRICING_AR: Record<string, string> = {
+  FREE: 'مجانية',
+  FIXED: 'سعر ثابت',
+  QUOTE_REQUIRED: 'حسب عرض السعر',
 };
 
 function formatMinor(minor: number, currency: string): string {
@@ -154,7 +175,8 @@ export function StudentServiceRequestV9DetailsPanel({
                 مرتبط بملف تقديم أكاديمي في «رحلتي الدراسية»
               </p>
               <p className="text-[9.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
-                تبقى حالة التقديم الأكاديمي مستقلة عن حالة طلب الخدمة ({details.applicationLink.tracker?.stage || 'نشط'}).
+                تبقى حالة التقديم الأكاديمي مستقلة عن حالة طلب الخدمة ({details.applicationLink.tracker?.stage || 'نشط'})
+                {details.applicationLink.cycleId ? ` · الدورة: ${details.applicationLink.cycleId}` : ''}.
               </p>
             </div>
           </div>
@@ -285,8 +307,17 @@ export function StudentServiceRequestV9DetailsPanel({
                 <div>
                   <strong className="text-[#142B5F] dark:text-white">{sub.serviceTitle}</strong>
                   <span className="block text-[9.5px] text-[#5C707C] dark:text-[#9BB4C7]">
-                    الحالة: {sub.status} · التسعير: {sub.pricingMode}
+                    الحالة: {SUB_ITEM_STATUS_AR[sub.status] || sub.status} · التسعير:{' '}
+                    {SUB_ITEM_PRICING_AR[sub.pricingMode] || sub.pricingMode}
+                    {sub.externalFeeMinor > 0
+                      ? ` · رسوم خارجية: ${formatMinor(sub.externalFeeMinor, sub.currencyCode)}`
+                      : ''}
                   </span>
+                  {sub.deliverable && (
+                    <span className="mt-0.5 inline-block rounded bg-[#0E7C86]/12 px-1.5 py-0.5 text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+                      مخرج مسلَّم: {sub.deliverable.filename} (v{sub.deliverable.version})
+                    </span>
+                  )}
                 </div>
                 {sub.manaratakFeeMinor > 0 && (
                   <strong className="tabular-nums text-[#0E7C86]">
@@ -316,6 +347,14 @@ export function StudentServiceRequestV9DetailsPanel({
                 >
                   <div className="min-w-0">
                     <strong className="text-[#142B5F] dark:text-white">{rev.requirementLabel}</strong>
+                    {rev.documentTitle && (
+                      <p className="mt-0.5 text-[9.5px] text-[#5C707C] dark:text-[#9BB4C7]">
+                        المستند المربوط: {rev.documentTitle}
+                        {rev.documentVersion ? ` (v${rev.documentVersion})` : ''}
+                        {rev.documentValidityStatus === 'EXPIRED' ? ' · منتهي الصلاحية' : ''}
+                        {rev.sharingRevoked ? ' · تم سحب مشاركة المستند' : ''}
+                      </p>
+                    )}
                     {rev.reviewReason && (
                       <p className="mt-0.5 text-[9.5px] font-medium text-amber-800 dark:text-amber-200">
                         ملاحظة المراجع: {rev.reviewReason}

@@ -1810,6 +1810,7 @@ export function StudentDocumentsLibraryPanel({
   const [newDocRelation, setNewDocRelation] = useState<'ORIGINAL' | 'TRANSLATED' | 'CERTIFIED'>(
     'ORIGINAL',
   );
+  const [newDocRelatedId, setNewDocRelatedId] = useState('');
   const [newDocLanguage, setNewDocLanguage] = useState('ar');
   const [newDocIssuer, setNewDocIssuer] = useState('');
   const [newDocExpiresAt, setNewDocExpiresAt] = useState('');
@@ -1821,6 +1822,7 @@ export function StudentDocumentsLibraryPanel({
   const [editRelation, setEditRelation] = useState<'ORIGINAL' | 'TRANSLATED' | 'CERTIFIED'>(
     'ORIGINAL',
   );
+  const [editRelatedId, setEditRelatedId] = useState('');
   const [editLanguage, setEditLanguage] = useState('');
   const [editIssuer, setEditIssuer] = useState('');
   const [editExpiresAt, setEditExpiresAt] = useState('');
@@ -1888,8 +1890,8 @@ export function StudentDocumentsLibraryPanel({
   const visibleDocs = useMemo(() => {
     if (subFilter === 'APPLICATION') return applicationDocs;
     if (subFilter === 'ATTENTION') return attentionDocs;
-    return personalDocs.length > 0 ? personalDocs : smartDocs.filter((d) => d.isActiveVersion);
-  }, [subFilter, personalDocs, applicationDocs, attentionDocs, smartDocs]);
+    return personalDocs;
+  }, [subFilter, personalDocs, applicationDocs, attentionDocs]);
 
   const openDocument = async (assetId: string | null) => {
     if (!assetId) return;
@@ -1916,6 +1918,7 @@ export function StudentDocumentsLibraryPanel({
         documentType: editType,
         title: editTitle.trim() || 'مستند',
         relationType: editRelation,
+        relatedDocumentId: editRelation !== 'ORIGINAL' ? editRelatedId || null : null,
         language: editLanguage.trim() || null,
         issuingAuthority: editIssuer.trim() || null,
         expiresAt: editExpiresAt || null,
@@ -1961,7 +1964,7 @@ export function StudentDocumentsLibraryPanel({
         {[
           {
             id: 'PERSONAL' as const,
-            label: `الشخصية والأكاديمية (${personalDocs.length || smartDocs.filter((d) => d.isActiveVersion).length})`,
+            label: `الشخصية والأكاديمية (${personalDocs.length})`,
           },
           {
             id: 'APPLICATION' as const,
@@ -2049,6 +2052,23 @@ export function StudentDocumentsLibraryPanel({
             className="h-8 rounded-lg border border-[#142B5F]/15 bg-white dark:bg-[#10264A] px-2 text-[10.5px] font-medium text-[#142B5F] dark:text-white"
           />
         </div>
+        {newDocRelation !== 'ORIGINAL' && smartDocs.filter((d) => d.isActiveVersion).length > 0 && (
+          <select
+            value={newDocRelatedId}
+            onChange={(e) => setNewDocRelatedId(e.target.value)}
+            aria-label="المستند الأصلي المرتبط بهذه النسخة"
+            className="w-full h-8 rounded-lg border border-[#0E7C86]/30 bg-white dark:bg-[#10264A] px-2 text-[10.5px] font-bold text-[#142B5F] dark:text-white"
+          >
+            <option value="">ربط هذه النسخة (المترجمة/المصدّقة) بمستندها الأصلي (اختياري)</option>
+            {smartDocs
+              .filter((d) => d.isActiveVersion)
+              .map((orig) => (
+                <option key={orig.id} value={orig.id}>
+                  {orig.title} (v{orig.version})
+                </option>
+              ))}
+          </select>
+        )}
         <StudentDocumentUpload
           onUploaded={async (uploaded) => {
             try {
@@ -2061,11 +2081,13 @@ export function StudentDocumentsLibraryPanel({
                   uploaded.reference ||
                   'مستند جديد',
                 relationType: newDocRelation,
+                relatedDocumentId: newDocRelation !== 'ORIGINAL' ? newDocRelatedId || null : null,
                 language: newDocLanguage.trim() || null,
                 issuingAuthority: newDocIssuer.trim() || null,
                 expiresAt: newDocExpiresAt || null,
               });
               setNewDocTitle('');
+              setNewDocRelatedId('');
               setNewDocIssuer('');
               setNewDocExpiresAt('');
               setActionMsg('تم رفع المستند وحفظه في مركز مستنداتي الذكي بنجاح.');
@@ -2138,6 +2160,7 @@ export function StudentDocumentsLibraryPanel({
                       </h4>
                       <span className="mt-0.5 block text-[9.5px] sm:text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
                         إصدار v{doc.version} · {DOC_RELATION_LABEL[doc.relationType] || doc.relationType}
+                        {doc.relatedDocumentTitle ? ` (مرتبط بالأصل: ${doc.relatedDocumentTitle})` : ''}
                         {doc.language ? ` · اللغة: ${doc.language}` : ''}
                         {doc.issuingAuthority ? ` · الجهة: ${doc.issuingAuthority}` : ''}
                       </span>
@@ -2168,6 +2191,7 @@ export function StudentDocumentsLibraryPanel({
                           setEditTitle(doc.title);
                           setEditType(doc.documentType);
                           setEditRelation(doc.relationType);
+                          setEditRelatedId(doc.relatedDocumentId || '');
                           setEditLanguage(doc.language || '');
                           setEditIssuer(doc.issuingAuthority || '');
                           setEditExpiresAt(doc.expiresAt ? doc.expiresAt.slice(0, 10) : '');
@@ -2261,6 +2285,33 @@ export function StudentDocumentsLibraryPanel({
                   </div>
                 )}
 
+                {/* Version Lineage History when older archived versions exist */}
+                {(doc.versionHistory?.length ?? 0) > 1 && (
+                  <details className="rounded-lg border border-[#142B5F]/10 bg-white dark:bg-[#10264A] px-2.5 py-1.5 text-[10px]">
+                    <summary className="cursor-pointer font-bold text-[#142B5F] dark:text-white">
+                      سجل إصدارات هذا المستند ({doc.versionHistory!.length} إصدارات محفوظة)
+                    </summary>
+                    <ul className="mt-1.5 space-y-1">
+                      {doc.versionHistory!.map((ver) => (
+                        <li key={ver.id} className="flex items-center justify-between gap-2 text-[#5C707C] dark:text-[#9BB4C7]">
+                          <span>
+                            v{ver.version} — {ver.title} {ver.isActiveVersion ? '(الإصدار النشط)' : '(نسخة تاريخية محفوظة)'}
+                          </span>
+                          {ver.assetId && (
+                            <button
+                              type="button"
+                              onClick={() => void openDocument(ver.assetId)}
+                              className="font-bold text-[#0E7C86] hover:underline cursor-pointer"
+                            >
+                              معاينة
+                            </button>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+
                 {/* Metadata Editor */}
                 {isEditing && (
                   <div className="rounded-lg border border-[#0E7C86]/30 bg-white dark:bg-[#10264A] p-2.5 space-y-2">
@@ -2316,6 +2367,23 @@ export function StudentDocumentsLibraryPanel({
                         className="h-8 rounded-lg border border-[#142B5F]/15 px-2 text-[10.5px] text-[#142B5F] dark:bg-[#0B1529] dark:text-white"
                       />
                     </div>
+                    {editRelation !== 'ORIGINAL' && (
+                      <select
+                        value={editRelatedId}
+                        onChange={(e) => setEditRelatedId(e.target.value)}
+                        aria-label="المستند الأصلي المرتبط"
+                        className="w-full h-8 rounded-lg border border-[#0E7C86]/30 px-2 text-[10.5px] font-bold text-[#142B5F] dark:bg-[#0B1529] dark:text-white"
+                      >
+                        <option value="">بدون ربط بمستند أصلي</option>
+                        {smartDocs
+                          .filter((d) => d.isActiveVersion && d.id !== doc.id)
+                          .map((orig) => (
+                            <option key={orig.id} value={orig.id}>
+                              {orig.title} (v{orig.version})
+                            </option>
+                          ))}
+                      </select>
+                    )}
                     <div className="flex justify-end gap-2">
                       <button
                         type="button"

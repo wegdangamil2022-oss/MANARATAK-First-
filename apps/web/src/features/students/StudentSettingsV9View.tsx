@@ -247,6 +247,7 @@ export function StudentSettingsV9View({
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleteReason, setDeleteReason] = useState('');
   const [deletePassword, setDeletePassword] = useState('');
+  const [exportPassword, setExportPassword] = useState('');
   const [deletePolicyAck, setDeletePolicyAck] = useState(false);
 
   // Clause 43: Re-sync controlled inputs whenever server workspace.version advances
@@ -570,7 +571,7 @@ export function StudentSettingsV9View({
           phoneNumber: cleanPhone || null,
         },
       });
-      await ActiveApi.updateMyPhone(cleanPhone || null).catch(() => {});
+      await ActiveApi.updateMyPhone(cleanPhone || null);
       await onWorkspaceUpdated(updated);
       await loadAccountSecurity();
       setPageSuccess('تم حفظ معلومات حسابك ومزامنة اسمك المعتمد مع الخدمات والمراسلات.');
@@ -930,10 +931,15 @@ export function StudentSettingsV9View({
   };
 
   const handleRequestDataExport = async () => {
+    if (securityOverview?.loginMethods.hasPassword && !exportPassword.trim()) {
+      setPageError('يرجى إدخال كلمة المرور الحالية لإعادة التحقق قبل تصدير بياناتك الشخصية.');
+      return;
+    }
     setPrivacyActionBusy(true);
     setPageError(null);
     try {
-      await ActiveApi.requestMyDataExport();
+      await ActiveApi.requestMyDataExport(exportPassword.trim() || undefined);
+      setExportPassword('');
       await loadPrivacyRecords();
       setPageSuccess('تم تجهيز نسخة بياناتك الشخصية الآمنة ويمكنك تنزيلها الآن.');
     } catch (err) {
@@ -2176,6 +2182,16 @@ export function StudentSettingsV9View({
               <p className="text-[10.5px] text-[#5C707C] dark:text-[#9BB4C7]">
                 تصدير آمن لبياناتك الشخصية وحسابك وطلباتك ورسائلك العامة فقط (مستثنى منها أسرار المصادقة والملاحظات الإدارية الداخلية).
               </p>
+              {securityOverview?.loginMethods.hasPassword && (
+                <input
+                  type="password"
+                  value={exportPassword}
+                  onChange={(e) => setExportPassword(e.target.value)}
+                  placeholder="كلمة المرور الحالية لإعادة التحقق"
+                  aria-label="كلمة المرور الحالية لإعادة التحقق قبل تصدير البيانات"
+                  className="w-full sm:max-w-xs h-9 rounded-xl border border-[#142B5F]/15 dark:border-[#7EAEE5]/25 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 text-[11px] font-medium text-[#142B5F] dark:text-white outline-none focus:border-[#0E7C86]"
+                />
+              )}
               <button
                 type="button"
                 disabled={privacyActionBusy}
