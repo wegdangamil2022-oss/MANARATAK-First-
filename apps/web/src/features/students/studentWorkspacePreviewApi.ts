@@ -427,6 +427,32 @@ async function callPreviewApi(method: string, ...args: unknown[]): Promise<unkno
     case 'listMyServicePackages':return {data:[{id:'preview-service-package-1',displayName:'نموذج باقة استشارة أكاديمية',price:amount('1500'),items:[{serviceId:'academic-consultation',displayName:'استشارة اختيار الجامعة',quantity:1,inputSchema:[{key:'الدرجة المطلوبة',type:'TEXT',required:false}]}]}],nextCursor:null};
     case 'bookMyServiceRequest':return {publicId:'DEMO-BOOK-001',status:'PREVIEW_ONLY',holdExpiresAt:timestamp,pricingSnapshot:{finalAmountMinorUnits:'1500',currencyCode:'USD'}};
     case 'listMyServiceDeliverables':return {data:[],nextCursor:null};
+    case 'patchMyStudentWorkspace': return callPreviewApi('updateMyStudentWorkspace', ...a);
+    case 'patchMyStudentPrivacyConsent': return callPreviewApi('updateMyStudentPrivacyConsent', ...a);
+    case 'getMyAccountSecurity':
+      return {
+        studentId: previewStudentId,
+        displayName: previewIdentity.displayName,
+        primaryEmail: previewIdentity.primaryEmail,
+        isEmailVerified: true,
+        primaryPhone: null,
+        isPhoneVerified: false,
+        pendingEmailChange: null,
+        loginMethods: { hasPassword: true, hasGoogle: false, isGoogleOnly: false, canUnlinkGoogle: false },
+        mfa: { enabled: false, recoveryCodesRemaining: 0 },
+        sessions: [{ id: 'preview-session-1', familyId: 'fam-1', deviceLabel: 'المتصفح الحالي (معاينة)', userAgent: null, ipAddress: null, createdAt: timestamp, lastSeenAt: timestamp, expiresAt: timestamp, isCurrent: true }],
+        securityAlerts: [],
+      };
+    case 'listMyDocumentSharings': return [];
+    case 'listMyPrivacyRequests': return [];
+    case 'listMySearchHistory': return [];
+    case 'listMySmartDocuments': return [];
+    case 'listMyApplicationServiceLinks': return [];
+    case 'listMyServiceDrafts': return [];
+    case 'getMyServiceRequestV9Details':
+      return { subItems: [], quotes: [], activeQuote: null, applicationLink: null, requirementReviews: [], deliverables: [] };
+    case 'searchMyStudentAccount':
+      return { query: String(a[0]?.q || ''), normalizedQuery: String(a[0]?.q || ''), total: 0, page: 1, pageSize: 20, hasMore: false, groups: [], items: [] };
     case 'getMyPrivateToolResult':return {status:'NOT_AVAILABLE',result:null};
     case 'getCareerJobBySlug':return {id:'preview-job',metadata:{applicationChannel:'INTERNAL'},title:'وظيفة تجريبية'};
     // In preview, unsupported *student-private* calls must never fall through to real endpoints.

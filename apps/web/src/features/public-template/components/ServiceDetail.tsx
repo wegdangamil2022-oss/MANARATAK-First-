@@ -1,5 +1,6 @@
 import { useTranslation } from '../../../i18n/I18nProvider';
 import React, { useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
@@ -117,13 +118,39 @@ export const ServiceDetail: React.FC<ServiceDetailProps> = ({
   onOpenContext,
   isFavorite = false,
   onToggleFavorite,
+  onRequestService,
   searchAnchor,
   searchTerm,
 }) => {
   const { language, dir } = useTranslation();
+  const navigate = useNavigate();
   const isAr = language !== 'en';
   const publicDir: 'rtl' | 'ltr' = dir === 'ltr' ? 'ltr' : 'rtl';
   useDetailSearchTarget(searchAnchor, searchTerm);
+
+  const handleRequestServiceClick = () => {
+    if (onRequestService) {
+      const idemKey =
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : `svc-${Date.now()}`;
+      void onRequestService(
+        {
+          serviceId: service.ownerId || service.slug || service.id,
+          serviceKey: service.slug || service.code || service.id,
+          serviceTitle: service.title,
+        },
+        idemKey,
+      );
+      return;
+    }
+    const locale = language === 'en' ? 'en' : 'ar';
+    const serviceKey = encodeURIComponent(service.slug || service.code || service.id);
+    const sourceId = encodeURIComponent(service.id);
+    navigate(
+      `/${locale}/student?tab=services&action=request&serviceKey=${serviceKey}&sourceType=SERVICE&sourceId=${sourceId}`,
+    );
+  };
 
   const sectorMeta = getSectorMeta(service.audience);
   const relatedServices = useMemo(
@@ -688,14 +715,14 @@ export const ServiceDetail: React.FC<ServiceDetailProps> = ({
               </span>
             </div>
 
-            <div
-              role="button"
-              aria-disabled="true"
-              className="w-full min-h-11 rounded-xl bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] border border-transparent dark:border-[#38C6D4]/35 px-4 py-2.5 flex items-center justify-center gap-2 text-[12px] sm:text-[13px] font-extrabold text-white shadow-xs cursor-default select-none mn-inverse"
+            <button
+              type="button"
+              onClick={handleRequestServiceClick}
+              className="w-full min-h-11 rounded-xl bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 border border-transparent dark:border-[#38C6D4]/35 px-4 py-2.5 flex items-center justify-center gap-2 text-[12px] sm:text-[13px] font-extrabold text-white shadow-xs cursor-pointer transition-opacity mn-inverse"
             >
               <Send className="h-4 w-4 text-[#DFC276]" />
               <span>{isAr ? 'طلب الخدمة' : 'Request Service'}</span>
-            </div>
+            </button>
           </div>
         </section>
       </div>

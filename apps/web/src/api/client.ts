@@ -1534,6 +1534,9 @@ export interface StudentServiceDeliverableDto {
   revisionRequestedAt: string | null;
   revisionReason: string | null;
   messageId: string | null;
+  approvalStatus?: string | null;
+  sessionDetails?: Record<string, unknown> | null;
+  linkedDocumentId?: string | null;
 }
 
 export interface StudentQuickActionDto {
@@ -2523,10 +2526,12 @@ export class ApiClient {
   static async getMyUnifiedThread(opts?: {
     limit?: number;
     requestId?: string;
-  }): Promise<{ thread: UnifiedStudentThreadDto; attachments: UnifiedThreadAttachmentDto[] }> {
+    beforeCursor?: string;
+  }): Promise<{ thread: UnifiedStudentThreadDto & { hasMoreOlder?: boolean; oldestCursor?: string | null }; attachments: UnifiedThreadAttachmentDto[] }> {
     const params = new URLSearchParams();
     if (opts?.limit) params.set('limit', String(opts.limit));
     if (opts?.requestId) params.set('requestId', opts.requestId);
+    if (opts?.beforeCursor) params.set('beforeCursor', opts.beforeCursor);
     const qs = params.toString() ? `?${params.toString()}` : '';
     const res = await apiFetch(`${API_BASE_URL}/student/support/thread${qs}`, {
       cache: 'no-store',
@@ -2534,6 +2539,30 @@ export class ApiClient {
     });
     if (!res.ok) {
       throw Error('[' + res.status + '] ' + (await parseErrorMessage(res, 'تعذر تحميل المحادثة')));
+    }
+    return res.json();
+  }
+
+  static async attachSavedDocumentToUnifiedThread(input: {
+    assetId: string;
+    body?: string;
+    serviceRequestId?: string | null;
+    idempotencyKey?: string;
+  }): Promise<{ permanentCaseId: string; deduplicated: boolean; message: UnifiedThreadMessageDto }> {
+    const res = await apiFetch(`${API_BASE_URL}/student/support/thread/saved-documents`, {
+      method: 'POST',
+      headers: getStudentHeaders({
+        'Content-Type': 'application/json',
+        'Idempotency-Key': input.idempotencyKey ?? crypto.randomUUID(),
+      }),
+      body: JSON.stringify({
+        assetId: input.assetId,
+        body: input.body,
+        serviceRequestId: input.serviceRequestId ?? null,
+      }),
+    });
+    if (!res.ok) {
+      throw new Error(await parseErrorMessage(res, 'تعذر إرفاق المستند المحفوظ في المحادثة'));
     }
     return res.json();
   }
@@ -4189,6 +4218,7 @@ export class ApiClient {
     mimeType: string;
     byteSize: number;
     consent: true;
+    purpose?: 'DOCUMENT' | 'AVATAR';
   }): Promise<{
     assetId: string;
     uploadGrant?: {
@@ -4425,10 +4455,31 @@ export class ApiClient {
   static async createMyStudentServiceRequest(input: {
     serviceId: string;
     applicationOpportunityId?: string;
+    cycleId?: string;
+    opportunityKind?: 'SCHOLARSHIP' | 'UNIVERSITY_ADMISSION' | 'EXCHANGE' | 'FELLOWSHIP';
     requestParameters?: Record<string, unknown>;
     idempotencyKey?: string;
     consent?: boolean;
-  }): Promise<StudentServiceRequestDto> {
+    addOnServices?: Array<{
+      serviceId: string;
+      serviceTitle: string;
+      requirementKey?: string;
+      manaratakFeeMinor?: number;
+      externalFeeMinor?: number;
+      currencyCode?: string;
+      pricingMode?: 'FREE' | 'FIXED' | 'QUOTE_REQUIRED';
+    }>;
+    requirements?: Array<{
+      key: string;
+      label: string;
+      source?: 'OFFICIAL_SOURCE' | 'SERVICE';
+      required?: boolean;
+      documentId?: string | null;
+      assetId?: string | null;
+    }>;
+    linkedAssetIds?: string[];
+    draftId?: string;
+  }): Promise<StudentServiceRequestDto & { receiptMessageSent?: boolean; subItems?: unknown[]; applicationLink?: unknown }> {
     const res = await apiFetch(`${API_BASE_URL}/student/services/requests`, {
       method: 'POST',
       headers: getStudentHeaders({
@@ -4439,9 +4490,13 @@ export class ApiClient {
         serviceId: input.serviceId,
         requestParameters: input.requestParameters,
         consent: input.consent,
-        ...(input.applicationOpportunityId
-          ? { applicationOpportunityId: input.applicationOpportunityId }
-          : {}),
+        ...(input.applicationOpportunityId ? { applicationOpportunityId: input.applicationOpportunityId } : {}),
+        ...(input.cycleId ? { cycleId: input.cycleId } : {}),
+        ...(input.opportunityKind ? { opportunityKind: input.opportunityKind } : {}),
+        ...(input.addOnServices?.length ? { addOnServices: input.addOnServices } : {}),
+        ...(input.requirements?.length ? { requirements: input.requirements } : {}),
+        ...(input.linkedAssetIds?.length ? { linkedAssetIds: input.linkedAssetIds } : {}),
+        ...(input.draftId ? { draftId: input.draftId } : {}),
       }),
     });
     if (!res.ok) {
@@ -5186,6 +5241,669 @@ export class ApiClient {
       );
     }
     return res.json();
+  }
+
+  // --- V9 Compliance Completion Student APIs ---
+
+  static async patchMyStudentWorkspace(payload: Record<string, unknown>): Promise<StudentWorkspaceDto> {
+    const res = await apiFetch(`${API_BASE_URL}/student/workspace`, {
+      method: 'PATCH',
+      headers: getStudentHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر حفظ التفضيلات'));
+    return res.json();
+  }
+
+  static async patchMyStudentPrivacyConsent(payload: {
+    expectedVersion: number;
+    purpose: string;
+    privacyPreferences: Partial<{
+      retainSearchHistory: boolean;
+      allowPersonalization: boolean;
+      allowProductAnalytics: boolean;
+      publicProfileEnabled: boolean;
+    }>;
+  }): Promise<{ workspaceVersion: number; afterPreferences: Record<string, boolean> }> {
+    const res = await apiFetch(`${API_BASE_URL}/student/privacy-consent`, {
+      method: 'PATCH',
+      headers: getStudentHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر حفظ موافقات الخصوصية'));
+    return res.json();
+  }
+
+  static async getMyAccountSecurity(): Promise<{
+    studentId: string;
+    displayName: string | null;
+    primaryEmail: string | null;
+    isEmailVerified: boolean;
+    primaryPhone: string | null;
+    isPhoneVerified: boolean;
+    pendingEmailChange: { id: string; newEmail: string; expiresAt: string | null; createdAt: string | null } | null;
+    loginMethods: { hasPassword: boolean; hasGoogle: boolean; isGoogleOnly: boolean; canUnlinkGoogle: boolean };
+    mfa: { enabled: boolean; recoveryCodesRemaining: number };
+    sessions: Array<{
+      id: string;
+      familyId: string;
+      deviceLabel: string;
+      userAgent: string | null;
+      ipAddress: string | null;
+      createdAt: string | null;
+      lastSeenAt: string | null;
+      expiresAt: string | null;
+      isCurrent: boolean;
+    }>;
+    securityAlerts: Array<{ id: string; title: string; message: string; occurredAt: string | null; readAt: string | null }>;
+  }> {
+    const res = await apiFetch(`${API_BASE_URL}/student/account/security`, {
+      cache: 'no-store',
+      headers: getStudentHeaders(),
+    });
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر تحميل بيانات الأمان والحساب'));
+    const body = await res.json();
+    return body.data ?? body;
+  }
+
+  static async updateMyPhone(primaryPhone: string | null): Promise<{ primaryPhone: string | null; isPhoneVerified: boolean }> {
+    const res = await apiFetch(`${API_BASE_URL}/student/account/phone`, {
+      method: 'PUT',
+      headers: getStudentHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ primaryPhone }),
+    });
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر تحديث رقم الهاتف'));
+    return (await res.json()).data;
+  }
+
+  static async requestMyEmailChange(input: { newEmail: string; currentPassword?: string }): Promise<{
+    requestId: string;
+    pendingEmail: string;
+    expiresAt: string;
+    emailDispatched: boolean;
+    devVerificationCode?: string;
+  }> {
+    const res = await apiFetch(`${API_BASE_URL}/student/account/email-change/request`, {
+      method: 'POST',
+      headers: getStudentHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(input),
+    });
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر طلب تغيير البريد الإلكتروني'));
+    return (await res.json()).data;
+  }
+
+  static async confirmMyEmailChange(code: string): Promise<{ primaryEmail: string; isEmailVerified: boolean }> {
+    const res = await apiFetch(`${API_BASE_URL}/student/account/email-change/confirm`, {
+      method: 'POST',
+      headers: getStudentHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ code }),
+    });
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'رمز التأكيد غير صحيح أو منتهي الصلاحية'));
+    return (await res.json()).data;
+  }
+
+  static async cancelMyEmailChange(): Promise<{ cancelled: boolean }> {
+    const res = await apiFetch(`${API_BASE_URL}/student/account/email-change/cancel`, {
+      method: 'POST',
+      headers: getStudentHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({}),
+    });
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر إلغاء طلب تغيير البريد'));
+    return (await res.json()).data;
+  }
+
+  static async changeMyPassword(input: { currentPassword: string; newPassword: string }): Promise<{ loginRequired: boolean }> {
+    const res = await apiFetch(`${API_BASE_URL}/auth/change-password`, {
+      method: 'POST',
+      headers: getStudentHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(input),
+    });
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر تغيير كلمة المرور'));
+    const body = await res.json();
+    return body.data ?? body;
+  }
+
+  static async setMyInitialPassword(newPassword: string): Promise<{ passwordSet: boolean }> {
+    const res = await apiFetch(`${API_BASE_URL}/student/account/password/set`, {
+      method: 'POST',
+      headers: getStudentHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ newPassword }),
+    });
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر تعيين كلمة المرور'));
+    return (await res.json()).data;
+  }
+
+  static async unlinkMyGoogleLogin(currentPassword: string): Promise<{ unlinked: boolean }> {
+    const res = await apiFetch(`${API_BASE_URL}/student/account/login-methods/google`, {
+      method: 'DELETE',
+      headers: getStudentHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ currentPassword }),
+    });
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر فصل حساب Google'));
+    return (await res.json()).data;
+  }
+
+  static async revokeMySession(sessionId: string): Promise<{ revoked: boolean }> {
+    const res = await apiFetch(`${API_BASE_URL}/student/account/sessions/${encodeURIComponent(sessionId)}`, {
+      method: 'DELETE',
+      headers: getStudentHeaders(),
+    });
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر إنهاء الجلسة'));
+    return (await res.json()).data;
+  }
+
+  static async revokeMyOtherSessions(): Promise<{ revokedCount: number }> {
+    const res = await apiFetch(`${API_BASE_URL}/student/account/sessions/revoke-others`, {
+      method: 'POST',
+      headers: getStudentHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({}),
+    });
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر إنهاء الجلسات الأخرى'));
+    return (await res.json()).data;
+  }
+
+  static async beginMyMfaEnroll(password: string): Promise<{ secret: string; otpauthUrl: string }> {
+    const res = await apiFetch(`${API_BASE_URL}/auth/mfa/enroll`, {
+      method: 'POST',
+      headers: getStudentHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ password }),
+    });
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر بدء تفعيل التحقق بخطوتين'));
+    const body = await res.json();
+    return body.data ?? body;
+  }
+
+  static async confirmMyMfaEnroll(code: string): Promise<{ enabled: boolean; loginRequired: boolean }> {
+    const res = await apiFetch(`${API_BASE_URL}/auth/mfa/confirm`, {
+      method: 'POST',
+      headers: getStudentHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ code }),
+    });
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'رمز التحقق غير صحيح'));
+    const body = await res.json();
+    return body.data ?? body;
+  }
+
+  static async disableMyMfa(input: { password: string; code: string }): Promise<{ enabled: boolean; loginRequired: boolean }> {
+    const res = await apiFetch(`${API_BASE_URL}/auth/mfa/disable`, {
+      method: 'POST',
+      headers: getStudentHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(input),
+    });
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر إيقاف التحقق بخطوتين'));
+    const body = await res.json();
+    return body.data ?? body;
+  }
+
+  static async regenerateMyMfaRecoveryCodes(currentPassword?: string): Promise<{ codes: string[] }> {
+    const res = await apiFetch(`${API_BASE_URL}/student/account/mfa/recovery-codes`, {
+      method: 'POST',
+      headers: getStudentHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(currentPassword ? { currentPassword } : {}),
+    });
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر إصدار رموز الاسترداد'));
+    return (await res.json()).data;
+  }
+
+  static async listMyDocumentSharings(): Promise<
+    Array<{
+      id: string;
+      shareKind: 'DOCUMENT_USAGE' | 'APPLICATION_BINDING';
+      documentId: string;
+      documentTitle: string;
+      documentVersion: number;
+      targetKind: string;
+      targetId: string;
+      targetLabel: string;
+      requirementLabel: string | null;
+      purpose: string;
+      authorizedAudience: string;
+      consentGrantedAt: string | null;
+      consentRevokedAt: string | null;
+      active: boolean;
+      reviewStatus: string;
+    }>
+  > {
+    const res = await apiFetch(`${API_BASE_URL}/student/privacy/document-sharings`, {
+      cache: 'no-store',
+      headers: getStudentHeaders(),
+    });
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر تحميل سجل مشاركة المستندات'));
+    return (await res.json()).data ?? [];
+  }
+
+  static async revokeMyDocumentSharing(
+    shareId: string,
+    shareKind: 'DOCUMENT_USAGE' | 'APPLICATION_BINDING',
+  ): Promise<{ revoked: boolean }> {
+    const res = await apiFetch(
+      `${API_BASE_URL}/student/privacy/document-sharings/${encodeURIComponent(shareId)}/revoke`,
+      {
+        method: 'POST',
+        headers: getStudentHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ shareKind }),
+      },
+    );
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر سحب مشاركة المستند'));
+    return (await res.json()).data;
+  }
+
+  static async listMyPrivacyRequests(): Promise<
+    Array<{
+      id: string;
+      requestKind: 'DATA_EXPORT' | 'ACCOUNT_DELETION';
+      status: string;
+      reason: string | null;
+      activeObligationsSnapshot: Record<string, unknown> | null;
+      expiresAt: string | null;
+      completedAt: string | null;
+      cancelledAt: string | null;
+      createdAt: string | null;
+    }>
+  > {
+    const res = await apiFetch(`${API_BASE_URL}/student/privacy/requests`, {
+      cache: 'no-store',
+      headers: getStudentHeaders(),
+    });
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر تحميل طلبات الخصوصية'));
+    return (await res.json()).data ?? [];
+  }
+
+  static async requestMyDataExport(currentPassword?: string): Promise<{ id: string; status: string; expiresAt: string | null }> {
+    const res = await apiFetch(`${API_BASE_URL}/student/privacy/data-export`, {
+      method: 'POST',
+      headers: getStudentHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ confirm: true, ...(currentPassword ? { currentPassword } : {}) }),
+    });
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر تجهيز نسخة البيانات'));
+    return (await res.json()).data;
+  }
+
+  static async downloadMyDataExport(requestId: string): Promise<void> {
+    const res = await apiFetch(
+      `${API_BASE_URL}/student/privacy/data-export/${encodeURIComponent(requestId)}/download`,
+      { headers: getStudentHeaders(), cache: 'no-store' },
+    );
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر تنزيل نسخة البيانات'));
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'manaratak-my-data-export.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  static async requestMyAccountDeletion(input: {
+    reason?: string;
+    currentPassword?: string;
+    policyAcknowledged: true;
+  }): Promise<{ id: string; status: string; activeObligationsSnapshot: Record<string, unknown> | null }> {
+    const res = await apiFetch(`${API_BASE_URL}/student/privacy/account-deletion`, {
+      method: 'POST',
+      headers: getStudentHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(input),
+    });
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر إرسال طلب حذف الحساب'));
+    return (await res.json()).data;
+  }
+
+  static async cancelMyAccountDeletion(requestId: string): Promise<{ cancelled: boolean }> {
+    const res = await apiFetch(
+      `${API_BASE_URL}/student/privacy/account-deletion/${encodeURIComponent(requestId)}/cancel`,
+      {
+        method: 'POST',
+        headers: getStudentHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({}),
+      },
+    );
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر إلغاء طلب حذف الحساب'));
+    return (await res.json()).data;
+  }
+
+  static async listMySearchHistory(): Promise<Array<{ id: string; query: string; searchedAt: string | null }>> {
+    const res = await apiFetch(`${API_BASE_URL}/student/search-history`, {
+      cache: 'no-store',
+      headers: getStudentHeaders(),
+    });
+    if (!res.ok) return [];
+    return (await res.json()).data ?? [];
+  }
+
+  static async searchMyStudentAccount(input: {
+    q: string;
+    scopes?: string[];
+    page?: number;
+    pageSize?: number;
+  }): Promise<{
+    query: string;
+    normalizedQuery: string;
+    total: number;
+    page: number;
+    pageSize: number;
+    hasMore: boolean;
+    groups: Array<{ scope: string; count: number }>;
+    items: Array<{
+      id: string;
+      scope: string;
+      title: string;
+      subtitle: string;
+      referenceCode?: string | null;
+      status?: string | null;
+      targetTab: string;
+      targetSubTab?: string | null;
+      targetEntityId?: string | null;
+      actionUrl: string;
+      updatedAt?: string | null;
+    }>;
+  }> {
+    const params = new URLSearchParams({ q: input.q });
+    if (input.scopes?.length) params.set('scopes', input.scopes.join(','));
+    if (input.page) params.set('page', String(input.page));
+    if (input.pageSize) params.set('pageSize', String(input.pageSize));
+    const res = await apiFetch(`${API_BASE_URL}/student/search?${params.toString()}`, {
+      cache: 'no-store',
+      headers: getStudentHeaders(),
+    });
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر تنفيذ البحث داخل الحساب'));
+    return res.json();
+  }
+
+  static async listMySmartDocuments(): Promise<
+    Array<{
+      id: string;
+      assetId: string | null;
+      sourceKind: string;
+      sourceReferenceId: string | null;
+      documentType: string;
+      title: string;
+      originalFilename: string | null;
+      mimeType: string | null;
+      byteSize: number | null;
+      relationType: 'ORIGINAL' | 'TRANSLATED' | 'CERTIFIED';
+      relatedDocumentId: string | null;
+      replacesDocumentId: string | null;
+      version: number;
+      isActiveVersion: boolean;
+      language: string | null;
+      issuingAuthority: string | null;
+      issuedAt: string | null;
+      expiresAt: string | null;
+      validityStatus: 'VALID' | 'EXPIRING_SOON' | 'EXPIRED' | 'NO_EXPIRY';
+      daysUntilExpiry: number | null;
+      scanStatus: string;
+      verificationStatus: string;
+      verificationNotes: string | null;
+      usages: Array<{
+        id: string;
+        shareKind: 'DOCUMENT_USAGE' | 'APPLICATION_BINDING';
+        targetKind: string;
+        targetId: string;
+        targetLabel: string;
+        documentVersion: number;
+        requirementLabel: string | null;
+        reviewStatus: string;
+        active: boolean;
+        consentGrantedAt: string | null;
+      }>;
+      usageCount: number;
+      createdAt: string | null;
+      updatedAt: string | null;
+    }>
+  > {
+    const res = await apiFetch(`${API_BASE_URL}/student/documents`, {
+      cache: 'no-store',
+      headers: getStudentHeaders(),
+    });
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر تحميل مركز المستندات'));
+    return (await res.json()).data ?? [];
+  }
+
+  static async createMySmartDocument(input: {
+    assetId: string;
+    documentType: string;
+    title: string;
+    relationType?: 'ORIGINAL' | 'TRANSLATED' | 'CERTIFIED';
+    relatedDocumentId?: string | null;
+    language?: string | null;
+    issuingAuthority?: string | null;
+    issuedAt?: string | null;
+    expiresAt?: string | null;
+  }) {
+    const res = await apiFetch(`${API_BASE_URL}/student/documents`, {
+      method: 'POST',
+      headers: getStudentHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(input),
+    });
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر حفظ بيانات المستند'));
+    return (await res.json()).data;
+  }
+
+  static async updateMySmartDocument(
+    documentId: string,
+    input: {
+      documentType: string;
+      title: string;
+      relationType?: 'ORIGINAL' | 'TRANSLATED' | 'CERTIFIED';
+      relatedDocumentId?: string | null;
+      language?: string | null;
+      issuingAuthority?: string | null;
+      issuedAt?: string | null;
+      expiresAt?: string | null;
+    },
+  ) {
+    const res = await apiFetch(`${API_BASE_URL}/student/documents/${encodeURIComponent(documentId)}`, {
+      method: 'PATCH',
+      headers: getStudentHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(input),
+    });
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر تحديث بيانات المستند'));
+    return (await res.json()).data;
+  }
+
+  static async replaceMySmartDocument(
+    documentId: string,
+    input: {
+      newAssetId: string;
+      title?: string;
+      expiresAt?: string | null;
+      language?: string | null;
+      issuingAuthority?: string | null;
+    },
+  ) {
+    const res = await apiFetch(
+      `${API_BASE_URL}/student/documents/${encodeURIComponent(documentId)}/replace`,
+      {
+        method: 'POST',
+        headers: getStudentHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify(input),
+      },
+    );
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر استبدال المستند بإصدار جديد'));
+    return (await res.json()).data;
+  }
+
+  static async linkMyCertificateToDocuments(certificateId: string) {
+    const res = await apiFetch(`${API_BASE_URL}/student/documents/from-certificate`, {
+      method: 'POST',
+      headers: getStudentHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ certificateId }),
+    });
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر ربط الشهادة بمركز المستندات'));
+    return (await res.json()).data;
+  }
+
+  static async linkMyDeliverableToDocuments(requestId: string, deliverableId: string, documentType?: string) {
+    const res = await apiFetch(`${API_BASE_URL}/student/documents/from-deliverable`, {
+      method: 'POST',
+      headers: getStudentHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ requestId, deliverableId, ...(documentType ? { documentType } : {}) }),
+    });
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر حفظ المخرج في مستنداتي'));
+    return (await res.json()).data;
+  }
+
+  static async listMyApplicationServiceLinks(): Promise<
+    Array<{
+      id: string;
+      trackerId: string;
+      serviceRequestId: string;
+      serviceRequestPublicId: string;
+      serviceTitle: string;
+      serviceStatus: string;
+      opportunityKind: string;
+      opportunityId: string | null;
+      cycleId: string | null;
+      createdAt: string | null;
+    }>
+  > {
+    const res = await apiFetch(`${API_BASE_URL}/student/application-links`, {
+      cache: 'no-store',
+      headers: getStudentHeaders(),
+    });
+    if (!res.ok) return [];
+    return (await res.json()).data ?? [];
+  }
+
+  static async listMyServiceDrafts(): Promise<
+    Array<{
+      id: string;
+      serviceKey: string | null;
+      sourceType: string | null;
+      sourceId: string | null;
+      step: number;
+      payload: Record<string, unknown>;
+      updatedAt: string | null;
+    }>
+  > {
+    const res = await apiFetch(`${API_BASE_URL}/student/services/drafts`, {
+      cache: 'no-store',
+      headers: getStudentHeaders(),
+    });
+    if (!res.ok) return [];
+    return (await res.json()).data ?? [];
+  }
+
+  static async saveMyServiceDraft(input: {
+    id?: string;
+    serviceKey?: string | null;
+    sourceType?: string | null;
+    sourceId?: string | null;
+    step: number;
+    payload: Record<string, unknown>;
+  }) {
+    const res = await apiFetch(`${API_BASE_URL}/student/services/drafts`, {
+      method: 'POST',
+      headers: getStudentHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(input),
+    });
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر حفظ مسودة الطلب'));
+    return (await res.json()).data;
+  }
+
+  static async deleteMyServiceDraft(draftId: string): Promise<void> {
+    await apiFetch(`${API_BASE_URL}/student/services/drafts/${encodeURIComponent(draftId)}`, {
+      method: 'DELETE',
+      headers: getStudentHeaders(),
+    });
+  }
+
+  static async getMyServiceRequestV9Details(requestId: string): Promise<{
+    subItems: Array<{
+      id: string;
+      parentRequestId: string;
+      serviceId: string;
+      serviceTitle: string;
+      requirementKey: string | null;
+      status: string;
+      assignedStaffId: string | null;
+      manaratakFeeMinor: number;
+      externalFeeMinor: number;
+      currencyCode: string;
+      pricingMode: string;
+      notes: string | null;
+    }>;
+    quotes: Array<{
+      id: string;
+      version: number;
+      status: string;
+      currencyCode: string;
+      manaratakFeeMinor: number;
+      externalFeeMinor: number;
+      totalMinor: number;
+      lineItems: Array<{ label: string; kind: string; amountMinor: number }>;
+      notes: string | null;
+      proposedAt: string | null;
+      decidedAt: string | null;
+    }>;
+    activeQuote: {
+      id: string;
+      version: number;
+      status: string;
+      currencyCode: string;
+      manaratakFeeMinor: number;
+      externalFeeMinor: number;
+      totalMinor: number;
+      lineItems: Array<{ label: string; kind: string; amountMinor: number }>;
+      notes: string | null;
+      proposedAt: string | null;
+      decidedAt: string | null;
+    } | null;
+    applicationLink: {
+      id: string;
+      trackerId: string;
+      opportunityKind: string;
+      opportunityId: string | null;
+      cycleId: string | null;
+      tracker: {
+        id: string;
+        scholarshipId: string;
+        scholarshipSlug: string | null;
+        stage: string;
+        status: string;
+        deadlineAt: string | null;
+      } | null;
+    } | null;
+    requirementReviews: Array<{
+      id: string;
+      requirementKey: string;
+      requirementLabel: string;
+      requirementSource: string;
+      required: boolean;
+      documentId: string | null;
+      assetId: string | null;
+      status: string;
+      reviewReason: string | null;
+      reviewedAt: string | null;
+    }>;
+    deliverables: StudentServiceDeliverableDto[];
+  }> {
+    const res = await apiFetch(
+      `${API_BASE_URL}/student/services/requests/${encodeURIComponent(requestId)}/v9-details`,
+      { cache: 'no-store', headers: getStudentHeaders() },
+    );
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر تحميل تفاصيل الطلب الموسعة'));
+    return (await res.json()).data;
+  }
+
+  static async decideMyServiceRequestQuote(
+    requestId: string,
+    quoteId: string,
+    decision: 'ACCEPTED' | 'DECLINED',
+    note?: string,
+  ) {
+    const res = await apiFetch(
+      `${API_BASE_URL}/student/services/requests/${encodeURIComponent(requestId)}/quotes/${encodeURIComponent(quoteId)}/decide`,
+      {
+        method: 'POST',
+        headers: getStudentHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ decision, ...(note ? { note } : {}) }),
+      },
+    );
+    if (!res.ok) throw new Error(await parseErrorMessage(res, 'تعذر تسجيل قرارك على عرض السعر'));
+    return (await res.json()).data;
   }
 
 }

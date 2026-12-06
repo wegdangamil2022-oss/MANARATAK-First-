@@ -4,20 +4,24 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createQrMatrix } from '@manaratak/shared';
 import { ApiClient, type StudentCertificateProjectionDto } from '../../api/client';
-import { Eye, ShieldCheck, Download, Bookmark, FileText } from 'lucide-react';
+import { Eye, ShieldCheck, Download, Bookmark, FileText, FolderPlus } from 'lucide-react';
 
 export function StudentCertificateActions({
   certificate,
   onSaveReference,
+  onLinkToDocuments,
 }: {
   certificate: StudentCertificateProjectionDto;
   onSaveReference?: () => Promise<void>;
+  onLinkToDocuments?: () => Promise<void>;
 }) {
   const { language } = useTranslation();
   const isPrototype = import.meta.env.VITE_PUBLIC_TEMPLATE_DATA_MODE === 'prototype';
   const copy = useCallback((value: string) => certificateCopy(language, value), [language]);
   const [busy, setBusy] = useState(false);
   const [saveBusy, setSaveBusy] = useState(false);
+  const [linkBusy, setLinkBusy] = useState(false);
+  const [linkedDocDone, setLinkedDocDone] = useState(false);
   const [error, setError] = useState('');
   const [preview, setPreview] = useState('');
   const previewRef = useRef('');
@@ -123,6 +127,24 @@ export function StudentCertificateActions({
     }
   };
 
+  const handleLinkToDocuments = async () => {
+    if (!onLinkToDocuments || linkBusy) return;
+    setLinkBusy(true);
+    setError('');
+    try {
+      await onLinkToDocuments();
+      setLinkedDocDone(true);
+    } catch {
+      setError(
+        language === 'en'
+          ? 'Could not link certificate to My Documents.'
+          : 'تعذر ربط الشهادة بمركز مستنداتي.',
+      );
+    } finally {
+      setLinkBusy(false);
+    }
+  };
+
   return (
     <div className="mt-2.5 pt-2.5 border-t border-[#142B5F]/8 dark:border-[#7EAEE5]/22 space-y-2 font-['Cairo',sans-serif]">
       {/* Compact QR Section if present */}
@@ -210,6 +232,28 @@ export function StudentCertificateActions({
           >
             <Bookmark className="h-3 w-3 shrink-0 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
             <span>{saveBusy ? copy('جارٍ الحفظ…') : (language === 'en' ? 'Save' : 'حفظ المرجع')}</span>
+          </button>
+        )}
+
+        {onLinkToDocuments && certificate.status === 'ISSUED' && (
+          <button
+            type="button"
+            disabled={linkBusy || linkedDocDone}
+            onClick={() => void handleLinkToDocuments()}
+            className="mn-workspace-btn-sm inline-flex items-center justify-center gap-1 rounded-lg border border-[#0E7C86]/30 dark:border-[#38C6D4]/30 bg-white hover:bg-[#F6F8FA] dark:bg-[#10264A] dark:hover:bg-[#152E56] px-2.5 text-[10px] sm:text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] transition-all cursor-pointer disabled:opacity-60 font-['Cairo',sans-serif]"
+          >
+            <FolderPlus className="h-3 w-3 shrink-0" aria-hidden="true" />
+            <span>
+              {linkedDocDone
+                ? language === 'en'
+                  ? 'Linked to Documents'
+                  : 'مرتبطة بمستنداتي'
+                : linkBusy
+                  ? copy('جارٍ الربط…')
+                  : language === 'en'
+                    ? 'Link to Documents'
+                    : 'ربط بمستنداتي'}
+            </span>
           </button>
         )}
       </div>

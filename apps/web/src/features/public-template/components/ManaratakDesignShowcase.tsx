@@ -96,6 +96,8 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
       setCopiedCode((prev) => (prev === code ? null : prev));
     }, 1800);
   };
+  const makeCopyClick = (code: string) => () => handleCopyCode(code);
+  const makeCopyKeyDown = (code: string) => (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleCopyCode(code); } };
 
   const categories: { id: ShowcaseCategory; label: string }[] = [
     { id: 'all', label: 'الكل (شامل)' },
@@ -1122,9 +1124,10 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               {/* BOX-01: White base + calm Petrol whisper from right */}
               <div
-                onClick={() => handleCopyCode('BOX-01')}
                 role="button"
                 tabIndex={0}
+                onKeyDown={makeCopyKeyDown('BOX-01')}
+                onClick={makeCopyClick('BOX-01')}
                 className="relative overflow-hidden rounded-2xl bg-white bg-gradient-to-l from-[#0E7C86]/[0.09] via-white to-white border border-[#0E7C86]/25 p-3.5 space-y-2 cursor-pointer hover:shadow-md transition-all"
               >
                 <div className="absolute top-0 inset-x-0 h-[3px] bg-[#0E7C86]" />
@@ -1148,9 +1151,10 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
               {/* BOX-02: White base + calm Turquoise whisper from right */}
               <div
-                onClick={() => handleCopyCode('BOX-02')}
                 role="button"
                 tabIndex={0}
+                onKeyDown={makeCopyKeyDown('BOX-02')}
+                onClick={makeCopyClick('BOX-02')}
                 className="relative overflow-hidden rounded-2xl bg-white bg-gradient-to-l from-[#21A7B4]/[0.10] via-white to-white border border-[#21A7B4]/30 p-3.5 space-y-2 cursor-pointer hover:shadow-md transition-all"
               >
                 <div className="absolute top-0 inset-x-0 h-[3px] bg-[#21A7B4]" />
@@ -1174,9 +1178,10 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
               {/* BOX-03: White base + calm Navy whisper from right */}
               <div
-                onClick={() => handleCopyCode('BOX-03')}
                 role="button"
                 tabIndex={0}
+                onKeyDown={makeCopyKeyDown('BOX-03')}
+                onClick={makeCopyClick('BOX-03')}
                 className="relative overflow-hidden rounded-2xl bg-white bg-gradient-to-l from-[#142B5F]/[0.08] via-white to-white border border-[#142B5F]/20 p-3.5 space-y-2 cursor-pointer hover:shadow-md transition-all"
               >
                 <div className="absolute top-0 inset-x-0 h-[3px] bg-[#142B5F]" />
@@ -1200,9 +1205,10 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
               {/* BOX-04: White base + calm Gold whisper from right */}
               <div
-                onClick={() => handleCopyCode('BOX-04')}
                 role="button"
                 tabIndex={0}
+                onKeyDown={makeCopyKeyDown('BOX-04')}
+                onClick={makeCopyClick('BOX-04')}
                 className="relative overflow-hidden rounded-2xl bg-white bg-gradient-to-l from-[#C6A44E]/[0.10] via-white to-white border border-[#DFC276]/35 p-3.5 space-y-2 cursor-pointer hover:shadow-md transition-all"
               >
                 <div className="absolute top-0 inset-x-0 h-[3px] bg-[#DFC276]" />
@@ -1226,9 +1232,10 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
               {/* BOX-05: White base + Top-down calm Petrol & Mist breeze */}
               <div
-                onClick={() => handleCopyCode('BOX-05')}
                 role="button"
                 tabIndex={0}
+                onKeyDown={makeCopyKeyDown('BOX-05')}
+                onClick={makeCopyClick('BOX-05')}
                 className="relative overflow-hidden rounded-2xl bg-white bg-gradient-to-b from-[#DDEFF2]/70 via-white to-white border border-[#0E7C86]/25 p-3.5 space-y-2 cursor-pointer hover:shadow-md transition-all"
               >
                 <div className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-l from-[#0E7C86] to-[#21A7B4]" />
@@ -1252,9 +1259,10 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
               {/* BOX-06: White base + Top-Left & Top-Right Corner Petrol Glow */}
               <div
-                onClick={() => handleCopyCode('BOX-06')}
                 role="button"
                 tabIndex={0}
+                onKeyDown={makeCopyKeyDown('BOX-06')}
+                onClick={makeCopyClick('BOX-06')}
                 className="relative overflow-hidden rounded-2xl bg-white border border-[#0E7C86]/25 p-3.5 space-y-2 cursor-pointer hover:shadow-md transition-all"
               >
                 <div className="pointer-events-none absolute -top-10 -right-10 w-36 h-36 rounded-full bg-[#0E7C86]/[0.12] blur-2xl" />
@@ -1279,9 +1287,10 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
               {/* BOX-07: White base + Right Vertical Bar + Petrol internal tint */}
               <div
-                onClick={() => handleCopyCode('BOX-07')}
                 role="button"
                 tabIndex={0}
+                onKeyDown={makeCopyKeyDown('BOX-07')}
+                onClick={makeCopyClick('BOX-07')}
                 className="relative overflow-hidden rounded-2xl bg-white bg-gradient-to-l from-[#0E7C86]/[0.11] via-[#DDEFF2]/25 to-white border border-[#0E7C86]/30 p-3.5 pr-4 space-y-2 cursor-pointer hover:shadow-md transition-all"
               >
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[4px] rounded-l-full bg-[#0E7C86]" />
@@ -1300,9 +1309,10 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
               {/* BOX-08: White base + Right Vertical Bar + Turquoise internal tint */}
               <div
-                onClick={() => handleCopyCode('BOX-08')}
                 role="button"
                 tabIndex={0}
+                onKeyDown={makeCopyKeyDown('BOX-08')}
+                onClick={makeCopyClick('BOX-08')}
                 className="relative overflow-hidden rounded-2xl bg-white bg-gradient-to-l from-[#21A7B4]/[0.12] via-[#DDEFF2]/30 to-white border border-[#21A7B4]/35 p-3.5 pr-4 space-y-2 cursor-pointer hover:shadow-md transition-all"
               >
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[4px] rounded-l-full bg-[#21A7B4]" />
@@ -1321,9 +1331,10 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
               {/* BOX-09: White Center + Dual Edge Whisper (Petrol Right + Turquoise Left) */}
               <div
-                onClick={() => handleCopyCode('BOX-09')}
                 role="button"
                 tabIndex={0}
+                onKeyDown={makeCopyKeyDown('BOX-09')}
+                onClick={makeCopyClick('BOX-09')}
                 className="relative overflow-hidden rounded-2xl bg-white bg-gradient-to-l from-[#0E7C86]/[0.09] via-white to-[#21A7B4]/[0.09] border border-[#0E7C86]/25 p-3.5 space-y-2 cursor-pointer hover:shadow-md transition-all"
               >
                 <div className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-l from-[#0E7C86] via-white to-[#21A7B4]" />
@@ -1347,9 +1358,10 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
               {/* BOX-10: White Center + Dual Edge Whisper (Navy Right + Gold Left) */}
               <div
-                onClick={() => handleCopyCode('BOX-10')}
                 role="button"
                 tabIndex={0}
+                onKeyDown={makeCopyKeyDown('BOX-10')}
+                onClick={makeCopyClick('BOX-10')}
                 className="relative overflow-hidden rounded-2xl bg-white bg-gradient-to-l from-[#142B5F]/[0.07] via-white to-[#DFC276]/[0.09] border border-[#142B5F]/20 p-3.5 space-y-2 cursor-pointer hover:shadow-md transition-all"
               >
                 <div className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-l from-[#142B5F] via-[#0E7C86] to-[#DFC276]" />
@@ -1373,9 +1385,10 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
               {/* BOX-11: White base + Diagonal Corner Tint (Bottom-Left Petrol/Turquoise) */}
               <div
-                onClick={() => handleCopyCode('BOX-11')}
                 role="button"
                 tabIndex={0}
+                onKeyDown={makeCopyKeyDown('BOX-11')}
+                onClick={makeCopyClick('BOX-11')}
                 className="relative overflow-hidden rounded-2xl bg-white bg-gradient-to-tr from-[#DDEFF2]/85 via-white to-white border border-[#21A7B4]/35 p-3.5 space-y-2 cursor-pointer hover:shadow-md transition-all"
               >
                 <span className="pointer-events-none absolute top-0 right-0 w-5 h-[75%] rounded-tr-2xl border-t-[3.5px] border-r-[3.5px] border-[#0E7C86]" />
@@ -1394,9 +1407,10 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
               {/* BOX-12: White base + Diagonal Corner Tint (Warm Ivory/Gold + Navy Corner) */}
               <div
-                onClick={() => handleCopyCode('BOX-12')}
                 role="button"
                 tabIndex={0}
+                onKeyDown={makeCopyKeyDown('BOX-12')}
+                onClick={makeCopyClick('BOX-12')}
                 className="relative overflow-hidden rounded-2xl bg-white bg-gradient-to-tr from-[#FAF7F0] via-white to-[#DDEFF2]/45 border border-[#DFC276]/40 p-3.5 space-y-2 cursor-pointer hover:shadow-md transition-all"
               >
                 <span className="pointer-events-none absolute top-0 right-0 w-5 h-[75%] rounded-tr-2xl border-t-[3.5px] border-r-[3.5px] border-[#DFC276]" />
@@ -1415,9 +1429,10 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
               {/* BOX-13: White base + Bottom-up soft Petrol horizon */}
               <div
-                onClick={() => handleCopyCode('BOX-13')}
                 role="button"
                 tabIndex={0}
+                onKeyDown={makeCopyKeyDown('BOX-13')}
+                onClick={makeCopyClick('BOX-13')}
                 className="relative overflow-hidden rounded-2xl bg-white bg-gradient-to-t from-[#0E7C86]/[0.09] via-white to-white border border-[#0E7C86]/25 p-3.5 space-y-2 cursor-pointer hover:shadow-md transition-all"
               >
                 <div className="absolute bottom-0 inset-x-0 h-[3px] bg-gradient-to-l from-[#142B5F] via-[#0E7C86] to-[#21A7B4]" />
@@ -1441,9 +1456,10 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
               {/* BOX-14: White base + Soft Center Turquoise-Petrol Halo */}
               <div
-                onClick={() => handleCopyCode('BOX-14')}
                 role="button"
                 tabIndex={0}
+                onKeyDown={makeCopyKeyDown('BOX-14')}
+                onClick={makeCopyClick('BOX-14')}
                 className="relative overflow-hidden rounded-2xl bg-white border border-[#21A7B4]/30 p-3.5 space-y-2 cursor-pointer hover:shadow-md transition-all"
               >
                 <div className="pointer-events-none absolute inset-x-8 top-0 h-16 bg-gradient-to-b from-[#21A7B4]/[0.10] to-transparent blur-xl" />
@@ -1468,9 +1484,10 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
               {/* BOX-15: White base + Triple Soft Ribbon (Navy + Petrol + Turquoise) */}
               <div
-                onClick={() => handleCopyCode('BOX-15')}
                 role="button"
                 tabIndex={0}
+                onKeyDown={makeCopyKeyDown('BOX-15')}
+                onClick={makeCopyClick('BOX-15')}
                 className="relative overflow-hidden rounded-2xl bg-white bg-gradient-to-bl from-[#142B5F]/[0.06] via-white to-[#0E7C86]/[0.08] border border-[#0E7C86]/25 p-3.5 pr-4 space-y-2 cursor-pointer hover:shadow-md transition-all"
               >
                 <div className="absolute top-2.5 right-0 bottom-2.5 w-[4px] rounded-l-full bg-gradient-to-b from-[#142B5F] via-[#0E7C86] to-[#21A7B4]" />
@@ -1489,9 +1506,10 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
               {/* BOX-16: White base + Framed Inner Header Tint */}
               <div
-                onClick={() => handleCopyCode('BOX-16')}
                 role="button"
                 tabIndex={0}
+                onKeyDown={makeCopyKeyDown('BOX-16')}
+                onClick={makeCopyClick('BOX-16')}
                 className="relative overflow-hidden rounded-2xl bg-white border border-[#0E7C86]/30 p-3.5 space-y-2 cursor-pointer hover:shadow-md transition-all"
               >
                 <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-gradient-to-l from-[#DDEFF2]/80 via-[#DDEFF2]/35 to-white border border-[#21A7B4]/25">
@@ -2049,9 +2067,10 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {/* NAV-01 */}
                 <div
-                  onClick={() => handleCopyCode('NAV-01')}
                   role="button"
                   tabIndex={0}
+                  onKeyDown={makeCopyKeyDown('NAV-01')}
+                  onClick={makeCopyClick('NAV-01')}
                   className="flex items-center justify-between gap-2 p-3 rounded-xl bg-white border border-[var(--mn-border)] hover:border-[#0E7C86] cursor-pointer transition-all"
                 >
                   <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#142B5F] border border-[#DFC276] text-white text-[10.5px] font-bold shadow-xs">
@@ -2065,9 +2084,10 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
                 {/* NAV-02 */}
                 <div
-                  onClick={() => handleCopyCode('NAV-02')}
                   role="button"
                   tabIndex={0}
+                  onKeyDown={makeCopyKeyDown('NAV-02')}
+                  onClick={makeCopyClick('NAV-02')}
                   className="flex items-center justify-between gap-2 p-3 rounded-xl bg-white border border-[var(--mn-border)] hover:border-[#0E7C86] cursor-pointer transition-all"
                 >
                   <div className="inline-flex items-center gap-2 pr-1.5 pl-3 py-1 rounded-full bg-white border border-[#0E7C86]/40 text-[#142B5F] text-[10.5px] font-bold shadow-2xs">
@@ -2083,9 +2103,10 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
                 {/* NAV-03: Breadcrumb Trail Pill */}
                 <div
-                  onClick={() => handleCopyCode('NAV-03')}
                   role="button"
                   tabIndex={0}
+                  onKeyDown={makeCopyKeyDown('NAV-03')}
+                  onClick={makeCopyClick('NAV-03')}
                   className="flex items-center justify-between gap-2 p-3 rounded-xl bg-white border border-[var(--mn-border)] hover:border-[#0E7C86] cursor-pointer transition-all"
                 >
                   <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#DDEFF2]/60 border border-[#21A7B4]/40 text-[10px] font-bold">
@@ -2105,9 +2126,10 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
                 {/* NAV-04: Combined Back Button + Current Sub-Page Badge */}
                 <div
-                  onClick={() => handleCopyCode('NAV-04')}
                   role="button"
                   tabIndex={0}
+                  onKeyDown={makeCopyKeyDown('NAV-04')}
+                  onClick={makeCopyClick('NAV-04')}
                   className="flex items-center justify-between gap-2 p-3 rounded-xl bg-white border border-[var(--mn-border)] hover:border-[#0E7C86] cursor-pointer transition-all"
                 >
                   <div className="inline-flex items-center rounded-xl overflow-hidden border border-[#142B5F]/25 bg-white shadow-2xs">
@@ -2126,9 +2148,10 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
                 {/* NAV-05: Sub-page Location Strip with Right Petrol Bar */}
                 <div
-                  onClick={() => handleCopyCode('NAV-05')}
                   role="button"
                   tabIndex={0}
+                  onKeyDown={makeCopyKeyDown('NAV-05')}
+                  onClick={makeCopyClick('NAV-05')}
                   className="flex items-center justify-between gap-2 p-3 rounded-xl bg-white border border-[var(--mn-border)] hover:border-[#0E7C86] cursor-pointer transition-all"
                 >
                   <div className="relative overflow-hidden flex items-center gap-2 pr-3 pl-2.5 py-1.5 rounded-xl bg-gradient-to-l from-[#0E7C86]/[0.10] to-white border border-[#0E7C86]/30">
@@ -2145,9 +2168,10 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
                 {/* NAV-06: Stepper Sub-Page Progress Indicator */}
                 <div
-                  onClick={() => handleCopyCode('NAV-06')}
                   role="button"
                   tabIndex={0}
+                  onKeyDown={makeCopyKeyDown('NAV-06')}
+                  onClick={makeCopyClick('NAV-06')}
                   className="flex items-center justify-between gap-2 p-3 rounded-xl bg-white border border-[var(--mn-border)] hover:border-[#0E7C86] cursor-pointer transition-all"
                 >
                   <div className="inline-flex items-center gap-1.5 text-[9.5px] font-bold">
@@ -2170,9 +2194,10 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
                 {/* NAV-07: Next / Previous Sub-page Switcher */}
                 <div
-                  onClick={() => handleCopyCode('NAV-07')}
                   role="button"
                   tabIndex={0}
+                  onKeyDown={makeCopyKeyDown('NAV-07')}
+                  onClick={makeCopyClick('NAV-07')}
                   className="flex items-center justify-between gap-2 p-3 rounded-xl bg-white border border-[var(--mn-border)] hover:border-[#0E7C86] cursor-pointer transition-all"
                 >
                   <div className="inline-flex items-center gap-1.5 bg-[#FAF7F0] border border-[#DFC276]/50 rounded-xl p-1">
@@ -2193,9 +2218,10 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
                 {/* NAV-08: Corner-Framed Sub-Page Header Pill */}
                 <div
-                  onClick={() => handleCopyCode('NAV-08')}
                   role="button"
                   tabIndex={0}
+                  onKeyDown={makeCopyKeyDown('NAV-08')}
+                  onClick={makeCopyClick('NAV-08')}
                   className="flex items-center justify-between gap-2 p-3 rounded-xl bg-white border border-[var(--mn-border)] hover:border-[#0E7C86] cursor-pointer transition-all"
                 >
                   <div className="relative px-3.5 py-1.5 rounded-xl bg-white border border-[#142B5F]/20 inline-flex items-center gap-2 shadow-2xs">
@@ -2212,9 +2238,10 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
                 {/* NAV-09: Sub-page Quick Jump Bar with Gold Dot */}
                 <div
-                  onClick={() => handleCopyCode('NAV-09')}
                   role="button"
                   tabIndex={0}
+                  onKeyDown={makeCopyKeyDown('NAV-09')}
+                  onClick={makeCopyClick('NAV-09')}
                   className="flex items-center justify-between gap-2 p-3 rounded-xl bg-white border border-[var(--mn-border)] hover:border-[#0E7C86] cursor-pointer transition-all"
                 >
                   <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gradient-to-l from-[#142B5F] via-[#0E7C86] to-[#21A7B4] text-white text-[10px] font-bold shadow-xs">
@@ -2232,9 +2259,10 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
                 {/* NAV-10: Minimalist Double-Ring Back Button */}
                 <div
-                  onClick={() => handleCopyCode('NAV-10')}
                   role="button"
                   tabIndex={0}
+                  onKeyDown={makeCopyKeyDown('NAV-10')}
+                  onClick={makeCopyClick('NAV-10')}
                   className="flex items-center justify-between gap-2 p-3 rounded-xl bg-white border border-[var(--mn-border)] hover:border-[#0E7C86] cursor-pointer transition-all"
                 >
                   <div className="inline-flex items-center gap-2">
@@ -2253,9 +2281,10 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
                 {/* NAV-11: Sub-page Context Header Bar (Full Width Preview) */}
                 <div
-                  onClick={() => handleCopyCode('NAV-11')}
                   role="button"
                   tabIndex={0}
+                  onKeyDown={makeCopyKeyDown('NAV-11')}
+                  onClick={makeCopyClick('NAV-11')}
                   className="sm:col-span-2 flex items-center justify-between gap-2 p-3 rounded-xl bg-white bg-gradient-to-l from-[#0E7C86]/[0.08] via-white to-white border border-[#0E7C86]/30 hover:border-[#0E7C86] cursor-pointer transition-all"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -2277,9 +2306,10 @@ export const ManaratakDesignShowcase: React.FC<{ onBack?: () => void }> = ({ onB
 
                 {/* NAV-12: Floating Sub-Page Pill with Section Counter */}
                 <div
-                  onClick={() => handleCopyCode('NAV-12')}
                   role="button"
                   tabIndex={0}
+                  onKeyDown={makeCopyKeyDown('NAV-12')}
+                  onClick={makeCopyClick('NAV-12')}
                   className="sm:col-span-2 flex items-center justify-between gap-2 p-3 rounded-xl bg-white bg-gradient-to-l from-[#142B5F]/[0.06] via-white to-[#DFC276]/[0.08] border border-[#DFC276]/40 hover:border-[#142B5F] cursor-pointer transition-all"
                 >
                   <div className="flex items-center gap-2 flex-wrap">

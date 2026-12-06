@@ -1381,6 +1381,8 @@ export const ar = {
   "public_fees": "الرسوم:",
   "public_no_exams_match_this_search": "لا توجد اختبارات مطابقة لهذا البحث.",
   "public_add_to_favorites": "أضف إلى المفضلة",
+  "public_added_to_favorites": "تمت الإضافة إلى المفضلة",
+  "public_removed_from_favorites": "تمت الإزالة من المفضلة",
   "public_manaratak_instant_notification": "منارتك · تنبيه فوري",
   "public_close_notification": "إغلاق التنبيه",
   "public_notification_center": "مركز التنبيهات",

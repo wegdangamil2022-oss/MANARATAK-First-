@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -20,20 +20,22 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import type {
-  StudentApplicationTrackerDto,
-  StudentDashboardSummaryDto,
-  StudentFinanceInvoiceDto,
-  StudentServiceRequestDto,
+import {
+  ApiClient as LiveApiClient,
+  type PublicScholarshipDto,
+  type StudentApplicationTrackerDto,
+  type StudentDashboardSummaryDto,
+  type StudentFinanceInvoiceDto,
+  type StudentServiceRequestDto,
 } from '../../api/client';
 import {
   computeAcademicProfileCompletion,
   computeSmartPriorityActions,
   computeUpcomingDeadlines,
+  evaluateScholarshipMatch,
   isGenuinelyNewStudent,
 } from './studentAccountBriefLogic';
 import {
-  GoalMatchedSection,
   SummarySectionCard,
   type AcademicProfileDraft,
 } from './StudentExpandedSections';
@@ -70,6 +72,7 @@ export function StudentSummaryV9View({
   onOpenServiceRequest,
   onOpenSearch,
   onDismissOnboarding,
+  onRestoreOnboarding,
 }: {
   dashboard: StudentDashboardSummaryDto;
   studentDisplayName?: string;
@@ -83,10 +86,33 @@ export function StudentSummaryV9View({
   onOpenServiceRequest: (requestId: string) => void;
   onOpenSearch: () => void;
   onDismissOnboarding: () => Promise<void> | void;
+  onRestoreOnboarding?: () => Promise<void> | void;
 }) {
   const [showAllActions, setShowAllActions] = useState(false);
   const [showAllDeadlines, setShowAllDeadlines] = useState(false);
   const [showAllActivities, setShowAllActivities] = useState(false);
+  const [candidateScholarships, setCandidateScholarships] = useState<PublicScholarshipDto[]>([]);
+  const [matchesLoading, setMatchesLoading] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    setMatchesLoading(true);
+    void LiveApiClient.getScholarships({ limit: 8 }, 'ar')
+      .then((res) => {
+        if (!active) return;
+        const rows = Array.isArray(res) ? res : (res?.data ?? []);
+        setCandidateScholarships(rows);
+      })
+      .catch(() => {
+        if (active) setCandidateScholarships([]);
+      })
+      .finally(() => {
+        if (active) setMatchesLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const activeTrackers = useMemo(
     () => applicationTrackers.filter((t) => t.status === 'ACTIVE'),
@@ -99,8 +125,18 @@ export function StudentSummaryV9View({
   const inProgressCourses = useMemo(
     () =>
       (dashboard.courseEnrollments ?? []).filter(
-        (c) => ['ACTIVE', 'ENROLLED', 'IN_PROGRESS'].includes(c.status) && c.progressPercentage < 100,
+        (c) =>
+          ['ACTIVE', 'ENROLLED', 'IN_PROGRESS'].includes(c.status) &&
+          c.progressPercentage > 0 &&
+          c.progressPercentage < 100,
       ),
+    [dashboard.courseEnrollments],
+  );
+  const enrolledCoursesCount = useMemo(
+    () =>
+      (dashboard.courseEnrollments ?? []).filter(
+        (c) => ['ACTIVE', 'ENROLLED', 'IN_PROGRESS'].includes(c.status) && c.progressPercentage < 100,
+      ).length,
     [dashboard.courseEnrollments],
   );
   const issuedCertificatesCount = useMemo(
@@ -167,56 +203,123 @@ export function StudentSummaryV9View({
     ],
   );
 
-  // Deduplicated activity stream (timeline + recentActivity without duplicating same event)
+  // Deduplicated activity stream (by id AND normalized entityType+entityId+title)
   const recentActivities = useMemo(() => {
     const merged = [...(dashboard.timeline ?? []), ...(dashboard.recentActivity ?? [])];
-    const seen = new Set<string>();
+    const seenIds = new Set<string>();
+    const seenSemantic = new Set<string>();
     const unique: Array<{ id: string; title: string; occurredAt: string }> = [];
     for (const item of merged) {
-      const key = `${item.id}|${item.title.trim()}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
+      const normalizedTitle = item.title.trim().replace(/\s+/g, ' ').toLowerCase();
+      const entityKey = `${item.entityType || ''}|${item.entityId || ''}|${normalizedTitle}`;
+      if (seenIds.has(item.id) || seenSemantic.has(entityKey)) continue;
+      seenIds.add(item.id);
+      seenSemantic.add(entityKey);
       unique.push({ id: item.id, title: item.title, occurredAt: item.occurredAt });
     }
     return unique.sort((a, b) => b.occurredAt.localeCompare(a.occurredAt));
   }, [dashboard.timeline, dashboard.recentActivity]);
 
+  const matchedOpportunities = useMemo(() => {
+    const now = Date.now();
+    return candidateScholarships
+      .map((s) => {
+        const deadlineRaw = (s as { applicationDeadline?: string | null; deadlineAt?: string | null })
+          .applicationDeadline ?? (s as { deadlineAt?: string | null }).deadlineAt ?? null;
+        const closedByStatus = Boolean(
+          s.applicationStatusLabel && /مغلق|منتهي|closed/i.test(s.applicationStatusLabel),
+        );
+        const closed =
+          closedByStatus || Boolean(deadlineRaw && new Date(deadlineRaw).getTime() < now);
+        const degreeLevels = (s.degreeTargets ?? [])
+          .map((d) => d.degreeLevel?.nameAr || d.sourceLabel || '')
+          .filter(Boolean);
+        const eligibleNationalities = (s.eligibilityItems ?? [])
+          .filter((e) => /NAT|COUNTR/i.test(e.itemTypeCode))
+          .map((e) => e.countryLabel || e.valueText || '')
+          .filter(Boolean);
+        const gpaItem = (s.eligibilityItems ?? []).find((e) => /GPA|GRADE/i.test(e.itemTypeCode));
+        const minGpaRaw = gpaItem?.minimumValue ? Number(gpaItem.minimumValue) : null;
+        const minGpaPercent =
+          minGpaRaw && Number.isFinite(minGpaRaw)
+            ? minGpaRaw <= 4
+              ? Math.round((minGpaRaw / 4) * 100)
+              : minGpaRaw <= 5
+                ? Math.round((minGpaRaw / 5) * 100)
+                : Math.round(minGpaRaw)
+            : null;
+        const langItem = (s.eligibilityItems ?? []).find((e) => /LANG|IELTS|TOEFL/i.test(e.itemTypeCode));
+        const evalResult = evaluateScholarshipMatch(
+          {
+            id: s.publicId || s.slug,
+            title: s.displayName || s.canonicalName,
+            country: s.studyCountryLabel || s.countrySourceLabel || null,
+            degreeLevels: degreeLevels.length > 0 ? degreeLevels : undefined,
+            fundingType: s.isFullyFunded ? 'تمويل كامل' : (s.fundingTypeCode || 'تمويل جزئي'),
+            eligibleNationalities: eligibleNationalities.length > 0 ? eligibleNationalities : undefined,
+            minGpaPercent,
+            languageRequired: langItem?.valueText || null,
+            deadlineAt: deadlineRaw,
+            isClosed: closed,
+          },
+          academicProfile,
+        );
+        return { scholarship: s, evaluation: evalResult };
+      })
+      .filter((row) => row.evaluation.eligibility !== 'INELIGIBLE')
+      .sort((a, b) => (b.evaluation.fitScore ?? -1) - (a.evaluation.fitScore ?? -1))
+      .slice(0, 3);
+  }, [candidateScholarships, academicProfile]);
+
   const hasDataFailure = sectionFailures.length > 0 || dashboard.partialFailures.length > 0;
+  const trackersFailed = sectionFailures.some((f) => /tracker|تقديم|application/i.test(f));
+  const servicesFailed = sectionFailures.some((f) => /service|خدم/i.test(f));
+  const coursesFailed =
+    sectionFailures.some((f) => /course|دور|تعلم/i.test(f)) ||
+    dashboard.partialFailures.some((f) => /course|learning/i.test(f));
+  const certsFailed =
+    sectionFailures.some((f) => /cert|شهاد/i.test(f)) ||
+    dashboard.partialFailures.some((f) => /cert/i.test(f));
   const resumableCourse = inProgressCourses[0] ?? null;
 
-  // Card 1 KPI Tiles (exact Manaratak solid Petrol icons & 11px mobile typography!)
+  // Card 1 KPI Tiles (Never display 0 when the source failed to load — show '—' instead!)
   const overviewKpis: Array<{
     id: string;
     label: string;
-    value: number;
+    value: string | number;
+    failed: boolean;
     icon: typeof Compass;
     tab: StudentWorkspaceTab;
   }> = [
     {
       id: 'active-trackers',
       label: 'تقديمات نشطة',
-      value: activeTrackers.length,
+      value: trackersFailed ? '—' : activeTrackers.length,
+      failed: trackersFailed,
       icon: Compass,
       tab: 'OPPORTUNITIES',
     },
     {
       id: 'active-services',
       label: 'طلبات خدمات نشطة',
-      value: activeServices.length,
+      value: servicesFailed ? '—' : activeServices.length,
+      failed: servicesFailed,
       icon: BriefcaseBusiness,
       tab: 'SERVICES',
     },
     {
       id: 'active-courses',
       label: 'دورات جارية',
-      value: inProgressCourses.length,
+      value: coursesFailed ? '—' : enrolledCoursesCount,
+      failed: coursesFailed,
       icon: BookOpen,
       tab: 'LEARNING',
     },
     {
       id: 'issued-certificates',
       label: 'شهادات صادرة',
-      value: issuedCertificatesCount,
+      value: certsFailed ? '—' : issuedCertificatesCount,
+      failed: certsFailed,
       icon: Award,
       tab: 'LEARNING',
     },
@@ -302,6 +405,23 @@ export function StudentSummaryV9View({
         </section>
       )}
 
+      {onboardingDismissed &&
+        onRestoreOnboarding &&
+        applicationTrackers.length === 0 &&
+        serviceRequests.length === 0 &&
+        dashboard.courseEnrollments.length === 0 && (
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/20 bg-[#F6F8FA] dark:bg-[#0B1529]/60 px-3 py-1.5 text-[10px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+            <span>تم إخفاء دليل البداية السريعة.</span>
+            <button
+              type="button"
+              onClick={() => void onRestoreOnboarding()}
+              className="font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
+            >
+              إظهار دليل البداية
+            </button>
+          </div>
+        )}
+
       {/* CARD 1: نظرة عامة (4 Solid-Petrol KPI Tiles) */}
       <SummarySectionCard
         title="نظرة عامة"
@@ -346,7 +466,10 @@ export function StudentSummaryV9View({
                     {kpi.label}
                   </span>
                 </span>
-                <strong className="shrink-0 text-[13px] sm:text-[15px] font-extrabold tabular-nums text-[#142B5F] dark:text-white">
+                <strong
+                  title={kpi.failed ? 'تعذر تحميل هذا المصدر حالياً' : undefined}
+                  className="shrink-0 text-[13px] sm:text-[15px] font-extrabold tabular-nums text-[#142B5F] dark:text-white"
+                >
                   {kpi.value}
                 </strong>
               </button>
@@ -512,6 +635,7 @@ export function StudentSummaryV9View({
                 <div className="min-w-0">
                   <span className="block text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
                     {dl.kindLabel}
+                    {dl.timezoneLabel ? ` (${dl.timezoneLabel})` : ''}
                   </span>
                   <span className="block text-[11px] font-bold text-[#142B5F] dark:text-white truncate">
                     {dl.title}
@@ -684,11 +808,91 @@ export function StudentSummaryV9View({
         </SummarySectionCard>
       )}
 
-      {/* CARD 8: فرص مناسبة لك (V8.0 Explainable Match Preview) */}
-      <GoalMatchedSection
-        academicProfile={academicProfile}
-        onNavigate={() => onNavigateTab('OPPORTUNITIES')}
-      />
+      {/* CARD 8: فرص مناسبة لك (V9 Explainable 3D Matcher) */}
+      <SummarySectionCard
+        title="فرص مناسبة لك"
+        icon={Sparkles}
+        metaLabel={
+          matchedOpportunities.length > 0 ? `${matchedOpportunities.length} فرصة مقترحة` : 'محرك المطابقة'
+        }
+        action={
+          <button
+            type="button"
+            onClick={() => onNavigateTab('OPPORTUNITIES')}
+            className="text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
+          >
+            استكشاف الكل
+          </button>
+        }
+      >
+        {matchesLoading ? (
+          <p className="text-[10.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+            جارٍ تقييم ملاءمة المنح والفرص لملفك الأكاديمي...
+          </p>
+        ) : matchedOpportunities.length === 0 ? (
+          <div className="rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/22 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-3 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[10.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+              أكمل بياناتك الأساسية (الجنسية، الدرجة المستهدفة، الدول المفضلة) لعرض ترشيحات مفسّرة بالمنح المتاحة.
+            </p>
+            <button
+              type="button"
+              onClick={() => onNavigateTab('OPPORTUNITIES')}
+              className="rounded-lg bg-[#0E7C86] px-2.5 py-1 text-[10px] font-bold text-white cursor-pointer"
+            >
+              تحديث ملفي
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {matchedOpportunities.map(({ scholarship, evaluation }) => (
+              <div
+                key={scholarship.publicId || scholarship.slug}
+                className="rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/22 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-2.5 space-y-1.5"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    <Link
+                      to={`/scholarships/${encodeURIComponent(scholarship.slug || scholarship.publicId)}`}
+                      className="text-[11px] sm:text-[11.5px] font-bold text-[#142B5F] dark:text-white hover:text-[#0E7C86] block truncate"
+                    >
+                      {scholarship.displayName || scholarship.canonicalName}
+                    </Link>
+                    <span className="text-[9.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+                      {scholarship.providerName || scholarship.studyCountryLabel || 'منحة أكاديمية'}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1 shrink-0">
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[9px] font-bold ${
+                        evaluation.eligibility === 'ELIGIBLE'
+                          ? 'bg-[#0E7C86]/15 text-[#0E7C86] dark:text-[#38C6D4]'
+                          : 'bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-200'
+                      }`}
+                    >
+                      {evaluation.eligibilityLabel}
+                    </span>
+                    {evaluation.fitScore !== null && (
+                      <span className="rounded-full bg-[#142B5F]/10 dark:bg-white/10 px-2 py-0.5 text-[9px] font-bold text-[#142B5F] dark:text-white tabular-nums">
+                        ملاءمة {evaluation.fitScore}%
+                      </span>
+                    )}
+                  </div>
+                </div>
+                {(evaluation.matchedPoints[0] || evaluation.missingData[0]) && (
+                  <p className="text-[9.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+                    {evaluation.matchedPoints[0]
+                      ? `✓ ${evaluation.matchedPoints[0]}`
+                      : `• ${evaluation.missingData[0]}`}
+                  </p>
+                )}
+              </div>
+            ))}
+            <p className="text-[9.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+              نسبة الملاءمة ليست احتمال القبول. يتم تقييم الأهلية والملاءمة وجاهزية المستندات بشكل مستقل.
+            </p>
+          </div>
+        )}
+      </SummarySectionCard>
 
       {/* CARD 9: آخر النشاطات (Deduplicated Feed) */}
       <SummarySectionCard

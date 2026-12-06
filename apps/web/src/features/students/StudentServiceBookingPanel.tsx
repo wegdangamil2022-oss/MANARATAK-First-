@@ -14,7 +14,6 @@ export function StudentServiceBookingPanel({ requestId }: { requestId: string })
   const [packageId, setPackageId] = useState(''),
     [consent, setConsent] = useState(false);
   const [inputs, setInputs] = useState<Record<string, Record<string, unknown>>>({});
-  const [deliverables, setDeliverables] = useState<Array<{ id: string; artifactType: string }>>([]);
   const [busy, setBusy] = useState(false),
     [notice, setNotice] = useState('');
   const mutation = useRef(false),
@@ -32,13 +31,11 @@ export function StudentServiceBookingPanel({ requestId }: { requestId: string })
     setPackageId('');
     setConsent(false);
     setInputs({});
-    setDeliverables([]);
     setNotice('');
     intent.current = null;
     void Promise.allSettled([
       ApiClient.listMyServiceAvailability(requestId),
       ApiClient.listMyServicePackages(requestId),
-      ApiClient.listMyServiceDeliverables(requestId),
     ]).then((results) => {
       if (!current) return;
       if (results[0].status === 'fulfilled') {
@@ -49,7 +46,6 @@ export function StudentServiceBookingPanel({ requestId }: { requestId: string })
         setPackages(results[1].value.data);
         setPackageCursor(results[1].value.nextCursor);
       }
-      if (results[2].status === 'fulfilled') setDeliverables(results[2].value.data);
       if (results.some((result) => result.status === 'rejected'))
         setNotice(
           language === 'ar'
@@ -134,45 +130,12 @@ export function StudentServiceBookingPanel({ requestId }: { requestId: string })
       setBusy(false);
     }
   }
-  async function download(id: string) {
-    if (mutation.current) return;
-    const reference = requestId;
-    mutation.current = true;
-    setBusy(true);
-    try {
-      const grant = await ApiClient.getMyServiceDeliveryGrant(reference, id);
-      const url = new URL(grant.url);
-      if (url.protocol !== 'https:' && url.protocol !== 'http:')
-        throw new Error('UNSAFE_DELIVERY_URL');
-      const response = await fetch(url, { headers: grant.headers, credentials: 'omit' });
-      if (!response.ok) throw new Error('DELIVERY_FAILED');
-      const blob = await response.blob();
-      if (active.current !== reference) return;
-      const objectUrl = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = objectUrl;
-      link.download = 'service-deliverable';
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-    } catch {
-      if (active.current === reference)
-        setNotice(
-          label(
-            'تعذر تنزيل الملف أو لم يعد التسليم مصرحًا.',
-            'File unavailable or delivery is no longer authorized.',
-          ),
-        );
-    } finally {
-      mutation.current = false;
-      setBusy(false);
-    }
-  }
-  if (!slots.length && !packages.length && !deliverables.length && !notice) return null;
+  if (!slots.length && !packages.length && !notice) return null;
   return (
     <section
       dir={dir}
       className="mn-student-service-booking-panel relative overflow-hidden rounded-2xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-white dark:bg-[#10264A] px-3 py-3 sm:px-4.5 sm:py-4 shadow-[0_2px_10px_rgba(20,43,95,0.035)] dark:shadow-[0_6px_18px_rgba(0,0,0,0.24)] mn-panel font-['Cairo',sans-serif] space-y-2.5"
-      aria-label={label('مواعيد ومخرجات الخدمة', 'Service bookings and deliverables')}
+      aria-label={label('مواعيد وباقات الخدمة', 'Service bookings and packages')}
     >
       <span
         aria-hidden="true"
@@ -186,7 +149,7 @@ export function StudentServiceBookingPanel({ requestId }: { requestId: string })
         </span>
         <div className="inline-flex flex-col items-start min-w-0">
           <h3 className="text-[13px] sm:text-[14.5px] font-extrabold leading-tight text-[#142B5F] dark:text-[#F1F5F9] truncate">
-            {label('مواعيد ومخرجات الخدمة', 'Service bookings and deliverables')}
+            {label('مواعيد وباقات الخدمة', 'Service bookings and packages')}
           </h3>
           <span
             aria-hidden="true"
@@ -332,22 +295,6 @@ export function StudentServiceBookingPanel({ requestId }: { requestId: string })
         >
           {label('المزيد من المواعيد', 'More availability')}
         </button>
-      )}
-
-      {deliverables.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
-          {deliverables.map((file) => (
-            <button
-              type="button"
-              key={file.id}
-              disabled={busy}
-              onClick={() => void download(file.id)}
-              className="mn-workspace-btn-sm rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 px-3 text-[10.5px] font-bold text-[#142B5F] dark:text-[#EDF5F5] hover:border-[#0E7C86]/55 transition-colors disabled:opacity-50 cursor-pointer"
-            >
-              {label('تنزيل المخرج', 'Download deliverable')}: {file.artifactType}
-            </button>
-          ))}
-        </div>
       )}
     </section>
   );

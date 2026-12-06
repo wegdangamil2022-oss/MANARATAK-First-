@@ -1,6 +1,5 @@
 import express, { Router, type Request, type Response, type NextFunction } from 'express';
 import { z } from 'zod';
-import type { PrismaClient } from '@prisma/client';
 import {
   SUPPORT_STATUSES,
   SUPPORT_CATEGORIES,
@@ -22,6 +21,7 @@ import {
 } from './supportAttachments.js';
 import {
   appendUnifiedThreadMessage,
+  attachSavedDocumentToUnifiedThread,
   getOrCreatePermanentStudentThread,
   getUnifiedStudentThread,
   listAdminUnifiedStudentInboxes,
@@ -36,6 +36,8 @@ const messageContextCardSchema = z
       'CHAT_ATTACHMENT',
       'OFFICIAL_DELIVERY',
       'REVISION_REQUEST',
+      'REQUIREMENT_REQUEST',
+      'QUOTE_PROPOSED',
     ]),
     serviceRequestId: z.string().trim().max(160).nullable().optional(),
     serviceRequestPublicId: z.string().trim().max(80).nullable().optional(),
@@ -66,7 +68,7 @@ type Dependencies = {
   authEvaluatorService: AuthorizationEvaluatorService;
   auditRecordRepo: IAuditRecordRepository;
   supportAgentChoices: (query: string) => Promise<Array<{ id: string; label: string }>>;
-  prisma?: PrismaClient;
+  prisma?: any;
 };
 export class SupportCaseRouter {
   static create(deps: Dependencies, student = false) {
@@ -317,6 +319,7 @@ export class SupportCaseRouter {
             .object({
               limit: z.coerce.number().int().min(1).max(200).default(100),
               requestId: z.string().trim().min(1).max(160).optional(),
+              beforeCursor: z.string().trim().min(1).max(80).optional(),
             })
             .strict()
             .parse(req.query);
@@ -326,10 +329,33 @@ export class SupportCaseRouter {
               includeEmail: false,
               limit: q.limit,
               requestIdFilter: q.requestId,
+              beforeCursor: q.beforeCursor,
             }),
             listSupportAttachmentsForStudent(deps.prisma, req.authUserId!),
           ]);
           res.json({ thread, attachments });
+        }),
+      );
+      router.post(
+        '/thread/saved-documents',
+        run(async (req, res) => {
+          if (!deps.prisma) throw Error('SUPPORT_THREAD_NOT_READY');
+          const input = z
+            .object({
+              assetId: z.string().trim().min(1).max(160),
+              body: z.string().trim().max(2000).optional(),
+              serviceRequestId: z.string().trim().max(160).nullable().optional(),
+            })
+            .strict()
+            .parse(req.body);
+          const result = await attachSavedDocumentToUnifiedThread(deps.prisma, {
+            studentId: req.authUserId!,
+            assetId: input.assetId,
+            body: input.body,
+            serviceRequestId: input.serviceRequestId ?? null,
+            idempotencyKey: req.header('Idempotency-Key') ?? undefined,
+          });
+          res.status(result.deduplicated ? 200 : 201).json(result);
         }),
       );
       router.post(
@@ -444,16 +470,25 @@ export class SupportCaseRouter {
             .object({
               q: z.string().trim().max(120).optional(),
               limit: z.coerce.number().int().min(1).max(100).default(50),
+              page: z.coerce.number().int().min(1).default(1),
             })
             .strict()
             .parse(req.query);
+          const canPii =
+            (await allowed(req, 'cases:pii')) ||
+            (await deps.authEvaluatorService.evaluatePermission(
+              req.authUserId!,
+              'admin:services:requests:pii',
+              { requestTime: new Date(), ip: req.ip },
+            )).isGranted;
           await auditRead(req, 'unified-students-inbox');
           const items = await listAdminUnifiedStudentInboxes(deps.prisma, {
             q: q.q,
             limit: q.limit,
-            includeEmail: true,
+            page: q.page,
+            includeEmail: canPii,
           });
-          res.json({ items });
+          res.json({ items, canPii });
         }),
       );
       router.get(
@@ -465,17 +500,28 @@ export class SupportCaseRouter {
             .object({
               limit: z.coerce.number().int().min(1).max(200).default(100),
               requestId: z.string().trim().min(1).max(160).optional(),
+              beforeCursor: z.string().trim().min(1).max(80).optional(),
             })
             .strict()
             .parse(req.query);
-          const includeInternal = await allowed(req, 'cases:notes');
+          const [includeInternal, canPii] = await Promise.all([
+            allowed(req, 'cases:notes'),
+            deps.authEvaluatorService
+              .evaluatePermission(req.authUserId!, 'admin:services:requests:pii', {
+                requestTime: new Date(),
+                ip: req.ip,
+              })
+              .then((r) => r.isGranted)
+              .catch(() => false),
+          ]);
           await auditRead(req, `student-thread:${studentId}`);
           const [thread, attachments] = await Promise.all([
             getUnifiedStudentThread(deps.prisma, studentId, {
               includeInternal,
-              includeEmail: true,
+              includeEmail: canPii,
               limit: q.limit,
               requestIdFilter: q.requestId,
+              beforeCursor: q.beforeCursor,
             }),
             listSupportAttachmentsForStudent(deps.prisma, studentId),
           ]);

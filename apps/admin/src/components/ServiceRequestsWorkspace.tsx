@@ -20,6 +20,9 @@ import {
 import {
   AdminCustomStudentNotificationModal,
   AdminRequestOneUploadDeliveryPanel,
+  AdminRequestQuotesPanel,
+  AdminRequestRequirementsReviewPanel,
+  AdminRequestSubItemsPanel,
   AdminRequestUnifiedChatPanel,
 } from './ServiceRequestV9BridgePanels';
 import {
@@ -54,6 +57,8 @@ type EnrichedServiceRequestDetail = ServiceRequestDto & {
 type GroupedByStudentResponse = {
   totalStudents: number;
   totalRequests: number;
+  page?: number;
+  totalPages?: number;
   groups: Array<{
     studentReferenceId: string;
     studentDisplayName: string | null;
@@ -465,6 +470,37 @@ export function ServiceRequestsWorkspace({
             />
           ) : (
             <>
+              {/* Scoped Operational KPI Strip */}
+              {result && (
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+                  {[
+                    { label: c('الإجمالي في النطاق', 'Total in scope'), value: result.total },
+                    {
+                      label: c('طلبات جديدة', 'New'),
+                      value: result.data.filter((r) => r.status === ServiceRequestStatus.REQUESTED).length,
+                    },
+                    {
+                      label: c('بانتظار الدفع', 'Awaiting payment'),
+                      value: result.data.filter((r) => r.status === ServiceRequestStatus.AWAITING_PAYMENT).length,
+                    },
+                    {
+                      label: c('قيد التنفيذ', 'In progress'),
+                      value: result.data.filter((r) => r.status === ServiceRequestStatus.IN_PROGRESS).length,
+                    },
+                    {
+                      label: c('مكتملة', 'Completed'),
+                      value: result.data.filter((r) => r.status === ServiceRequestStatus.COMPLETED).length,
+                    },
+                  ].map((kpi) => (
+                    <div key={kpi.label} className="rounded-xl border border-slate-200 bg-white px-3 py-2">
+                      <span className="block text-[11px] text-slate-500">{kpi.label}</span>
+                      <strong className="text-base font-extrabold text-slate-900 tabular-nums">
+                        {kpi.value}
+                      </strong>
+                    </div>
+                  ))}
+                </div>
+              )}
               <form
                 className="sf-toolbar sf-filter-panel"
                 onSubmit={(event) => {
@@ -472,16 +508,17 @@ export function ServiceRequestsWorkspace({
                   query.trim() === search ? void load() : setFilter('search', query.trim());
                 }}
               >
-                {canPII && (
-                  <label>
-                    {c('بحث برقم الطلب أو الطالب', 'Search by request or student')}
-                    <input
-                      value={query}
-                      maxLength={120}
-                      onChange={(event) => setQuery(event.target.value)}
-                    />
-                  </label>
-                )}
+                <label>
+                  {canPII
+                    ? c('بحث برقم الطلب أو الطالب', 'Search by request or student')
+                    : c('بحث بالرقم المرجعي للطلب (SRV-/MN-)', 'Search by public request ID')}
+                  <input
+                    value={query}
+                    maxLength={120}
+                    placeholder={canPII ? '' : 'SRV-... / MN-...'}
+                    onChange={(event) => setQuery(event.target.value)}
+                  />
+                </label>
                 {canPII && (
                   <label>
                     {c('مرجع الطالب', 'Student reference')}
@@ -494,7 +531,8 @@ export function ServiceRequestsWorkspace({
                     />
                   </label>
                 )}
-                {hasPermission('admin:services:manage') && (
+                {(hasPermission('admin:services:requests:view') ||
+                  hasPermission('admin:services:manage')) && (
                   <ServiceRequestServiceFilter
                     value={serviceFilter}
                     language={language}
@@ -592,11 +630,12 @@ export function ServiceRequestsWorkspace({
                     !listError && (
                       <div className="space-y-3">
                         {groupedResult?.groups.map((grp) => (
-                          <article
+                          <details
                             key={grp.studentReferenceId}
+                            open
                             className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-2"
                           >
-                            <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+                            <summary className="flex flex-wrap items-center justify-between gap-2 border-b pb-2 cursor-pointer list-none">
                               <div>
                                 <strong className="text-sm text-slate-900">
                                   {grp.studentDisplayName || grp.studentReferenceId}
@@ -606,12 +645,33 @@ export function ServiceRequestsWorkspace({
                                     {grp.studentEmail}
                                   </span>
                                 )}
+                                <span className="block text-[11px] text-slate-500">
+                                  {c('آخر نشاط', 'Latest activity')}: {date(grp.latestActivityAt)}
+                                </span>
                               </div>
-                              <span className="text-xs font-bold text-teal-800">
-                                {grp.activeCount} نشط · {grp.completedCount} مكتمل · الإجمالي {grp.totalCount}
-                              </span>
-                            </div>
-                            <div className="space-y-1.5">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-xs font-bold text-teal-800">
+                                  {grp.activeCount} نشط · {grp.completedCount} مكتمل · الإجمالي {grp.totalCount}
+                                </span>
+                                {hasPermission('admin:students:support') && (
+                                  <>
+                                    <Link
+                                      className="sf-secondary text-xs"
+                                      to={`/students/support?tab=inbox&mode=unified&studentId=${encodeURIComponent(grp.studentReferenceId)}`}
+                                    >
+                                      {c('فتح المحادثة الموحدة', 'Unified chat')}
+                                    </Link>
+                                    <Link
+                                      className="sf-secondary text-xs"
+                                      to={`/students?student=${encodeURIComponent(grp.studentReferenceId)}`}
+                                    >
+                                      {c('ملف الطالب', 'Student profile')}
+                                    </Link>
+                                  </>
+                                )}
+                              </div>
+                            </summary>
+                            <div className="space-y-1.5 pt-1">
                               {grp.requests.map((req) => (
                                 <div
                                   key={req.id}
@@ -640,8 +700,28 @@ export function ServiceRequestsWorkspace({
                                 </div>
                               ))}
                             </div>
-                          </article>
+                          </details>
                         ))}
+                        {groupedResult && (groupedResult.totalPages ?? 1) > 1 && (
+                          <div className="sf-pagination">
+                            <button
+                              disabled={loading || page <= 1}
+                              onClick={() => setPage(page - 1)}
+                            >
+                              {c('السابق', 'Previous')}
+                            </button>
+                            <span>
+                              {c('الطلاب', 'Students')}: {groupedResult.totalStudents} · {page}/
+                              {groupedResult.totalPages}
+                            </span>
+                            <button
+                              disabled={loading || page >= (groupedResult.totalPages ?? 1)}
+                              onClick={() => setPage(page + 1)}
+                            >
+                              {c('التالي', 'Next')}
+                            </button>
+                          </div>
+                        )}
                       </div>
                     )
                   )
@@ -889,10 +969,17 @@ export function ServiceRequestsWorkspace({
                 </div>
               )}
               {detailSection === 'documents' && (
-                <Data
-                  title={c('بيانات طلب الطالب', 'Student request data')}
-                  value={detail.requestParameters}
-                />
+                <div className="space-y-4">
+                  <AdminRequestRequirementsReviewPanel
+                    requestId={detail.id}
+                    requestPublicId={detail.publicId}
+                    canReview={!closed}
+                  />
+                  <Data
+                    title={c('بيانات طلب الطالب', 'Student request data')}
+                    value={detail.requestParameters}
+                  />
+                </div>
               )}
               {detailSection === 'execution' && (
                 <div className="space-y-4">
@@ -965,7 +1052,12 @@ export function ServiceRequestsWorkspace({
                       )}
                     </fieldset>
                   )}
-                  {hasPermission('admin:services:manage') && (
+                  <AdminRequestSubItemsPanel
+                    requestId={detail.id}
+                    canManage={!closed}
+                  />
+                  {(hasPermission('admin:services:requests:fulfill') ||
+                    hasPermission('admin:services:manage')) && (
                     <ManagedApplicationEvidenceEditor
                       key={detail.id + ':' + detail.version}
                       request={detail}
@@ -980,6 +1072,11 @@ export function ServiceRequestsWorkspace({
               )}
               {detailSection === 'finance' && (
                 <div className="space-y-4">
+                  <AdminRequestQuotesPanel
+                    requestId={detail.id}
+                    canPropose={!closed}
+                    onQuoteCreated={() => void inspect(detail.id)}
+                  />
                   <p className="sf-notice">
                     {c(
                       'إصدار الفاتورة والتحصيل والاسترداد لدى المالية. وجود فاتورة مرتبطة لا يعني تحقق الدفع أو أهلية التنفيذ.',
@@ -1079,11 +1176,28 @@ export function ServiceRequestsWorkspace({
                     </button>
                   </p>
                 ) : timeline.length ? (
-                  <ol className="space-y-3">
+                  <ol className="space-y-2 text-xs">
                     {timeline.map((event) => (
-                      <li key={event.id}>
-                        <time>{date(event.createdAt)}</time> ·{' '}
-                        {serviceText(event.eventType, language)}
+                      <li
+                        key={event.id}
+                        className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 space-y-0.5"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2 font-bold text-slate-800">
+                          <span>{serviceText(event.eventType, language)}</span>
+                          <time className="text-[11px] font-normal text-slate-500">
+                            {date(event.createdAt)}
+                          </time>
+                        </div>
+                        {Boolean((event as { actorId?: string }).actorId) && (
+                          <span className="block text-[11px] text-slate-600">
+                            {c('المنفّذ', 'Actor')}: {(event as { actorId?: string }).actorId}
+                          </span>
+                        )}
+                        {Boolean((event as { details?: unknown }).details) && (
+                          <pre className="mt-1 overflow-x-auto rounded bg-white p-1.5 text-[10px] text-slate-700">
+                            {JSON.stringify((event as { details?: unknown }).details, null, 2)}
+                          </pre>
+                        )}
                       </li>
                     ))}
                   </ol>

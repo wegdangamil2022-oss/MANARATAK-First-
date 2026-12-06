@@ -58,14 +58,14 @@ export function CmsRichText({ body, className }: { body: string; className?: str
   };
   const nodes =
     typeof DOMParser !== 'undefined' && body.includes('<') && body.includes('>')
-      ? Array.from(DOMPurify.sanitize(body, {
-          ALLOWED_TAGS: [...allowed],
-          ALLOWED_ATTR: ['href'],
-          FORBID_TAGS: [...blocked],
-          RETURN_DOM_FRAGMENT: true,
-        }).childNodes).map(
-          (node, index) => render(node, String(index)),
-        )
+      ? Array.from(
+          DOMPurify.sanitize(body, {
+            ALLOWED_TAGS: [...allowed],
+            ALLOWED_ATTR: ['href'],
+            FORBID_TAGS: [...blocked],
+            RETURN_DOM_FRAGMENT: true,
+          })?.childNodes ?? [],
+        ).map((node, index) => render(node, String(index)))
       : body;
   return (
     <div className={className ? `whitespace-pre-wrap break-words ${className}` : 'whitespace-pre-wrap break-words'}>

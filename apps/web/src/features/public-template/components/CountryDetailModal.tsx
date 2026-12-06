@@ -32,7 +32,7 @@ import {
 import { CountryDestination, type FavoriteToggleMeta } from '../types';
 import { RelatedArticlesStrip } from './RelatedArticlesStrip';
 import { DetailBackButton, useDetailSearchTarget } from './DetailUi';
-import { CountryFlagImage } from './CountriesSearchPage';
+import { CountryFlagImage } from './CountryFlagImage';
 import {
   MAJOR_TABLE_BODY_ROW_CLASS,
   MAJOR_TABLE_HEADER_ROW_CLASS,

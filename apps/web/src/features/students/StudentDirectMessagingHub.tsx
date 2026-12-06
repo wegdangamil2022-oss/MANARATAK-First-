@@ -92,6 +92,25 @@ function extractUrls(text: string): string[] {
   return matches ? [...new Set(matches)] : [];
 }
 
+function normalizeArabicText(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[\u064B-\u065F\u0670]/g, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+interface OptimisticBubble {
+  tempId: string;
+  body: string;
+  status: 'SENDING' | 'FAILED';
+  createdAt: string;
+  idemKey: string;
+}
+
 const SERVICE_STATUS_AR: Record<string, string> = {
   REQUESTED: 'تم الاستلام',
   UNDER_REVIEW: 'قيد المراجعة',
@@ -128,6 +147,7 @@ export function StudentDirectMessagingHub({
   onOpenServiceRequest,
   onOpenNotificationSettings,
   onUnreadCountChange,
+  onThreadMarkedRead,
 }: {
   studentDisplayName?: string;
   contextRequest?: UnifiedChatContextRequest | null;
@@ -135,11 +155,15 @@ export function StudentDirectMessagingHub({
   onOpenServiceRequest?: (requestId: string) => void;
   onOpenNotificationSettings?: () => void;
   onUnreadCountChange?: (unreadCount: number) => void;
+  onThreadMarkedRead?: () => void;
 }) {
   const [thread, setThread] = useState<UnifiedStudentThreadDto | null>(null);
   const [attachments, setAttachments] = useState<UnifiedThreadAttachmentDto[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const [hasMoreOlder, setHasMoreOlder] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [optimisticQueue, setOptimisticQueue] = useState<OptimisticBubble[]>([]);
 
   const [draft, setDraft] = useState<string>(() => readChatDraft());
   const [pendingAttachment, setPendingAttachment] = useState<PendingAttachmentItem | null>(null);
@@ -168,10 +192,11 @@ export function StudentDirectMessagingHub({
       setLoadError(null);
       try {
         const res = await ActiveApi.getMyUnifiedThread({
-          limit: 120,
+          limit: 80,
           ...(filterRequestId ? { requestId: filterRequestId } : {}),
         });
         setThread(res.thread);
+        setHasMoreOlder(Boolean((res.thread as { hasMore?: boolean }).hasMore));
         setAttachments(res.attachments ?? []);
         onUnreadCountChange?.(res.thread.studentUnreadCount);
 
@@ -179,6 +204,7 @@ export function StudentDirectMessagingHub({
           void ActiveApi.markMyUnifiedThreadRead()
             .then((counts) => {
               onUnreadCountChange?.(counts.studentUnreadCount);
+              onThreadMarkedRead?.();
               setThread((prev) =>
                 prev ? { ...prev, studentUnreadCount: counts.studentUnreadCount } : prev,
               );
@@ -197,8 +223,33 @@ export function StudentDirectMessagingHub({
         if (!silent) setLoading(false);
       }
     },
-    [filterRequestId, onUnreadCountChange],
+    [filterRequestId, onUnreadCountChange, onThreadMarkedRead],
   );
+
+  const handleLoadOlderMessages = async () => {
+    const earliest = thread?.messages?.[0]?.createdAt;
+    if (!earliest || loadingOlder) return;
+    setLoadingOlder(true);
+    try {
+      const res = await ActiveApi.getMyUnifiedThread({
+        limit: 80,
+        beforeCursor: earliest,
+        ...(filterRequestId ? { requestId: filterRequestId } : {}),
+      });
+      const olderMsgs = res.thread.messages ?? [];
+      setHasMoreOlder(Boolean((res.thread as { hasMore?: boolean }).hasMore));
+      setThread((prev) => {
+        if (!prev) return res.thread;
+        const existingIds = new Set(prev.messages.map((m) => m.id));
+        const merged = [...olderMsgs.filter((m) => !existingIds.has(m.id)), ...prev.messages];
+        return { ...prev, messages: merged };
+      });
+    } catch {
+      // non-fatal
+    } finally {
+      setLoadingOlder(false);
+    }
+  };
 
   useEffect(() => {
     void loadThread(false);
@@ -271,6 +322,20 @@ export function StudentDirectMessagingHub({
     setPendingRetryKey(idemKey);
     setSending(true);
     setSendError(null);
+    const optimisticBody =
+      cleanText ||
+      (pendingAttachment ? `مرفق: ${pendingAttachment.filename}` : 'جارٍ إرسال الرسالة...');
+    const tempId = `opt-${idemKey}`;
+    setOptimisticQueue((prev) => [
+      ...prev.filter((b) => b.tempId !== tempId),
+      {
+        tempId,
+        body: optimisticBody,
+        status: 'SENDING',
+        createdAt: new Date().toISOString(),
+        idemKey,
+      },
+    ]);
 
     try {
       if (pendingAttachment?.kind === 'FILE' && pendingAttachment.file) {
@@ -295,24 +360,27 @@ export function StudentDirectMessagingHub({
         if (uploaded.attachment) {
           setAttachments((prev) => [uploaded.attachment, ...prev]);
         }
+      } else if (pendingAttachment?.kind === 'SAVED_DOCUMENT' && pendingAttachment.assetId) {
+        // Attach saved document by reference via canonical V9 endpoint (zero duplicate upload)
+        const res = await ActiveApi.attachSavedDocumentToUnifiedThread({
+          assetId: pendingAttachment.assetId,
+          body: cleanText || `مشاركة مستند محفوظ من مكتبتي: ${pendingAttachment.filename}`,
+          serviceRequestId: contextRequest?.id ?? null,
+          idempotencyKey: idemKey,
+        });
+        setThread((prev) =>
+          prev
+            ? {
+                ...prev,
+                messages: prev.messages.some((m) => m.id === res.message.id)
+                  ? prev.messages
+                  : [...prev.messages, res.message],
+              }
+            : prev,
+        );
       } else {
         let contextCard: UnifiedThreadContextCardDto | null = null;
-        let finalBody = cleanText;
-
-        if (pendingAttachment?.kind === 'SAVED_DOCUMENT') {
-          finalBody =
-            cleanText || `مشاركة مستند محفوظ من مكتبتي: ${pendingAttachment.filename}`;
-          contextCard = {
-            cardKind: 'CHAT_ATTACHMENT',
-            attachmentId: pendingAttachment.assetId ?? null,
-            filename: pendingAttachment.filename,
-            mimeType: pendingAttachment.mimeType,
-            serviceRequestId: contextRequest?.id ?? null,
-            serviceRequestPublicId: contextRequest?.publicId ?? null,
-            serviceTitle: contextRequest?.serviceTitle ?? null,
-            serviceStatus: contextRequest?.status ?? null,
-          };
-        } else if (contextRequest) {
+        if (contextRequest) {
           contextCard = {
             cardKind: 'SERVICE_REQUEST',
             serviceRequestId: contextRequest.id,
@@ -323,7 +391,7 @@ export function StudentDirectMessagingHub({
         }
 
         const res = await ActiveApi.sendMyUnifiedThreadMessage({
-          body: finalBody,
+          body: cleanText,
           contextCard,
           idempotencyKey: idemKey,
         });
@@ -339,12 +407,16 @@ export function StudentDirectMessagingHub({
         );
       }
 
+      setOptimisticQueue((prev) => prev.filter((b) => b.tempId !== tempId));
       setDraft('');
       saveChatDraft('');
       setPendingAttachment(null);
       setPendingRetryKey(null);
       onClearContextRequest?.();
     } catch (err) {
+      setOptimisticQueue((prev) =>
+        prev.map((b) => (b.tempId === tempId ? { ...b, status: 'FAILED' } : b)),
+      );
       setSendError(
         err instanceof Error
           ? err.message
@@ -383,14 +455,14 @@ export function StudentDirectMessagingHub({
 
   const visibleMessages = useMemo(() => {
     const msgs = thread?.messages ?? [];
-    const q = searchQuery.trim().toLowerCase();
+    const q = normalizeArabicText(searchQuery);
     if (!q) return msgs;
     return msgs.filter(
       (m) =>
-        m.body.toLowerCase().includes(q) ||
-        (m.contextCard?.serviceTitle?.toLowerCase().includes(q) ?? false) ||
-        (m.contextCard?.serviceRequestPublicId?.toLowerCase().includes(q) ?? false) ||
-        (m.contextCard?.filename?.toLowerCase().includes(q) ?? false),
+        normalizeArabicText(m.body).includes(q) ||
+        normalizeArabicText(m.contextCard?.serviceTitle || '').includes(q) ||
+        normalizeArabicText(m.contextCard?.serviceRequestPublicId || '').includes(q) ||
+        normalizeArabicText(m.contextCard?.filename || '').includes(q),
     );
   }, [thread?.messages, searchQuery]);
 
@@ -887,24 +959,75 @@ export function StudentDirectMessagingHub({
             </p>
           </div>
         ) : (
-          visibleMessages.map((msg, idx) => {
-            const prev = idx > 0 ? visibleMessages[idx - 1] : null;
-            const showDay =
-              !prev ||
-              new Date(prev.createdAt).toDateString() !== new Date(msg.createdAt).toDateString();
-            return (
-              <React.Fragment key={msg.id}>
-                {showDay && (
-                  <div className="flex justify-center py-1">
-                    <span className="rounded-full border border-[#142B5F]/10 dark:border-[#7EAEE5]/25 bg-white/90 dark:bg-[#10264A] px-3 py-0.5 text-[9.5px] font-bold text-[#5C707C] dark:text-[#9BB4C7]">
-                      {daySeparatorLabel(msg.createdAt)}
-                    </span>
+          <>
+            {hasMoreOlder && !searchQuery.trim() && (
+              <div className="flex justify-center pb-1">
+                <button
+                  type="button"
+                  disabled={loadingOlder}
+                  onClick={() => void handleLoadOlderMessages()}
+                  className="rounded-full border border-[#142B5F]/15 dark:border-[#7EAEE5]/30 bg-white dark:bg-[#10264A] px-3 py-1 text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4] cursor-pointer disabled:opacity-50"
+                >
+                  {loadingOlder ? 'جارٍ تحميل رسائل أقدم...' : 'تحميل رسائل أقدم'}
+                </button>
+              </div>
+            )}
+            {visibleMessages.map((msg, idx) => {
+              const prev = idx > 0 ? visibleMessages[idx - 1] : null;
+              const showDay =
+                !prev ||
+                new Date(prev.createdAt).toDateString() !== new Date(msg.createdAt).toDateString();
+              return (
+                <React.Fragment key={msg.id}>
+                  {showDay && (
+                    <div className="flex justify-center py-1">
+                      <span className="rounded-full border border-[#142B5F]/10 dark:border-[#7EAEE5]/25 bg-white/90 dark:bg-[#10264A] px-3 py-0.5 text-[9.5px] font-bold text-[#5C707C] dark:text-[#9BB4C7]">
+                        {daySeparatorLabel(msg.createdAt)}
+                      </span>
+                    </div>
+                  )}
+                  {renderMessageBubble(msg)}
+                </React.Fragment>
+              );
+            })}
+            {optimisticQueue.map((opt) => (
+              <div key={opt.tempId} className="flex flex-col items-start">
+                <div
+                  className={`max-w-[85%] rounded-2xl rounded-tr-sm px-3 py-2 text-white shadow-2xs space-y-1 ${
+                    opt.status === 'FAILED' ? 'bg-rose-700' : 'bg-[#142B5F]/80'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 text-[9.5px] font-bold opacity-85">
+                    <span>{studentDisplayName || 'أنت'}</span>
+                    <span>{opt.status === 'FAILED' ? 'فشل الإرسال' : 'جارٍ الإرسال...'}</span>
                   </div>
-                )}
-                {renderMessageBubble(msg)}
-              </React.Fragment>
-            );
-          })
+                  <p className="text-[11.5px] font-medium whitespace-pre-wrap break-words">
+                    {opt.body}
+                  </p>
+                  {opt.status === 'FAILED' && (
+                    <div className="flex items-center gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => void handleSend()}
+                        className="rounded-md bg-white px-2 py-0.5 text-[9.5px] font-bold text-rose-800 cursor-pointer"
+                      >
+                        إعادة المحاولة
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setOptimisticQueue((prev) => prev.filter((b) => b.tempId !== opt.tempId))
+                        }
+                        className="text-[9.5px] font-bold text-white/85 hover:underline cursor-pointer"
+                      >
+                        تجاهل
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+          </>
         )}
         <div ref={messagesEndRef} />
       </div>

@@ -1381,6 +1381,8 @@ export const en = {
   "public_fees": "Fees:",
   "public_no_exams_match_this_search": "No exams match this search.",
   "public_add_to_favorites": "Add to favorites",
+  "public_added_to_favorites": "Added to favorites",
+  "public_removed_from_favorites": "Removed from favorites",
   "public_manaratak_instant_notification": "MANARATAK · Instant notification",
   "public_close_notification": "Close notification",
   "public_notification_center": "Notification center",

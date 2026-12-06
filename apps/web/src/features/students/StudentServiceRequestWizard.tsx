@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -9,9 +9,11 @@ import {
   GraduationCap,
   Loader2,
   Plane,
+  Save,
   Search,
   ShieldCheck,
   Sparkles,
+  Trash2,
 } from 'lucide-react';
 import {
   ApiClient as LiveApiClient,
@@ -37,12 +39,22 @@ const ActiveApi = isLiveStudentAccountEnabled() ? LiveApiClient : PreviewStudent
 export interface ServiceWizardSourceContext {
   title: string;
   slug?: string;
+  opportunityId?: string;
+  cycleId?: string;
   kind: 'SCHOLARSHIP' | 'OPPORTUNITY' | 'SERVICE';
+}
+
+function makeWizardIdempotencyKey(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `srv-req-${crypto.randomUUID()}`;
+  }
+  return `srv-req-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
 export function StudentServiceRequestWizard({
   studentDisplayName,
   studentEmail,
+  studentPhone,
   academicProfile,
   initialServiceKey,
   sourceContext,
@@ -53,6 +65,7 @@ export function StudentServiceRequestWizard({
 }: {
   studentDisplayName?: string;
   studentEmail?: string;
+  studentPhone?: string | null;
   academicProfile?: Partial<AcademicProfileDraft> | null;
   initialServiceKey?: string | null;
   sourceContext?: ServiceWizardSourceContext | null;
@@ -80,13 +93,30 @@ export function StudentServiceRequestWizard({
     preselectedService?.departmentId ?? '',
   );
   const [searchTerm, setSearchTerm] = useState('');
+  const [visibleCount, setVisibleCount] = useState(24);
   const [selectedService, setSelectedService] = useState<Service | null>(preselectedService);
+
+  // Server-side drafts (Clause 7.2)
+  const [drafts, setDrafts] = useState<
+    Array<{
+      id: string;
+      serviceKey: string | null;
+      sourceType: string | null;
+      sourceId: string | null;
+      step: number;
+      payload: Record<string, unknown>;
+      updatedAt: string | null;
+    }>
+  >([]);
+  const [activeDraftId, setActiveDraftId] = useState<string | null>(null);
+  const [savingDraft, setSavingDraft] = useState(false);
+  const [draftNotice, setDraftNotice] = useState<string | null>(null);
 
   // Step 2: Service-specific fields only (account + academic profile prefilled automatically!)
   const [targetDestination, setTargetDestination] = useState(
     sourceContext?.title || academicProfile?.preferredCountries || '',
   );
-  const [phoneContact, setPhoneContact] = useState('');
+  const [phoneContact, setPhoneContact] = useState(studentPhone || '');
   const [serviceNotes, setServiceNotes] = useState('');
 
   // Step 3: Documents (pick from مستنداتي without copying) + Optional Add-on services
@@ -95,11 +125,36 @@ export function StudentServiceRequestWizard({
   const [selectedAssetIds, setSelectedAssetIds] = useState<string[]>([]);
   const [selectedAddOnSlugs, setSelectedAddOnSlugs] = useState<string[]>([]);
 
-  // Step 4: Consent & idempotent submission
+  // Step 4: Consent & stable idempotent submission
   const [consentChecked, setConsentChecked] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [createdResult, setCreatedResult] = useState<StudentServiceRequestDto | null>(null);
+  const submitIdemKeyRef = useRef<string>(makeWizardIdempotencyKey());
+
+  useEffect(() => {
+    if (studentPhone && !phoneContact) {
+      setPhoneContact(studentPhone);
+    }
+  }, [studentPhone, phoneContact]);
+
+  useEffect(() => {
+    let active = true;
+    void ActiveApi.listMyServiceDrafts()
+      .then((list) => {
+        if (active) setDrafts(list ?? []);
+      })
+      .catch(() => {
+        // non-blocking
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    setVisibleCount(24);
+  }, [sector, departmentId, searchTerm]);
 
   useEffect(() => {
     if (preselectedService) {
@@ -175,29 +230,113 @@ export function StudentServiceRequestWizard({
     );
   };
 
+  const handleSaveDraft = async () => {
+    if (savingDraft) return;
+    setSavingDraft(true);
+    setDraftNotice(null);
+    try {
+      const saved = await ActiveApi.saveMyServiceDraft({
+        id: activeDraftId ?? undefined,
+        serviceKey: selectedService?.slug ?? selectedService?.code ?? null,
+        sourceType: sourceContext?.kind ?? null,
+        sourceId: sourceContext?.opportunityId ?? sourceContext?.slug ?? null,
+        step,
+        payload: {
+          targetDestination,
+          phoneContact,
+          serviceNotes,
+          selectedAssetIds,
+          selectedAddOnSlugs,
+          serviceTitle: selectedService?.title ?? null,
+        },
+      });
+      if (saved?.id) {
+        setActiveDraftId(saved.id);
+        setDrafts((prev) => [saved, ...prev.filter((d) => d.id !== saved.id)]);
+      }
+      setDraftNotice('تم حفظ المسودة في حسابك ويمكنك استئنافها لاحقاً من أي جهاز.');
+    } catch (err) {
+      setDraftNotice(err instanceof Error ? err.message : 'تعذر حفظ المسودة حالياً.');
+    } finally {
+      setSavingDraft(false);
+    }
+  };
+
+  const handleResumeDraft = (draft: (typeof drafts)[number]) => {
+    const svc = draft.serviceKey ? findUnifiedServiceByKey(draft.serviceKey) ?? null : null;
+    if (svc) {
+      setSelectedService(svc);
+      setSector(svc.audience);
+      setDepartmentId(svc.departmentId || '');
+    }
+    const p = draft.payload || {};
+    if (typeof p.targetDestination === 'string') setTargetDestination(p.targetDestination);
+    if (typeof p.phoneContact === 'string') setPhoneContact(p.phoneContact);
+    if (typeof p.serviceNotes === 'string') setServiceNotes(p.serviceNotes);
+    if (Array.isArray(p.selectedAssetIds)) {
+      setSelectedAssetIds(p.selectedAssetIds.filter((x): x is string => typeof x === 'string'));
+    }
+    if (Array.isArray(p.selectedAddOnSlugs)) {
+      setSelectedAddOnSlugs(p.selectedAddOnSlugs.filter((x): x is string => typeof x === 'string'));
+    }
+    setActiveDraftId(draft.id);
+    const nextStep = Math.min(4, Math.max(1, Number(draft.step) || 2)) as 1 | 2 | 3 | 4;
+    setStep(svc ? (nextStep === 1 ? 2 : nextStep) : 1);
+    submitIdemKeyRef.current = makeWizardIdempotencyKey();
+  };
+
+  const handleDeleteDraft = async (draftId: string) => {
+    try {
+      await ActiveApi.deleteMyServiceDraft(draftId);
+      setDrafts((prev) => prev.filter((d) => d.id !== draftId));
+      if (activeDraftId === draftId) setActiveDraftId(null);
+    } catch {
+      // ignore
+    }
+  };
+
   const handleConfirmSubmit = async () => {
     if (!selectedService || !consentChecked || submitting) return;
     setSubmitting(true);
     setSubmitError(null);
     try {
-      const addOnTitles = relatedAddOns
-        .filter((s) => selectedAddOnSlugs.includes(s.slug))
-        .map((s) => `${s.title} (${s.code || s.slug})`);
+      const selectedAddOnObjs = relatedAddOns.filter((s) => selectedAddOnSlugs.includes(s.slug));
+      const addOnTitles = selectedAddOnObjs.map((s) => `${s.title} (${s.code || s.slug})`);
+      const structuredAddOns = selectedAddOnObjs.map((s) => ({
+        serviceId: s.ownerId || s.slug,
+        serviceTitle: s.title,
+        manaratakFeeMinor: 0,
+        externalFeeMinor: 0,
+        pricingMode: 'QUOTE',
+      }));
+      const structuredRequirements = (selectedService.requirements ?? []).map((label, idx) => ({
+        requirementKey: `req_${idx + 1}`,
+        requirementLabel: label,
+        requirementSource: 'SERVICE',
+        required: true,
+        assetId: selectedAssetIds[idx] ?? null,
+      }));
 
       const created = await ActiveApi.createMyStudentServiceRequest({
         serviceId: selectedService.ownerId || selectedService.slug,
         consent: true,
+        idempotencyKey: submitIdemKeyRef.current,
         requestParameters: {
           serviceTitle: selectedService.title,
           serviceCode: selectedService.code || selectedService.slug,
           sector: selectedService.audience,
           sourceTitle: sourceContext?.title || undefined,
           sourceSlug: sourceContext?.slug || undefined,
+          applicationOpportunityId: sourceContext?.opportunityId || undefined,
+          cycleId: sourceContext?.cycleId || undefined,
+          draftId: activeDraftId || undefined,
           targetDestination: targetDestination.trim() || undefined,
           phoneContact: phoneContact.trim() || undefined,
           notes: serviceNotes.trim() || undefined,
           linkedAssetIds: selectedAssetIds,
           selectedAddOns: addOnTitles,
+          addOnServices: structuredAddOns,
+          requirements: structuredRequirements,
           academicProfileSnapshot: academicProfile
             ? {
                 qualification: academicProfile.qualification || '',
@@ -208,13 +347,22 @@ export function StudentServiceRequestWizard({
             : undefined,
         },
       });
+      if (activeDraftId) {
+        void ActiveApi.deleteMyServiceDraft(activeDraftId).catch(() => undefined);
+        setDrafts((prev) => prev.filter((d) => d.id !== activeDraftId));
+        setActiveDraftId(null);
+      }
       setCreatedResult(created);
       onClearSourceContext?.();
+      // Clause 7.2: Redirect student directly to unified messaging after confirmed submission
+      if (onCreated) {
+        onCreated(created, true);
+      }
     } catch (err) {
       setSubmitError(
         err instanceof Error
           ? err.message
-          : 'تعذر إرسال طلب الخدمة حالياً. يرجى المحاولة مرة أخرى أو التواصل عبر مراسلاتي.',
+          : 'تعذر إرسال طلب الخدمة حالياً. يمكنك إعادة المحاولة بأمان دون تكرار الطلب.',
       );
     } finally {
       setSubmitting(false);
@@ -313,6 +461,57 @@ export function StudentServiceRequestWizard({
         </div>
       )}
 
+      {draftNotice && (
+        <div className="mb-2.5 rounded-xl border border-[#0E7C86]/35 bg-[#0E7C86]/10 px-3 py-1.5 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+          {draftNotice}
+        </div>
+      )}
+
+      {/* Resumable Server Drafts Banner (Step 1) */}
+      {step === 1 && drafts.length > 0 && (
+        <div className="mb-3 rounded-xl border border-[#DFC276]/50 bg-[#FCFAF3] dark:bg-[#0B1529] p-2.5 space-y-1.5">
+          <span className="block text-[10.5px] font-bold text-[#142B5F] dark:text-[#DFC276]">
+            مسودات محفوظة غير مكتملة ({drafts.length})
+          </span>
+          <div className="space-y-1">
+            {drafts.slice(0, 3).map((d) => (
+              <div
+                key={d.id}
+                className="flex items-center justify-between gap-2 rounded-lg border border-[#142B5F]/10 bg-white dark:bg-[#10264A] px-2.5 py-1.5 text-[10.5px]"
+              >
+                <div className="min-w-0">
+                  <strong className="block truncate text-[#142B5F] dark:text-white">
+                    {typeof d.payload?.serviceTitle === 'string'
+                      ? d.payload.serviceTitle
+                      : d.serviceKey || 'مسودة طلب خدمة'}
+                  </strong>
+                  <span className="text-[9.5px] text-[#5C707C] dark:text-[#9BB4C7]">
+                    المرحلة {d.step} من 4
+                  </span>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => handleResumeDraft(d)}
+                    className="rounded-lg bg-[#0E7C86] px-2.5 py-1 text-[10px] font-bold text-white cursor-pointer"
+                  >
+                    استئناف
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="حذف المسودة"
+                    onClick={() => void handleDeleteDraft(d.id)}
+                    className="grid h-6.5 w-6.5 place-items-center rounded-lg border border-[#142B5F]/15 text-[#5C707C] hover:text-rose-600 cursor-pointer"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* STEP 1: Canonical 3-Sector / 23-Department / 166-Service Catalog */}
       {step === 1 && (
         <div className="space-y-3">
@@ -381,8 +580,8 @@ export function StudentServiceRequestWizard({
           </div>
 
           {/* Services Grid */}
-          <div className="max-h-72 overflow-y-auto grid gap-2 sm:grid-cols-2 pr-0.5">
-            {filteredServices.slice(0, 24).map((svc) => {
+          <div className="max-h-80 overflow-y-auto grid gap-2 sm:grid-cols-2 pr-0.5">
+            {filteredServices.slice(0, visibleCount).map((svc) => {
               const isSelected = selectedService?.slug === svc.slug;
               return (
                 <button
@@ -390,6 +589,7 @@ export function StudentServiceRequestWizard({
                   type="button"
                   onClick={() => {
                     setSelectedService(svc);
+                    submitIdemKeyRef.current = makeWizardIdempotencyKey();
                     setStep(2);
                   }}
                   className={`rounded-xl border p-2.5 text-right flex flex-col justify-between gap-1.5 cursor-pointer transition-all ${
@@ -421,6 +621,18 @@ export function StudentServiceRequestWizard({
               );
             })}
           </div>
+
+          {filteredServices.length > visibleCount && (
+            <div className="flex justify-center pt-1">
+              <button
+                type="button"
+                onClick={() => setVisibleCount((c) => c + 24)}
+                className="mn-workspace-btn-sm rounded-lg border border-[#0E7C86]/35 bg-white dark:bg-[#10264A] px-4 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] cursor-pointer"
+              >
+                عرض المزيد من الخدمات ({filteredServices.length - visibleCount} متبقية)
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -541,7 +753,7 @@ export function StudentServiceRequestWizard({
             />
           </label>
 
-          <div className="flex items-center justify-between pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
             <button
               type="button"
               onClick={() => setStep(1)}
@@ -550,14 +762,25 @@ export function StudentServiceRequestWizard({
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               <span>السابق</span>
             </button>
-            <button
-              type="button"
-              onClick={() => setStep(3)}
-              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] hover:bg-[#142B5F] px-3.5 text-[11px] font-bold text-white cursor-pointer"
-            >
-              <span>التالي: المستندات والمتطلبات</span>
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                disabled={savingDraft}
+                onClick={() => void handleSaveDraft()}
+                className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/35 px-2.5 text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4] cursor-pointer disabled:opacity-50"
+              >
+                <Save className="h-3 w-3" aria-hidden="true" />
+                <span>{savingDraft ? 'جارٍ الحفظ...' : 'حفظ مسودة'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setStep(3)}
+                className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] hover:bg-[#142B5F] px-3.5 text-[11px] font-bold text-white cursor-pointer"
+              >
+                <span>التالي: المستندات والمتطلبات</span>
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -684,7 +907,7 @@ export function StudentServiceRequestWizard({
             </div>
           )}
 
-          <div className="flex items-center justify-between pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
             <button
               type="button"
               onClick={() => setStep(2)}
@@ -693,14 +916,25 @@ export function StudentServiceRequestWizard({
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               <span>السابق</span>
             </button>
-            <button
-              type="button"
-              onClick={() => setStep(4)}
-              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] hover:bg-[#142B5F] px-3.5 text-[11px] font-bold text-white cursor-pointer"
-            >
-              <span>التالي: المراجعة والتأكيد</span>
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                disabled={savingDraft}
+                onClick={() => void handleSaveDraft()}
+                className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/35 px-2.5 text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4] cursor-pointer disabled:opacity-50"
+              >
+                <Save className="h-3 w-3" aria-hidden="true" />
+                <span>{savingDraft ? 'جارٍ الحفظ...' : 'حفظ مسودة'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setStep(4)}
+                className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] hover:bg-[#142B5F] px-3.5 text-[11px] font-bold text-white cursor-pointer"
+              >
+                <span>التالي: المراجعة والتأكيد</span>
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </div>
       )}

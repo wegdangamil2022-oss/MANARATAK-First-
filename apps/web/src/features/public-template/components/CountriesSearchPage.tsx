@@ -937,10 +937,20 @@ export const CountriesSearchPage: React.FC<CountriesSearchPageProps> = ({
                   ? fallbackCounts.scholarships
                   : 0;
 
+            const onOpenCountryCard = () => setActiveCountryModal(country);
+            const onCountryCardKeyDown = (e: React.KeyboardEvent) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setActiveCountryModal(country);
+              }
+            };
             return (
             <div
               key={country.id}
-              onClick={() => setActiveCountryModal(country)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={onCountryCardKeyDown}
+              onClick={onOpenCountryCard}
               className="bg-white dark:bg-[#10264A] rounded-r-[4px] rounded-l-2xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 border-r-3 border-r-[#142B5F] dark:border-r-[#DFC276] hover:border-[#142B5F]/28 dark:hover:border-[#38C6D4]/75 shadow-[0_4px_16px_rgba(20,43,95,0.04)] hover:shadow-[0_8px_24px_rgba(20,43,95,0.08)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.28)] transition-all duration-150 active:scale-[0.985] p-2.5 sm:p-3 md:p-4 h-full flex flex-col justify-between gap-2 sm:gap-2.5 relative overflow-hidden group cursor-pointer mn-panel "
             >
               {/* Top Row: Circular Flag Badge & Names | Explore Button */}

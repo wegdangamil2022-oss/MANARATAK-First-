@@ -37,8 +37,12 @@ export function SupportInbox() {
     [creating, setCreating] = useState(false),
     [revision, setRevision] = useState(0);
   const [inboxMode, setInboxMode] = useState<'CASES' | 'UNIFIED'>(() =>
-    params.get('mode') === 'unified' ? 'UNIFIED' : 'CASES',
+    params.get('mode') === 'cases' ? 'CASES' : 'UNIFIED',
   );
+  const [unifiedSearch, setUnifiedSearch] = useState(params.get('q') ?? '');
+  const [unifiedPage, setUnifiedPage] = useState(1);
+  const [unifiedTotalPages, setUnifiedTotalPages] = useState(1);
+  const [unifiedRequestFilter, setUnifiedRequestFilter] = useState('');
   const [unifiedRows, setUnifiedRows] = useState<
     Array<{
       studentId: string;
@@ -52,17 +56,32 @@ export function SupportInbox() {
     }>
   >([]);
   const [unifiedLoading, setUnifiedLoading] = useState(false);
-  const [selectedUnifiedStudentId, setSelectedUnifiedStudentId] = useState<string | null>(null);
+  const [selectedUnifiedStudentId, setSelectedUnifiedStudentId] = useState<string | null>(
+    () => params.get('studentId') || null,
+  );
   const [unifiedThread, setUnifiedThread] = useState<{
     studentId: string;
     studentDisplayName: string | null;
     studentEmail?: string | null;
+    linkedRequests?: Array<{
+      id: string;
+      publicId: string;
+      serviceTitle: string;
+      status: string;
+    }>;
     messages: Array<{
       id: string;
       authorKind: 'STUDENT' | 'AGENT';
       visibility: 'PUBLIC' | 'INTERNAL';
       body: string;
       createdAt: string;
+      contextCard?: {
+        cardKind: string;
+        serviceRequestId?: string | null;
+        serviceRequestPublicId?: string | null;
+        serviceTitle?: string | null;
+        filename?: string | null;
+      } | null;
     }>;
   } | null>(null);
   const [unifiedReply, setUnifiedReply] = useState('');
@@ -72,25 +91,28 @@ export function SupportInbox() {
   const loadUnifiedInboxes = useCallback(async () => {
     setUnifiedLoading(true);
     try {
-      const qParam = params.get('q') ?? '';
-      const qs = qParam ? `?q=${encodeURIComponent(qParam)}` : '';
-      const res = await adminApiClient.request<{ items: typeof unifiedRows }>(
-        `/admin/support/students${qs}`,
-      );
+      const qs = new URLSearchParams({ page: String(unifiedPage), limit: '25' });
+      if (unifiedSearch.trim()) qs.set('q', unifiedSearch.trim());
+      const res = await adminApiClient.request<{
+        items: typeof unifiedRows;
+        totalPages?: number;
+      }>(`/admin/support/students?${qs.toString()}`);
       setUnifiedRows(res.items ?? []);
+      setUnifiedTotalPages(res.totalPages ?? 1);
     } catch (e) {
       setError(supportError(e, language));
     } finally {
       setUnifiedLoading(false);
     }
-  }, [params, language]);
+  }, [unifiedPage, unifiedSearch, language]);
 
   const openUnifiedStudent = useCallback(
-    async (sid: string) => {
+    async (sid: string, reqFilter = '') => {
       setSelectedUnifiedStudentId(sid);
       try {
+        const qs = reqFilter ? `?requestId=${encodeURIComponent(reqFilter)}` : '';
         const res = await adminApiClient.request<{ thread: NonNullable<typeof unifiedThread> }>(
-          `/admin/support/students/${encodeURIComponent(sid)}/thread`,
+          `/admin/support/students/${encodeURIComponent(sid)}/thread${qs}`,
         );
         setUnifiedThread(res.thread);
         await adminApiClient.request(
@@ -106,6 +128,13 @@ export function SupportInbox() {
     },
     [language],
   );
+
+  useEffect(() => {
+    const preSid = params.get('studentId');
+    if (inboxMode === 'UNIFIED' && preSid && !unifiedThread) {
+      void openUnifiedStudent(preSid);
+    }
+  }, [inboxMode, params, unifiedThread, openUnifiedStudent]);
 
   const sendUnifiedReply = async (event: FormEvent) => {
     event.preventDefault();
@@ -270,13 +299,47 @@ export function SupportInbox() {
                     </span>
                   )}
                 </div>
-                <button
-                  type="button"
-                  className="operations-button"
-                  onClick={() => setSelectedUnifiedStudentId(null)}
-                >
-                  {c('العودة لصندوق الطلاب', 'Back to students inbox')}
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  {(unifiedThread.linkedRequests?.length ?? 0) > 0 && (
+                    <select
+                      value={unifiedRequestFilter}
+                      onChange={(e) => {
+                        setUnifiedRequestFilter(e.target.value);
+                        void openUnifiedStudent(selectedUnifiedStudentId, e.target.value);
+                      }}
+                      className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
+                    >
+                      <option value="">{c('جميع رسائل المحادثة', 'All messages')}</option>
+                      {unifiedThread.linkedRequests?.map((r) => (
+                        <option key={r.id} value={r.id}>
+                          #{r.publicId} · {r.serviceTitle}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                  <Link
+                    className="operations-button text-xs"
+                    to={`/students?student=${encodeURIComponent(unifiedThread.studentId)}`}
+                  >
+                    {c('ملف الطالب', 'Student profile')}
+                  </Link>
+                  <Link
+                    className="operations-button text-xs"
+                    to={`/services?tab=requests&studentReferenceId=${encodeURIComponent(unifiedThread.studentId)}`}
+                  >
+                    {c('طلبات خدمات الطالب', 'Service requests')}
+                  </Link>
+                  <button
+                    type="button"
+                    className="operations-button"
+                    onClick={() => {
+                      setSelectedUnifiedStudentId(null);
+                      setUnifiedRequestFilter('');
+                    }}
+                  >
+                    {c('العودة لصندوق الطلاب', 'Back to students inbox')}
+                  </button>
+                </div>
               </div>
               <div className="max-h-96 overflow-y-auto space-y-2 rounded-xl border border-slate-200 bg-white p-3">
                 {unifiedThread.messages.map((m) => (
@@ -301,86 +364,152 @@ export function SupportInbox() {
                       <span>{new Date(m.createdAt).toLocaleString(language)}</span>
                     </div>
                     <p className="mt-1 whitespace-pre-wrap">{m.body}</p>
+                    {m.contextCard && (
+                      <div className="mt-1.5 rounded border border-teal-200 bg-white px-2 py-1 text-[11px] font-semibold text-teal-900">
+                        {m.contextCard.cardKind}
+                        {m.contextCard.serviceRequestPublicId
+                          ? ` · #${m.contextCard.serviceRequestPublicId}`
+                          : ''}
+                        {m.contextCard.serviceTitle ? ` · ${m.contextCard.serviceTitle}` : ''}
+                        {m.contextCard.filename ? ` · ${m.contextCard.filename}` : ''}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
-              <form onSubmit={sendUnifiedReply} className="space-y-2">
-                <label className="inline-flex items-center gap-1.5 text-xs font-bold">
-                  <input
-                    type="checkbox"
-                    checked={unifiedInternal}
-                    onChange={(e) => setUnifiedInternal(e.target.checked)}
+              {hasPermission('admin:students:support:cases:reply') && (
+                <form onSubmit={sendUnifiedReply} className="space-y-2">
+                  {hasPermission('admin:students:support:cases:notes') && (
+                    <label className="inline-flex items-center gap-1.5 text-xs font-bold">
+                      <input
+                        type="checkbox"
+                        checked={unifiedInternal}
+                        onChange={(e) => setUnifiedInternal(e.target.checked)}
+                      />
+                      <span>{c('ملاحظة داخلية فقط', 'Internal note only')}</span>
+                    </label>
+                  )}
+                  <textarea
+                    rows={3}
+                    value={unifiedReply}
+                    onChange={(e) => setUnifiedReply(e.target.value)}
+                    placeholder={c('اكتب ردك في محادثة الطالب الموحدة...', 'Write your reply...')}
+                    className="w-full rounded-lg border border-slate-300 p-2 text-xs"
                   />
-                  <span>{c('ملاحظة داخلية فقط', 'Internal note only')}</span>
-                </label>
-                <textarea
-                  rows={3}
-                  value={unifiedReply}
-                  onChange={(e) => setUnifiedReply(e.target.value)}
-                  placeholder={c('اكتب ردك في محادثة الطالب الموحدة...', 'Write your reply...')}
-                  className="w-full rounded-lg border border-slate-300 p-2 text-xs"
-                />
-                <button
-                  type="submit"
-                  disabled={unifiedSending || !unifiedReply.trim()}
-                  className="operations-button primary"
-                >
-                  {unifiedSending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
-                  {c('إرسال', 'Send')}
-                </button>
-              </form>
+                  <button
+                    type="submit"
+                    disabled={unifiedSending || !unifiedReply.trim()}
+                    className="operations-button primary"
+                  >
+                    {unifiedSending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
+                    {c('إرسال', 'Send')}
+                  </button>
+                </form>
+              )}
             </div>
           ) : (
-            <div className="operations-table-scroll" aria-busy={unifiedLoading}>
-              <table>
-                <thead>
-                  <tr>
-                    <th>{c('الطالب (الاسم المسجل)', 'Student')}</th>
-                    <th>{c('آخر رسالة', 'Latest message')}</th>
-                    <th>{c('غير مقروء', 'Unread')}</th>
-                    <th>{c('طلبات نشطة', 'Active requests')}</th>
-                    <th>{c('الإجراء', 'Action')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {unifiedRows.map((row) => (
-                    <tr key={row.studentId}>
-                      <td>
-                        <strong>{row.studentDisplayName || row.studentId}</strong>
-                        {row.studentEmail && (
-                          <small className="block text-slate-500" dir="ltr">
-                            {row.studentEmail}
-                          </small>
-                        )}
-                      </td>
-                      <td>{row.lastMessagePreview}</td>
-                      <td>
-                        {row.staffUnreadCount > 0 ? (
-                          <strong className="text-teal-700">{row.staffUnreadCount}</strong>
-                        ) : (
-                          0
-                        )}
-                      </td>
-                      <td>
-                        {row.activeServiceRequestsCount} / {row.totalServiceRequestsCount}
-                      </td>
-                      <td>
-                        <button
-                          type="button"
-                          className="operations-button primary"
-                          onClick={() => void openUnifiedStudent(row.studentId)}
-                        >
-                          {c('فتح المحادثة', 'Open chat')}
-                        </button>
-                      </td>
+            <div className="space-y-3">
+              <form
+                className="operations-filters"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setUnifiedPage(1);
+                  void loadUnifiedInboxes();
+                }}
+              >
+                <label>
+                  {c('بحث باسم الطالب أو البريد أو الرقم المرجعي', 'Search student, email or request')}
+                  <input
+                    maxLength={120}
+                    value={unifiedSearch}
+                    onChange={(e) => setUnifiedSearch(e.target.value)}
+                  />
+                </label>
+                <button type="submit" className="operations-button">
+                  <Search size={15} />
+                  {c('بحث', 'Search')}
+                </button>
+              </form>
+              <div className="operations-table-scroll" aria-busy={unifiedLoading}>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>{c('الطالب (الاسم المسجل)', 'Student')}</th>
+                      <th>{c('آخر رسالة', 'Latest message')}</th>
+                      <th>{c('آخر نشاط', 'Last activity')}</th>
+                      <th>{c('غير مقروء', 'Unread')}</th>
+                      <th>{c('طلبات نشطة', 'Active requests')}</th>
+                      <th>{c('الإجراء', 'Action')}</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-              {!unifiedRows.length && !unifiedLoading && (
-                <p className="operations-empty">
-                  {c('لا توجد محادثات طلاب موحدة بعد.', 'No unified student threads yet.')}
-                </p>
+                  </thead>
+                  <tbody>
+                    {unifiedRows.map((row) => (
+                      <tr key={row.studentId}>
+                        <td>
+                          <strong>{row.studentDisplayName || row.studentId}</strong>
+                          {row.studentEmail && (
+                            <small className="block text-slate-500" dir="ltr">
+                              {row.studentEmail}
+                            </small>
+                          )}
+                        </td>
+                        <td>{row.lastMessagePreview}</td>
+                        <td>
+                          {row.lastMessageAt
+                            ? new Date(row.lastMessageAt).toLocaleString(language)
+                            : '—'}
+                        </td>
+                        <td>
+                          {row.staffUnreadCount > 0 ? (
+                            <strong className="text-teal-700">{row.staffUnreadCount}</strong>
+                          ) : (
+                            0
+                          )}
+                        </td>
+                        <td>
+                          {row.activeServiceRequestsCount} / {row.totalServiceRequestsCount}
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            className="operations-button primary"
+                            onClick={() => void openUnifiedStudent(row.studentId)}
+                          >
+                            {c('فتح المحادثة', 'Open chat')}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {!unifiedRows.length && !unifiedLoading && (
+                  <p className="operations-empty">
+                    {c('لا توجد محادثات طلاب موحدة بعد.', 'No unified student threads yet.')}
+                  </p>
+                )}
+              </div>
+              {unifiedTotalPages > 1 && (
+                <div className="operations-actions">
+                  <button
+                    type="button"
+                    className="operations-button"
+                    disabled={unifiedLoading || unifiedPage <= 1}
+                    onClick={() => setUnifiedPage((p) => Math.max(1, p - 1))}
+                  >
+                    {c('السابق', 'Previous')}
+                  </button>
+                  <span className="text-xs font-bold">
+                    {unifiedPage} / {unifiedTotalPages}
+                  </span>
+                  <button
+                    type="button"
+                    className="operations-button"
+                    disabled={unifiedLoading || unifiedPage >= unifiedTotalPages}
+                    onClick={() => setUnifiedPage((p) => p + 1)}
+                  >
+                    {c('التالي', 'Next')}
+                  </button>
+                </div>
               )}
             </div>
           )}

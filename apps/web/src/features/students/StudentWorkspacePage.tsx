@@ -16,6 +16,7 @@ import {
   type ServiceWizardSourceContext,
 } from './StudentServiceRequestWizard';
 import { StudentServiceDeliverablesSection } from './StudentServiceDeliverablesSection';
+import { StudentServiceRequestV9DetailsPanel } from './StudentServiceRequestV9DetailsPanel';
 import { StudentSettingsV9View, type SettingsSubPage } from './StudentSettingsV9View';
 import { StudentSummaryV9View } from './StudentSummaryV9View';
 import { StudentServiceBookingPanel } from './StudentServiceBookingPanel';
@@ -144,8 +145,8 @@ function normalizeTab(t?: WorkspaceTab | null): CanonicalWorkspaceTab {
 function resolveTabFromQuery(queryTab: string | null): CanonicalWorkspaceTab | null {
   if (!queryTab) return null;
   const normalized = queryTab.toLowerCase();
-  if (normalized === 'summary' || normalized === 'home' || normalized === 'careers') return 'SUMMARY';
-  if (normalized === 'opportunities' || normalized === 'journey' || normalized === 'documents' || normalized === 'docs') return 'OPPORTUNITIES';
+  if (normalized === 'summary' || normalized === 'home' || normalized === 'careers' || normalized === 'calendar') return 'SUMMARY';
+  if (normalized === 'opportunities' || normalized === 'journey' || normalized === 'documents' || normalized === 'docs' || normalized === 'academic') return 'OPPORTUNITIES';
   if (normalized === 'services' || normalized === 'requests') return 'SERVICES';
   if (normalized === 'messages' || normalized === 'support' || normalized === 'chat') return 'MESSAGES';
   if (normalized === 'learning' || normalized === 'courses') return 'LEARNING';
@@ -240,7 +241,17 @@ export function StudentWorkspacePage({
     const qt = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('tab')?.toLowerCase() : null;
     return qt === 'documents' || qt === 'docs' ? 'DOCUMENTS' : null;
   });
-  const [servicesHubTab, setServicesHubTab] = useState<'ORDERS' | 'REQUEST_SERVICE' | 'INVOICES'>('ORDERS');
+  const [servicesHubTab, setServicesHubTab] = useState<'ORDERS' | 'REQUEST_SERVICE' | 'INVOICES'>(() => {
+    const qs = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+    return qs?.get('action') === 'request' ? 'REQUEST_SERVICE' : 'ORDERS';
+  });
+  const [initialServiceKey, setInitialServiceKey] = useState<string | null>(() => {
+    const qs = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+    return qs?.get('serviceKey') || null;
+  });
+  const [applicationServiceLinks, setApplicationServiceLinks] = useState<
+    Awaited<ReturnType<typeof LiveApiClient.listMyApplicationServiceLinks>>
+  >([]);
   const [unreadMessagesCount, setUnreadMessagesCount] = useState(0);
   const [chatContextRequest, setChatContextRequest] = useState<UnifiedChatContextRequest | null>(null);
   const [serviceWizardContext, setServiceWizardContext] = useState<ServiceWizardSourceContext | null>(null);
@@ -527,7 +538,7 @@ export function StudentWorkspacePage({
               );
             }
           } catch {
-            // Unsynced items remain safely preserved in localStorage
+            // Unsynced guest items remain safely preserved until next login
           }
           if (!active) return;
           resolvedDashboard = await ApiClient.getMyStudentDashboard();
@@ -564,12 +575,20 @@ export function StudentWorkspacePage({
         }
 
         // Phase 2: Hydrate secondary panels in background without blocking initial paint
-        const [invoiceResult, snapshotResult, hydratedSavedResult, trackerResult, serviceRequestResult] = await Promise.allSettled([
+        const [
+          invoiceResult,
+          snapshotResult,
+          hydratedSavedResult,
+          trackerResult,
+          serviceRequestResult,
+          appLinksResult,
+        ] = await Promise.allSettled([
           ApiClient.getStudentInvoices(resolvedIdentity.principalId),
           ApiClient.listMyStudentWorkspaceSnapshots(),
           ApiClient.listMyHydratedStudentSavedItems(),
           ApiClient.listMyStudentApplicationTrackers(),
           ApiClient.listMyStudentServiceRequests(),
+          ApiClient.listMyApplicationServiceLinks(),
         ]);
         if (!active) return;
         const nextInvoices = invoiceResult.status === 'fulfilled' ? invoiceResult.value.data : [];
@@ -579,6 +598,8 @@ export function StudentWorkspacePage({
         const nextHydratedSaved = hydratedSavedResult.status === 'fulfilled' ? hydratedSavedResult.value : [];
         const nextTrackers = trackerResult.status === 'fulfilled' ? trackerResult.value : [];
         const loadedRequests = serviceRequestResult.status === 'fulfilled' ? serviceRequestResult.value.data : [];
+        const nextAppLinks = appLinksResult.status === 'fulfilled' ? appLinksResult.value : [];
+        setApplicationServiceLinks(nextAppLinks);
         const nextServicePage = serviceRequestResult.status === 'fulfilled' ? serviceRequestResult.value.page : 1;
         const nextServiceTotal = serviceRequestResult.status === 'fulfilled' ? serviceRequestResult.value.total : 0;
         const nextServiceHasMore = serviceRequestResult.status === 'fulfilled' && serviceRequestResult.value.page < serviceRequestResult.value.totalPages;
@@ -863,7 +884,7 @@ export function StudentWorkspacePage({
     }
   }
 
-  async function dismissOnboarding() {
+  async function setOnboardingDismissed(dismissed: boolean) {
     if (!dashboard || !studentReferenceId || mutationPending.current) return;
     mutationPending.current = true;
     try {
@@ -871,16 +892,18 @@ export function StudentWorkspacePage({
         expectedVersion: dashboard.workspace.version,
         metadata: {
           ...(dashboard.workspace.metadata || {}),
-          onboardingDismissed: true,
+          onboardingDismissed: dismissed,
         },
       });
       setDashboard((current) => (current ? { ...current, workspace: updated } : current));
     } catch {
-      // ignore transient dismiss error
+      // ignore transient error
     } finally {
       mutationPending.current = false;
     }
   }
+  const dismissOnboarding = () => setOnboardingDismissed(true);
+  const restoreOnboarding = () => setOnboardingDismissed(false);
 
   async function createCollection(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -1257,6 +1280,11 @@ export function StudentWorkspacePage({
             onSaveAcademicProfile={saveAcademicProfile}
             hydratedSavedItems={hydratedSavedItems}
             trackers={applicationTrackers}
+            applicationLinks={applicationServiceLinks}
+            onOpenLinkedServiceRequest={(reqId) => {
+              setServicesHubTab('ORDERS');
+              void openServiceRequest(reqId);
+            }}
             serviceRequests={serviceRequests}
             saving={saving}
             onStageChange={updateApplicationStage}
@@ -1301,9 +1329,16 @@ export function StudentWorkspacePage({
               <StudentServiceRequestWizard
                 studentDisplayName={workspace.displayName || identity?.displayName}
                 studentEmail={identity?.primaryEmail}
+                studentPhone={
+                  (identity as { primaryPhone?: string | null } | null)?.primaryPhone ?? null
+                }
                 academicProfile={academicProfileMeta}
+                initialServiceKey={initialServiceKey}
                 sourceContext={serviceWizardContext}
-                onClearSourceContext={() => setServiceWizardContext(null)}
+                onClearSourceContext={() => {
+                  setServiceWizardContext(null);
+                  setInitialServiceKey(null);
+                }}
                 onEditAcademicProfile={() => handleTabChange('OPPORTUNITIES')}
                 onEditAccountProfile={() => {
                   setSettingsSubPageRequest('ACCOUNT');
@@ -1362,6 +1397,7 @@ export function StudentWorkspacePage({
                   invoices={invoices}
                   paymentsByInvoice={paymentsByInvoice}
                   onTogglePayments={toggleInvoicePayments}
+                  onOpenJourney={() => handleTabChange('OPPORTUNITIES')}
                 />
                 <div className="flex flex-wrap items-center justify-center gap-2">
                   {servicesHubTab === 'ORDERS' && serviceHasMore && (
@@ -1395,6 +1431,7 @@ export function StudentWorkspacePage({
               handleTabChange('PROFILE');
             }}
             onUnreadCountChange={setUnreadMessagesCount}
+            onThreadMarkedRead={() => setRetryKey((v) => v + 1)}
           />
         )}
 
@@ -1447,6 +1484,7 @@ export function StudentWorkspacePage({
               setProfileDirty(false);
             }}
             onOpenJourneyProfile={() => handleTabChange('OPPORTUNITIES')}
+            onOpenMessages={() => handleTabChange('MESSAGES')}
             onSnapshot={createSnapshot}
             onRestoreSnapshot={restoreSnapshot}
             onResetLayout={resetLayout}
@@ -1474,6 +1512,7 @@ export function StudentWorkspacePage({
             }}
             onOpenSearch={() => setSearchOpen(true)}
             onDismissOnboarding={dismissOnboarding}
+            onRestoreOnboarding={restoreOnboarding}
           />
         )}
 
@@ -1913,6 +1952,8 @@ function OpportunitiesView({
   onSaveAcademicProfile,
   hydratedSavedItems = [],
   trackers,
+  applicationLinks = [],
+  onOpenLinkedServiceRequest,
   serviceRequests = [],
   saving,
   onStageChange,
@@ -1931,6 +1972,8 @@ function OpportunitiesView({
   onSaveAcademicProfile?: (draft: AcademicProfileDraft) => Promise<void>;
   hydratedSavedItems?: HydratedStudentSavedItemDto[];
   trackers: StudentApplicationTrackerDto[];
+  applicationLinks?: Awaited<ReturnType<typeof LiveApiClient.listMyApplicationServiceLinks>>;
+  onOpenLinkedServiceRequest?: (requestId: string) => void;
   serviceRequests?: StudentServiceRequestDto[];
   saving: boolean;
   onStageChange: (tracker: StudentApplicationTrackerDto, stage: string) => void;
@@ -2025,6 +2068,8 @@ function OpportunitiesView({
         <div className="space-y-2.5 sm:space-y-3.5 min-w-0 max-w-full">
           <ApplicationTrackersPanel
             trackers={activeTrackers}
+            applicationLinks={applicationLinks}
+            onOpenLinkedServiceRequest={onOpenLinkedServiceRequest}
             filter="ACTIVE"
             saving={saving}
             onStageChange={onStageChange}
@@ -2115,6 +2160,8 @@ const APPLICATION_STAGES = [
 
 function ApplicationTrackersPanel({
   trackers,
+  applicationLinks = [],
+  onOpenLinkedServiceRequest,
   filter,
   saving,
   onStageChange,
@@ -2125,6 +2172,8 @@ function ApplicationTrackersPanel({
   onDocumentsChanged,
 }: {
   trackers: StudentApplicationTrackerDto[];
+  applicationLinks?: Awaited<ReturnType<typeof LiveApiClient.listMyApplicationServiceLinks>>;
+  onOpenLinkedServiceRequest?: (requestId: string) => void;
   filter: 'ACTIVE' | 'ARCHIVED' | 'ALL';
   saving: boolean;
   onStageChange: (tracker: StudentApplicationTrackerDto, stage: string) => void;
@@ -2182,6 +2231,8 @@ function ApplicationTrackersPanel({
         <ApplicationTrackerCard
           key={tracker.id}
           tracker={tracker}
+          linkedService={applicationLinks.find((l) => l.trackerId === tracker.id) ?? null}
+          onOpenLinkedServiceRequest={onOpenLinkedServiceRequest}
           saving={saving}
           onStageChange={onStageChange}
           onChecklistToggle={onChecklistToggle}
@@ -2197,6 +2248,8 @@ function ApplicationTrackersPanel({
 
 function ApplicationTrackerCard({
   tracker,
+  linkedService,
+  onOpenLinkedServiceRequest,
   saving,
   onStageChange,
   onChecklistToggle,
@@ -2206,6 +2259,8 @@ function ApplicationTrackerCard({
   onDocumentsChanged,
 }: {
   tracker: StudentApplicationTrackerDto;
+  linkedService?: Awaited<ReturnType<typeof LiveApiClient.listMyApplicationServiceLinks>>[number] | null;
+  onOpenLinkedServiceRequest?: (requestId: string) => void;
   saving: boolean;
   onStageChange: (tracker: StudentApplicationTrackerDto, stage: string) => void;
   onChecklistToggle: (tracker: StudentApplicationTrackerDto, itemId: string, completed: boolean) => void;
@@ -2257,16 +2312,44 @@ function ApplicationTrackerCard({
           </div>
         </div>
 
-        <span
-          className={`shrink-0 text-[10px] sm:text-[11px] font-bold whitespace-nowrap ${
-            isArchived
-              ? 'text-[#5C707C] dark:text-[#9BB4C7]'
-              : 'text-[#0E7C86] dark:text-[#38C6D4]'
-          }`}
-        >
-          {isArchived ? 'مؤرشف' : 'تقديم نشط'}
-        </span>
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+          <span
+            className={`rounded-full px-2 py-0.5 text-[9.5px] font-bold ${
+              linkedService
+                ? 'bg-[#142B5F] text-[#DFC276]'
+                : 'bg-[#0E7C86]/12 text-[#0E7C86] dark:text-[#38C6D4]'
+            }`}
+          >
+            {linkedService ? 'تقديم بواسطة منارتك' : 'تقديم ذاتي'}
+          </span>
+          <span
+            className={`shrink-0 text-[10px] sm:text-[11px] font-bold whitespace-nowrap ${
+              isArchived
+                ? 'text-[#5C707C] dark:text-[#9BB4C7]'
+                : 'text-[#0E7C86] dark:text-[#38C6D4]'
+            }`}
+          >
+            {isArchived ? 'مؤرشف' : 'تقديم نشط'}
+          </span>
+        </div>
       </div>
+
+      {linkedService && (
+        <div className="relative z-10 mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DFC276]/45 bg-[#FCFAF3] dark:bg-[#0B1529] px-3 py-1.5 text-[10px]">
+          <span className="font-semibold text-[#142B5F] dark:text-[#DFC276]">
+            طلب خدمة مرتبط #{linkedService.serviceRequestPublicId} ({linkedService.serviceTitle}) · حالة التقديم الأكاديمي مستقلة عن حالة تنفيذ الخدمة.
+          </span>
+          {onOpenLinkedServiceRequest && (
+            <button
+              type="button"
+              onClick={() => onOpenLinkedServiceRequest(linkedService.serviceRequestId)}
+              className="font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
+            >
+              فتح طلب الخدمة
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Row 2: Clean 2x2 Info Tiles on Mobile / 4x1 on Desktop with unified Navy-to-Petrol mini icons */}
       <div className="relative z-10 mt-2.5 grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2">
@@ -2607,11 +2690,11 @@ function LearningView({
   );
   const certificates = useMemo(() => dashboard.certificates || [], [dashboard.certificates]);
   const hasAnyLearningData = dashboard.courseEnrollments.length > 0 || certificates.length > 0;
-  const hasBothCourseStates = inProgressCourses.length > 0 && completedCourses.length > 0;
+  const hasBothCourseStates = dashboard.courseEnrollments.length > 0;
   const resumableCourse = useMemo(
     () =>
       [...inProgressCourses]
-        .filter((c) => c.progressPercentage < 100)
+        .filter((c) => c.progressPercentage > 0 && c.progressPercentage < 100)
         .sort((a, b) => (b.lastAccessedAt || b.enrolledAt).localeCompare(a.lastAccessedAt || a.enrolledAt))[0] ?? null,
     [inProgressCourses],
   );
@@ -2922,27 +3005,36 @@ function getServiceRequestStatusBadge(status: string) {
   const normalized = status.toUpperCase();
   switch (normalized) {
     case 'REQUESTED':
-      return { label: 'طلب جديد', className: 'text-[#0E7C86] dark:text-[#38C6D4]' };
+      return { label: 'تم الاستلام', className: 'text-[#0E7C86] dark:text-[#38C6D4]' };
+    case 'UNDER_REVIEW':
+    case 'IN_REVIEW':
+      return { label: 'قيد المراجعة', className: 'text-[#0E7C86] dark:text-[#38C6D4]' };
+    case 'AWAITING_INFO':
+      return { label: 'بانتظار استكمال بياناتك', className: 'text-[#142B5F] dark:text-[#DFC276]' };
+    case 'WAITING_STUDENT':
+    case 'ACTION_REQUIRED':
+    case 'NEEDS_INPUT':
+      return { label: 'بانتظار إجراء منك', className: 'text-[#142B5F] dark:text-[#DFC276]' };
+    case 'QUOTED':
+      return { label: 'عرض سعر جاهز', className: 'text-[#142B5F] dark:text-[#DFC276]' };
     case 'ACCEPTED':
       return { label: 'مقبول', className: 'text-[#0E7C86] dark:text-[#38C6D4]' };
     case 'AWAITING_PAYMENT':
       return { label: 'بانتظار الدفع', className: 'text-[#142B5F] dark:text-[#DFC276]' };
+    case 'IN_PROGRESS':
+    case 'PROCESSING':
+      return { label: 'قيد التنفيذ لدى منارتك', className: 'text-[#0E7C86] dark:text-[#38C6D4]' };
+    case 'READY_FOR_DELIVERY':
+      return { label: 'مخرج جاهز للاستلام', className: 'text-[#0E7C86] dark:text-[#38C6D4]' };
     case 'COMPLETED':
     case 'FULFILLED':
     case 'RESOLVED':
       return { label: 'مكتمل بنجاح', className: 'text-[#0E7C86] dark:text-[#38C6D4]' };
-    case 'IN_PROGRESS':
-    case 'PROCESSING':
-    case 'IN_REVIEW':
-      return { label: 'قيد المراجعة والتنفيذ', className: 'text-[#0E7C86] dark:text-[#38C6D4]' };
-    case 'ACTION_REQUIRED':
-    case 'NEEDS_INPUT':
-      return { label: 'يتطلب إجراء منك', className: 'text-[#142B5F] dark:text-[#DFC276]' };
     case 'PENDING':
     case 'SUBMITTED':
       return { label: 'تم الاستلام وجارٍ التحقق', className: 'text-[#142B5F] dark:text-white' };
     case 'CANCELLED':
-      return { label: 'ملغي', className: 'text-[#5C707C] dark:text-[#9BB4C7]' };
+      return { label: 'ملغى', className: 'text-[#5C707C] dark:text-[#9BB4C7]' };
     case 'REJECTED':
       return { label: 'غير مكتمل', className: 'text-[#5C707C] dark:text-[#9BB4C7]' };
     default:
@@ -3010,6 +3102,7 @@ function ServiceRequestsView({
   invoices,
   paymentsByInvoice,
   onTogglePayments,
+  onOpenJourney,
   embeddedMode = 'REQUESTS',
 }: {
   requests: StudentServiceRequestDto[];
@@ -3029,6 +3122,7 @@ function ServiceRequestsView({
   invoices: StudentFinanceInvoiceDto[];
   paymentsByInvoice: Record<string, StudentFinancePaymentDto[]>;
   onTogglePayments: (invoiceId: string) => void;
+  onOpenJourney?: () => void;
   embeddedMode?: 'REQUESTS' | 'INVOICES';
 }) {
   const activeTab: ServicesSubTab = embeddedMode;
@@ -3168,7 +3262,19 @@ function ServiceRequestsView({
                       className="mn-workspace-select-sm rounded-lg border border-[#142B5F]/15 dark:border-white/15 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-2 font-bold text-[#142B5F] dark:text-white outline-none focus:border-[#0E7C86] cursor-pointer"
                     >
                       <option value="">جميع الحالات</option>
-                      {['REQUESTED', 'ACCEPTED', 'IN_PROGRESS', 'AWAITING_PAYMENT', 'COMPLETED', 'CANCELLED'].map(
+                      {[
+                        'REQUESTED',
+                        'UNDER_REVIEW',
+                        'AWAITING_INFO',
+                        'WAITING_STUDENT',
+                        'QUOTED',
+                        'ACCEPTED',
+                        'AWAITING_PAYMENT',
+                        'IN_PROGRESS',
+                        'READY_FOR_DELIVERY',
+                        'COMPLETED',
+                        'CANCELLED',
+                      ].map(
                         (status) => (
                           <option key={status} value={status}>
                             {getServiceRequestStatusBadge(status).label}
@@ -3364,6 +3470,13 @@ function ServiceRequestsView({
                         )}
                       </div>
                     </div>
+
+                    {/* V9.0 Extended Details: Stages Stepper, Quote Accept/Decline, Sub-Services, Linked App & Requirement Reviews */}
+                    <StudentServiceRequestV9DetailsPanel
+                      request={selected}
+                      onOpenJourney={onOpenJourney}
+                      onQuoteDecided={onRetry}
+                    />
 
                     {/* V9.0 Section 6.1.4 — Real Service Deliverables Inside Request Details */}
                     <StudentServiceDeliverablesSection
@@ -4165,12 +4278,13 @@ function VaultView({
                               : 'border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-white dark:bg-[#10264A] hover:border-[#0E7C86]/45'
                           }`}
                         >
-                          <div
+                          <button
+                            type="button"
                             onClick={() => {
                               setCollectionFilter(collection.id);
                               setIsCollectionsOpen(false);
                             }}
-                            className="flex min-w-0 flex-1 items-center gap-2 cursor-pointer"
+                            className="flex min-w-0 flex-1 items-center gap-2 cursor-pointer text-right"
                           >
                             <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#0E7C86] text-white">
                               <Folder className="h-3.5 w-3.5" aria-hidden="true" />
@@ -4188,7 +4302,7 @@ function VaultView({
                                 محددة
                               </span>
                             )}
-                          </div>
+                          </button>
 
                           <div className="flex items-center gap-1 shrink-0">
                             {collection.type === 'PERSONAL' && (
@@ -4481,13 +4595,19 @@ function VaultView({
           role="dialog"
           aria-modal="true"
           aria-label="تأكيد الإزالة من المفضلة"
+          tabIndex={-1}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') setPendingRemoveItem(null);
+          }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-xs font-['Cairo',sans-serif]"
-          onClick={() => setPendingRemoveItem(null)}
         >
-          <div
-            className="w-full max-w-xs rounded-2xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/28 bg-white dark:bg-[#10264A] p-4 shadow-xl text-right"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <button
+            type="button"
+            aria-label="إغلاق النافذة"
+            onClick={() => setPendingRemoveItem(null)}
+            className="fixed inset-0 z-0 cursor-default bg-transparent"
+          />
+          <div className="relative z-10 w-full max-w-xs rounded-2xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/28 bg-white dark:bg-[#10264A] p-4 shadow-xl text-right">
             <div className="flex items-center gap-2.5">
               <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#0E7C86] text-white">
                 <Heart className="h-4 w-4 fill-current text-white" aria-hidden="true" />
@@ -4529,13 +4649,19 @@ function VaultView({
           role="dialog"
           aria-modal="true"
           aria-label="نقل إلى مجموعة"
+          tabIndex={-1}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') setMovingItem(null);
+          }}
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 p-2.5 sm:p-4 backdrop-blur-xs font-['Cairo',sans-serif]"
-          onClick={() => setMovingItem(null)}
         >
-          <div
-            className="w-full max-w-sm rounded-2xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/28 bg-white dark:bg-[#10264A] p-3.5 shadow-xl"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <button
+            type="button"
+            aria-label="إغلاق النافذة"
+            onClick={() => setMovingItem(null)}
+            className="fixed inset-0 z-0 cursor-default bg-transparent"
+          />
+          <div className="relative z-10 w-full max-w-sm rounded-2xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/28 bg-white dark:bg-[#10264A] p-3.5 shadow-xl">
             <div className="flex items-center justify-between border-b border-[#142B5F]/10 dark:border-[#7EAEE5]/24 pb-2.5">
               <div className="flex items-center gap-2 min-w-0">
                 <SummarySectionIcon icon={Folder} />
@@ -5833,10 +5959,14 @@ function arabicEntityType(value: string): string {
         MAJOR: 'تخصص',
         STUDY_DESTINATION: 'دولة دراسة',
         CAREER: 'فرصة مهنية',
+        JOB: 'وظيفة',
         CERTIFICATE: 'شهادة',
         STUDENT_TOOL: 'أداة طالب',
         INTERNATIONAL_TEST: 'اختبار دولي',
-        CMS_CONTENT: 'محتوى',
+        CMS_CONTENT: 'مقال / دليل',
+        ARTICLE: 'مقال',
+        EXCHANGE: 'تبادل طلابي',
+        FELLOWSHIP: 'زمالة',
         SERVICE: 'خدمة',
       } as Record<string, string>
     )[value] || value
@@ -5850,10 +5980,14 @@ function buildEntityLink(type: string, slug: string, locale = 'ar'): string {
       MAJOR: 'majors',
       STUDY_DESTINATION: 'countries',
       CAREER: 'careers',
+      JOB: 'careers',
       COURSE: 'courses',
       STUDENT_TOOL: 'tools',
       INTERNATIONAL_TEST: 'international-tests',
       CMS_CONTENT: 'articles',
+      ARTICLE: 'articles',
+      EXCHANGE: 'scholarships',
+      FELLOWSHIP: 'careers',
       SERVICE: 'services',
     } as Record<string, string>
   )[type];

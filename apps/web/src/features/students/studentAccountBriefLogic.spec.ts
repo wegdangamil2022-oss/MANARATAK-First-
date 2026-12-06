@@ -307,4 +307,81 @@ describe('studentAccountBriefLogic', () => {
       true,
     );
   });
+
+  it('deduplicates AWAITING_PAYMENT service request with its linked unpaid invoice and flags expired smart documents', () => {
+    const nowMs = new Date('2026-12-01T00:00:00Z').getTime();
+    const res = computeSmartPriorityActions({
+      nowMs,
+      serviceRequests: [
+        {
+          id: 'req-pay-1',
+          publicId: 'SRV-77',
+          studentReferenceId: 's1',
+          serviceId: 'svc-1',
+          status: 'AWAITING_PAYMENT',
+          requestParameters: { serviceTitle: 'ترجمة معتمدة' },
+          createdAt: '',
+          updatedAt: '',
+          version: 1,
+        },
+      ],
+      invoices: [
+        {
+          id: 'inv-1',
+          publicId: 'INV-77',
+          invoiceNumber: 'INV-77',
+          originReferenceId: 'req-pay-1',
+          status: 'OVERDUE',
+          dueDate: '2026-11-30T00:00:00Z',
+          totalAmount: { amountMinorUnits: '5000', currencyCode: 'USD', scale: 2 },
+          paidAmount: { amountMinorUnits: '0', currencyCode: 'USD', scale: 2 },
+          balanceAmount: { amountMinorUnits: '5000', currencyCode: 'USD', scale: 2 },
+          updatedAt: '',
+        } as any,
+      ],
+      smartDocuments: [
+        {
+          id: 'doc-exp-1',
+          title: 'جواز السفر',
+          validityStatus: 'EXPIRED',
+          expiresAt: '2026-10-01T00:00:00Z',
+          verificationStatus: 'NOT_ATTESTED',
+        },
+      ],
+    });
+
+    const paymentItems = res.actions.filter((a) => a.dedupeKey === 'payment:req-pay-1');
+    assert.equal(paymentItems.length, 1);
+    assert.equal(paymentItems[0].id, 'invoice-inv-1'); // keeps higher-priority URGENT invoice
+    assert.ok(res.actions.some((a) => a.id === 'doc-urgent-doc-exp-1' && a.level === 'URGENT'));
+  });
+
+  it('supports multi-record SmartAcademicProfile arrays for completion and 3D matching', () => {
+    const profile = {
+      nationalities: ['اليمن', 'الأردن'],
+      qualifications: [{ degree: 'بكالوريوس هندسة', gpa: '3.9', gpaScale: '4.00' }],
+      targets: [{ degree: 'ماجستير', major: 'ذكاء اصطناعي', country: 'ألمانيا' }],
+      languageRecords: [{ language: 'English', testName: 'IELTS', score: '7.0' }],
+      fundingPreference: 'تمويل كامل',
+    };
+    const comp = computeAcademicProfileCompletion(profile);
+    assert.equal(comp.percentage, 100);
+
+    const match = evaluateScholarshipMatch(
+      {
+        title: 'DAAD Master Scholarship',
+        country: 'ألمانيا',
+        degreeLevels: ['ماجستير'],
+        fundingType: 'تمويل كامل',
+        eligibleNationalities: ['اليمن'],
+        minGpaPercent: 85,
+        languageRequired: 'IELTS 6.5',
+      },
+      profile,
+      { fulfilledCount: 4, totalRequired: 4 },
+    );
+    assert.equal(match.eligibility, 'ELIGIBLE');
+    assert.equal(match.fitScore, 100);
+    assert.equal(match.readinessScore, 100);
+  });
 });

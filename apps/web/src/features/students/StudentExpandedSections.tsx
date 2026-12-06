@@ -70,14 +70,16 @@ import {
 } from './studentAccountBriefLogic';
 import type { StudentWorkspaceTab } from './StudentWorkspaceShell';
 
+// Ephemeral in-memory fallback store (strictly zero browser persistent storage per P15 architecture guard)
+const ephemeralStudentUiStore = new Map<string, string>();
+
 function studentStorageKey(studentId: string | undefined, suffix: string): string {
   return `mn_student_${studentId || 'guest'}_${suffix}`;
 }
 
 function readStudentJson<T>(studentId: string | undefined, suffix: string, fallback: T): T {
-  if (typeof window === 'undefined') return fallback;
   try {
-    const raw = window.localStorage.getItem(studentStorageKey(studentId, suffix));
+    const raw = ephemeralStudentUiStore.get(studentStorageKey(studentId, suffix));
     if (!raw) return fallback;
     return JSON.parse(raw) as T;
   } catch {
@@ -86,11 +88,10 @@ function readStudentJson<T>(studentId: string | undefined, suffix: string, fallb
 }
 
 function writeStudentJson<T>(studentId: string | undefined, suffix: string, value: T): void {
-  if (typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem(studentStorageKey(studentId, suffix), JSON.stringify(value));
+    ephemeralStudentUiStore.set(studentStorageKey(studentId, suffix), JSON.stringify(value));
   } catch {
-    // Ignore storage quota / private mode failures cleanly.
+    // ignore
   }
 }
 
@@ -961,29 +962,80 @@ export function OpportunitiesDiscoverPanel({
   }, [locale, degreeFilter]);
 
   const evaluatedItems = useMemo(() => {
+    const now = Date.now();
     const mapped = items.map((item) => {
+      const deadlineRaw =
+        (item as { deadlineAt?: string | null; applicationDeadline?: string | null })
+          .applicationDeadline ??
+        (item as { deadlineAt?: string | null }).deadlineAt ??
+        null;
+      const parsedDeadlineMs = deadlineRaw
+        ? new Date(deadlineRaw).getTime()
+        : item.deadlineText
+          ? Date.parse(item.deadlineText)
+          : NaN;
+      const isClosedByStatus = Boolean(
+        item.applicationStatusLabel && /مغلق|منتهي|closed/i.test(item.applicationStatusLabel),
+      );
+      const isClosed =
+        isClosedByStatus || (Number.isFinite(parsedDeadlineMs) && parsedDeadlineMs < now);
+      const degreeLevels = (item.degreeTargets ?? [])
+        .map((d) => d.degreeLevel?.nameAr || d.sourceLabel || '')
+        .filter(Boolean);
+      const eligibleNationalities = (item.eligibilityItems ?? [])
+        .filter((e) => /NAT|COUNTR/i.test(e.itemTypeCode))
+        .map((e) => e.countryLabel || e.valueText || '')
+        .filter(Boolean);
+      const gpaItem = (item.eligibilityItems ?? []).find((e) => /GPA|GRADE/i.test(e.itemTypeCode));
+      const minGpaRaw = gpaItem?.minimumValue ? Number(gpaItem.minimumValue) : null;
+      const minGpaPercent =
+        minGpaRaw && Number.isFinite(minGpaRaw)
+          ? minGpaRaw <= 4
+            ? Math.round((minGpaRaw / 4) * 100)
+            : minGpaRaw <= 5
+              ? Math.round((minGpaRaw / 5) * 100)
+              : Math.round(minGpaRaw)
+          : null;
+      const langItem = (item.eligibilityItems ?? []).find((e) =>
+        /LANG|IELTS|TOEFL/i.test(e.itemTypeCode),
+      );
       const evalResult = evaluateScholarshipMatch(
         {
           id: item.publicId || item.slug,
           title: item.displayName || item.canonicalName,
-          country: item.studyCountryLabel || item.providerName,
-          degreeLevels: item.degreeLevel ? [String(item.degreeLevel)] : undefined,
-          fundingType: item.isFullyFunded ? 'تمويل كامل' : 'تمويل جزئي',
-          deadlineAt: (item as { deadlineAt?: string | null }).deadlineAt ?? null,
+          country: item.studyCountryLabel || item.countrySourceLabel || item.providerName,
+          degreeLevels:
+            degreeLevels.length > 0
+              ? degreeLevels
+              : item.degreeLevel
+                ? [String(item.degreeLevel)]
+                : undefined,
+          fundingType: item.isFullyFunded ? 'تمويل كامل' : (item.fundingTypeCode || 'تمويل جزئي'),
+          eligibleNationalities:
+            eligibleNationalities.length > 0 ? eligibleNationalities : undefined,
+          minGpaPercent,
+          languageRequired: langItem?.valueText || null,
+          deadlineAt: Number.isFinite(parsedDeadlineMs)
+            ? new Date(parsedDeadlineMs).toISOString()
+            : null,
+          isClosed,
         },
         academicProfile,
       );
-      return { item, match: evalResult };
+      return { item, match: evalResult, parsedDeadlineMs, isClosed };
     });
 
     if (filterView === 'CLOSING_SOON') {
-      return [...mapped].sort((a, b) => {
-        const aText = a.item.deadlineText || '';
-        const bText = b.item.deadlineText || '';
-        if (aText && !bText) return -1;
-        if (!aText && bText) return 1;
-        return aText.localeCompare(bText);
-      });
+      return mapped
+        .filter((row) => !row.isClosed)
+        .sort((a, b) => {
+          const aValid = Number.isFinite(a.parsedDeadlineMs);
+          const bValid = Number.isFinite(b.parsedDeadlineMs);
+          if (aValid && bValid) return a.parsedDeadlineMs - b.parsedDeadlineMs;
+          if (aValid && !bValid) return -1;
+          if (!aValid && bValid) return 1;
+          return 0;
+        });
     }
     if (filterView === 'MATCHED') {
       return [...mapped].sort((a, b) => {
@@ -1705,23 +1757,35 @@ export function OpportunitiesOffersPanel({
 }
 
 /**
- * Section 10 of Brief: مستنداتي (Real Student Document Library synced with Active Assets)
+ * Section 10 of Brief: مركز مستنداتي الذكي (V9 Smart Documents Center)
  */
-interface PersonalDocItem {
-  id: string;
-  title: string;
-  version: string;
-  expiresAt: string | null;
-  available: boolean;
-  consentGranted: boolean;
-  verification: 'VERIFIED' | 'NOT_ATTESTED' | 'STALE';
-  linkedTo: string[];
-}
+
+const DOC_TYPE_OPTIONS = [
+  { value: 'PASSPORT', label: 'جواز السفر / الهوية' },
+  { value: 'ACADEMIC_CERTIFICATE', label: 'شهادة أكاديمية / تخرج' },
+  { value: 'TRANSCRIPT', label: 'كشف درجات' },
+  { value: 'LANGUAGE_CERTIFICATE', label: 'شهادة لغة (IELTS/TOEFL)' },
+  { value: 'CV', label: 'السيرة الذاتية' },
+  { value: 'MOTIVATION_LETTER', label: 'خطاب الدافع / الغرض' },
+  { value: 'RECOMMENDATION_LETTER', label: 'خطاب توصية' },
+  { value: 'CERTIFICATE', label: 'شهادة منارتك' },
+  { value: 'SERVICE_DELIVERABLE', label: 'مخرج خدمة منارتك' },
+  { value: 'OTHER', label: 'مستند آخر' },
+];
+
+const DOC_RELATION_LABEL: Record<string, string> = {
+  ORIGINAL: 'أصل',
+  TRANSLATED: 'مترجم',
+  CERTIFIED: 'مصدّق',
+};
+
+const DOC_SCAN_LABEL: Record<string, string> = {
+  CLEAN: 'فحص أمني سليم',
+  PENDING: 'بانتظار الفحص الفني',
+  INFECTED: 'مرفوض أمنياً',
+};
 
 export function StudentDocumentsLibraryPanel({
-  trackers = [],
-  serviceRequests = [],
-  studentId,
   onDocumentsChanged,
 }: {
   trackers?: readonly StudentApplicationTrackerDto[];
@@ -1730,115 +1794,109 @@ export function StudentDocumentsLibraryPanel({
   onDocumentsChanged?: () => void;
 } = {}) {
   const StudentAssetsApi = isLiveStudentAccountEnabled() ? LiveApiClient : PreviewStudentApiClient;
-  const [subFilter, setSubFilter] = useState<'LIBRARY' | 'ATTENTION' | 'SHARES'>('LIBRARY');
-  const [assets, setAssets] = useState<StudentOwnedAssetDto[]>([]);
+  const [subFilter, setSubFilter] = useState<'PERSONAL' | 'APPLICATION' | 'ATTENTION'>('PERSONAL');
+  const [smartDocs, setSmartDocs] = useState<
+    Awaited<ReturnType<typeof LiveApiClient.listMySmartDocuments>>
+  >([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [openingId, setOpeningId] = useState<string | null>(null);
+  const [actionMsg, setActionMsg] = useState<string | null>(null);
   const [openError, setOpenError] = useState<string | null>(null);
-  const [consentMap, setConsentMap] = useState<Record<string, boolean>>(() =>
-    readStudentJson<Record<string, boolean>>(studentId, 'doc_consents', {}),
-  );
 
-  const loadAssets = useCallback(async () => {
+  // Upload metadata fields for newly uploaded files
+  const [newDocType, setNewDocType] = useState('PASSPORT');
+  const [newDocTitle, setNewDocTitle] = useState('');
+  const [newDocRelation, setNewDocRelation] = useState<'ORIGINAL' | 'TRANSLATED' | 'CERTIFIED'>(
+    'ORIGINAL',
+  );
+  const [newDocLanguage, setNewDocLanguage] = useState('ar');
+  const [newDocIssuer, setNewDocIssuer] = useState('');
+  const [newDocExpiresAt, setNewDocExpiresAt] = useState('');
+
+  // Inline edit / replace states
+  const [editingDocId, setEditingDocId] = useState<string | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editType, setEditType] = useState('OTHER');
+  const [editRelation, setEditRelation] = useState<'ORIGINAL' | 'TRANSLATED' | 'CERTIFIED'>(
+    'ORIGINAL',
+  );
+  const [editLanguage, setEditLanguage] = useState('');
+  const [editIssuer, setEditIssuer] = useState('');
+  const [editExpiresAt, setEditExpiresAt] = useState('');
+  const [replacingDocId, setReplacingDocId] = useState<string | null>(null);
+  const [savingId, setSavingId] = useState<string | null>(null);
+
+  const loadSmartDocs = useCallback(async () => {
     setLoading(true);
     setLoadError(null);
     try {
-      // Load BOTH PDF documents AND images so academic PDFs are never hidden!
-      const [pdfRes, imgRes] = await Promise.allSettled([
-        StudentAssetsApi.listMyActiveStudentAssets('application/pdf'),
-        StudentAssetsApi.listMyActiveStudentAssets('image/'),
-      ]);
-      const combined: StudentOwnedAssetDto[] = [];
-      const seen = new Set<string>();
-      if (pdfRes.status === 'fulfilled') {
-        for (const item of pdfRes.value.items || []) {
-          if (!seen.has(item.id)) {
-            seen.add(item.id);
-            combined.push(item);
-          }
-        }
-      }
-      if (imgRes.status === 'fulfilled') {
-        for (const item of imgRes.value.items || []) {
-          if (!seen.has(item.id)) {
-            seen.add(item.id);
-            combined.push(item);
-          }
-        }
-      }
-      if (pdfRes.status === 'rejected' && imgRes.status === 'rejected') {
-        setLoadError('تعذر تحميل مكتبة مستنداتك حالياً. حاول مرة أخرى.');
-      }
-      setAssets(combined);
-    } catch {
-      setAssets([]);
-      setLoadError('تعذر تحميل مكتبة مستنداتك حالياً. حاول مرة أخرى.');
+      const list = await StudentAssetsApi.listMySmartDocuments();
+      setSmartDocs(list ?? []);
+    } catch (err) {
+      setSmartDocs([]);
+      setLoadError(
+        err instanceof Error ? err.message : 'تعذر تحميل مركز مستنداتك حالياً. حاول مرة أخرى.',
+      );
     } finally {
       setLoading(false);
     }
   }, [StudentAssetsApi]);
 
   useEffect(() => {
-    void loadAssets();
-  }, [loadAssets]);
+    void loadSmartDocs();
+  }, [loadSmartDocs]);
 
-  const docs = useMemo<PersonalDocItem[]>(() => {
-    return assets.map((asset) => {
-      const linkedNames: string[] = [];
-      (trackers ?? []).forEach((tracker) => {
-        const trackerDocs = (tracker as { documents?: Array<{ assetId?: string }> }).documents || [];
-        if (trackerDocs.some((d) => d.assetId === asset.id)) {
-          const tName =
-            tracker.owner?.displayName ||
-            (typeof tracker.ownerSnapshot?.displayName === 'string'
-              ? tracker.ownerSnapshot.displayName
-              : 'ملف تقديم');
-          linkedNames.push(`تقديم: ${tName}`);
-        }
-      });
-      (serviceRequests ?? []).forEach((req) => {
-        const paramsJson = JSON.stringify(req.requestParameters ?? {});
-        if (paramsJson.includes(asset.id)) {
-          linkedNames.push(`طلب #${req.publicId}`);
-        }
-      });
-      return {
-        id: asset.id,
-        title: asset.metadata?.originalFilename || asset.reference || `مستند (${asset.id.slice(0, 8)})`,
-        version: 'v1',
-        expiresAt: null,
-        available: (asset.lifecycleState || 'ACTIVE') === 'ACTIVE',
-        consentGranted: Boolean(consentMap[asset.id]) || linkedNames.length > 0,
-        verification: 'NOT_ATTESTED',
-        linkedTo: linkedNames,
-      };
-    });
-  }, [assets, trackers, serviceRequests, consentMap]);
+  const personalDocs = useMemo(
+    () =>
+      smartDocs.filter(
+        (d) =>
+          d.isActiveVersion &&
+          ![
+            'MOTIVATION_LETTER',
+            'RECOMMENDATION_LETTER',
+            'SERVICE_DELIVERABLE',
+          ].includes(d.documentType),
+      ),
+    [smartDocs],
+  );
+  const applicationDocs = useMemo(
+    () =>
+      smartDocs.filter(
+        (d) =>
+          d.isActiveVersion &&
+          (d.usageCount > 0 ||
+            ['MOTIVATION_LETTER', 'RECOMMENDATION_LETTER', 'SERVICE_DELIVERABLE'].includes(
+              d.documentType,
+            )),
+      ),
+    [smartDocs],
+  );
+  const attentionDocs = useMemo(
+    () =>
+      smartDocs.filter(
+        (d) =>
+          d.isActiveVersion &&
+          (d.validityStatus === 'EXPIRED' ||
+            d.validityStatus === 'EXPIRING_SOON' ||
+            d.verificationStatus === 'REJECTED' ||
+            d.verificationStatus === 'STALE'),
+      ),
+    [smartDocs],
+  );
 
   const visibleDocs = useMemo(() => {
-    if (subFilter === 'ATTENTION') {
-      return docs.filter((d) => d.verification === 'STALE' || !d.consentGranted);
-    }
-    if (subFilter === 'SHARES') {
-      return docs.filter((d) => d.consentGranted || d.linkedTo.length > 0);
-    }
-    return docs;
-  }, [docs, subFilter]);
+    if (subFilter === 'APPLICATION') return applicationDocs;
+    if (subFilter === 'ATTENTION') return attentionDocs;
+    return personalDocs.length > 0 ? personalDocs : smartDocs.filter((d) => d.isActiveVersion);
+  }, [subFilter, personalDocs, applicationDocs, attentionDocs, smartDocs]);
 
-  const toggleConsent = (id: string) => {
-    setConsentMap((prev) => {
-      const next = { ...prev, [id]: !prev[id] };
-      writeStudentJson(studentId, 'doc_consents', next);
-      return next;
-    });
-  };
-
-  const openDocument = async (id: string) => {
-    setOpeningId(id);
+  const openDocument = async (assetId: string | null) => {
+    if (!assetId) return;
+    setOpeningId(assetId);
     setOpenError(null);
     try {
-      const grant = await StudentAssetsApi.getMyStudentAssetDeliveryGrant(id);
+      const grant = await StudentAssetsApi.getMyStudentAssetDeliveryGrant(assetId);
       if (grant?.url) {
         window.open(grant.url, '_blank', 'noopener,noreferrer');
       }
@@ -1849,23 +1907,69 @@ export function StudentDocumentsLibraryPanel({
     }
   };
 
+  const handleSaveEdit = async (docId: string) => {
+    setSavingId(docId);
+    setOpenError(null);
+    setActionMsg(null);
+    try {
+      await StudentAssetsApi.updateMySmartDocument(docId, {
+        documentType: editType,
+        title: editTitle.trim() || 'مستند',
+        relationType: editRelation,
+        language: editLanguage.trim() || null,
+        issuingAuthority: editIssuer.trim() || null,
+        expiresAt: editExpiresAt || null,
+      });
+      setEditingDocId(null);
+      setActionMsg('تم تحديث بيانات المستند بنجاح.');
+      await loadSmartDocs();
+      onDocumentsChanged?.();
+    } catch (err) {
+      setOpenError(err instanceof Error ? err.message : 'تعذر تحديث بيانات المستند.');
+    } finally {
+      setSavingId(null);
+    }
+  };
+
+  const handleRevokeUsage = async (
+    shareId: string,
+    shareKind: 'DOCUMENT_USAGE' | 'APPLICATION_BINDING',
+  ) => {
+    setSavingId(shareId);
+    setOpenError(null);
+    setActionMsg(null);
+    try {
+      await StudentAssetsApi.revokeMyDocumentSharing(shareId, shareKind);
+      setActionMsg('تم سحب مشاركة المستند بنجاح دون التأثير على لقطات التقديمات السابقة.');
+      await loadSmartDocs();
+      onDocumentsChanged?.();
+    } catch (err) {
+      setOpenError(err instanceof Error ? err.message : 'تعذر سحب المشاركة.');
+    } finally {
+      setSavingId(null);
+    }
+  };
+
   return (
     <SummarySectionCard
-      title="مكتبة مستنداتي الخاصة"
+      title="مركز مستنداتي الذكي"
       icon={FileCheck2}
-      metaLabel={loading ? 'جارٍ التحميل...' : `${docs.length} مستند`}
+      metaLabel={loading ? 'جارٍ التحميل...' : `${smartDocs.filter((d) => d.isActiveVersion).length} مستند نشط`}
     >
-      {/* Clean segmented filter bar */}
+      {/* V9 3 Sub-tabs: الشخصية والأكاديمية | مستندات التقديم | الناقصة والمنتهية */}
       <div className="mb-3 grid grid-cols-3 gap-1.5 rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-1">
         {[
-          { id: 'LIBRARY' as const, label: `مكتبتي (${docs.length})` },
           {
-            id: 'ATTENTION' as const,
-            label: `تحتاج انتباه (${docs.filter((d) => d.verification === 'STALE' || !d.consentGranted).length})`,
+            id: 'PERSONAL' as const,
+            label: `الشخصية والأكاديمية (${personalDocs.length || smartDocs.filter((d) => d.isActiveVersion).length})`,
           },
           {
-            id: 'SHARES' as const,
-            label: `المشاركات (${docs.filter((d) => d.consentGranted || d.linkedTo.length > 0).length})`,
+            id: 'APPLICATION' as const,
+            label: `مستندات التقديم (${applicationDocs.length})`,
+          },
+          {
+            id: 'ATTENTION' as const,
+            label: `الناقصة والمنتهية (${attentionDocs.length})`,
           },
         ].map((tab) => {
           const active = subFilter === tab.id;
@@ -1886,15 +1990,99 @@ export function StudentDocumentsLibraryPanel({
         })}
       </div>
 
-      {/* Upload new document */}
-      <div className="mb-3">
+      {/* Upload + Structured Metadata Form */}
+      <div className="mb-3 rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-3 space-y-2">
+        <p className="text-[10.5px] font-bold text-[#142B5F] dark:text-white">
+          رفع مستند جديد وتسجيل بياناته (الإصدار، العلاقة، الجهة وتاريخ الانتهاء)
+        </p>
+        <div className="grid gap-2 sm:grid-cols-3">
+          <select
+            value={newDocType}
+            onChange={(e) => setNewDocType(e.target.value)}
+            aria-label="نوع المستند"
+            className="h-8 rounded-lg border border-[#142B5F]/15 bg-white dark:bg-[#10264A] px-2 text-[10.5px] font-bold text-[#142B5F] dark:text-white"
+          >
+            {DOC_TYPE_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+          <input
+            type="text"
+            value={newDocTitle}
+            onChange={(e) => setNewDocTitle(e.target.value)}
+            placeholder="عنوان المستند (مثال: جواز السفر)"
+            className="h-8 rounded-lg border border-[#142B5F]/15 bg-white dark:bg-[#10264A] px-2.5 text-[10.5px] font-medium text-[#142B5F] dark:text-white"
+          />
+          <select
+            value={newDocRelation}
+            onChange={(e) =>
+              setNewDocRelation(e.target.value as 'ORIGINAL' | 'TRANSLATED' | 'CERTIFIED')
+            }
+            aria-label="نسخة المستند"
+            className="h-8 rounded-lg border border-[#142B5F]/15 bg-white dark:bg-[#10264A] px-2 text-[10.5px] font-bold text-[#142B5F] dark:text-white"
+          >
+            <option value="ORIGINAL">نسخة أصلية</option>
+            <option value="TRANSLATED">نسخة مترجمة</option>
+            <option value="CERTIFIED">نسخة مصدّقة</option>
+          </select>
+          <input
+            type="text"
+            value={newDocLanguage}
+            onChange={(e) => setNewDocLanguage(e.target.value)}
+            placeholder="اللغة (ar / en)"
+            className="h-8 rounded-lg border border-[#142B5F]/15 bg-white dark:bg-[#10264A] px-2.5 text-[10.5px] font-medium text-[#142B5F] dark:text-white"
+          />
+          <input
+            type="text"
+            value={newDocIssuer}
+            onChange={(e) => setNewDocIssuer(e.target.value)}
+            placeholder="جهة الإصدار (اختياري)"
+            className="h-8 rounded-lg border border-[#142B5F]/15 bg-white dark:bg-[#10264A] px-2.5 text-[10.5px] font-medium text-[#142B5F] dark:text-white"
+          />
+          <input
+            type="date"
+            value={newDocExpiresAt}
+            onChange={(e) => setNewDocExpiresAt(e.target.value)}
+            aria-label="تاريخ انتهاء الصلاحية"
+            className="h-8 rounded-lg border border-[#142B5F]/15 bg-white dark:bg-[#10264A] px-2 text-[10.5px] font-medium text-[#142B5F] dark:text-white"
+          />
+        </div>
         <StudentDocumentUpload
-          onUploaded={(uploaded) => {
-            setAssets((prev) => [uploaded, ...prev.filter((item) => item.id !== uploaded.id)]);
-            onDocumentsChanged?.();
+          onUploaded={async (uploaded) => {
+            try {
+              await StudentAssetsApi.createMySmartDocument({
+                assetId: uploaded.id,
+                documentType: newDocType,
+                title:
+                  newDocTitle.trim() ||
+                  uploaded.metadata?.originalFilename ||
+                  uploaded.reference ||
+                  'مستند جديد',
+                relationType: newDocRelation,
+                language: newDocLanguage.trim() || null,
+                issuingAuthority: newDocIssuer.trim() || null,
+                expiresAt: newDocExpiresAt || null,
+              });
+              setNewDocTitle('');
+              setNewDocIssuer('');
+              setNewDocExpiresAt('');
+              setActionMsg('تم رفع المستند وحفظه في مركز مستنداتي الذكي بنجاح.');
+              await loadSmartDocs();
+              onDocumentsChanged?.();
+            } catch (err) {
+              setOpenError(err instanceof Error ? err.message : 'تم رفع الملف لكن تعذر حفظ بياناته.');
+            }
           }}
         />
       </div>
+
+      {actionMsg && (
+        <div className="mb-2.5 rounded-xl border border-[#0E7C86]/35 bg-[#0E7C86]/10 px-3 py-2 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+          {actionMsg}
+        </div>
+      )}
 
       {(loadError || openError) && (
         <div role="alert" className="mb-2.5 flex items-center justify-between gap-2 rounded-xl border border-rose-300/60 bg-rose-50/70 dark:bg-rose-950/30 px-3 py-2 text-[10.5px] font-bold text-rose-800 dark:text-rose-200">
@@ -1902,7 +2090,7 @@ export function StudentDocumentsLibraryPanel({
           {loadError && (
             <button
               type="button"
-              onClick={() => void loadAssets()}
+              onClick={() => void loadSmartDocs()}
               className="rounded-lg bg-[#142B5F] px-2.5 py-1 text-[10px] font-bold text-white cursor-pointer"
             >
               إعادة المحاولة
@@ -1911,14 +2099,14 @@ export function StudentDocumentsLibraryPanel({
         </div>
       )}
 
-      {/* Documents List with 4 clear status dimensions */}
+      {/* Documents List with real versions, relations, expiry, scan vs academic verification & usages */}
       {loading ? (
         <div className="h-24 animate-pulse rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70" />
       ) : visibleDocs.length === 0 && !loadError ? (
         <div className="rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-4 text-center">
           <p className="text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
-            {docs.length === 0
-              ? 'لا توجد مستندات مرفوعة في مكتبتك بعد. ارفع جواز السفر أو كشف الدرجات من الأعلى لحفظها بأمان.'
+            {smartDocs.length === 0
+              ? 'لا توجد مستندات مرفوعة في مكتبتك بعد. ارفع جواز السفر أو كشف الدرجات من الأعلى لحفظها وإعادة استخدامها بأمان.'
               : 'لا توجد مستندات مطابقة لهذا التصنيف حالياً.'}
           </p>
         </div>
@@ -1927,17 +2115,19 @@ export function StudentDocumentsLibraryPanel({
           {visibleDocs.map((doc) => {
             const dims = resolveDocumentStatusDimensions({
               expiresAt: doc.expiresAt,
-              available: doc.available,
-              consentGranted: doc.consentGranted,
-              verification: doc.verification,
+              available: Boolean(doc.assetId || doc.sourceReferenceId),
+              consentGranted: doc.usages.some((u) => u.active),
+              verification: doc.verificationStatus,
             });
+            const isEditing = editingDocId === doc.id;
+            const isReplacing = replacingDocId === doc.id;
 
             return (
               <article
                 key={doc.id}
                 className="rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] hover:border-[#0E7C86]/45 dark:hover:border-[#38C6D4]/45 p-3 space-y-2.5 transition-all"
               >
-                <div className="flex items-start justify-between gap-2">
+                <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="flex items-start gap-2.5 min-w-0 flex-1">
                     <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#0E7C86] text-white shadow-[0_2px_6px_rgba(20,43,95,0.14)]">
                       <FileText className="h-3.5 w-3.5 text-white" aria-hidden="true" />
@@ -1947,59 +2137,239 @@ export function StudentDocumentsLibraryPanel({
                         {doc.title}
                       </h4>
                       <span className="mt-0.5 block text-[9.5px] sm:text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
-                        الإصدار النشط: {doc.version}
-                        {doc.linkedTo.length > 0 ? ` · مرتبط بـ: ${doc.linkedTo.join('، ')}` : ''}
+                        إصدار v{doc.version} · {DOC_RELATION_LABEL[doc.relationType] || doc.relationType}
+                        {doc.language ? ` · اللغة: ${doc.language}` : ''}
+                        {doc.issuingAuthority ? ` · الجهة: ${doc.issuingAuthority}` : ''}
                       </span>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                    {doc.assetId && (
+                      <button
+                        type="button"
+                        disabled={openingId === doc.assetId}
+                        onClick={() => void openDocument(doc.assetId)}
+                        className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#142B5F]/15 dark:border-white/15 bg-white dark:bg-[#10264A] px-2 text-[9.5px] font-bold text-[#142B5F] dark:text-[#EDF5F5] hover:border-[#0E7C86] cursor-pointer disabled:opacity-50"
+                        title="فتح المستند"
+                      >
+                        <Download className="h-3 w-3 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
+                        <span>فتح</span>
+                      </button>
+                    )}
                     <button
                       type="button"
-                      disabled={openingId === doc.id}
-                      onClick={() => void openDocument(doc.id)}
-                      className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#142B5F]/15 dark:border-white/15 bg-white dark:bg-[#10264A] px-2 text-[9.5px] font-bold text-[#142B5F] dark:text-[#EDF5F5] hover:border-[#0E7C86] cursor-pointer disabled:opacity-50"
-                      title="فتح المستند"
+                      onClick={() => {
+                        if (isEditing) {
+                          setEditingDocId(null);
+                        } else {
+                          setEditingDocId(doc.id);
+                          setReplacingDocId(null);
+                          setEditTitle(doc.title);
+                          setEditType(doc.documentType);
+                          setEditRelation(doc.relationType);
+                          setEditLanguage(doc.language || '');
+                          setEditIssuer(doc.issuingAuthority || '');
+                          setEditExpiresAt(doc.expiresAt ? doc.expiresAt.slice(0, 10) : '');
+                        }
+                      }}
+                      className="mn-workspace-btn-sm rounded-lg border border-[#142B5F]/15 bg-white dark:bg-[#10264A] px-2 text-[9.5px] font-bold text-[#142B5F] dark:text-white cursor-pointer"
                     >
-                      <Download className="h-3 w-3 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
+                      {isEditing ? 'إغلاق' : 'تعديل البيانات'}
                     </button>
                     <button
                       type="button"
-                      onClick={() => toggleConsent(doc.id)}
-                      className="mn-workspace-btn-sm shrink-0 rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-white hover:bg-gradient-to-l hover:from-[#142B5F] hover:via-[#133A6A] hover:to-[#0E7C86] hover:border-transparent dark:bg-[#10264A] px-2.5 text-[9.5px] sm:text-[10.5px] font-bold text-[#142B5F] hover:text-white dark:text-[#EDF5F5] transition-all cursor-pointer whitespace-nowrap"
+                      onClick={() => {
+                        setReplacingDocId((cur) => (cur === doc.id ? null : doc.id));
+                        setEditingDocId(null);
+                      }}
+                      className="mn-workspace-btn-sm rounded-lg border border-[#0E7C86]/35 bg-white dark:bg-[#10264A] px-2 text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] cursor-pointer"
                     >
-                      {doc.consentGranted ? 'إيقاف المراجعة' : 'تفعيل المراجعة'}
+                      استبدال بإصدار جديد
                     </button>
                   </div>
                 </div>
 
-                {/* 4 Independent Status Dimensions Grid */}
+                {/* 4 Independent Real Status Dimensions (Scan vs Academic Verification clearly separated) */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                   <div className="rounded-lg border border-[#142B5F]/8 dark:border-[#7EAEE5]/22 bg-white dark:bg-[#10264A] px-2.5 py-1.5">
                     <span className="block text-[9px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">صلاحية الوثيقة</span>
-                    <span className="mt-0.5 block text-[10px] font-bold text-[#142B5F] dark:text-[#F1F5F9]">
+                    <span
+                      className={`mt-0.5 block text-[10px] font-bold ${
+                        dims.isExpired
+                          ? 'text-rose-700 dark:text-rose-300'
+                          : dims.isExpiringSoon
+                            ? 'text-amber-700 dark:text-amber-300'
+                            : 'text-[#142B5F] dark:text-[#F1F5F9]'
+                      }`}
+                    >
                       {dims.validityLabel}
+                      {doc.daysUntilExpiry !== null && !dims.isExpired
+                        ? ` (${doc.daysUntilExpiry} يوم)`
+                        : ''}
                     </span>
                   </div>
                   <div className="rounded-lg border border-[#142B5F]/8 dark:border-[#7EAEE5]/22 bg-white dark:bg-[#10264A] px-2.5 py-1.5">
-                    <span className="block text-[9px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">حالة الأصل</span>
+                    <span className="block text-[9px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">الفحص الأمني للملف</span>
                     <span className="mt-0.5 block text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
-                      {dims.availabilityLabel}
-                    </span>
-                  </div>
-                  <div className="rounded-lg border border-[#142B5F]/8 dark:border-[#7EAEE5]/22 bg-white dark:bg-[#10264A] px-2.5 py-1.5">
-                    <span className="block text-[9px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">موافقة المراجعة</span>
-                    <span className="mt-0.5 block text-[10px] font-bold text-[#142B5F] dark:text-[#F1F5F9]">
-                      {doc.consentGranted ? 'مفعلة' : 'غير مفعلة'}
+                      {DOC_SCAN_LABEL[doc.scanStatus] || doc.scanStatus}
                     </span>
                   </div>
                   <div className="rounded-lg border border-[#142B5F]/8 dark:border-[#7EAEE5]/22 bg-white dark:bg-[#10264A] px-2.5 py-1.5">
                     <span className="block text-[9px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">التدقيق الأكاديمي</span>
-                    <span className="mt-0.5 block text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+                    <span className="mt-0.5 block text-[10px] font-bold text-[#142B5F] dark:text-[#F1F5F9]">
                       {dims.verificationLabel}
                     </span>
                   </div>
+                  <div className="rounded-lg border border-[#142B5F]/8 dark:border-[#7EAEE5]/22 bg-white dark:bg-[#10264A] px-2.5 py-1.5">
+                    <span className="block text-[9px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">الارتباط والمشاركة</span>
+                    <span className="mt-0.5 block text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+                      {doc.usageCount > 0 ? `${doc.usageCount} استخدام نشط` : 'خاص بك فقط'}
+                    </span>
+                  </div>
                 </div>
+
+                {/* Real Usages & Revoke Consent per target */}
+                {doc.usages.length > 0 && (
+                  <div className="rounded-lg border border-[#142B5F]/10 bg-white dark:bg-[#10264A] p-2 space-y-1">
+                    <span className="block text-[9.5px] font-bold text-[#142B5F] dark:text-white">
+                      أين يُستخدم هذا المستند:
+                    </span>
+                    {doc.usages.map((u) => (
+                      <div
+                        key={u.id}
+                        className="flex flex-wrap items-center justify-between gap-2 text-[10px]"
+                      >
+                        <span className="text-[#5C707C] dark:text-[#9BB4C7]">
+                          {u.targetLabel} (إصدار v{u.documentVersion}) ·{' '}
+                          <strong className="text-[#142B5F] dark:text-white">
+                            {u.active ? 'مشاركة مفعّلة' : 'مشاركة مسحوبة'}
+                          </strong>
+                        </span>
+                        {u.active && (
+                          <button
+                            type="button"
+                            disabled={savingId === u.id}
+                            onClick={() => void handleRevokeUsage(u.id, u.shareKind)}
+                            className="text-[9.5px] font-bold text-rose-700 dark:text-rose-300 hover:underline cursor-pointer disabled:opacity-50"
+                          >
+                            سحب المشاركة
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Metadata Editor */}
+                {isEditing && (
+                  <div className="rounded-lg border border-[#0E7C86]/30 bg-white dark:bg-[#10264A] p-2.5 space-y-2">
+                    <div className="grid gap-2 sm:grid-cols-3">
+                      <input
+                        type="text"
+                        value={editTitle}
+                        onChange={(e) => setEditTitle(e.target.value)}
+                        className="h-8 rounded-lg border border-[#142B5F]/15 px-2 text-[10.5px] font-medium text-[#142B5F] dark:bg-[#0B1529] dark:text-white"
+                      />
+                      <select
+                        value={editType}
+                        onChange={(e) => setEditType(e.target.value)}
+                        className="h-8 rounded-lg border border-[#142B5F]/15 px-2 text-[10.5px] font-bold text-[#142B5F] dark:bg-[#0B1529] dark:text-white"
+                      >
+                        {DOC_TYPE_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                      <select
+                        value={editRelation}
+                        onChange={(e) =>
+                          setEditRelation(
+                            e.target.value as 'ORIGINAL' | 'TRANSLATED' | 'CERTIFIED',
+                          )
+                        }
+                        className="h-8 rounded-lg border border-[#142B5F]/15 px-2 text-[10.5px] font-bold text-[#142B5F] dark:bg-[#0B1529] dark:text-white"
+                      >
+                        <option value="ORIGINAL">نسخة أصلية</option>
+                        <option value="TRANSLATED">نسخة مترجمة</option>
+                        <option value="CERTIFIED">نسخة مصدّقة</option>
+                      </select>
+                      <input
+                        type="text"
+                        value={editLanguage}
+                        onChange={(e) => setEditLanguage(e.target.value)}
+                        placeholder="اللغة"
+                        className="h-8 rounded-lg border border-[#142B5F]/15 px-2 text-[10.5px] text-[#142B5F] dark:bg-[#0B1529] dark:text-white"
+                      />
+                      <input
+                        type="text"
+                        value={editIssuer}
+                        onChange={(e) => setEditIssuer(e.target.value)}
+                        placeholder="جهة الإصدار"
+                        className="h-8 rounded-lg border border-[#142B5F]/15 px-2 text-[10.5px] text-[#142B5F] dark:bg-[#0B1529] dark:text-white"
+                      />
+                      <input
+                        type="date"
+                        value={editExpiresAt}
+                        onChange={(e) => setEditExpiresAt(e.target.value)}
+                        className="h-8 rounded-lg border border-[#142B5F]/15 px-2 text-[10.5px] text-[#142B5F] dark:bg-[#0B1529] dark:text-white"
+                      />
+                    </div>
+                    <div className="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setEditingDocId(null)}
+                        className="rounded-lg px-2.5 py-1 text-[10px] font-bold text-[#5C707C] cursor-pointer"
+                      >
+                        إلغاء
+                      </button>
+                      <button
+                        type="button"
+                        disabled={savingId === doc.id}
+                        onClick={() => void handleSaveEdit(doc.id)}
+                        className="rounded-lg bg-[#0E7C86] px-3 py-1 text-[10px] font-bold text-white cursor-pointer disabled:opacity-50"
+                      >
+                        حفظ التعديلات
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Safe Version Replacement Drawer */}
+                {isReplacing && (
+                  <div className="rounded-lg border border-[#DFC276]/55 bg-[#FCFAF3] dark:bg-[#0B1529] p-2.5 space-y-2">
+                    <p className="text-[10px] font-bold text-[#142B5F] dark:text-[#DFC276]">
+                      استبدال آمن بالإصدار v{doc.version + 1}: تحتفظ التقديمات والطلبات السابقة بنسختها التاريخية المسلمة دون تلف، بينما يُعتمد الإصدار الجديد لطلباتك القادمة.
+                    </p>
+                    <StudentDocumentUpload
+                      onUploaded={async (uploaded) => {
+                        setSavingId(doc.id);
+                        try {
+                          await StudentAssetsApi.replaceMySmartDocument(doc.id, {
+                            newAssetId: uploaded.id,
+                            title: doc.title,
+                            expiresAt: doc.expiresAt,
+                            language: doc.language,
+                            issuingAuthority: doc.issuingAuthority,
+                          });
+                          setReplacingDocId(null);
+                          setActionMsg(
+                            `تم إصدار النسخة v${doc.version + 1} من «${doc.title}» بنجاح مع حفظ السجل التاريخي.`,
+                          );
+                          await loadSmartDocs();
+                          onDocumentsChanged?.();
+                        } catch (err) {
+                          setOpenError(
+                            err instanceof Error ? err.message : 'تعذر استبدال المستند بإصدار جديد.',
+                          );
+                        } finally {
+                          setSavingId(null);
+                        }
+                      }}
+                    />
+                  </div>
+                )}
               </article>
             );
           })}
@@ -3003,6 +3373,24 @@ export function AcademicProfileSummaryCard({
   const [languages, setLanguages] = useState(
     initialProfile?.languages ?? storedFallback.languages ?? '',
   );
+  const [residenceCountry, setResidenceCountry] = useState(
+    initialProfile?.residenceCountry ?? storedFallback.residenceCountry ?? '',
+  );
+  const [birthYear, setBirthYear] = useState(
+    initialProfile?.birthYear ?? storedFallback.birthYear ?? '',
+  );
+  const [institution, setInstitution] = useState(
+    initialProfile?.institution ?? storedFallback.institution ?? '',
+  );
+  const [graduationYear, setGraduationYear] = useState(
+    initialProfile?.graduationYear ?? storedFallback.graduationYear ?? '',
+  );
+  const [budgetRange, setBudgetRange] = useState(
+    initialProfile?.budgetRange ?? storedFallback.budgetRange ?? '',
+  );
+  const [extraQualifications, setExtraQualifications] = useState(
+    initialProfile?.extraQualifications ?? storedFallback.extraQualifications ?? '',
+  );
   const [savedNotice, setSavedNotice] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -3014,10 +3402,40 @@ export function AcademicProfileSummaryCard({
       englishTest: englishTest.trim(),
       targetDegree: targetDegree.trim(),
       nationality: nationality.trim(),
+      nationalities: nationality
+        .split(/[،,]/)
+        .map((v) => v.trim())
+        .filter(Boolean),
+      residenceCountry: residenceCountry.trim(),
+      birthYear: birthYear.trim(),
+      institution: institution.trim(),
+      graduationYear: graduationYear.trim(),
       preferredMajors: preferredMajors.trim(),
       preferredCountries: preferredCountries.trim(),
       fundingPreference: fundingPreference.trim(),
+      budgetRange: budgetRange.trim(),
       languages: languages.trim(),
+      extraQualifications: extraQualifications.trim(),
+      qualifications: qualification.trim()
+        ? [
+            {
+              degree: qualification.trim(),
+              institution: institution.trim() || undefined,
+              graduationYear: graduationYear.trim() || undefined,
+              gpa: gpa.trim() || undefined,
+              gpaScale: gpaScale || '4.00',
+            },
+          ]
+        : [],
+      targets: targetDegree.trim()
+        ? [
+            {
+              degree: targetDegree.trim(),
+              major: preferredMajors.trim() || undefined,
+              country: preferredCountries.trim() || undefined,
+            },
+          ]
+        : [],
     }),
     [
       qualification,
@@ -3026,10 +3444,16 @@ export function AcademicProfileSummaryCard({
       englishTest,
       targetDegree,
       nationality,
+      residenceCountry,
+      birthYear,
+      institution,
+      graduationYear,
       preferredMajors,
       preferredCountries,
       fundingPreference,
+      budgetRange,
       languages,
+      extraQualifications,
     ],
   );
 
@@ -3277,9 +3701,86 @@ export function AcademicProfileSummaryCard({
             </label>
           </div>
 
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            <label className="block">
+              <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+                بلد الإقامة الحالي (اختياري)
+              </span>
+              <input
+                type="text"
+                value={residenceCountry}
+                placeholder="مثال: اليمن / السعودية / تركيا"
+                onChange={(e) => {
+                  setResidenceCountry(e.target.value);
+                  setSavedNotice(false);
+                }}
+                className={inputClass}
+              />
+            </label>
+            <label className="block">
+              <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+                سنة الميلاد (للتحقق من شروط العمر)
+              </span>
+              <input
+                type="text"
+                inputMode="numeric"
+                value={birthYear}
+                placeholder="مثال: 2001"
+                onChange={(e) => {
+                  setBirthYear(e.target.value);
+                  setSavedNotice(false);
+                }}
+                className={inputClass}
+              />
+            </label>
+            <label className="block">
+              <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+                المؤسسة التعليمية / الجامعة وسنة التخرج
+              </span>
+              <div className="grid grid-cols-3 gap-1.5">
+                <input
+                  type="text"
+                  value={institution}
+                  placeholder="الجامعة أو المدرسة"
+                  onChange={(e) => {
+                    setInstitution(e.target.value);
+                    setSavedNotice(false);
+                  }}
+                  className={`${inputClass} col-span-2`}
+                />
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={graduationYear}
+                  placeholder="السنة"
+                  onChange={(e) => {
+                    setGraduationYear(e.target.value);
+                    setSavedNotice(false);
+                  }}
+                  className={inputClass}
+                />
+              </div>
+            </label>
+            <label className="block">
+              <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+                الميزانية المتوقعة (للدراسة الذاتية أو الجزئية)
+              </span>
+              <input
+                type="text"
+                value={budgetRange}
+                placeholder="مثال: أقل من 5,000$ سنوياً أو تمويل كامل فقط"
+                onChange={(e) => {
+                  setBudgetRange(e.target.value);
+                  setSavedNotice(false);
+                }}
+                className={inputClass}
+              />
+            </label>
+          </div>
+
           <label className="block">
             <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
-              لغات إضافية أو ملاحظات أكاديمية (اختياري)
+              لغات إضافية أو مؤهلات وخبرات داعمة (اختياري)
             </span>
             <input
               type="text"
@@ -3287,6 +3788,21 @@ export function AcademicProfileSummaryCard({
               placeholder="مثال: العربية (أم)، الإنجليزية (جيد جداً)، الصينية (HSK 3)"
               onChange={(e) => {
                 setLanguages(e.target.value);
+                setSavedNotice(false);
+              }}
+              className={inputClass}
+            />
+          </label>
+          <label className="block">
+            <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+              خبرات بحثية / تطوعية / مؤهلات إضافية (اختياري)
+            </span>
+            <input
+              type="text"
+              value={extraQualifications}
+              placeholder="مثال: بحث تخرج منشور، خبرة عمل سنتين، شهادة تدريب"
+              onChange={(e) => {
+                setExtraQualifications(e.target.value);
                 setSavedNotice(false);
               }}
               className={inputClass}
@@ -3629,8 +4145,22 @@ function normalizeArabicSearch(text: string): string {
     .trim();
 }
 
+const SEARCH_SCOPE_LABEL: Record<string, string> = {
+  APPLICATIONS: 'تقديماتي',
+  SERVICES: 'خدماتي',
+  INVOICES: 'الفواتير',
+  MESSAGES: 'مراسلاتي',
+  COURSES: 'تعلمي',
+  CERTIFICATES: 'شهاداتي',
+  DOCUMENTS: 'مستنداتي',
+  SAVED: 'محفوظاتي',
+  NOTIFICATIONS: 'إشعاراتي',
+};
+
 /**
- * V8.0 Unified Account Search Modal (Section 52)
+ * V9.0 Server-Side Unified Account Search Modal (Clause 52)
+ * Queries GET /api/v1/student/search with debounce, stale-request cancellation,
+ * Arabic normalization, 9 grouped domains, and privacy-respecting search history.
  */
 export function AccountQuickSearchModal({
   open,
@@ -3655,72 +4185,252 @@ export function AccountQuickSearchModal({
   onNavigateTab?: (tab: StudentWorkspaceTab) => void;
   onOpenRequest?: (requestId: string) => void;
 }) {
+  const SearchApi = isLiveStudentAccountEnabled() ? LiveApiClient : PreviewStudentApiClient;
   const [query, setQuery] = useState('');
-  const [scope, setScope] = useState<'ALL' | 'JOURNEY' | 'SERVICES' | 'LEARNING' | 'VAULT'>('ALL');
+  const [scope, setScope] = useState<
+    'ALL' | 'APPLICATIONS' | 'SERVICES' | 'DOCUMENTS' | 'MESSAGES' | 'COURSES' | 'SAVED'
+  >('ALL');
+  const [page, setPage] = useState(1);
+  const [searching, setSearching] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const [serverResults, setServerResults] = useState<
+    Array<{
+      id: string;
+      scope: string;
+      title: string;
+      subtitle: string;
+      referenceCode?: string | null;
+      status?: string | null;
+      targetTab: string;
+      targetEntityId?: string | null;
+      actionUrl: string;
+    }>
+  >([]);
+  const [serverHasMore, setServerHasMore] = useState(false);
+  const [recentHistory, setRecentHistory] = useState<Array<{ id: string; query: string }>>([]);
 
-  if (!open) return null;
+  const retainSearchHistory = Boolean(
+    (dashboard?.workspace?.metadata as { privacy?: { retainSearchHistory?: boolean } } | undefined)
+      ?.privacy?.retainSearchHistory,
+  );
+
+  // Load recent search history ONLY when student has opted into retaining search history
+  useEffect(() => {
+    if (!open || !retainSearchHistory) {
+      setRecentHistory([]);
+      return;
+    }
+    let active = true;
+    void SearchApi.listMySearchHistory()
+      .then((rows) => {
+        if (active) setRecentHistory((rows ?? []).slice(0, 6));
+      })
+      .catch(() => {
+        if (active) setRecentHistory([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [open, retainSearchHistory, SearchApi]);
+
+  // Debounced server-side unified search with stale-request guard
+  useEffect(() => {
+    if (!open) return;
+    const trimmed = query.trim();
+    if (trimmed.length < 1) {
+      setServerResults([]);
+      setServerHasMore(false);
+      setSearchError(null);
+      return;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      setSearching(true);
+      setSearchError(null);
+      const scopesParam =
+        scope === 'ALL'
+          ? undefined
+          : scope === 'COURSES'
+            ? ['COURSES', 'CERTIFICATES']
+            : scope === 'SERVICES'
+              ? ['SERVICES', 'INVOICES']
+              : [scope];
+      void SearchApi.searchMyStudentAccount({
+        q: trimmed,
+        scopes: scopesParam,
+        page,
+        pageSize: 20,
+      })
+        .then((res) => {
+          if (cancelled) return;
+          setServerResults((prev) =>
+            page === 1 ? (res.items ?? []) : [...prev, ...(res.items ?? [])],
+          );
+          setServerHasMore(Boolean(res.hasMore));
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setSearchError('تعذر الاتصال بمحرك البحث الخادمي؛ تم عرض النتائج المحلية المتاحة.');
+          }
+        })
+        .finally(() => {
+          if (!cancelled) setSearching(false);
+        });
+    }, 240);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [open, query, scope, page, SearchApi]);
 
   const resolvedSaved = savedItems ?? dashboard?.savedItems ?? [];
   const resolvedCourses = courses ?? dashboard?.courseEnrollments ?? [];
-  const resolvedCertificates = dashboard?.certificates ?? [];
   const handleSelectTab = onSelectTab ?? onNavigateTab ?? (() => {});
 
   const q = normalizeArabicSearch(query);
-  const matches = (value?: string | null) =>
-    !q || normalizeArabicSearch(value || '').includes(q);
 
-  const matchedTrackers =
-    scope === 'ALL' || scope === 'JOURNEY'
-      ? (trackers ?? []).filter(
-          (t) =>
-            matches(t.owner?.displayName) ||
-            matches(typeof t.ownerSnapshot?.displayName === 'string' ? t.ownerSnapshot.displayName : '') ||
-            matches(t.stage),
-        )
-      : [];
-  const matchedRequests =
-    scope === 'ALL' || scope === 'SERVICES'
-      ? (requests ?? []).filter(
+  // Instant fallback items when query is empty or server search errored
+  const fallbackItems = useMemo(() => {
+    const matches = (value?: string | null) =>
+      !q || normalizeArabicSearch(value || '').includes(q);
+    if (q && serverResults.length > 0) return [];
+    const out: Array<{
+      id: string;
+      scope: string;
+      title: string;
+      subtitle: string;
+      targetTab: StudentWorkspaceTab;
+      targetEntityId?: string | null;
+    }> = [];
+    if (scope === 'ALL' || scope === 'APPLICATIONS') {
+      (trackers ?? [])
+        .filter((t) => matches(t.owner?.displayName) || matches(t.stage))
+        .slice(0, 4)
+        .forEach((t) =>
+          out.push({
+            id: `tr-${t.id}`,
+            scope: 'APPLICATIONS',
+            title: t.owner?.displayName || 'ملف تقديم منحة',
+            subtitle: t.stage || 'تقديم نشط',
+            targetTab: 'OPPORTUNITIES',
+          }),
+        );
+    }
+    if (scope === 'ALL' || scope === 'SERVICES') {
+      (requests ?? [])
+        .filter(
           (r) =>
             matches(r.publicId) ||
-            matches(r.serviceId) ||
-            matches(typeof r.requestParameters?.serviceTitle === 'string' ? r.requestParameters.serviceTitle : ''),
+            matches(
+              typeof r.requestParameters?.serviceTitle === 'string'
+                ? r.requestParameters.serviceTitle
+                : '',
+            ),
         )
-      : [];
-  const matchedCourses =
-    scope === 'ALL' || scope === 'LEARNING'
-      ? (resolvedCourses ?? []).filter((c) => matches(c.courseName))
-      : [];
-  const matchedCertificates =
-    scope === 'ALL' || scope === 'LEARNING'
-      ? resolvedCertificates.filter(
-          (c) => matches(c.courseDisplayName) || matches(c.serialNumber) || matches(c.publicId),
-        )
-      : [];
-  const matchedSaved =
-    scope === 'ALL' || scope === 'VAULT'
-      ? (resolvedSaved ?? []).filter((s) => matches(s.displayName) || matches(s.entityId))
-      : [];
+        .slice(0, 4)
+        .forEach((r) =>
+          out.push({
+            id: `rq-${r.id}`,
+            scope: 'SERVICES',
+            title:
+              typeof r.requestParameters?.serviceTitle === 'string'
+                ? `${r.requestParameters.serviceTitle} · #${r.publicId}`
+                : `طلب خدمة #${r.publicId}`,
+            subtitle: r.status,
+            targetTab: 'SERVICES',
+            targetEntityId: r.id,
+          }),
+        );
+    }
+    if (scope === 'ALL' || scope === 'COURSES') {
+      (resolvedCourses ?? [])
+        .filter((c) => matches(c.courseName))
+        .slice(0, 4)
+        .forEach((c) =>
+          out.push({
+            id: `cr-${c.courseId}`,
+            scope: 'COURSES',
+            title: c.courseName,
+            subtitle: `${c.progressPercentage}%`,
+            targetTab: 'LEARNING',
+          }),
+        );
+    }
+    if (scope === 'ALL' || scope === 'SAVED') {
+      (resolvedSaved ?? [])
+        .filter((s) => matches(s.displayName) || matches(s.entityId))
+        .slice(0, 4)
+        .forEach((s) =>
+          out.push({
+            id: `sv-${s.id}`,
+            scope: 'SAVED',
+            title: s.displayName || s.entityId,
+            subtitle: s.entityType,
+            targetTab: 'VAULT',
+          }),
+        );
+    }
+    return out;
+  }, [q, serverResults.length, scope, trackers, requests, resolvedCourses, resolvedSaved]);
 
-  const totalMatches =
-    matchedTrackers.length +
-    matchedRequests.length +
-    matchedCourses.length +
-    matchedCertificates.length +
-    matchedSaved.length;
+  const displayedResults: Array<{
+    id: string;
+    scope: string;
+    title: string;
+    subtitle: string;
+    targetTab: string;
+    targetEntityId?: string | null;
+  }> = q && serverResults.length > 0 ? serverResults : fallbackItems;
+  const groupedResults = useMemo(() => {
+    const map = new Map<string, typeof displayedResults>();
+    for (const item of displayedResults) {
+      const bucket = map.get(item.scope) ?? [];
+      bucket.push(item);
+      map.set(item.scope, bucket);
+    }
+    return [...map.entries()];
+  }, [displayedResults]);
+
+  if (!open) return null;
+
+  const handleResultClick = (item: (typeof displayedResults)[number]) => {
+    if (item.scope === 'SERVICES' && item.targetEntityId && onOpenRequest) {
+      onOpenRequest(item.targetEntityId);
+      onClose();
+      return;
+    }
+    const tabMap: Record<string, StudentWorkspaceTab> = {
+      OPPORTUNITIES: 'OPPORTUNITIES',
+      SERVICES: 'SERVICES',
+      MESSAGES: 'MESSAGES',
+      LEARNING: 'LEARNING',
+      VAULT: 'VAULT',
+      NOTIFICATIONS: 'NOTIFICATIONS',
+      PROFILE: 'PROFILE',
+      SUMMARY: 'SUMMARY',
+    };
+    handleSelectTab(tabMap[item.targetTab] || 'SUMMARY');
+    onClose();
+  };
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label="البحث الموحد داخل حسابي"
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 p-3 pt-12 backdrop-blur-xs font-['Cairo',sans-serif]"
-      onClick={onClose}
+      tabIndex={-1}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 p-3 pt-10 backdrop-blur-xs font-['Cairo',sans-serif]"
     >
-      <div
-        className="w-full max-w-md rounded-2xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/28 bg-white dark:bg-[#10264A] p-3.5 shadow-xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <button
+        type="button"
+        aria-label="إغلاق نافذة البحث"
+        onClick={onClose}
+        className="fixed inset-0 z-0 cursor-default bg-transparent"
+      />
+      <div className="relative z-10 w-full max-w-lg rounded-2xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/28 bg-white dark:bg-[#10264A] p-3.5 shadow-xl">
         <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#142B5F]/10 dark:border-[#7EAEE5]/24">
           <div className="flex items-center gap-2">
             <SummarySectionIcon icon={Search} />
@@ -3743,8 +4453,11 @@ export function AccountQuickSearchModal({
             type="search"
             autoFocus
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="ابحث بالاسم أو الرقم المرجعي في تقديماتك وطلباتك ودوراتك ومحفوظاتك..."
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setPage(1);
+            }}
+            placeholder="ابحث في تقديماتك، طلباتك، مستنداتك، مراسلاتك، فواتيرك، دوراتك ومحفوظاتك..."
             className="w-full h-9 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/28 bg-[#F6F8FA] dark:bg-[#0B1529]/70 pr-8 pl-3 text-[11.5px] font-medium text-[#142B5F] dark:text-white placeholder:text-[#5C707C] dark:placeholder:text-[#9BB4C7] outline-none focus:border-[#0E7C86] dark:focus:border-[#38C6D4]"
           />
           <Search className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#0E7C86] dark:text-[#38C6D4]" />
@@ -3753,15 +4466,20 @@ export function AccountQuickSearchModal({
         <div className="mt-2 flex flex-wrap gap-1">
           {[
             { id: 'ALL' as const, label: 'الكل' },
-            { id: 'JOURNEY' as const, label: 'رحلتي' },
-            { id: 'SERVICES' as const, label: 'خدماتي' },
-            { id: 'LEARNING' as const, label: 'تعلمي' },
-            { id: 'VAULT' as const, label: 'محفوظاتي' },
+            { id: 'APPLICATIONS' as const, label: 'تقديماتي' },
+            { id: 'SERVICES' as const, label: 'خدماتي والفواتير' },
+            { id: 'DOCUMENTS' as const, label: 'مستنداتي' },
+            { id: 'MESSAGES' as const, label: 'مراسلاتي' },
+            { id: 'COURSES' as const, label: 'تعلمي وشهاداتي' },
+            { id: 'SAVED' as const, label: 'محفوظاتي' },
           ].map((pill) => (
             <button
               key={pill.id}
               type="button"
-              onClick={() => setScope(pill.id)}
+              onClick={() => {
+                setScope(pill.id);
+                setPage(1);
+              }}
               className={`rounded-lg px-2 py-1 text-[10px] font-bold cursor-pointer transition-colors ${
                 scope === pill.id
                   ? 'bg-[#142B5F] text-white'
@@ -3773,96 +4491,82 @@ export function AccountQuickSearchModal({
           ))}
         </div>
 
-        <div className="mt-3 max-h-72 overflow-y-auto space-y-1.5">
-          {totalMatches === 0 ? (
+        {/* Recent Searches (ONLY shown when retainSearchHistory === true) */}
+        {!q && retainSearchHistory && recentHistory.length > 0 && (
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <span className="text-[9.5px] font-bold text-[#5C707C]">عمليات بحث سابقة:</span>
+            {recentHistory.map((h) => (
+              <button
+                key={h.id}
+                type="button"
+                onClick={() => setQuery(h.query)}
+                className="rounded-full border border-[#142B5F]/15 px-2 py-0.5 text-[9.5px] font-semibold text-[#142B5F] dark:text-white hover:border-[#0E7C86] cursor-pointer"
+              >
+                {h.query}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {searchError && (
+          <p className="mt-2 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+            {searchError}
+          </p>
+        )}
+
+        <div className="mt-3 max-h-80 overflow-y-auto space-y-2.5">
+          {searching && page === 1 ? (
+            <p className="py-6 text-center text-[11px] font-semibold text-[#5C707C]">
+              جارٍ البحث داخل حسابك...
+            </p>
+          ) : groupedResults.length === 0 ? (
             <p className="py-6 text-center text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
               لا توجد نتائج مطابقة داخل حسابك لهذه العبارة.
             </p>
           ) : (
             <>
-              {matchedTrackers.slice(0, 4).map((t) => (
-                <button
-                  key={`tr-${t.id}`}
-                  type="button"
-                  onClick={() => {
-                    handleSelectTab('OPPORTUNITIES');
-                    onClose();
-                  }}
-                  className="w-full flex items-center justify-between gap-2 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2 text-right hover:bg-white dark:hover:bg-[#152E56] hover:border-[#0E7C86]/40 cursor-pointer transition-colors"
-                >
-                  <span className="text-[11px] font-bold text-[#142B5F] dark:text-white truncate">
-                    {t.owner?.displayName || 'ملف تقديم منحة'}
-                  </span>
-                  <span className="shrink-0 text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">رحلتي الدراسية</span>
-                </button>
+              {groupedResults.map(([groupScope, groupItems]) => (
+                <div key={groupScope} className="space-y-1">
+                  <div className="flex items-center justify-between px-1 text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+                    <span>{SEARCH_SCOPE_LABEL[groupScope] || groupScope}</span>
+                    <span>{groupItems.length}</span>
+                  </div>
+                  {groupItems.map((item) => (
+                    <button
+                      key={`${groupScope}-${item.id}`}
+                      type="button"
+                      onClick={() => handleResultClick(item)}
+                      className="w-full flex items-center justify-between gap-2 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2 text-right hover:bg-white dark:hover:bg-[#152E56] hover:border-[#0E7C86]/40 cursor-pointer transition-colors"
+                    >
+                      <div className="min-w-0">
+                        <span className="block text-[11px] font-bold text-[#142B5F] dark:text-white truncate">
+                          {item.title}
+                        </span>
+                        {item.subtitle && (
+                          <span className="block text-[9.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] truncate">
+                            {item.subtitle}
+                          </span>
+                        )}
+                      </div>
+                      <span className="shrink-0 text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+                        {SEARCH_SCOPE_LABEL[groupScope] || groupScope}
+                      </span>
+                    </button>
+                  ))}
+                </div>
               ))}
-              {matchedRequests.slice(0, 4).map((r) => (
-                <button
-                  key={`rq-${r.id}`}
-                  type="button"
-                  onClick={() => {
-                    if (onOpenRequest) onOpenRequest(r.id);
-                    else handleSelectTab('SERVICES');
-                    onClose();
-                  }}
-                  className="w-full flex items-center justify-between gap-2 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2 text-right hover:bg-white dark:hover:bg-[#152E56] hover:border-[#0E7C86]/40 cursor-pointer transition-colors"
-                >
-                  <span className="text-[11px] font-bold text-[#142B5F] dark:text-white truncate">
-                    {typeof r.requestParameters?.serviceTitle === 'string'
-                      ? `${r.requestParameters.serviceTitle} · ${r.publicId}`
-                      : `طلب خدمة #${r.publicId}`}
-                  </span>
-                  <span className="shrink-0 text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">خدماتي</span>
-                </button>
-              ))}
-              {matchedCourses.slice(0, 4).map((c) => (
-                <button
-                  key={`cr-${c.courseId}`}
-                  type="button"
-                  onClick={() => {
-                    handleSelectTab('LEARNING');
-                    onClose();
-                  }}
-                  className="w-full flex items-center justify-between gap-2 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2 text-right hover:bg-white dark:hover:bg-[#152E56] hover:border-[#0E7C86]/40 cursor-pointer transition-colors"
-                >
-                  <span className="text-[11px] font-bold text-[#142B5F] dark:text-white truncate">
-                    {c.courseName}
-                  </span>
-                  <span className="shrink-0 text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">تعلمي</span>
-                </button>
-              ))}
-              {matchedCertificates.slice(0, 3).map((cert) => (
-                <button
-                  key={`ct-${cert.id}`}
-                  type="button"
-                  onClick={() => {
-                    handleSelectTab('LEARNING');
-                    onClose();
-                  }}
-                  className="w-full flex items-center justify-between gap-2 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2 text-right hover:bg-white dark:hover:bg-[#152E56] hover:border-[#0E7C86]/40 cursor-pointer transition-colors"
-                >
-                  <span className="text-[11px] font-bold text-[#142B5F] dark:text-white truncate">
-                    شهادة: {cert.courseDisplayName}
-                  </span>
-                  <span className="shrink-0 text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">شهاداتي</span>
-                </button>
-              ))}
-              {matchedSaved.slice(0, 4).map((s) => (
-                <button
-                  key={`sv-${s.id}`}
-                  type="button"
-                  onClick={() => {
-                    handleSelectTab('VAULT');
-                    onClose();
-                  }}
-                  className="w-full flex items-center justify-between gap-2 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2 text-right hover:bg-white dark:hover:bg-[#152E56] hover:border-[#0E7C86]/40 cursor-pointer transition-colors"
-                >
-                  <span className="text-[11px] font-bold text-[#142B5F] dark:text-white truncate">
-                    {s.displayName || s.entityId}
-                  </span>
-                  <span className="shrink-0 text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">محفوظاتي</span>
-                </button>
-              ))}
+              {serverHasMore && (
+                <div className="pt-1 flex justify-center">
+                  <button
+                    type="button"
+                    disabled={searching}
+                    onClick={() => setPage((p) => p + 1)}
+                    className="rounded-lg border border-[#0E7C86]/35 px-3 py-1 text-[10px] font-bold text-[#0E7C86] cursor-pointer disabled:opacity-50"
+                  >
+                    {searching ? 'جارٍ التحميل...' : 'عرض المزيد من النتائج'}
+                  </button>
+                </div>
+              )}
             </>
           )}
         </div>

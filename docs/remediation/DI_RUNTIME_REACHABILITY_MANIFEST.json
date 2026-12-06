@@ -3,8 +3,8 @@
   "finding": "MNT-AUD-0109",
   "generatedFor": "Current registered production source reconciliation",
   "container": "apps/api/src/infrastructure/di/container.ts",
-  "registrationCount": 468,
-  "reachableCount": 468,
+  "registrationCount": 472,
+  "reachableCount": 472,
   "unreachable": [],
   "registrations": [
     {
@@ -1329,6 +1329,7 @@
         "careerAdminUseCases",
         "careerEngagementUseCases",
         "careerPublicUseCases",
+        "careerStudentSavedItemHydrationGateway",
         "crossDomainGraphReadService"
       ],
       "dependencies": [
@@ -1344,6 +1345,18 @@
       ],
       "dependencies": [
         "studentWorkspaceRepository"
+      ]
+    },
+    {
+      "name": "careerStudentSavedItemHydrationGateway",
+      "classification": "RUNTIME_REACHABLE",
+      "directRuntimeConsumers": [],
+      "reachableThroughRegistrations": [
+        "studentSavedItemHydrationService",
+        "studentWorkspaceUseCases"
+      ],
+      "dependencies": [
+        "careerRepository"
       ]
     },
     {
@@ -2281,7 +2294,8 @@
       "name": "credentialVerifier",
       "classification": "RUNTIME_REACHABLE",
       "directRuntimeConsumers": [
-        "apps/api/src/presentation/api/router/AuthRouter.ts"
+        "apps/api/src/presentation/api/router/AuthRouter.ts",
+        "apps/api/src/presentation/api/router/StudentWorkspaceRouter.ts"
       ],
       "reachableThroughRegistrations": [
         "authService",
@@ -2417,7 +2431,9 @@
     {
       "name": "emailDeliveryGateway",
       "classification": "RUNTIME_REACHABLE",
-      "directRuntimeConsumers": [],
+      "directRuntimeConsumers": [
+        "apps/api/src/presentation/api/router/StudentWorkspaceRouter.ts"
+      ],
       "reachableThroughRegistrations": [
         "forgotPasswordUseCase",
         "registerUserUseCase",
@@ -2428,7 +2444,9 @@
     {
       "name": "emailVerificationTokenRepository",
       "classification": "RUNTIME_REACHABLE",
-      "directRuntimeConsumers": [],
+      "directRuntimeConsumers": [
+        "apps/api/src/presentation/api/router/AuthRouter.ts"
+      ],
       "reachableThroughRegistrations": [
         "registerUserUseCase",
         "resendVerificationUseCase",
@@ -2755,6 +2773,28 @@
       ]
     },
     {
+      "name": "googleOAuthConfig",
+      "classification": "RUNTIME_REACHABLE",
+      "directRuntimeConsumers": [
+        "apps/api/src/presentation/api/router/AuthRouter.ts"
+      ],
+      "reachableThroughRegistrations": [],
+      "dependencies": []
+    },
+    {
+      "name": "googleOAuthUseCase",
+      "classification": "RUNTIME_REACHABLE",
+      "directRuntimeConsumers": [
+        "apps/api/src/presentation/api/router/AuthRouter.ts"
+      ],
+      "reachableThroughRegistrations": [],
+      "dependencies": [
+        "identityRepository",
+        "prisma",
+        "roleAssignmentRepository"
+      ]
+    },
+    {
       "name": "governanceApprovalGateway",
       "classification": "RUNTIME_REACHABLE",
       "directRuntimeConsumers": [],
@@ -2802,6 +2842,7 @@
         "certificateUseCases",
         "forgotPasswordUseCase",
         "getIdentityUseCase",
+        "googleOAuthUseCase",
         "importGovernanceUseCases",
         "listIdentitiesUseCase",
         "manageSettingsUseCase",
@@ -3631,7 +3672,10 @@
         "apps/api/src/app.ts",
         "apps/api/src/presentation/api/router/AuthRouter.ts",
         "apps/api/src/presentation/api/router/AuthorizationAdminRouter.ts",
+        "apps/api/src/presentation/api/router/CourseLearnerRouter.ts",
         "apps/api/src/presentation/api/router/SearchRouter.ts",
+        "apps/api/src/presentation/api/router/StudentWorkspaceRouter.ts",
+        "apps/api/src/presentation/middleware/OptionalAuthMiddleware.ts",
         "apps/api/src/presentation/security/SecurityMiddlewareFactory.ts"
       ],
       "reachableThroughRegistrations": [
@@ -3893,7 +3937,8 @@
       "directRuntimeConsumers": [],
       "reachableThroughRegistrations": [
         "forgotPasswordUseCase",
-        "resetPasswordUseCase"
+        "resetPasswordUseCase",
+        "updateContactUseCase"
       ],
       "dependencies": [
         "prisma"
@@ -3987,7 +4032,11 @@
       "classification": "RUNTIME_REACHABLE",
       "directRuntimeConsumers": [
         "apps/api/src/app.ts",
-        "apps/api/src/infrastructure/runtime/RuntimeResourceRegistry.ts"
+        "apps/api/src/infrastructure/runtime/RuntimeResourceRegistry.ts",
+        "apps/api/src/presentation/api/router/AuthRouter.ts",
+        "apps/api/src/presentation/api/router/ServiceAdminRouter.ts",
+        "apps/api/src/presentation/api/router/StudentWorkspaceRouter.ts",
+        "apps/api/src/presentation/api/router/SupportCaseRouter.ts"
       ],
       "reachableThroughRegistrations": [
         "academicTaxonomyImportGateway",
@@ -4041,6 +4090,7 @@
         "externalCourseProviderRepository",
         "financeCurrencyReferenceGateway",
         "financeRepository",
+        "googleOAuthUseCase",
         "governanceApprovalGateway",
         "identityRepository",
         "importGovernanceGateway",
@@ -4343,6 +4393,7 @@
         "crossModuleIntegrityUseCase",
         "referenceDataUseCases",
         "referenceResolver",
+        "studyDestinationStudentSavedItemHydrationGateway",
         "studyDestinationUseCases"
       ],
       "dependencies": [
@@ -4566,6 +4617,7 @@
         "assignRoleUseCase",
         "authEvaluatorService",
         "courseAccessService",
+        "googleOAuthUseCase",
         "identityRepository",
         "listIdentitiesUseCase",
         "notificationRecipientGateway",
@@ -5217,6 +5269,7 @@
       "classification": "RUNTIME_REACHABLE",
       "directRuntimeConsumers": [
         "apps/api/src/app.ts",
+        "apps/api/src/presentation/api/router/SearchRouter.ts",
         "apps/api/src/presentation/api/router/SettingsAdminRouter.ts"
       ],
       "reachableThroughRegistrations": [
@@ -5488,6 +5541,7 @@
       ],
       "reachableThroughRegistrations": [],
       "dependencies": [
+        "careerStudentSavedItemHydrationGateway",
         "certificateStudentSavedItemHydrationGateway",
         "cmsStudentSavedItemHydrationGateway",
         "courseStudentSavedItemHydrationGateway",
@@ -5497,6 +5551,7 @@
         "serviceStudentSavedItemHydrationGateway",
         "studentToolPrivateSavedItemHydrationGateway",
         "studentWorkspaceRepository",
+        "studyDestinationStudentSavedItemHydrationGateway",
         "universityStudentSavedItemHydrationGateway"
       ]
     },
@@ -5842,6 +5897,7 @@
       "name": "studentWorkspaceUseCases",
       "classification": "RUNTIME_REACHABLE",
       "directRuntimeConsumers": [
+        "apps/api/src/presentation/api/router/AuthRouter.ts",
         "apps/api/src/presentation/api/router/StudentSupportAdminRouter.ts",
         "apps/api/src/presentation/api/router/StudentWorkspaceRouter.ts"
       ],
@@ -5852,6 +5908,7 @@
       ],
       "dependencies": [
         "assetReferencePolicy",
+        "careerStudentSavedItemHydrationGateway",
         "certificateStudentSavedItemHydrationGateway",
         "cmsStudentSavedItemHydrationGateway",
         "courseStudentSavedItemHydrationGateway",
@@ -5862,6 +5919,7 @@
         "studentToolPrivateSavedItemHydrationGateway",
         "studentWorkspaceDeliveryCache",
         "studentWorkspaceRepository",
+        "studyDestinationStudentSavedItemHydrationGateway",
         "universityStudentSavedItemHydrationGateway"
       ]
     },
@@ -5888,10 +5946,24 @@
       "classification": "RUNTIME_REACHABLE",
       "directRuntimeConsumers": [],
       "reachableThroughRegistrations": [
+        "studyDestinationStudentSavedItemHydrationGateway",
         "studyDestinationUseCases"
       ],
       "dependencies": [
         "prisma"
+      ]
+    },
+    {
+      "name": "studyDestinationStudentSavedItemHydrationGateway",
+      "classification": "RUNTIME_REACHABLE",
+      "directRuntimeConsumers": [],
+      "reachableThroughRegistrations": [
+        "studentSavedItemHydrationService",
+        "studentWorkspaceUseCases"
+      ],
+      "dependencies": [
+        "referenceDataRepository",
+        "studyDestinationRepository"
       ]
     },
     {
@@ -6194,7 +6266,8 @@
       ],
       "reachableThroughRegistrations": [],
       "dependencies": [
-        "identityRepository"
+        "identityRepository",
+        "passwordResetTokenRepository"
       ]
     },
     {

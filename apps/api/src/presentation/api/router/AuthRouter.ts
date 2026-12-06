@@ -40,6 +40,7 @@ import type {
 import { AuthMiddleware } from '../../middleware/AuthMiddleware.js';
 import { SecurityMiddlewareFactory } from '../../security/SecurityMiddlewareFactory.js';
 import { KNOWN_ADMIN_PERMISSIONS } from '../../security/AdminPermissionCatalog.js';
+import { emitSecurityNotification } from '@manaratak/infrastructure';
 
 export class AuthRouter {
   public static create(cradle: {
@@ -74,6 +75,7 @@ export class AuthRouter {
     changePasswordUseCase?: ChangePasswordUseCase;
     disablePasswordCredentialUseCase?: DisablePasswordCredentialUseCase;
     studentWorkspaceUseCases?: StudentWorkspaceUseCases;
+    prisma?: any;
   }): Router {
     const {
       authService,
@@ -245,6 +247,14 @@ export class AuthRouter {
             return;
           }
           await cradle.changePasswordUseCase.execute(req.authUserId!, input.data);
+          if (cradle.prisma) {
+            await emitSecurityNotification(cradle.prisma, {
+              studentId: req.authUserId!,
+              eventKey: 'password-changed',
+              title: 'تم تغيير كلمة المرور بنجاح',
+              message: 'تم تحديث كلمة المرور الخاصة بحسابك وإنهاء الجلسات الأخرى لأمانك.',
+            }).catch(() => {});
+          }
           clearAuthCookies(res);
           res.status(200).json(responseFormatter.success({ loginRequired: true }));
         } catch {
@@ -361,6 +371,14 @@ export class AuthRouter {
           .strict()
           .parse(req.body);
         await cradle.mfaUseCases.confirm(req.authUserId!, body.code);
+        if (cradle.prisma) {
+          await emitSecurityNotification(cradle.prisma, {
+            studentId: req.authUserId!,
+            eventKey: 'mfa-enabled',
+            title: 'تم تفعيل التحقق بخطوتين (MFA)',
+            message: 'تم تفعيل التحقق بخطوتين لحماية حسابك. يُنصح بحفظ رموز الاسترداد.',
+          }).catch(() => {});
+        }
         clearAuthCookies(res);
         res.json(responseFormatter.success({ enabled: true, loginRequired: true }));
       } catch (error) {
@@ -382,6 +400,14 @@ export class AuthRouter {
           .strict()
           .parse(req.body);
         await cradle.mfaUseCases.disable(req.authUserId!, body.password, body.code);
+        if (cradle.prisma) {
+          await emitSecurityNotification(cradle.prisma, {
+            studentId: req.authUserId!,
+            eventKey: 'mfa-disabled',
+            title: 'تم إيقاف التحقق بخطوتين (MFA)',
+            message: 'تم تعطيل التحقق بخطوتين لحسابك بناءً على طلبك.',
+          }).catch(() => {});
+        }
         clearAuthCookies(res);
         res.json(responseFormatter.success({ enabled: false, loginRequired: true }));
       } catch (error) {
@@ -568,6 +594,9 @@ export class AuthRouter {
         principalId,
         displayName,
         primaryEmail,
+        isEmailVerified: Boolean(identity.user?.contactRegistry.isEmailVerified),
+        primaryPhone: identity.user?.contactRegistry.primaryPhone ?? null,
+        isPhoneVerified: Boolean(identity.user?.contactRegistry.isPhoneVerified),
         roles,
         roleNames,
         effectivePermissions: Array.from(effectivePermissions),

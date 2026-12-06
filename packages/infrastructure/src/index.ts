@@ -33,6 +33,9 @@ export * from './asset-platform/NoopAssetSanitizationGateway';
 export * from './asset-platform/InMemoryAssetUsageRegistryGateway';
 export * from './runtime/UnavailableCapability';
 export * from './students/PrismaStudentWorkspaceRepository';
+export * from './students/V9SupportAttachmentsStore';
+export * from './students/V9StudentServiceBridgeStore';
+export * from './students/V9StudentComplianceStore';
 
 export * from './audit/AuditSecretSanitizer';
 export * from './student-support/PrismaSupportCaseRepository';

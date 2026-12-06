@@ -59,6 +59,25 @@ export class IngestAssetUseCase {
     return this.allocateUpload(input,{purpose:'STUDENT_APPLICATION_PREPARATION',consentGrantedAt:new Date().toISOString(),retentionPolicy:'MAX_180_DAYS'});
   }
 
+  /** V9 Clause 36.1: Dedicated avatar upload pipeline separated from confidential student documents. */
+  public async requestStudentAvatarUpload(input: RequestAssetUploadLocatorDto): Promise<AssetUploadLocatorDto> {
+    AssetValidator.validate(input);
+    const allowedAvatarMimes = new Set(['image/jpeg', 'image/png', 'image/webp']);
+    if (
+      input.ownerType !== 'STUDENT' ||
+      input.classification !== AssetSecurityClassification.INTERNAL ||
+      !input.assetReference.startsWith('STUDENT-AVATAR-') ||
+      !allowedAvatarMimes.has(input.mimeType.toLowerCase()) ||
+      input.byteSize > 5 * 1024 * 1024
+    ) {
+      throw new Error('STUDENT_AVATAR_UPLOAD_POLICY_INVALID');
+    }
+    return this.allocateUpload(input, {
+      purpose: 'STUDENT_AVATAR',
+      consentGrantedAt: new Date().toISOString(),
+    });
+  }
+
   private async allocateUpload(
     input: RequestAssetUploadLocatorDto,
     extraMetadata?: Record<string, unknown>,

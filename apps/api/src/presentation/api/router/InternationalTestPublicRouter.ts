@@ -6,7 +6,7 @@ import { IInternationalTestRepository, InternationalTestCategory, InternationalT
 import { localeQuerySchema, parseRequestLocale, toApiValidationErrorPayload } from '../locale/LocaleQueryContract.js';
 import { getOrLoadPublicCache } from '../cache/PublicCatalogResponseCache.js';
 
-function stripInternationalTestSummary(dto: any) {
+function stripInternationalTestSummary(dto: Record<string, unknown> | null | undefined) {
   if (!dto || typeof dto !== 'object') return dto;
   const {
     contentSections: _contentSections,

@@ -176,6 +176,30 @@ export function resolveDocumentStatusDimensions(input: {
 
 // --- V8.0 Smart Academic Profile & Explainable Matching ---
 
+export interface AcademicQualificationEntry {
+  degree: string;
+  major?: string;
+  institution?: string;
+  graduationYear?: string;
+  gpa?: string;
+  gpaScale?: string;
+}
+
+export interface AcademicTargetEntry {
+  degree: string;
+  major?: string;
+  country?: string;
+  intake?: string;
+}
+
+export interface AcademicLanguageEntry {
+  language: string;
+  level?: string;
+  testName?: string;
+  score?: string;
+  expiresAt?: string;
+}
+
 export interface SmartAcademicProfile {
   qualification?: string;
   gpa?: string;
@@ -183,6 +207,7 @@ export interface SmartAcademicProfile {
   englishTest?: string;
   targetDegree?: string;
   nationality?: string;
+  nationalities?: string[];
   residenceCountry?: string;
   birthYear?: string;
   major?: string;
@@ -192,7 +217,64 @@ export interface SmartAcademicProfile {
   preferredCountries?: string;
   languages?: string;
   fundingPreference?: string;
+  budgetRange?: string;
   experienceSummary?: string;
+  extraQualifications?: string;
+  qualifications?: AcademicQualificationEntry[];
+  targets?: AcademicTargetEntry[];
+  languageRecords?: AcademicLanguageEntry[];
+}
+
+function resolveProfileNationalities(profile: SmartAcademicProfile): string[] {
+  const fromArray = (profile.nationalities ?? []).map((v) => v.trim()).filter(Boolean);
+  if (fromArray.length > 0) return fromArray;
+  return (profile.nationality ?? '')
+    .split(/[،,]/)
+    .map((v) => v.trim())
+    .filter(Boolean);
+}
+
+function resolveProfilePrimaryQualification(profile: SmartAcademicProfile): {
+  qualification: string;
+  gpa: string;
+  gpaScale: string;
+} {
+  const first = profile.qualifications?.[0];
+  return {
+    qualification: (first?.degree || profile.qualification || '').trim(),
+    gpa: (first?.gpa || profile.gpa || '').trim(),
+    gpaScale: (first?.gpaScale || profile.gpaScale || '').trim(),
+  };
+}
+
+function resolveProfileTargets(profile: SmartAcademicProfile): {
+  degrees: string[];
+  majors: string[];
+  countries: string[];
+} {
+  const degrees = new Set<string>();
+  const majors = new Set<string>();
+  const countries = new Set<string>();
+  for (const t of profile.targets ?? []) {
+    if (t.degree?.trim()) degrees.add(t.degree.trim());
+    if (t.major?.trim()) majors.add(t.major.trim());
+    if (t.country?.trim()) countries.add(t.country.trim());
+  }
+  if (profile.targetDegree?.trim()) degrees.add(profile.targetDegree.trim());
+  for (const m of (profile.preferredMajors ?? '').split(/[،,]/)) {
+    if (m.trim()) majors.add(m.trim());
+  }
+  for (const c of (profile.preferredCountries ?? '').split(/[،,]/)) {
+    if (c.trim()) countries.add(c.trim());
+  }
+  return { degrees: [...degrees], majors: [...majors], countries: [...countries] };
+}
+
+function hasLanguageProfileData(profile: SmartAcademicProfile): boolean {
+  if (profile.englishTest?.trim() || profile.languages?.trim()) return true;
+  return (profile.languageRecords ?? []).some(
+    (r) => Boolean(r.language?.trim() || r.testName?.trim() || r.score?.trim() || r.level?.trim()),
+  );
 }
 
 export interface AcademicProfileCompletionResult {
@@ -220,9 +302,39 @@ export function computeAcademicProfileCompletion(
   const missingKeyFields: Array<{ key: keyof SmartAcademicProfile; label: string }> = [];
   let filledCount = 0;
 
+  const nats = resolveProfileNationalities(safe);
+  const qual = resolveProfilePrimaryQualification(safe);
+  const targets = resolveProfileTargets(safe);
+
   for (const field of CORE_ACADEMIC_FIELDS) {
-    const val = safe[field.key];
-    const hasValue = typeof val === 'string' && val.trim().length > 0;
+    let hasValue = false;
+    switch (field.key) {
+      case 'nationality':
+        hasValue = nats.length > 0;
+        break;
+      case 'qualification':
+        hasValue = qual.qualification.length > 0;
+        break;
+      case 'gpa':
+        hasValue = qual.gpa.length > 0;
+        break;
+      case 'targetDegree':
+        hasValue = targets.degrees.length > 0;
+        break;
+      case 'preferredMajors':
+        hasValue = targets.majors.length > 0;
+        break;
+      case 'preferredCountries':
+        hasValue = targets.countries.length > 0;
+        break;
+      case 'englishTest':
+        hasValue = hasLanguageProfileData(safe);
+        break;
+      default: {
+        const val = safe[field.key];
+        hasValue = typeof val === 'string' && val.trim().length > 0;
+      }
+    }
     if (hasValue) {
       filledCount += 1;
     } else {
@@ -285,39 +397,48 @@ export function evaluateScholarshipMatch(
   const blockers: string[] = [];
   const missingData: string[] = [];
 
+  const nats = resolveProfileNationalities(safe);
+  const qual = resolveProfilePrimaryQualification(safe);
+  const targets = resolveProfileTargets(safe);
+
   // 1. Mandatory Eligibility Checks (cannot be overridden by preference fit)
   if (scholarship.isClosed || (scholarship.deadlineAt && new Date(scholarship.deadlineAt).getTime() < Date.now())) {
     blockers.push('انتهت مهلة التقديم لهذه الدورة');
   }
 
   if (scholarship.eligibleNationalities && scholarship.eligibleNationalities.length > 0) {
-    const studentNat = (safe.nationality ?? '').trim().toLowerCase();
-    if (!studentNat) {
+    if (nats.length === 0) {
       missingData.push('الجنسية غير محددة في ملفك الأكاديمي');
     } else {
-      const ok = scholarship.eligibleNationalities.some(
-        (n) => n.toLowerCase().includes(studentNat) || studentNat.includes(n.toLowerCase()),
-      );
+      const ok = scholarship.eligibleNationalities.some((n) => {
+        const nl = n.toLowerCase();
+        return nats.some((sn) => {
+          const snl = sn.toLowerCase();
+          return nl.includes(snl) || snl.includes(nl) || nl === 'all' || nl.includes('جميع');
+        });
+      });
       if (ok) matchedPoints.push('الجنسية مطابقة لنطاق المنحة');
       else blockers.push('الجنسية خارج قائمة الدول المؤهلة المسجلة');
     }
   }
 
   if (scholarship.degreeLevels && scholarship.degreeLevels.length > 0) {
-    const target = (safe.targetDegree ?? '').trim().toLowerCase();
-    if (!target) {
+    if (targets.degrees.length === 0) {
       missingData.push('المرحلة الدراسية المستهدفة غير محددة');
     } else {
-      const ok = scholarship.degreeLevels.some(
-        (d) => d.toLowerCase().includes(target) || target.includes(d.toLowerCase()),
-      );
-      if (ok) matchedPoints.push(`المرحلة الدراسية (${safe.targetDegree}) متوافقة`);
+      const matchedDegree = targets.degrees.find((target) => {
+        const tl = target.toLowerCase();
+        return scholarship.degreeLevels!.some(
+          (d) => d.toLowerCase().includes(tl) || tl.includes(d.toLowerCase()),
+        );
+      });
+      if (matchedDegree) matchedPoints.push(`المرحلة الدراسية (${matchedDegree}) متوافقة`);
       else blockers.push('المرحلة الدراسية المطلوبة تختلف عن هدفك المسجل');
     }
   }
 
   if (typeof scholarship.minGpaPercent === 'number' && scholarship.minGpaPercent > 0) {
-    const gpaPct = normalizeGpaToPercent(safe.gpa, safe.gpaScale);
+    const gpaPct = normalizeGpaToPercent(qual.gpa, qual.gpaScale);
     if (gpaPct === null) {
       missingData.push('المعدل التراكمي غير مسجل للتحقق من الشرط');
     } else if (gpaPct >= scholarship.minGpaPercent) {
@@ -328,7 +449,7 @@ export function evaluateScholarshipMatch(
   }
 
   if (scholarship.languageRequired && scholarship.languageRequired.trim()) {
-    if (!safe.englishTest?.trim() && !safe.languages?.trim()) {
+    if (!hasLanguageProfileData(safe)) {
       missingData.push(`شرط اللغة (${scholarship.languageRequired}) يحتاج إلى تحقق`);
     } else {
       matchedPoints.push('بيانات اللغة متوفرة للمراجعة');
@@ -350,23 +471,24 @@ export function evaluateScholarshipMatch(
   let fitPoints = 0;
   let fitMax = 0;
 
-  if (safe.preferredCountries?.trim() && scholarship.country?.trim()) {
+  if (targets.countries.length > 0 && scholarship.country?.trim()) {
     fitMax += 35;
-    const prefC = safe.preferredCountries.toLowerCase();
     const scC = scholarship.country.toLowerCase();
-    if (prefC.includes(scC) || scC.includes(prefC)) {
+    if (targets.countries.some((c) => c.toLowerCase().includes(scC) || scC.includes(c.toLowerCase()))) {
       fitPoints += 35;
       matchedPoints.push(`الدولة (${scholarship.country}) ضمن دولك المفضلة`);
     }
   }
 
-  if (safe.targetDegree?.trim() && scholarship.degreeLevels?.length) {
+  if (targets.degrees.length > 0 && scholarship.degreeLevels?.length) {
     fitMax += 35;
     if (
-      scholarship.degreeLevels.some(
-        (d) =>
-          d.toLowerCase().includes(safe.targetDegree!.toLowerCase()) ||
-          safe.targetDegree!.toLowerCase().includes(d.toLowerCase()),
+      targets.degrees.some((td) =>
+        scholarship.degreeLevels!.some(
+          (d) =>
+            d.toLowerCase().includes(td.toLowerCase()) ||
+            td.toLowerCase().includes(d.toLowerCase()),
+        ),
       )
     ) {
       fitPoints += 35;
@@ -458,6 +580,15 @@ export function computeSmartPriorityActions(input: {
   serviceRequests?: readonly StudentServiceRequestDto[];
   invoices?: readonly StudentFinanceInvoiceDto[];
   courses?: StudentDashboardSummaryDto['courseEnrollments'];
+  smartDocuments?: ReadonlyArray<{
+    id: string;
+    title: string;
+    validityStatus: 'VALID' | 'EXPIRING_SOON' | 'EXPIRED' | 'NO_EXPIRY' | string;
+    expiresAt?: string | null;
+    daysUntilExpiry?: number | null;
+    verificationStatus?: string;
+    usageCount?: number;
+  }>;
   unreadMessagesCount?: number;
   academicProfile?: SmartAcademicProfile | null;
   nowMs?: number;
@@ -533,15 +664,16 @@ export function computeSmartPriorityActions(input: {
     }
   }
 
-  // 2. Unpaid / Overdue Invoices (Financial source of truth)
+  // 2. Unpaid / Overdue Invoices (Financial source of truth — shares dedupe key with AWAITING_PAYMENT service request)
   for (const inv of input.invoices ?? []) {
     if (!['OVERDUE', 'ISSUED', 'PARTIALLY_PAID'].includes(inv.status)) continue;
     const dueMs = inv.dueDate ? new Date(inv.dueDate).getTime() : NaN;
     const isUrgent =
       inv.status === 'OVERDUE' || (Number.isFinite(dueMs) && dueMs - nowMs <= 5 * 86_400_000);
+    const linkedRef = inv.originReferenceId || inv.id;
     candidates.push({
       id: `invoice-${inv.id}`,
-      dedupeKey: `invoice:${inv.originReferenceId || inv.id}`,
+      dedupeKey: `payment:${linkedRef}`,
       level: isUrgent ? 'URGENT' : 'ACTION_REQUIRED',
       levelLabel: isUrgent ? LEVEL_LABELS.URGENT : LEVEL_LABELS.ACTION_REQUIRED,
       title: `فاتورة مستحقة #${inv.invoiceNumber}`,
@@ -556,7 +688,7 @@ export function computeSmartPriorityActions(input: {
           : 'مستحقة',
       ctaLabel: 'عرض الفاتورة',
       targetTab: 'SERVICES',
-      targetEntityId: inv.originReferenceId || inv.id,
+      targetEntityId: linkedRef,
     });
   }
 
@@ -569,29 +701,89 @@ export function computeSmartPriorityActions(input: {
       req.requestParameters.serviceTitle.trim()
         ? req.requestParameters.serviceTitle.trim()
         : req.publicId;
+    const isPaymentWait = req.status === 'AWAITING_PAYMENT';
     candidates.push({
       id: `service-action-${req.id}`,
-      dedupeKey: `service:${req.id}`,
+      dedupeKey: isPaymentWait ? `payment:${req.id}` : `service:${req.id}`,
       level: 'ACTION_REQUIRED',
       levelLabel: LEVEL_LABELS.ACTION_REQUIRED,
       title:
         req.status === 'READY_FOR_DELIVERY'
           ? `مخرج جاهز للاستلام — ${svcName}`
-          : `إجراء مطلوب على طلب ${svcName}`,
+          : req.status === 'QUOTED'
+            ? `عرض سعر بانتظار موافقتك — ${svcName}`
+            : `إجراء مطلوب على طلب ${svcName}`,
       subtitle: `رقم الطلب ${req.publicId}`,
       reason:
         req.status === 'READY_FOR_DELIVERY'
           ? 'تم نشر مخرج الخدمة وهو جاهز للمراجعة وتأكيد الاستلام'
-          : 'الطلب بانتظار استكمال بيانات أو تأكيد منك لمتابعة التنفيذ',
+          : req.status === 'QUOTED'
+            ? 'أرسل فريق منارتك عرض سعر مفصلاً وبانتظار قرارك للبدء'
+            : 'الطلب بانتظار استكمال بيانات أو تأكيد منك لمتابعة التنفيذ',
       sourceLabel: 'خدماتي',
       dueAt: req.dueAt ?? null,
       dateLabel: req.dueAt
         ? new Date(req.dueAt).toLocaleDateString('ar', { month: 'short', day: 'numeric' })
         : 'بانتظارك',
-      ctaLabel: req.status === 'READY_FOR_DELIVERY' ? 'استلام الخدمة' : 'فتح الطلب',
+      ctaLabel:
+        req.status === 'READY_FOR_DELIVERY'
+          ? 'استلام الخدمة'
+          : req.status === 'QUOTED'
+            ? 'مراجعة عرض السعر'
+            : 'فتح الطلب',
       targetTab: 'SERVICES',
       targetEntityId: req.id,
     });
+  }
+
+  // 3b. Expired / Expiring / Rejected Smart Documents
+  for (const doc of input.smartDocuments ?? []) {
+    if (doc.verificationStatus === 'REJECTED' || doc.validityStatus === 'EXPIRED') {
+      candidates.push({
+        id: `doc-urgent-${doc.id}`,
+        dedupeKey: `document:${doc.id}`,
+        level: 'URGENT',
+        levelLabel: LEVEL_LABELS.URGENT,
+        title:
+          doc.verificationStatus === 'REJECTED'
+            ? `مستند مرفوض يلزم استبداله: ${doc.title}`
+            : `مستند منتهي الصلاحية: ${doc.title}`,
+        subtitle: 'مستنداتي',
+        reason:
+          doc.verificationStatus === 'REJECTED'
+            ? 'يرجى رفع إصدار محدّث ومطابق في مركز المستندات'
+            : 'انتهت صلاحية المستند وقد يعيق قبول طلبات التقديم أو الخدمات',
+        sourceLabel: 'رحلتي الدراسية ← مستنداتي',
+        dueAt: doc.expiresAt ?? null,
+        dateLabel: doc.expiresAt
+          ? new Date(doc.expiresAt).toLocaleDateString('ar', { month: 'short', day: 'numeric' })
+          : 'فوري',
+        ctaLabel: 'تحديث المستند',
+        targetTab: 'OPPORTUNITIES',
+        targetEntityId: doc.id,
+      });
+    } else if (doc.validityStatus === 'EXPIRING_SOON') {
+      candidates.push({
+        id: `doc-expiring-${doc.id}`,
+        dedupeKey: `document:${doc.id}`,
+        level: 'ACTION_REQUIRED',
+        levelLabel: LEVEL_LABELS.ACTION_REQUIRED,
+        title: `مستند يقترب انتهاؤه: ${doc.title}`,
+        subtitle:
+          typeof doc.daysUntilExpiry === 'number'
+            ? `متبقي ${Math.max(0, doc.daysUntilExpiry)} يومًا على الانتهاء`
+            : 'يقترب انتهاء الصلاحية',
+        reason: 'بادر بتجديده ورفع إصدار جديد قبل تقديم طلباتك القادمة',
+        sourceLabel: 'رحلتي الدراسية ← مستنداتي',
+        dueAt: doc.expiresAt ?? null,
+        dateLabel: doc.expiresAt
+          ? new Date(doc.expiresAt).toLocaleDateString('ar', { month: 'short', day: 'numeric' })
+          : 'قريبًا',
+        ctaLabel: 'مراجعة المستند',
+        targetTab: 'OPPORTUNITIES',
+        targetEntityId: doc.id,
+      });
+    }
   }
 
   // 4. Unread Unified Messages (Aggregated follow-up, NOT separate item per message)
@@ -616,9 +808,12 @@ export function computeSmartPriorityActions(input: {
     });
   }
 
-  // 5. Resumable Course (Development)
+  // 5. Resumable Course (Development — only when real progress > 0 and < 100)
   const activeCourse = (input.courses ?? []).find(
-    (c) => ['ACTIVE', 'ENROLLED', 'IN_PROGRESS'].includes(c.status) && c.progressPercentage < 100,
+    (c) =>
+      ['ACTIVE', 'ENROLLED', 'IN_PROGRESS'].includes(c.status) &&
+      c.progressPercentage > 0 &&
+      c.progressPercentage < 100,
   );
   if (activeCourse) {
     candidates.push({
@@ -687,10 +882,12 @@ export function computeSmartPriorityActions(input: {
 export interface UpcomingDeadlineItem {
   id: string;
   kind: 'SCHOLARSHIP_DEADLINE' | 'SERVICE_DUE' | 'INVOICE_DUE';
+  certainty: 'OFFICIAL_DEADLINE' | 'CONFIRMED_BOOKING' | 'PROPOSED_DATE';
   kindLabel: string;
   title: string;
   dateIso: string;
   dateLabel: string;
+  timezoneLabel?: string | null;
   daysRemaining: number;
   targetTab: 'OPPORTUNITIES' | 'SERVICES';
   targetEntityId: string;
@@ -719,13 +916,18 @@ export function computeUpcomingDeadlines(input: {
     items.push({
       id: `dl-tracker-${t.id}`,
       kind: 'SCHOLARSHIP_DEADLINE',
-      kindLabel: 'موعد إغلاق مؤكد',
+      certainty: 'OFFICIAL_DEADLINE',
+      kindLabel: 'موعد إغلاق رسمي مؤكد',
       title,
       dateIso: t.deadlineAt,
       dateLabel: new Date(t.deadlineAt).toLocaleDateString('ar', {
         day: 'numeric',
         month: 'short',
       }),
+      timezoneLabel:
+        typeof t.ownerSnapshot?.deadlineTimezone === 'string'
+          ? t.ownerSnapshot.deadlineTimezone
+          : null,
       daysRemaining: days,
       targetTab: 'OPPORTUNITIES',
       targetEntityId: t.id,
@@ -743,16 +945,22 @@ export function computeUpcomingDeadlines(input: {
       req.requestParameters.serviceTitle.trim()
         ? req.requestParameters.serviceTitle.trim()
         : `طلب خدمة ${req.publicId}`;
+    const isConfirmedService = ['IN_PROGRESS', 'READY_FOR_DELIVERY', 'AWAITING_PAYMENT'].includes(
+      req.status,
+    );
     items.push({
       id: `dl-service-${req.id}`,
       kind: 'SERVICE_DUE',
-      kindLabel: 'موعد خدمة',
+      certainty: isConfirmedService ? 'CONFIRMED_BOOKING' : 'PROPOSED_DATE',
+      kindLabel: isConfirmedService ? 'موعد خدمة مؤكد' : 'موعد خدمة مقترح',
       title,
       dateIso: req.dueAt,
       dateLabel: new Date(req.dueAt).toLocaleDateString('ar', {
         day: 'numeric',
         month: 'short',
       }),
+      timezoneLabel:
+        typeof req.requestParameters?.timezone === 'string' ? req.requestParameters.timezone : null,
       daysRemaining: days,
       targetTab: 'SERVICES',
       targetEntityId: req.id,
@@ -767,13 +975,15 @@ export function computeUpcomingDeadlines(input: {
     items.push({
       id: `dl-invoice-${inv.id}`,
       kind: 'INVOICE_DUE',
-      kindLabel: 'استحقاق فاتورة',
+      certainty: 'OFFICIAL_DEADLINE',
+      kindLabel: 'استحقاق فاتورة رسمي',
       title: `فاتورة #${inv.invoiceNumber}`,
       dateIso: inv.dueDate,
       dateLabel: new Date(inv.dueDate).toLocaleDateString('ar', {
         day: 'numeric',
         month: 'short',
       }),
+      timezoneLabel: null,
       daysRemaining: days,
       targetTab: 'SERVICES',
       targetEntityId: inv.originReferenceId || inv.id,

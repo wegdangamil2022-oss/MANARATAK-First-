@@ -1,17 +1,23 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   BellPlus,
+  CalendarClock,
   CheckCircle2,
+  ClipboardCheck,
+  CreditCard,
   Download,
   FileCheck2,
+  Layers,
   Loader2,
   MessageSquare,
+  Plus,
   RefreshCw,
   Send,
   Upload,
   X,
 } from 'lucide-react';
 import { adminApiClient, createAdminIdempotencyKey } from '../api/client';
+import { useAdminAuthorization } from '../security/AdminAuthorizationContext';
 
 export type AdminDeliveryMode =
   | 'CHAT_ONLY'
@@ -62,6 +68,8 @@ export interface AdminServiceDeliverable {
   receiptConfirmedAt: string | null;
   revisionRequestedAt: string | null;
   revisionReason: string | null;
+  messageId?: string | null;
+  sessionDetails?: Record<string, unknown> | null;
 }
 
 function fileToBase64(file: File): Promise<string> {
@@ -90,6 +98,8 @@ export function AdminRequestUnifiedChatPanel({
   requestPublicId: string;
   studentDisplayName?: string | null;
 }) {
+  const { hasPermission } = useAdminAuthorization();
+  const canInternalNote = hasPermission('admin:students:support:cases:notes');
   const [thread, setThread] = useState<AdminUnifiedThread | null>(null);
   const [onlyThisRequest, setOnlyThisRequest] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -97,6 +107,7 @@ export function AdminRequestUnifiedChatPanel({
   const [body, setBody] = useState('');
   const [internal, setInternal] = useState(false);
   const [sending, setSending] = useState(false);
+  const sendIdemKeyRef = useRef<string | null>(null);
 
   const loadThread = useCallback(async () => {
     setLoading(true);
@@ -122,6 +133,7 @@ export function AdminRequestUnifiedChatPanel({
     e.preventDefault();
     const clean = body.trim();
     if (!clean || sending) return;
+    if (!sendIdemKeyRef.current) sendIdemKeyRef.current = createAdminIdempotencyKey();
     setSending(true);
     setError(null);
     try {
@@ -129,20 +141,26 @@ export function AdminRequestUnifiedChatPanel({
         `/admin/services/requests/${encodeURIComponent(requestId)}/messages`,
         {
           method: 'POST',
-          headers: { 'Idempotency-Key': createAdminIdempotencyKey() },
+          headers: { 'Idempotency-Key': sendIdemKeyRef.current },
           body: JSON.stringify({
             body: clean,
-            internal,
+            internal: canInternalNote ? internal : false,
             attachRequestContext: true,
           }),
         },
       );
       setThread((prev) =>
         prev
-          ? { ...prev, messages: [...prev.messages, res.message] }
+          ? {
+              ...prev,
+              messages: prev.messages.some((m) => m.id === res.message.id)
+                ? prev.messages
+                : [...prev.messages, res.message],
+            }
           : prev,
       );
       setBody('');
+      sendIdemKeyRef.current = null;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'تعذر إرسال الرسالة.');
     } finally {
@@ -207,15 +225,18 @@ export function AdminRequestUnifiedChatPanel({
           thread.messages.map((msg) => {
             const isAgent = msg.authorKind === 'AGENT';
             const isInternal = msg.visibility === 'INTERNAL';
+            const isCurrentRequest = msg.contextCard?.serviceRequestId === requestId;
             return (
               <div
                 key={msg.id}
                 className={`rounded-xl border p-2.5 text-xs space-y-1 ${
                   isInternal
                     ? 'border-amber-300 bg-amber-50/70'
-                    : isAgent
-                      ? 'border-teal-200 bg-teal-50/50'
-                      : 'border-slate-200 bg-slate-50'
+                    : isCurrentRequest
+                      ? 'border-teal-500 bg-teal-50/70 ring-1 ring-teal-200'
+                      : isAgent
+                        ? 'border-teal-200 bg-teal-50/40'
+                        : 'border-slate-200 bg-slate-50'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
@@ -225,6 +246,11 @@ export function AdminRequestUnifiedChatPanel({
                       : isAgent
                         ? 'فريق منارتك'
                         : thread.studentDisplayName || 'الطالب'}
+                    {isCurrentRequest && (
+                      <span className="mr-1.5 rounded bg-teal-700 px-1.5 py-0.5 text-[10px] text-white">
+                        هذا الطلب
+                      </span>
+                    )}
                   </span>
                   <span className="text-slate-500">
                     {new Date(msg.createdAt).toLocaleString('ar')}
@@ -252,19 +278,24 @@ export function AdminRequestUnifiedChatPanel({
             <MessageSquare size={14} />
             إرسال رسالة مرتبطة بالطلب #{requestPublicId}
           </span>
-          <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={internal}
-              onChange={(e) => setInternal(e.target.checked)}
-            />
-            <span>ملاحظة داخلية (لا تظهر للطالب)</span>
-          </label>
+          {canInternalNote && (
+            <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={internal}
+                onChange={(e) => setInternal(e.target.checked)}
+              />
+              <span>ملاحظة داخلية (لا تظهر للطالب)</span>
+            </label>
+          )}
         </div>
         <textarea
           rows={3}
           value={body}
-          onChange={(e) => setBody(e.target.value)}
+          onChange={(e) => {
+            setBody(e.target.value);
+            sendIdemKeyRef.current = null;
+          }}
           placeholder={
             internal
               ? 'اكتب ملاحظة تشغيلية داخلية للفريق...'
@@ -301,10 +332,19 @@ export function AdminRequestOneUploadDeliveryPanel({
   const [success, setSuccess] = useState<string | null>(null);
 
   const [mode, setMode] = useState<AdminDeliveryMode>('OFFICIAL_DELIVERY_AND_CHAT');
+  const [deliverableKind, setDeliverableKind] = useState<'FILE' | 'SESSION'>('FILE');
   const [artifactType, setArtifactType] = useState('FINAL_DELIVERABLE');
   const [notes, setNotes] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [sessionTitle, setSessionTitle] = useState('');
+  const [sessionMeetingUrl, setSessionMeetingUrl] = useState('');
+  const [sessionScheduledAt, setSessionScheduledAt] = useState('');
+  const [sessionTimezone, setSessionTimezone] = useState('Asia/Riyadh');
+  const [sessionInstructions, setSessionInstructions] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [retryingChatId, setRetryingChatId] = useState<string | null>(null);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const deliveryIdemKeyRef = useRef<string | null>(null);
 
   const loadDeliverables = useCallback(async () => {
     setLoading(true);
@@ -327,37 +367,64 @@ export function AdminRequestOneUploadDeliveryPanel({
 
   const handleDeliver = async (e: FormEvent) => {
     e.preventDefault();
-    if (!selectedFile || uploading) return;
-    if (selectedFile.size > 8 * 1024 * 1024) {
-      setError('الحد الأقصى لحجم الملف هو 8 ميجابايت.');
+    if (uploading) return;
+    if (deliverableKind === 'FILE') {
+      if (!selectedFile) return;
+      if (selectedFile.size > 8 * 1024 * 1024) {
+        setError('الحد الأقصى لحجم الملف هو 8 ميجابايت.');
+        return;
+      }
+    } else if (!sessionTitle.trim()) {
+      setError('يرجى كتابة عنوان الجلسة أو المخرج التفاعلي.');
       return;
     }
+    if (!deliveryIdemKeyRef.current) deliveryIdemKeyRef.current = createAdminIdempotencyKey();
     setUploading(true);
     setError(null);
     setSuccess(null);
     try {
-      const contentBase64 = await fileToBase64(selectedFile);
+      const payload =
+        deliverableKind === 'FILE' && selectedFile
+          ? {
+              mode,
+              artifactType: artifactType.trim() || 'FINAL_DELIVERABLE',
+              filename: selectedFile.name,
+              mimeType: selectedFile.type || 'application/octet-stream',
+              contentBase64: await fileToBase64(selectedFile),
+              ...(notes.trim() ? { notes: notes.trim() } : {}),
+            }
+          : {
+              mode,
+              artifactType: 'SESSION_DELIVERABLE',
+              filename: sessionTitle.trim(),
+              sessionDetails: {
+                meetingUrl: sessionMeetingUrl.trim() || null,
+                scheduledAt: sessionScheduledAt ? new Date(sessionScheduledAt).toISOString() : null,
+                timezone: sessionTimezone.trim() || 'Asia/Riyadh',
+                instructions: sessionInstructions.trim() || null,
+              },
+              ...(notes.trim() ? { notes: notes.trim() } : {}),
+            };
+
       const res = await adminApiClient.request<{
         mode: AdminDeliveryMode;
         deliverable: AdminServiceDeliverable | null;
         chatError: string | null;
       }>(`/admin/services/requests/${encodeURIComponent(requestId)}/deliveries`, {
         method: 'POST',
-        headers: { 'Idempotency-Key': createAdminIdempotencyKey() },
-        body: JSON.stringify({
-          mode,
-          artifactType: artifactType.trim() || 'FINAL_DELIVERABLE',
-          filename: selectedFile.name,
-          mimeType: selectedFile.type || 'application/octet-stream',
-          contentBase64,
-          ...(notes.trim() ? { notes: notes.trim() } : {}),
-        }),
+        headers: { 'Idempotency-Key': deliveryIdemKeyRef.current },
+        body: JSON.stringify(payload),
       });
+      deliveryIdemKeyRef.current = null;
       setSelectedFile(null);
+      setSessionTitle('');
+      setSessionMeetingUrl('');
+      setSessionScheduledAt('');
+      setSessionInstructions('');
       setNotes('');
       if (res.chatError) {
         setSuccess(
-          `تم حفظ التسليم الرسمي بنجاح، لكن تعذر إرسال نسخة البطاقة للمحادثة (${res.chatError}).`,
+          `تم حفظ التسليم الرسمي بنجاح، لكن تعذر إرسال نسخة البطاقة للمحادثة (${res.chatError}). يمكنك إعادة المحاولة من الزر أدناه.`,
         );
       } else {
         setSuccess(
@@ -365,7 +432,7 @@ export function AdminRequestOneUploadDeliveryPanel({
             ? 'تم رفع الملف وإرساله في محادثة الطالب الموحدة بنجاح.'
             : mode === 'OFFICIAL_DELIVERY_ONLY'
               ? 'تم نشر المخرج الرسمي داخل تفاصيل الطلب وإشعار الطالب بنجاح.'
-              : 'تم رفع الملف مرة واحدة ونشره كمخرج رسمي داخل الطلب + إرساله في المحادثة الموحدة بنجاح.',
+              : 'تم التسليم الرسمي + إرسال بطاقة التسليم في المحادثة الموحدة بنجاح.',
         );
       }
       await loadDeliverables();
@@ -374,6 +441,50 @@ export function AdminRequestOneUploadDeliveryPanel({
       setError(err instanceof Error ? err.message : 'تعذر تنفيذ التسليم.');
     } finally {
       setUploading(false);
+    }
+  };
+
+  const handleRetryChatCard = async (deliverableId: string) => {
+    setRetryingChatId(deliverableId);
+    setError(null);
+    try {
+      await adminApiClient.request(
+        `/admin/services/requests/${encodeURIComponent(requestId)}/deliveries/${encodeURIComponent(deliverableId)}/retry-chat`,
+        {
+          method: 'POST',
+          headers: { 'Idempotency-Key': createAdminIdempotencyKey() },
+          body: '{}',
+        },
+      );
+      setSuccess('تمت إعادة إرسال بطاقة التسليم إلى المحادثة الموحدة بنجاح.');
+      await loadDeliverables();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'تعذر إعادة إرسال رسالة المحادثة.');
+    } finally {
+      setRetryingChatId(null);
+    }
+  };
+
+  const handleSecureDownload = async (item: AdminServiceDeliverable) => {
+    setDownloadingId(item.id);
+    setError(null);
+    try {
+      const blob = await adminApiClient.request<Blob>(
+        `/admin/services/requests/${encodeURIComponent(requestId)}/deliveries/${encodeURIComponent(item.id)}/download`,
+        { responseType: 'blob' },
+      );
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = item.filename || 'deliverable';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'تعذر تنزيل المخرج.');
+    } finally {
+      setDownloadingId(null);
     }
   };
 
@@ -428,32 +539,118 @@ export function AdminRequestOneUploadDeliveryPanel({
           ))}
         </div>
 
-        <div className="grid gap-2 sm:grid-cols-2 text-xs">
-          <label className="block">
-            <span className="font-bold text-slate-800">الملف (PDF · DOCX · صور حتى 8 MB)</span>
-            <input
-              type="file"
-              accept=".pdf,.docx,image/png,image/jpeg,image/webp"
-              onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
-              className="mt-1 block w-full rounded-lg border border-slate-300 bg-white p-1.5 text-xs"
-            />
-          </label>
-
-          <label className="block">
-            <span className="font-bold text-slate-800">نوع المخرج</span>
-            <select
-              value={artifactType}
-              onChange={(e) => setArtifactType(e.target.value)}
-              className="mt-1 block w-full rounded-lg border border-slate-300 bg-white p-2 text-xs"
-            >
-              <option value="FINAL_DELIVERABLE">مخرج نهائي معتمد</option>
-              <option value="APPLICATION_PROOF">إثبات تقديم رسمي</option>
-              <option value="TRANSLATED_DOCUMENT">مستند مترجم / مصدق</option>
-              <option value="DRAFT_FOR_REVIEW">مسودة لمراجعة الطالب</option>
-              <option value="CONSULTATION_REPORT">تقرير استشارة / خطة</option>
-            </select>
-          </label>
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <button
+            type="button"
+            className={deliverableKind === 'FILE' ? 'sf-primary' : 'sf-secondary'}
+            onClick={() => {
+              setDeliverableKind('FILE');
+              deliveryIdemKeyRef.current = null;
+            }}
+          >
+            <Upload size={13} />
+            مخرج ملف (PDF / DOCX / صورة)
+          </button>
+          <button
+            type="button"
+            className={deliverableKind === 'SESSION' ? 'sf-primary' : 'sf-secondary'}
+            onClick={() => {
+              setDeliverableKind('SESSION');
+              deliveryIdemKeyRef.current = null;
+            }}
+          >
+            <CalendarClock size={13} />
+            مخرج جلسة / موعد استشارة (دون ملف)
+          </button>
         </div>
+
+        {deliverableKind === 'FILE' ? (
+          <div className="grid gap-2 sm:grid-cols-2 text-xs">
+            <label className="block">
+              <span className="font-bold text-slate-800">الملف (PDF · DOCX · صور حتى 8 MB)</span>
+              <input
+                type="file"
+                accept=".pdf,.docx,image/png,image/jpeg,image/webp"
+                onChange={(e) => {
+                  setSelectedFile(e.target.files?.[0] ?? null);
+                  deliveryIdemKeyRef.current = null;
+                }}
+                className="mt-1 block w-full rounded-lg border border-slate-300 bg-white p-1.5 text-xs"
+              />
+            </label>
+
+            <label className="block">
+              <span className="font-bold text-slate-800">نوع المخرج</span>
+              <select
+                value={artifactType}
+                onChange={(e) => setArtifactType(e.target.value)}
+                className="mt-1 block w-full rounded-lg border border-slate-300 bg-white p-2 text-xs"
+              >
+                <option value="FINAL_DELIVERABLE">مخرج نهائي معتمد</option>
+                <option value="APPLICATION_PROOF">إثبات تقديم رسمي</option>
+                <option value="TRANSLATED_DOCUMENT">مستند مترجم / مصدق</option>
+                <option value="DRAFT_FOR_REVIEW">مسودة لمراجعة الطالب</option>
+                <option value="CONSULTATION_REPORT">تقرير استشارة / خطة</option>
+              </select>
+            </label>
+          </div>
+        ) : (
+          <div className="grid gap-2 sm:grid-cols-2 text-xs">
+            <label className="block">
+              <span className="font-bold text-slate-800">عنوان الجلسة / المخرج *</span>
+              <input
+                type="text"
+                value={sessionTitle}
+                onChange={(e) => {
+                  setSessionTitle(e.target.value);
+                  deliveryIdemKeyRef.current = null;
+                }}
+                placeholder="مثال: جلسة استشارية لمراجعة ملف المنحة"
+                className="mt-1 block w-full rounded-lg border border-slate-300 bg-white p-2 text-xs"
+              />
+            </label>
+            <label className="block">
+              <span className="font-bold text-slate-800">رابط الاجتماع (اختياري)</span>
+              <input
+                type="url"
+                dir="ltr"
+                value={sessionMeetingUrl}
+                onChange={(e) => setSessionMeetingUrl(e.target.value)}
+                placeholder="https://meet.google.com/..."
+                className="mt-1 block w-full rounded-lg border border-slate-300 bg-white p-2 text-xs"
+              />
+            </label>
+            <label className="block">
+              <span className="font-bold text-slate-800">موعد الجلسة</span>
+              <input
+                type="datetime-local"
+                value={sessionScheduledAt}
+                onChange={(e) => setSessionScheduledAt(e.target.value)}
+                className="mt-1 block w-full rounded-lg border border-slate-300 bg-white p-2 text-xs"
+              />
+            </label>
+            <label className="block">
+              <span className="font-bold text-slate-800">المنطقة الزمنية</span>
+              <input
+                type="text"
+                dir="ltr"
+                value={sessionTimezone}
+                onChange={(e) => setSessionTimezone(e.target.value)}
+                className="mt-1 block w-full rounded-lg border border-slate-300 bg-white p-2 text-xs"
+              />
+            </label>
+            <label className="block sm:col-span-2">
+              <span className="font-bold text-slate-800">تعليمات الحضور والتحضير</span>
+              <input
+                type="text"
+                value={sessionInstructions}
+                onChange={(e) => setSessionInstructions(e.target.value)}
+                placeholder="مثال: يرجى تجهيز نسخة السيرة الذاتية قبل الموعد بـ 10 دقائق."
+                className="mt-1 block w-full rounded-lg border border-slate-300 bg-white p-2 text-xs"
+              />
+            </label>
+          </div>
+        )}
 
         <label className="block text-xs">
           <span className="font-bold text-slate-800">ملاحظات التسليم للطالب (اختياري)</span>
@@ -480,7 +677,7 @@ export function AdminRequestOneUploadDeliveryPanel({
         <div className="flex justify-end">
           <button
             type="submit"
-            disabled={!selectedFile || uploading}
+            disabled={(deliverableKind === 'FILE' ? !selectedFile : !sessionTitle.trim()) || uploading}
             className="sf-primary"
           >
             {uploading ? <Loader2 size={14} className="animate-spin" /> : <FileCheck2 size={14} />}
@@ -538,15 +735,30 @@ export function AdminRequestOneUploadDeliveryPanel({
                     </span>
                   )}
                 </div>
-                <a
-                  href={`/api/v1/admin/services/requests/${encodeURIComponent(requestId)}/deliveries/${encodeURIComponent(item.id)}/download`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="sf-secondary inline-flex items-center gap-1"
-                >
-                  <Download size={13} />
-                  تنزيل
-                </a>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {item.deliveryMode === 'OFFICIAL_DELIVERY_AND_CHAT' && !item.messageId && (
+                    <button
+                      type="button"
+                      disabled={retryingChatId === item.id}
+                      onClick={() => void handleRetryChatCard(item.id)}
+                      className="sf-secondary text-amber-800 inline-flex items-center gap-1"
+                    >
+                      <RefreshCw size={12} className={retryingChatId === item.id ? 'animate-spin' : ''} />
+                      إعادة إرسال للمحادثة
+                    </button>
+                  )}
+                  {Boolean(item.attachmentId) && item.byteSize > 0 && (
+                    <button
+                      type="button"
+                      disabled={downloadingId === item.id}
+                      onClick={() => void handleSecureDownload(item)}
+                      className="sf-secondary inline-flex items-center gap-1"
+                    >
+                      <Download size={13} />
+                      {downloadingId === item.id ? 'جارٍ التنزيل...' : 'تنزيل آمن'}
+                    </button>
+                  )}
+                </div>
               </div>
             ))}
           </div>
@@ -576,6 +788,9 @@ export function AdminCustomStudentNotificationModal({
 }) {
   const [title, setTitle] = useState('');
   const [message, setMessage] = useState('');
+  const [destination, setDestination] = useState<string>(
+    `/ar/student?tab=services&requestId=${encodeURIComponent(requestPublicId)}`,
+  );
   const [alsoSendToConversation, setAlsoSendToConversation] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -585,6 +800,18 @@ export function AdminCustomStudentNotificationModal({
     conversationError: string | null;
   } | null>(null);
   const [idemKey, setIdemKey] = useState(() => createAdminIdempotencyKey());
+
+  useEffect(() => {
+    if (open) {
+      setTitle('');
+      setMessage('');
+      setDestination(`/ar/student?tab=services&requestId=${encodeURIComponent(requestPublicId)}`);
+      setAlsoSendToConversation(true);
+      setError(null);
+      setResult(null);
+      setIdemKey(createAdminIdempotencyKey());
+    }
+  }, [open, requestId, requestPublicId]);
 
   if (!open) return null;
 
@@ -624,6 +851,7 @@ export function AdminCustomStudentNotificationModal({
         body: JSON.stringify({
           title: title.trim(),
           message: message.trim(),
+          actionUrl: destination,
           alsoSendToConversation,
           idempotencyKey: idemKey,
         }),
@@ -641,13 +869,19 @@ export function AdminCustomStudentNotificationModal({
       role="dialog"
       aria-modal="true"
       aria-label="إنشاء إشعار للطالب"
+      tabIndex={-1}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') onClose();
+      }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      onClick={onClose}
     >
-      <div
-        className="w-full max-w-lg rounded-2xl bg-white p-5 shadow-xl space-y-3"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <button
+        type="button"
+        aria-label="إغلاق النافذة"
+        onClick={onClose}
+        className="fixed inset-0 z-0 cursor-default bg-transparent"
+      />
+      <div className="relative z-10 w-full max-w-lg rounded-2xl bg-white p-5 shadow-xl space-y-3">
         <div className="flex items-center justify-between border-b pb-2.5">
           <h3 className="text-sm font-bold text-slate-900 inline-flex items-center gap-1.5">
             <BellPlus size={16} />
@@ -682,6 +916,7 @@ export function AdminCustomStudentNotificationModal({
                 setTitle(tpl.title);
                 setMessage(tpl.message);
                 setResult(null);
+                setIdemKey(createAdminIdempotencyKey());
               }}
               className="rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1 text-[11px] font-bold text-teal-900 cursor-pointer"
             >
@@ -713,6 +948,22 @@ export function AdminCustomStudentNotificationModal({
               onChange={(e) => setMessage(e.target.value)}
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
             />
+          </label>
+
+          <label className="block">
+            <span className="font-bold text-slate-800">وجهة الإشعار داخل حساب الطالب</span>
+            <select
+              value={destination}
+              onChange={(e) => setDestination(e.target.value)}
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2"
+            >
+              <option value={`/ar/student?tab=services&requestId=${encodeURIComponent(requestPublicId)}`}>
+                تفاصيل هذا الطلب (#{requestPublicId})
+              </option>
+              <option value="/ar/student?tab=messages">المحادثة الموحدة (مراسلاتي)</option>
+              <option value="/ar/student?tab=documents">مركز مستنداتي (لاستكمال مستند)</option>
+              <option value="/ar/student?tab=services">قسم خدماتي والفواتير</option>
+            </select>
           </label>
 
           <div className="space-y-1.5 rounded-lg border border-slate-200 p-2.5">
@@ -791,5 +1042,592 @@ export function AdminCustomStudentNotificationModal({
         </form>
       </div>
     </div>
+  );
+}
+
+
+export interface AdminRequestV9Details {
+  subItems: Array<{
+    id: string;
+    parentRequestId: string;
+    serviceId: string;
+    serviceTitle: string;
+    requirementKey: string | null;
+    status: string;
+    assignedStaffId: string | null;
+    manaratakFeeMinor: number;
+    externalFeeMinor: number;
+    currencyCode: string;
+    pricingMode: string;
+    notes: string | null;
+  }>;
+  quotes: Array<{
+    id: string;
+    version: number;
+    status: string;
+    currencyCode: string;
+    manaratakFeeMinor: number;
+    externalFeeMinor: number;
+    totalMinor: number;
+    lineItems: Array<{ label: string; kind: string; amountMinor: number }>;
+    notes: string | null;
+    proposedAt: string | null;
+    decidedAt: string | null;
+  }>;
+  activeQuote: AdminRequestV9Details['quotes'][number] | null;
+  applicationLink: {
+    id: string;
+    trackerId: string;
+    opportunityKind: string;
+    opportunityId: string | null;
+    cycleId: string | null;
+    tracker: {
+      id: string;
+      scholarshipId: string;
+      scholarshipSlug: string | null;
+      stage: string;
+      status: string;
+      deadlineAt: string | null;
+    } | null;
+  } | null;
+  requirementReviews: Array<{
+    id: string;
+    requirementKey: string;
+    requirementLabel: string;
+    requirementSource: string;
+    required: boolean;
+    documentId: string | null;
+    assetId: string | null;
+    status: string;
+    reviewReason: string | null;
+    reviewedAt: string | null;
+  }>;
+}
+
+/**
+ * Admin V9 Panel 4: Requirement & Document Checklist Review inside Documents tab.
+ */
+export function AdminRequestRequirementsReviewPanel({
+  requestId,
+  requestPublicId,
+  canReview,
+}: {
+  requestId: string;
+  requestPublicId: string;
+  canReview: boolean;
+}) {
+  const [reviews, setReviews] = useState<AdminRequestV9Details['requirementReviews']>([]);
+  const [loading, setLoading] = useState(true);
+  const [reasonByKey, setReasonByKey] = useState<Record<string, string>>({});
+  const [newLabel, setNewLabel] = useState('');
+  const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await adminApiClient.request<{ data: AdminRequestV9Details }>(
+        `/admin/services/requests/${encodeURIComponent(requestId)}/v9-details`,
+      );
+      setReviews(res.data?.requirementReviews ?? []);
+    } catch {
+      setReviews([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [requestId]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const submitReview = async (
+    requirementKey: string,
+    requirementLabel: string,
+    status: 'APPROVED' | 'REJECTED' | 'REPLACEMENT_REQUIRED' | 'PENDING',
+    notifyChat = false,
+  ) => {
+    setBusyKey(requirementKey);
+    setError(null);
+    setFeedback(null);
+    try {
+      const reason = (reasonByKey[requirementKey] || '').trim();
+      await adminApiClient.request(
+        `/admin/services/requests/${encodeURIComponent(requestId)}/requirements/review`,
+        {
+          method: 'POST',
+          headers: { 'Idempotency-Key': createAdminIdempotencyKey() },
+          body: JSON.stringify({
+            requirementKey,
+            requirementLabel,
+            status,
+            ...(reason ? { reviewReason: reason } : {}),
+          }),
+        },
+      );
+      if (notifyChat) {
+        await adminApiClient.request(
+          `/admin/services/requests/${encodeURIComponent(requestId)}/messages`,
+          {
+            method: 'POST',
+            headers: { 'Idempotency-Key': createAdminIdempotencyKey() },
+            body: JSON.stringify({
+              body: `يرجى استكمال أو استبدال المتطلب «${requirementLabel}» للطلب #${requestPublicId}${reason ? `: ${reason}` : '.'}`,
+              internal: false,
+              attachRequestContext: true,
+            }),
+          },
+        );
+      }
+      setFeedback(`تم تحديث مراجعة المتطلب «${requirementLabel}» بنجاح.`);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'تعذر حفظ قرار مراجعة المتطلب.');
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
+  return (
+    <section className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-xs font-bold text-slate-900 inline-flex items-center gap-1.5">
+          <ClipboardCheck size={15} className="text-teal-700" />
+          مراجعة المتطلبات والمستندات ({reviews.length})
+        </h3>
+        <button type="button" className="sf-secondary" onClick={() => void load()}>
+          <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
+          تحديث
+        </button>
+      </div>
+
+      {feedback && <p className="text-xs font-bold text-teal-800">{feedback}</p>}
+      {error && <p role="alert" className="text-xs font-bold text-red-700">{error}</p>}
+
+      {loading ? (
+        <p className="text-xs text-slate-500">جارٍ تحميل قائمة المتطلبات...</p>
+      ) : reviews.length === 0 ? (
+        <p className="text-xs text-slate-500">لا توجد متطلبات مسجلة بعد لهذا الطلب. يمكنك إضافة متطلب جديد أدناه.</p>
+      ) : (
+        <div className="space-y-2">
+          {reviews.map((rev) => (
+            <div key={rev.id} className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-xs space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <strong className="text-slate-900">{rev.requirementLabel}</strong>
+                  <span className="mr-2 text-[11px] text-slate-500">
+                    ({rev.requirementSource === 'OFFICIAL' ? 'متطلب رسمي' : 'متطلب خدمة'})
+                  </span>
+                </div>
+                <span className="rounded-full bg-white border border-slate-200 px-2 py-0.5 text-[11px] font-bold text-slate-700">
+                  {rev.status}
+                </span>
+              </div>
+              {rev.reviewReason && (
+                <p className="text-[11px] text-amber-800">سبب المراجعة: {rev.reviewReason}</p>
+              )}
+              {canReview && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <input
+                    type="text"
+                    value={reasonByKey[rev.requirementKey] ?? ''}
+                    onChange={(e) =>
+                      setReasonByKey((prev) => ({ ...prev, [rev.requirementKey]: e.target.value }))
+                    }
+                    placeholder="سبب الرفض أو الاستبدال (اختياري)..."
+                    className="flex-1 min-w-[160px] rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
+                  />
+                  <button
+                    type="button"
+                    disabled={busyKey === rev.requirementKey}
+                    onClick={() => void submitReview(rev.requirementKey, rev.requirementLabel, 'APPROVED')}
+                    className="sf-primary"
+                  >
+                    اعتماد
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busyKey === rev.requirementKey}
+                    onClick={() =>
+                      void submitReview(rev.requirementKey, rev.requirementLabel, 'REPLACEMENT_REQUIRED', true)
+                    }
+                    className="sf-secondary"
+                  >
+                    طلب استبدال بالمحادثة
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busyKey === rev.requirementKey}
+                    onClick={() => void submitReview(rev.requirementKey, rev.requirementLabel, 'REJECTED')}
+                    className="sf-secondary text-red-700"
+                  >
+                    رفض
+                  </button>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {canReview && (
+        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200 text-xs">
+          <input
+            type="text"
+            value={newLabel}
+            onChange={(e) => setNewLabel(e.target.value)}
+            placeholder="إضافة متطلب مستند ناقص وطلبه من الطالب في المحادثة..."
+            className="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5"
+          />
+          <button
+            type="button"
+            disabled={!newLabel.trim() || busyKey === '__new__'}
+            onClick={() => {
+              const key = `req_${Date.now()}`;
+              void submitReview(key, newLabel.trim(), 'REPLACEMENT_REQUIRED', true).then(() =>
+                setNewLabel(''),
+              );
+            }}
+            className="sf-secondary"
+          >
+            <Plus size={13} />
+            طلب مستند ناقص في المحادثة
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/**
+ * Admin V9 Panel 5: Sub-Services / Add-ons linked under a Parent Request.
+ */
+export function AdminRequestSubItemsPanel({
+  requestId,
+  canManage,
+}: {
+  requestId: string;
+  canManage: boolean;
+}) {
+  const [subItems, setSubItems] = useState<AdminRequestV9Details['subItems']>([]);
+  const [loading, setLoading] = useState(true);
+  const [serviceTitle, setServiceTitle] = useState('');
+  const [feeUsd, setFeeUsd] = useState('0');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await adminApiClient.request<{ data: AdminRequestV9Details }>(
+        `/admin/services/requests/${encodeURIComponent(requestId)}/v9-details`,
+      );
+      setSubItems(res.data?.subItems ?? []);
+    } catch {
+      setSubItems([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [requestId]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const handleAdd = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!serviceTitle.trim() || saving) return;
+    setSaving(true);
+    setError(null);
+    try {
+      await adminApiClient.request(
+        `/admin/services/requests/${encodeURIComponent(requestId)}/sub-items`,
+        {
+          method: 'POST',
+          headers: { 'Idempotency-Key': createAdminIdempotencyKey() },
+          body: JSON.stringify({
+            serviceId: `addon-${Date.now()}`,
+            serviceTitle: serviceTitle.trim(),
+            manaratakFeeMinor: Math.max(0, Math.round(Number(feeUsd || 0) * 100)),
+            externalFeeMinor: 0,
+            currencyCode: 'USD',
+            pricingMode: Number(feeUsd || 0) > 0 ? 'FIXED' : 'QUOTE',
+          }),
+        },
+      );
+      setServiceTitle('');
+      setFeeUsd('0');
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'تعذر إضافة الخدمة الفرعية.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleStatusChange = async (subItemId: string, status: string) => {
+    setSaving(true);
+    try {
+      await adminApiClient.request(
+        `/admin/services/requests/${encodeURIComponent(requestId)}/sub-items/${encodeURIComponent(subItemId)}`,
+        {
+          method: 'PATCH',
+          headers: { 'Idempotency-Key': createAdminIdempotencyKey() },
+          body: JSON.stringify({ status }),
+        },
+      );
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'تعذر تحديث حالة الخدمة الفرعية.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <section className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-3">
+      <h3 className="text-xs font-bold text-slate-900 inline-flex items-center gap-1.5">
+        <Layers size={15} className="text-teal-700" />
+        الخدمات الفرعية المرتبطة بالطلب ({subItems.length})
+      </h3>
+      {error && <p role="alert" className="text-xs font-bold text-red-700">{error}</p>}
+      {loading ? (
+        <p className="text-xs text-slate-500">جارٍ التحميل...</p>
+      ) : subItems.length === 0 ? (
+        <p className="text-xs text-slate-500">لا توجد خدمات فرعية مرتبطة بهذا الطلب حالياً.</p>
+      ) : (
+        <div className="space-y-1.5 text-xs">
+          {subItems.map((sub) => (
+            <div key={sub.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+              <div>
+                <strong className="text-slate-900">{sub.serviceTitle}</strong>
+                <span className="block text-[11px] text-slate-500">
+                  رسوم منارتك: {(sub.manaratakFeeMinor / 100).toFixed(2)} {sub.currencyCode}
+                </span>
+              </div>
+              {canManage ? (
+                <select
+                  value={sub.status}
+                  disabled={saving}
+                  onChange={(e) => void handleStatusChange(sub.id, e.target.value)}
+                  className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
+                >
+                  <option value="PENDING">بانتظار البدء</option>
+                  <option value="IN_PROGRESS">قيد التنفيذ</option>
+                  <option value="READY_FOR_DELIVERY">جاهزة للتسليم</option>
+                  <option value="COMPLETED">مكتملة</option>
+                  <option value="CANCELLED">ملغاة</option>
+                </select>
+              ) : (
+                <span className="font-bold text-slate-700">{sub.status}</span>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+      {canManage && (
+        <form onSubmit={handleAdd} className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200 text-xs">
+          <input
+            type="text"
+            value={serviceTitle}
+            onChange={(e) => setServiceTitle(e.target.value)}
+            placeholder="اسم خدمة فرعية (مثال: ترجمة شهادة التخرج)"
+            className="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5"
+          />
+          <input
+            type="number"
+            min="0"
+            step="0.5"
+            value={feeUsd}
+            onChange={(e) => setFeeUsd(e.target.value)}
+            placeholder="الرسوم USD"
+            className="w-24 rounded-lg border border-slate-300 px-2 py-1.5"
+          />
+          <button type="submit" disabled={saving || !serviceTitle.trim()} className="sf-secondary">
+            <Plus size={13} />
+            إضافة خدمة فرعية
+          </button>
+        </form>
+      )}
+    </section>
+  );
+}
+
+/**
+ * Admin V9 Panel 6: Quote Proposal & Finance Transparency Panel inside Finance tab.
+ */
+export function AdminRequestQuotesPanel({
+  requestId,
+  canPropose,
+  onQuoteCreated,
+}: {
+  requestId: string;
+  canPropose: boolean;
+  onQuoteCreated?: () => void;
+}) {
+  const [quotes, setQuotes] = useState<AdminRequestV9Details['quotes']>([]);
+  const [loading, setLoading] = useState(true);
+  const [manaratakFee, setManaratakFee] = useState('');
+  const [externalFee, setExternalFee] = useState('0');
+  const [currencyCode, setCurrencyCode] = useState('USD');
+  const [notes, setNotes] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await adminApiClient.request<{ data: AdminRequestV9Details }>(
+        `/admin/services/requests/${encodeURIComponent(requestId)}/v9-details`,
+      );
+      setQuotes(res.data?.quotes ?? []);
+    } catch {
+      setQuotes([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [requestId]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const handlePropose = async () => {
+    const mMinor = Math.max(0, Math.round(Number(manaratakFee || 0) * 100));
+    const eMinor = Math.max(0, Math.round(Number(externalFee || 0) * 100));
+    if (mMinor + eMinor <= 0 || saving) {
+      setError('أدخل مبلغاً موجباً لرسوم منارتك أو الرسوم الخارجية.');
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    setFeedback(null);
+    try {
+      await adminApiClient.request(
+        `/admin/services/requests/${encodeURIComponent(requestId)}/quotes`,
+        {
+          method: 'POST',
+          headers: { 'Idempotency-Key': createAdminIdempotencyKey() },
+          body: JSON.stringify({
+            currencyCode,
+            manaratakFeeMinor: mMinor,
+            externalFeeMinor: eMinor,
+            lineItems: [
+              ...(mMinor > 0 ? [{ label: 'رسوم تنفيذ الخدمة لدى منارتك', kind: 'MANARATAK_FEE', amountMinor: mMinor }] : []),
+              ...(eMinor > 0 ? [{ label: 'رسوم الجهة الخارجية التقديرية', kind: 'EXTERNAL_FEE', amountMinor: eMinor }] : []),
+            ],
+            ...(notes.trim() ? { notes: notes.trim() } : {}),
+          }),
+        },
+      );
+      setManaratakFee('');
+      setExternalFee('0');
+      setNotes('');
+      setFeedback('تم إرسال عرض السعر التفصيلي للطالب للموافقة أو الرفض.');
+      await load();
+      onQuoteCreated?.();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'تعذر إرسال عرض السعر.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <section className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-3 text-xs">
+      <h3 className="font-bold text-slate-900 inline-flex items-center gap-1.5">
+        <CreditCard size={15} className="text-teal-700" />
+        عروض الأسعار المفصّلة (فصل رسوم منارتك عن الجهات الخارجية)
+      </h3>
+      {feedback && <p className="font-bold text-teal-800">{feedback}</p>}
+      {error && <p role="alert" className="font-bold text-red-700">{error}</p>}
+
+      {loading ? (
+        <p className="text-slate-500">جارٍ تحميل عروض الأسعار...</p>
+      ) : quotes.length === 0 ? (
+        <p className="text-slate-500">لم يصدر عرض سعر مخصص لهذا الطلب بعد.</p>
+      ) : (
+        <div className="space-y-2">
+          {quotes.map((q) => (
+            <div key={q.id} className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 space-y-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 font-bold">
+                <span>
+                  عرض السعر v{q.version} — الإجمالي {(q.totalMinor / 100).toFixed(2)} {q.currencyCode}
+                </span>
+                <span className="rounded-full bg-white border border-slate-300 px-2 py-0.5 text-[11px]">
+                  {q.status}
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-600">
+                رسوم منارتك: {(q.manaratakFeeMinor / 100).toFixed(2)} {q.currencyCode} · رسوم جهات خارجية:{' '}
+                {(q.externalFeeMinor / 100).toFixed(2)} {q.currencyCode}
+              </p>
+              {q.notes && <p className="text-[11px] text-slate-700">{q.notes}</p>}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {canPropose && (
+        <div role="group" aria-label="إصدار عرض سعر جديد للطالب" className="space-y-2 pt-2 border-t border-slate-200">
+          <strong className="block text-slate-800">إصدار عرض سعر جديد للطالب</strong>
+          <div className="grid gap-2 sm:grid-cols-3">
+            <label className="block">
+              <span>رسوم منارتك</span>
+              <input
+                type="number"
+                min="0"
+                step="0.5"
+                value={manaratakFee}
+                onChange={(e) => setManaratakFee(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5"
+              />
+            </label>
+            <label className="block">
+              <span>رسوم جهات خارجية</span>
+              <input
+                type="number"
+                min="0"
+                step="0.5"
+                value={externalFee}
+                onChange={(e) => setExternalFee(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5"
+              />
+            </label>
+            <label className="block">
+              <span>العملة</span>
+              <select
+                value={currencyCode}
+                onChange={(e) => setCurrencyCode(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5"
+              >
+                <option value="USD">USD</option>
+                <option value="SAR">SAR</option>
+                <option value="EUR">EUR</option>
+                <option value="YER">YER</option>
+              </select>
+            </label>
+          </div>
+          <textarea
+            rows={2}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder="تفاصيل العرض وشروط الرسوم الخارجية..."
+            className="w-full rounded-lg border border-slate-300 p-2"
+          />
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() => void handlePropose()}
+            className="sf-primary"
+          >
+            {saving ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
+            إرسال عرض السعر للطالب
+          </button>
+        </div>
+      )}
+    </section>
   );
 }

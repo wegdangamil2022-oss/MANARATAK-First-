@@ -1,617 +1,632 @@
 {
-  "version": 1,
-  "authority": "MNT-AUD-0079",
-  "defaultPolicy": "FAIL_CLOSED",
-  "migrations": {
-    "20260806172001_init_schema": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260809161800_add_administrative_region": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260810000000_add_degree_level": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260811191618_init_session_model": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260811210000_add_credential_model": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260813000000_add_transactional_outbox": {
-      "recoveryClass": "ROLLBACK_SQL",
-      "artifact": "packages/infrastructure/prisma/migrations/20260813000000_add_transactional_outbox/rollback.sql",
-      "decision": "Reviewed reverse SQL is checked in next to the migration."
-    },
-    "20260814000100_import_worker_leases": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260814000200_add_normalized_university_platform": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260817010000_translation_phase7_11_extensions": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260820231500_normalize_scholarship_model": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260821233000_add_course_persistence": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260822010000_external_course_provider_registry": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260822011000_seed_external_course_providers": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260822040000_course_relationships": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260822050000_remove_shared_freecodecamp_youtube_domain": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260823010000_course_language_review_snapshot": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260823020000_scholarship_lifecycle_language_document_refs": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260823030000_import_source_registry": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260824010000_scholarship_import_decision_record_fks": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260824030000_international_test_fee_currency_reference": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260824120000_phase13_native_learning_persistence": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260824170000_phase17_enterprise_ai_platform": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260824180000_phase18_enterprise_student_tools": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260824190000_phase19_enterprise_finance_payments": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260824200000_phase14_enterprise_certificates": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260824200000_phase15_enterprise_student_workspace": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260824213000_phase16_enterprise_cms": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260825010000_phase15_phase16_mandatory_closure": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260825180000_w2_enterprise_event_durability": {
-      "recoveryClass": "ROLLBACK_SQL",
-      "artifact": "packages/infrastructure/prisma/migrations/20260825180000_w2_enterprise_event_durability/rollback.sql",
-      "decision": "Reviewed reverse SQL is checked in next to the migration."
-    },
-    "20260825190000_w3_reference_city_identity": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260825210000_w4_finance_safety_core": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260825220000_w5_international_test_canonical_integrity": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260825234500_w7_university_source_identity": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260826001500_w8_scholarship_architecture": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260826013000_w9_course_lifecycle": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260826024500_w10_certificate_trust_model": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260826034000_w11_student_lifecycle_consent_stats": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260826045000_w12_ai_governance_execution_safety": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260826183000_w13_student_tools_integrity": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260826194500_w14_cms_integrity": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260903190000_p7_canonical_geography_country_links": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260903210000_p8_late_domain_integrations": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260905014500_cms_domain_links_source_only": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260905033000_course_international_test_relationship": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260905043000_study_destination_profiles_source_only": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260905050000_certificate_brand_defaults": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260906194500_session_refresh_rotation_lineage": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260906204000_reference_governance_lifecycle": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260906223000_foundation_control_plane_persistence": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260906231000_phase20_service_operations_owner_scope": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260906234000_phase21_career_engagement_owner_scope": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
-    },
-    "20260906235500_phase20_phase21_optimistic_concurrency": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Structural concurrency migration; recover shared environments from pre-mutation backup or reprovision a greenfield/disposable target if rollback is required."
-    },
-    "20260907001500_retention_policy_enforcement": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Retention governance migration spans Import/Audit/Asset plus evidence record; recover shared environments from pre-mutation backup or reprovision a greenfield/disposable target."
-    },
-    "20260907010000_w3_durable_background_jobs": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Background worker durability tables may contain execution/DLQ evidence after activation. rollback.sql is authorized only for disposable migration-replay targets; shared environments recover from pre-mutation backup or a forward fix."
-    },
-    "20260907011000_w3_outbox_lease_fencing": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Outbox claim-token fencing changes active delivery ownership semantics. rollback.sql is authorized only for disposable migration-replay targets; shared environments recover from pre-mutation backup or a forward fix."
-    },
-    "20260907013000_w3_notification_delivery": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Notification delivery tables may contain operational and provider delivery evidence after activation. rollback.sql is authorized only for disposable migration-replay targets; shared environments recover from a pre-mutation backup or a forward fix."
-    },
-    "20260907013000_w4_api_idempotency": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Idempotency records may contain replay and request-outcome evidence after activation; shared environments recover from a pre-mutation backup or a forward fix rather than destructive automatic rollback."
-    },
-    "20260907014000_w4_search_runtime": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Search runtime records may contain operational request evidence after activation; shared environments recover from a pre-mutation backup or a forward fix rather than destructive automatic rollback."
-    },
-    "20260907014500_w4_iam_breakglass": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Emergency-access records are security/audit evidence and must not be silently dropped by rollback; shared environments recover from a pre-mutation backup or a reviewed forward fix."
-    },
-    "20260907023000_w5_student_application_tracker": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Student application tracker/checklist records become private student-state and reminder evidence after activation; shared environments recover from pre-mutation backup or a reviewed forward fix rather than destructive rollback."
-    },
-    "20260907030000_m7_batch_a2_structural_reconciliation": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Historical M7 reconciliation: no reviewed reverse SQL exists. Restore the verified pre-mutation backup in shared environments, or reprovision a disposable target. Applied SQL and checksums remain immutable."
-    },
-    "20260907033000_m7_batch_b_index_reconciliation": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Historical M7 reconciliation: no reviewed reverse SQL exists. Restore the verified pre-mutation backup in shared environments, or reprovision a disposable target. Applied SQL and checksums remain immutable."
-    },
-    "20260907040000_m7_batch_c_fk_reconciliation": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Historical M7 reconciliation: no reviewed reverse SQL exists. Restore the verified pre-mutation backup in shared environments, or reprovision a disposable target. Applied SQL and checksums remain immutable."
-    },
-    "20261001010000_m10_region_governance": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Unapplied source migration. After authoring starts, restoring a backup is required to preserve region lifecycle, aliases, versions and dependent relationships; no destructive reverse SQL is asserted."
-    },
-    "20261009070000_import_governance_receipts": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Additive import control-plane evidence must be retained; recover from pre-mutation backup or reprovision a disposable target. No destructive reverse SQL is asserted."
-    },
-    "20261009010000_eap_asset_reference_serialization": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source classification only; no database execution. Asset-reference triggers serialize active references across owners. Removing them permits invalid references; recover a shared environment from a verified backup or a reviewed forward fix."
-    },
-    "20261009020000_eap_restore_operation_barrier": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source classification only; no database execution. Restore-operation barriers protect in-flight external operations. Recovery must preserve operational intent and storage reconciliation; use pre-mutation backup or a reviewed forward fix."
-    },
-    "20261009030000_eap_archive_operation_barrier": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source classification only; no database execution. Archive-operation barriers protect in-flight provider intent. Recover from pre-mutation backup with storage reconciliation or a reviewed forward fix; do not drop the barrier on a live operation."
-    },
-    "20261009040000_settings_override_history": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source classification only; no database execution. Setting history stores clear-override operations and reasons. Dropping columns loses audit meaning; shared targets require backup recovery or a reviewed forward fix."
-    },
-    "20261009050000_settings_current_version_ownership": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source classification only; no database execution. Deferred same-owner settings pointers protect version integrity. Existing anomalies need independent diagnostics; restore a verified pre-mutation backup or use a reviewed forward fix."
-    },
-    "20261009060000_settings_definition_validation_rules": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source classification only; no database execution. Validation rules become policy evidence once definitions are authored. Preserve them via backup restore or a reviewed forward fix rather than dropping stored rules."
-    },
-    "20261010000000_course_assessment_type": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source classification only; no database execution. Assignment types and submission index support historical learning evidence. Removing type storage can reinterpret assignments as quizzes; restore backup or use a reviewed forward fix."
-    },
-    "20261010010000_taxonomy_owner_import_review": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source classification only; no database execution. Owner review receipts and primary-parent uniqueness are governance evidence. Restore backup or use a reviewed forward fix; never discard approvals or silently rewrite relationships."
-    },
-    "20261010020000_reference_owner_review": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source classification only; no database execution. Reference owner decisions and standard snapshots contain approval/source evidence. Restore a verified backup or use a reviewed forward fix; no destructive reverse SQL is asserted."
-    },
-    "20261010100000_tests_publication_governance": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source classification only; no database execution. Immutable publication snapshots and evidence history must survive recovery. Restore a pre-mutation backup or apply a reviewed forward fix; do not delete review history."
-    },
-    "20261010120000_major_review_governance": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source classification only; no database execution. Major candidate decisions and immutable publication snapshots are governance evidence. Restore a verified backup or use a reviewed forward fix rather than dropping historical decisions."
-    },
-    "20261010170000_p11_unit_source_identity": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source classification only; no database execution. Source-identity uniqueness protects canonical University units. Restore a verified backup or use a reviewed forward fix; inspect duplicate historical pairs before activation."
-    },
-    "20261010180000_certificate_issuer_pending_default": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source classification only; no database execution. Issuer trust transition changes existing external-issuer status and cannot be reversed by blanket activation. Restore a verified pre-mutation backup or a reviewed forward fix preserving credential history."
-    },
-    "20261010183000_p12_scholarship_revision": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source classification only; no database execution. Scholarship revision participates in concurrency and audited authoring. Restore backup or use a reviewed forward fix rather than resetting revision evidence."
-    },
-    "20261011051500_cms_review_snapshot_hash": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/reviews/section-16-migration-recovery.md",
-      "decision": "Source-only CMS governance change; no database execution. Restore a verified pre-migration backup including editorial/review/publication history, or apply a reviewed forward fix. Do not drop snapshot, editor, version or approval evidence to reverse the application rollout."
-    },
-    "20261011052500_cms_public_site_snapshots": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/reviews/section-16-migration-recovery.md",
-      "decision": "Source-only CMS governance change; no database execution. Restore a verified pre-migration backup including editorial/review/publication history, or apply a reviewed forward fix. Do not drop snapshot, editor, version or approval evidence to reverse the application rollout."
-    },
-    "20261011053500_cms_redirect_version": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/reviews/section-16-migration-recovery.md",
-      "decision": "Source-only CMS governance change; no database execution. Restore a verified pre-migration backup including editorial/review/publication history, or apply a reviewed forward fix. Do not drop snapshot, editor, version or approval evidence to reverse the application rollout."
-    },
-    "20261011065000_cms_block_schema_approval": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/reviews/section-16-migration-recovery.md",
-      "decision": "Source-only CMS governance change; no database execution. Restore a verified pre-migration backup including editorial/review/publication history, or apply a reviewed forward fix. Do not drop snapshot, editor, version or approval evidence to reverse the application rollout."
-    },
-    "20261011075500_cms_root_last_editor": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/reviews/section-16-migration-recovery.md",
-      "decision": "Source-only CMS governance change; no database execution. Restore a verified pre-migration backup including editorial/review/publication history, or apply a reviewed forward fix. Do not drop snapshot, editor, version or approval evidence to reverse the application rollout."
-    },
-    "20261011114500_cms_bounded_search_indexes": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/reviews/section-16-migration-recovery.md",
-      "decision": "Source-only CMS governance change; no database execution. Restore a verified pre-migration backup including editorial/review/publication history, or apply a reviewed forward fix. Do not drop snapshot, editor, version or approval evidence to reverse the application rollout."
-    },
-    "20261011150000_ai_workflow_execution_plan": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/reviews/section-17-migration-recovery.md",
-      "decision": "Expand-only requester/plan columns; preserve ownership, budgets and immutable bindings through backup restore or reviewed forward fix. No reverse SQL or execution asserted."
-    },
-    "20261011180000_p15_private_tool_results": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/reviews/section-19-migration-recovery.md",
-      "decision": "Unapplied additive expansion. Rehearse backup restore after section 28; no down SQL or legacy plaintext backfill is executed."
-    },
-    "20261011180100_p18_release_governance": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/reviews/section-19-migration-recovery.md",
-      "decision": "Unapplied additive expansion. Rehearse backup restore after section 28; no down SQL or legacy plaintext backfill is executed."
-    },
-    "20261012010000_section23_channel_delivery": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/reviews/section-23-migration-recovery.md",
-      "decision": "Source-only additive channel checkpoints, immutable template snapshots and reservation ledger. Preserve receipts/replay fingerprints; recover with a verified backup or reviewed forward fix. Not applied."
-    },
-    "20261011221500_section20_financial_safety": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/reviews/section-20-migration-recovery.md",
-      "decision": "Source-only unapplied additive safety migration. Disable dispatch/maintenance first; preserve immutable intents, approval, outbox and financial evidence. Recover with a verified compatible backup and reconcile external outcomes, or use a reviewed forward fix. No destructive down SQL authorized."
-    },
-    "20261012000000_section21_service_safety": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/reviews/section-21-migration-recovery.md",
-      "decision": "Source-only unapplied additive safety migration. Disable dispatch/maintenance first; preserve immutable intents, approval, outbox and financial evidence. Recover with a verified compatible backup and reconcile external outcomes, or use a reviewed forward fix. No destructive down SQL authorized."
-    },
-    "20261012010000_section21_close_source": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/reviews/section-21-migration-recovery.md",
-      "decision": "Source-only unapplied additive safety migration. Disable dispatch/maintenance first; preserve immutable intents, approval, outbox and financial evidence. Recover with a verified compatible backup and reconcile external outcomes, or use a reviewed forward fix. No destructive down SQL authorized."
-    },
-    "20261012010000_audit_workspace": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source only. No migration was applied in this work. Drain API/workers and preserve investigation/approval/notification evidence and asset journals. Use a compatible verified backup or a reviewed forward fix; no destructive down SQL is authorized."
-    },
-    "20261012020000_asset_rendition_inventory": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source only. No migration was applied in this work. Drain API/workers and preserve investigation/approval/notification evidence and asset journals. Use a compatible verified backup or a reviewed forward fix; no destructive down SQL is authorized."
-    },
-    "20261012030000_asset_authoritative_reconciliation": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source only. No migration was applied in this work. Drain API/workers and preserve investigation/approval/notification evidence and asset journals. Use a compatible verified backup or a reviewed forward fix; no destructive down SQL is authorized."
-    },
-    "20261012040000_settings_governance": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source only, unapplied. Preserve immutable Settings history, dependency policy and approval evidence; drain writers. Use a reviewed compatible backup/forward fix. No destructive down SQL is authorized."
-    },
-    "20261013010000_major_import_owner_review": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source only, unapplied. Preserve P10 review and receipt/publication evidence; drain writers and use a reviewed compatible backup or forward fix. No destructive down SQL."
-    },
-    "20261013020000_university_program_workspace": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source only, unapplied. Preserve stable program/intake identities, language links and audit/outbox evidence. Drain writers and recover through a reviewed compatible backup or forward fix; no destructive rollback or backfill is authorized."
-    },
-    "20261013200000_certificate_authority_delegations": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source classification only; no database execution or observed application state asserted. Preserve delegation identity, independent approvals, asset checksums and certificate authority history, including EAP reference/lifecycle guards. Shared environments require a verified compatible pre-mutation backup and reviewed restore/reconciliation or forward fix; no destructive down SQL is authorized. Fresh disposable targets may be reprovisioned under the existing policy."
-    },
-    "20261013210000_student_support_owner_read_health": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source classification only; no database execution or observed application state asserted. Preserve private student ownership and owner-read observation state; do not confuse missing observations with healthy owner reads. Shared environments require a verified compatible pre-mutation backup and reviewed restore/reconciliation or forward fix; no destructive down SQL is authorized. Fresh disposable targets may be reprovisioned under the existing policy."
-    },
-    "20261014010000_owner_translation_receipt": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source classification only; no database execution or observed application state asserted. Preserve unique owner/handoff receipts, approval/reviewer identity and applied/no-change digests; do not delete replay evidence or enable translation authoring. Shared environments require a verified compatible pre-mutation backup and reviewed restore/reconciliation or forward fix; no destructive down SQL is authorized. Fresh disposable targets may be reprovisioned under the existing policy."
-    },
-    "20261014090000_study_destination_governance_source_only": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source classification only; no database execution or observed application state asserted. Retain revision, governance provenance and city references while compatible old readers run; no blanket approval backfill or destructive removal of governance. Shared environments require a verified compatible pre-mutation backup and reviewed restore/reconciliation or forward fix; no destructive down SQL is authorized. Fresh disposable targets may be reprovisioned under the existing policy."
-    },
-    "20261014193000_section27_tracker_cycles": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source classification only; no database execution or observed application state asserted. Preserve LEGACY snapshots, cycle-specific tracker uniqueness, private document bindings, consent and retention history; do not collapse cycles or discard bindings. Shared environments require a verified compatible pre-mutation backup and reviewed restore/reconciliation or forward fix; no destructive down SQL is authorized. Fresh disposable targets may be reprovisioned under the existing policy."
-    },
-    "20261015020000_search_request_actor_boundary": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source classification only; no database execution or observed application state asserted. Preserve actor ownership and private historic NULL ownership; never backfill a guessed actor or expose records during an application rollback. Shared environments require a verified compatible pre-mutation backup and reviewed restore/reconciliation or forward fix; no destructive down SQL is authorized. Fresh disposable targets may be reprovisioned under the existing policy."
-    },
-    "20261015020000_student_tool_test_discovery": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source classification only; no database execution or observed application state asserted. Preserve owner/test revisions, opt-in review decisions, unique links and independent reviewer evidence in the student-tools owner. Shared environments require a verified compatible pre-mutation backup and reviewed restore/reconciliation or forward fix; no destructive down SQL is authorized. Fresh disposable targets may be reprovisioned under the existing policy."
-    },
-    "20261015020100_service_test_discovery": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source classification only; no database execution or observed application state asserted. Preserve owner/test revisions, opt-in review decisions, unique links and independent reviewer evidence in the services owner. Shared environments require a verified compatible pre-mutation backup and reviewed restore/reconciliation or forward fix; no destructive down SQL is authorized. Fresh disposable targets may be reprovisioned under the existing policy."
-    },
-    "20261015030000_student_document_review": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source classification only; no database execution or observed application state asserted. Preserve consent windows, retention bounds and version/asset-bound human attestations; do not drop private review evidence. Shared environments require a verified compatible pre-mutation backup and reviewed restore/reconciliation or forward fix; no destructive down SQL is authorized. Fresh disposable targets may be reprovisioned under the existing policy."
-    },
-    "20261015031000_scholarship_reference_lifecycle": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source classification only; no database execution or observed application state asserted. Preserve immutable scholarship identity, approved reference transitions and anti-deletion/history triggers; do not transfer private student cycles or remove approved decisions. Shared environments require a verified compatible pre-mutation backup and reviewed restore/reconciliation or forward fix; no destructive down SQL is authorized. Fresh disposable targets may be reprovisioned under the existing policy."
-    },
-    "20261015100000_student_document_asset_boundary": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source classification only; no database execution or observed application state asserted. Preserve owner bindings, restrictive asset FK and EAP lifecycle guards. Inventory existing orphans before any separate VALIDATE; do not invent asset references, delete bindings or remove safety guards to roll back. Shared environments require a verified compatible pre-mutation backup and reviewed restore/reconciliation or forward fix; no destructive down SQL is authorized. Fresh disposable targets may be reprovisioned under the existing policy."
-    },
-    "20261016150000_post28_schema_reconciliation": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Reprovision a fresh disposable target; shared environments require pre-mutation backup and separate authorization. No reverse validation or row repair asserted."
-    },
-    "20261019000100_admission_null_identity": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Preserve the four-column NULLS NOT DISTINCT admission identity and all existing rows. A failed apply rolls back its index replacement atomically; do not drop the stronger index or delete conflicting rows as recovery. Applied shared targets require a verified compatible pre-mutation backup, reconciliation of subsequent writes and separate restore or forward-fix authorization. Local promotion review and measured backup/restore evidence: docs/remediation/POST28_R06_NULL_IDENTITY_ROLLOUT_REVIEW_2026-10-19.md and docs/remediation/POST28_R06_CORE_CLOSURE_2026-10-19.md. Those proofs authorize only fresh isolated synthetic labs, not shared-target recovery. No destructive down SQL is authorized."
-    },
-    "20261024000200_review_workspace": {
-      "recoveryClass": "FORWARD_FIX_ONLY",
-      "artifact": "docs/operations/REVIEW_WORKSPACE_MIGRATION_RECOVERY.md",
-      "decision": "Additive coordination and read-through projection only. Preserve assignment, review history, audit and notification receipts on application rollback. New attested synthetic PostgreSQL 16 rehearsal only; no original, Neon or production execution authorized."
-    },
-    "20261024000100_executive_dashboard_analytics": {
-      "recoveryClass": "FORWARD_FIX_ONLY",
-      "artifact": "docs/operations/EXECUTIVE_DASHBOARD_MIGRATION_RECOVERY.md",
-      "decision": "Additive schema only; retain consent, service attestations, ledger and outbox on application rollback. Disable collection/commands and prepare a reviewed forward fix. Isolated synthetic PostgreSQL 16 rehearsal only; shared target execution requires its normal backup, review and mutation gates."
-    },
-    "20261025210000_course_lesson_content_blocks": {
-      "recoveryClass": "FORWARD_FIX_ONLY",
-      "artifact": "docs/operations/COURSE_CONTENT_BLOCKS_MIGRATION_RECOVERY.md",
-      "decision": "Additive course lecture blocks and indexes. Retain blocks, references and audit on application rollback; never drop populated teaching content. Restore the pre-activation backup only under an explicit recovery decision. Shared-target execution requires explicit owner authorization, backup, exact target/role verification and the existing mutation gate."
-    },
-    "20261028000100_staff_draft_organization": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Preserve organization drafts, employee bindings and revision history; do not drop populated organization storage. Source classification only, not execution approval. Shared targets require a verified compatible pre-mutation backup, reconciliation of subsequent writes and separate restore or forward-fix authorization. Fresh attested disposable targets may be reprovisioned under the existing policy. No destructive down SQL is authorized."
-    },
-    "20261028000200_student_support_cases": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Preserve private support cases, participants, messages, attachments, audit and outbox receipts; do not delete conversation evidence. Source classification only, not execution approval. Shared targets require a verified compatible pre-mutation backup, reconciliation of subsequent writes and separate restore or forward-fix authorization. Fresh attested disposable targets may be reprovisioned under the existing policy. No destructive down SQL is authorized."
-    },
-    "20261028000300_staff_lifecycle": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Preserve invitation token hashes, activation and departure decisions, approvals and lifecycle history; never reactivate a departed identity or reset MFA as recovery. Source classification only, not execution approval. Shared targets require a verified compatible pre-mutation backup, reconciliation of subsequent writes and separate restore or forward-fix authorization. Fresh attested disposable targets may be reprovisioned under the existing policy. No destructive down SQL is authorized."
-    },
-    "20261117000100_certificate_replacement_one_to_one": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source integration only; migration has not been applied. Preserve approvals, review history, provider checkpoints and certificate replacement links. Shared targets require a verified compatible pre-mutation backup and a reviewed restore or forward fix; no destructive down SQL or data repair is authorized."
-    },
-    "20261117000200_study_destination_review_proof": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source integration only; migration has not been applied. Preserve approvals, review history, provider checkpoints and certificate replacement links. Shared targets require a verified compatible pre-mutation backup and a reviewed restore or forward fix; no destructive down SQL or data repair is authorized."
-    },
-    "20261117000300_course_source_approvals": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source integration only; migration has not been applied. Preserve approvals, review history, provider checkpoints and certificate replacement links. Shared targets require a verified compatible pre-mutation backup and a reviewed restore or forward fix; no destructive down SQL or data repair is authorized."
-    },
-    "20261117000400_study_destination_history_policy": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source integration only; migration has not been applied. Preserve approvals, review history, provider checkpoints and certificate replacement links. Shared targets require a verified compatible pre-mutation backup and a reviewed restore or forward fix; no destructive down SQL or data repair is authorized."
-    },
-    "20261117000500_course_provider_backlog": {
-      "recoveryClass": "BACKUP_RESTORE_REQUIRED",
-      "artifact": "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
-      "decision": "Source integration only; migration has not been applied. Preserve approvals, review history, provider checkpoints and certificate replacement links. Shared targets require a verified compatible pre-mutation backup and a reviewed restore or forward fix; no destructive down SQL or data repair is authorized."
-    }
-  }
+    "version":  1,
+    "authority":  "MNT-AUD-0079",
+    "defaultPolicy":  "FAIL_CLOSED",
+    "migrations":  {
+                       "20260806172001_init_schema":  {
+                                                          "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                          "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                          "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                      },
+                       "20260809161800_add_administrative_region":  {
+                                                                        "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                        "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                        "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                    },
+                       "20260810000000_add_degree_level":  {
+                                                               "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                               "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                               "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                           },
+                       "20260811191618_init_session_model":  {
+                                                                 "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                 "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                 "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                             },
+                       "20260811210000_add_credential_model":  {
+                                                                   "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                   "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                   "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                               },
+                       "20260813000000_add_transactional_outbox":  {
+                                                                       "recoveryClass":  "ROLLBACK_SQL",
+                                                                       "artifact":  "packages/infrastructure/prisma/migrations/20260813000000_add_transactional_outbox/rollback.sql",
+                                                                       "decision":  "Reviewed reverse SQL is checked in next to the migration."
+                                                                   },
+                       "20260814000100_import_worker_leases":  {
+                                                                   "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                   "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                   "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                               },
+                       "20260814000200_add_normalized_university_platform":  {
+                                                                                 "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                                 "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                                 "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                             },
+                       "20260817010000_translation_phase7_11_extensions":  {
+                                                                               "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                               "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                               "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                           },
+                       "20260820231500_normalize_scholarship_model":  {
+                                                                          "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                          "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                          "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                      },
+                       "20260821233000_add_course_persistence":  {
+                                                                     "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                     "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                     "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                 },
+                       "20260822010000_external_course_provider_registry":  {
+                                                                                "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                                "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                                "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                            },
+                       "20260822011000_seed_external_course_providers":  {
+                                                                             "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                             "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                             "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                         },
+                       "20260822040000_course_relationships":  {
+                                                                   "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                   "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                   "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                               },
+                       "20260822050000_remove_shared_freecodecamp_youtube_domain":  {
+                                                                                        "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                                        "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                                        "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                                    },
+                       "20260823010000_course_language_review_snapshot":  {
+                                                                              "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                              "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                              "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                          },
+                       "20260823020000_scholarship_lifecycle_language_document_refs":  {
+                                                                                           "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                                           "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                                           "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                                       },
+                       "20260823030000_import_source_registry":  {
+                                                                     "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                     "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                     "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                 },
+                       "20260824010000_scholarship_import_decision_record_fks":  {
+                                                                                     "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                                     "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                                     "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                                 },
+                       "20260824030000_international_test_fee_currency_reference":  {
+                                                                                        "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                                        "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                                        "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                                    },
+                       "20260824120000_phase13_native_learning_persistence":  {
+                                                                                  "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                                  "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                                  "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                              },
+                       "20260824170000_phase17_enterprise_ai_platform":  {
+                                                                             "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                             "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                             "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                         },
+                       "20260824180000_phase18_enterprise_student_tools":  {
+                                                                               "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                               "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                               "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                           },
+                       "20260824190000_phase19_enterprise_finance_payments":  {
+                                                                                  "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                                  "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                                  "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                              },
+                       "20260824200000_phase14_enterprise_certificates":  {
+                                                                              "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                              "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                              "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                          },
+                       "20260824200000_phase15_enterprise_student_workspace":  {
+                                                                                   "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                                   "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                                   "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                               },
+                       "20260824213000_phase16_enterprise_cms":  {
+                                                                     "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                     "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                     "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                 },
+                       "20260825010000_phase15_phase16_mandatory_closure":  {
+                                                                                "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                                "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                                "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                            },
+                       "20260825180000_w2_enterprise_event_durability":  {
+                                                                             "recoveryClass":  "ROLLBACK_SQL",
+                                                                             "artifact":  "packages/infrastructure/prisma/migrations/20260825180000_w2_enterprise_event_durability/rollback.sql",
+                                                                             "decision":  "Reviewed reverse SQL is checked in next to the migration."
+                                                                         },
+                       "20260825190000_w3_reference_city_identity":  {
+                                                                         "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                         "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                         "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                     },
+                       "20260825210000_w4_finance_safety_core":  {
+                                                                     "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                     "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                     "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                 },
+                       "20260825220000_w5_international_test_canonical_integrity":  {
+                                                                                        "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                                        "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                                        "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                                    },
+                       "20260825234500_w7_university_source_identity":  {
+                                                                            "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                            "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                            "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                        },
+                       "20260826001500_w8_scholarship_architecture":  {
+                                                                          "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                          "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                          "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                      },
+                       "20260826013000_w9_course_lifecycle":  {
+                                                                  "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                  "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                  "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                              },
+                       "20260826024500_w10_certificate_trust_model":  {
+                                                                          "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                          "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                          "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                      },
+                       "20260826034000_w11_student_lifecycle_consent_stats":  {
+                                                                                  "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                                  "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                                  "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                              },
+                       "20260826045000_w12_ai_governance_execution_safety":  {
+                                                                                 "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                                 "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                                 "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                             },
+                       "20260826183000_w13_student_tools_integrity":  {
+                                                                          "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                          "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                          "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                      },
+                       "20260826194500_w14_cms_integrity":  {
+                                                                "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                            },
+                       "20260903190000_p7_canonical_geography_country_links":  {
+                                                                                   "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                                   "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                                   "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                               },
+                       "20260903210000_p8_late_domain_integrations":  {
+                                                                          "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                          "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                          "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                      },
+                       "20260905014500_cms_domain_links_source_only":  {
+                                                                           "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                           "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                           "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                       },
+                       "20260905033000_course_international_test_relationship":  {
+                                                                                     "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                                     "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                                     "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                                 },
+                       "20260905043000_study_destination_profiles_source_only":  {
+                                                                                     "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                                     "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                                     "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                                 },
+                       "20260905050000_certificate_brand_defaults":  {
+                                                                         "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                         "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                         "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                     },
+                       "20260906194500_session_refresh_rotation_lineage":  {
+                                                                               "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                               "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                               "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                           },
+                       "20260906204000_reference_governance_lifecycle":  {
+                                                                             "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                             "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                             "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                         },
+                       "20260906223000_foundation_control_plane_persistence":  {
+                                                                                   "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                                   "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                                   "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                               },
+                       "20260906231000_phase20_service_operations_owner_scope":  {
+                                                                                     "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                                     "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                                     "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                                 },
+                       "20260906234000_phase21_career_engagement_owner_scope":  {
+                                                                                    "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                                    "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                                    "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                                },
+                       "20260906235500_phase20_phase21_optimistic_concurrency":  {
+                                                                                     "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                                     "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                                     "decision":  "Structural concurrency migration; recover shared environments from pre-mutation backup or reprovision a greenfield/disposable target if rollback is required."
+                                                                                 },
+                       "20260907001500_retention_policy_enforcement":  {
+                                                                           "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                           "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                           "decision":  "Retention governance migration spans Import/Audit/Asset plus evidence record; recover shared environments from pre-mutation backup or reprovision a greenfield/disposable target."
+                                                                       },
+                       "20260907010000_w3_durable_background_jobs":  {
+                                                                         "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                         "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                         "decision":  "Background worker durability tables may contain execution/DLQ evidence after activation. rollback.sql is authorized only for disposable migration-replay targets; shared environments recover from pre-mutation backup or a forward fix."
+                                                                     },
+                       "20260907011000_w3_outbox_lease_fencing":  {
+                                                                      "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                      "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                      "decision":  "Outbox claim-token fencing changes active delivery ownership semantics. rollback.sql is authorized only for disposable migration-replay targets; shared environments recover from pre-mutation backup or a forward fix."
+                                                                  },
+                       "20260907013000_w3_notification_delivery":  {
+                                                                       "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                       "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                       "decision":  "Notification delivery tables may contain operational and provider delivery evidence after activation. rollback.sql is authorized only for disposable migration-replay targets; shared environments recover from a pre-mutation backup or a forward fix."
+                                                                   },
+                       "20260907013000_w4_api_idempotency":  {
+                                                                 "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                 "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                 "decision":  "Idempotency records may contain replay and request-outcome evidence after activation; shared environments recover from a pre-mutation backup or a forward fix rather than destructive automatic rollback."
+                                                             },
+                       "20260907014000_w4_search_runtime":  {
+                                                                "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                "decision":  "Search runtime records may contain operational request evidence after activation; shared environments recover from a pre-mutation backup or a forward fix rather than destructive automatic rollback."
+                                                            },
+                       "20260907014500_w4_iam_breakglass":  {
+                                                                "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                "decision":  "Emergency-access records are security/audit evidence and must not be silently dropped by rollback; shared environments recover from a pre-mutation backup or a reviewed forward fix."
+                                                            },
+                       "20260907023000_w5_student_application_tracker":  {
+                                                                             "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                             "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                             "decision":  "Student application tracker/checklist records become private student-state and reminder evidence after activation; shared environments recover from pre-mutation backup or a reviewed forward fix rather than destructive rollback."
+                                                                         },
+                       "20260907030000_m7_batch_a2_structural_reconciliation":  {
+                                                                                    "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                                    "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                                    "decision":  "Historical M7 reconciliation: no reviewed reverse SQL exists. Restore the verified pre-mutation backup in shared environments, or reprovision a disposable target. Applied SQL and checksums remain immutable."
+                                                                                },
+                       "20260907033000_m7_batch_b_index_reconciliation":  {
+                                                                              "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                              "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                              "decision":  "Historical M7 reconciliation: no reviewed reverse SQL exists. Restore the verified pre-mutation backup in shared environments, or reprovision a disposable target. Applied SQL and checksums remain immutable."
+                                                                          },
+                       "20260907040000_m7_batch_c_fk_reconciliation":  {
+                                                                           "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                           "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                           "decision":  "Historical M7 reconciliation: no reviewed reverse SQL exists. Restore the verified pre-mutation backup in shared environments, or reprovision a disposable target. Applied SQL and checksums remain immutable."
+                                                                       },
+                       "20261001010000_m10_region_governance":  {
+                                                                    "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                    "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                    "decision":  "Unapplied source migration. After authoring starts, restoring a backup is required to preserve region lifecycle, aliases, versions and dependent relationships; no destructive reverse SQL is asserted."
+                                                                },
+                       "20261009070000_import_governance_receipts":  {
+                                                                         "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                         "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                         "decision":  "Additive import control-plane evidence must be retained; recover from pre-mutation backup or reprovision a disposable target. No destructive reverse SQL is asserted."
+                                                                     },
+                       "20261009010000_eap_asset_reference_serialization":  {
+                                                                                "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                                "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                                "decision":  "Source classification only; no database execution. Asset-reference triggers serialize active references across owners. Removing them permits invalid references; recover a shared environment from a verified backup or a reviewed forward fix."
+                                                                            },
+                       "20261009020000_eap_restore_operation_barrier":  {
+                                                                            "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                            "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                            "decision":  "Source classification only; no database execution. Restore-operation barriers protect in-flight external operations. Recovery must preserve operational intent and storage reconciliation; use pre-mutation backup or a reviewed forward fix."
+                                                                        },
+                       "20261009030000_eap_archive_operation_barrier":  {
+                                                                            "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                            "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                            "decision":  "Source classification only; no database execution. Archive-operation barriers protect in-flight provider intent. Recover from pre-mutation backup with storage reconciliation or a reviewed forward fix; do not drop the barrier on a live operation."
+                                                                        },
+                       "20261009040000_settings_override_history":  {
+                                                                        "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                        "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                        "decision":  "Source classification only; no database execution. Setting history stores clear-override operations and reasons. Dropping columns loses audit meaning; shared targets require backup recovery or a reviewed forward fix."
+                                                                    },
+                       "20261009050000_settings_current_version_ownership":  {
+                                                                                 "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                                 "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                                 "decision":  "Source classification only; no database execution. Deferred same-owner settings pointers protect version integrity. Existing anomalies need independent diagnostics; restore a verified pre-mutation backup or use a reviewed forward fix."
+                                                                             },
+                       "20261009060000_settings_definition_validation_rules":  {
+                                                                                   "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                                   "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                                   "decision":  "Source classification only; no database execution. Validation rules become policy evidence once definitions are authored. Preserve them via backup restore or a reviewed forward fix rather than dropping stored rules."
+                                                                               },
+                       "20261010000000_course_assessment_type":  {
+                                                                     "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                     "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                     "decision":  "Source classification only; no database execution. Assignment types and submission index support historical learning evidence. Removing type storage can reinterpret assignments as quizzes; restore backup or use a reviewed forward fix."
+                                                                 },
+                       "20261010010000_taxonomy_owner_import_review":  {
+                                                                           "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                           "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                           "decision":  "Source classification only; no database execution. Owner review receipts and primary-parent uniqueness are governance evidence. Restore backup or use a reviewed forward fix; never discard approvals or silently rewrite relationships."
+                                                                       },
+                       "20261010020000_reference_owner_review":  {
+                                                                     "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                     "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                     "decision":  "Source classification only; no database execution. Reference owner decisions and standard snapshots contain approval/source evidence. Restore a verified backup or use a reviewed forward fix; no destructive reverse SQL is asserted."
+                                                                 },
+                       "20261010100000_tests_publication_governance":  {
+                                                                           "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                           "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                           "decision":  "Source classification only; no database execution. Immutable publication snapshots and evidence history must survive recovery. Restore a pre-mutation backup or apply a reviewed forward fix; do not delete review history."
+                                                                       },
+                       "20261010120000_major_review_governance":  {
+                                                                      "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                      "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                      "decision":  "Source classification only; no database execution. Major candidate decisions and immutable publication snapshots are governance evidence. Restore a verified backup or use a reviewed forward fix rather than dropping historical decisions."
+                                                                  },
+                       "20261010170000_p11_unit_source_identity":  {
+                                                                       "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                       "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                       "decision":  "Source classification only; no database execution. Source-identity uniqueness protects canonical University units. Restore a verified backup or use a reviewed forward fix; inspect duplicate historical pairs before activation."
+                                                                   },
+                       "20261010180000_certificate_issuer_pending_default":  {
+                                                                                 "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                                 "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                                 "decision":  "Source classification only; no database execution. Issuer trust transition changes existing external-issuer status and cannot be reversed by blanket activation. Restore a verified pre-mutation backup or a reviewed forward fix preserving credential history."
+                                                                             },
+                       "20261010183000_p12_scholarship_revision":  {
+                                                                       "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                       "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                       "decision":  "Source classification only; no database execution. Scholarship revision participates in concurrency and audited authoring. Restore backup or use a reviewed forward fix rather than resetting revision evidence."
+                                                                   },
+                       "20261011051500_cms_review_snapshot_hash":  {
+                                                                       "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                       "artifact":  "docs/reviews/section-16-migration-recovery.md",
+                                                                       "decision":  "Source-only CMS governance change; no database execution. Restore a verified pre-migration backup including editorial/review/publication history, or apply a reviewed forward fix. Do not drop snapshot, editor, version or approval evidence to reverse the application rollout."
+                                                                   },
+                       "20261011052500_cms_public_site_snapshots":  {
+                                                                        "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                        "artifact":  "docs/reviews/section-16-migration-recovery.md",
+                                                                        "decision":  "Source-only CMS governance change; no database execution. Restore a verified pre-migration backup including editorial/review/publication history, or apply a reviewed forward fix. Do not drop snapshot, editor, version or approval evidence to reverse the application rollout."
+                                                                    },
+                       "20261011053500_cms_redirect_version":  {
+                                                                   "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                   "artifact":  "docs/reviews/section-16-migration-recovery.md",
+                                                                   "decision":  "Source-only CMS governance change; no database execution. Restore a verified pre-migration backup including editorial/review/publication history, or apply a reviewed forward fix. Do not drop snapshot, editor, version or approval evidence to reverse the application rollout."
+                                                               },
+                       "20261011065000_cms_block_schema_approval":  {
+                                                                        "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                        "artifact":  "docs/reviews/section-16-migration-recovery.md",
+                                                                        "decision":  "Source-only CMS governance change; no database execution. Restore a verified pre-migration backup including editorial/review/publication history, or apply a reviewed forward fix. Do not drop snapshot, editor, version or approval evidence to reverse the application rollout."
+                                                                    },
+                       "20261011075500_cms_root_last_editor":  {
+                                                                   "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                   "artifact":  "docs/reviews/section-16-migration-recovery.md",
+                                                                   "decision":  "Source-only CMS governance change; no database execution. Restore a verified pre-migration backup including editorial/review/publication history, or apply a reviewed forward fix. Do not drop snapshot, editor, version or approval evidence to reverse the application rollout."
+                                                               },
+                       "20261011114500_cms_bounded_search_indexes":  {
+                                                                         "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                         "artifact":  "docs/reviews/section-16-migration-recovery.md",
+                                                                         "decision":  "Source-only CMS governance change; no database execution. Restore a verified pre-migration backup including editorial/review/publication history, or apply a reviewed forward fix. Do not drop snapshot, editor, version or approval evidence to reverse the application rollout."
+                                                                     },
+                       "20261011150000_ai_workflow_execution_plan":  {
+                                                                         "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                         "artifact":  "docs/reviews/section-17-migration-recovery.md",
+                                                                         "decision":  "Expand-only requester/plan columns; preserve ownership, budgets and immutable bindings through backup restore or reviewed forward fix. No reverse SQL or execution asserted."
+                                                                     },
+                       "20261011180000_p15_private_tool_results":  {
+                                                                       "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                       "artifact":  "docs/reviews/section-19-migration-recovery.md",
+                                                                       "decision":  "Unapplied additive expansion. Rehearse backup restore after section 28; no down SQL or legacy plaintext backfill is executed."
+                                                                   },
+                       "20261011180100_p18_release_governance":  {
+                                                                     "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                     "artifact":  "docs/reviews/section-19-migration-recovery.md",
+                                                                     "decision":  "Unapplied additive expansion. Rehearse backup restore after section 28; no down SQL or legacy plaintext backfill is executed."
+                                                                 },
+                       "20261012010000_section23_channel_delivery":  {
+                                                                         "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                         "artifact":  "docs/reviews/section-23-migration-recovery.md",
+                                                                         "decision":  "Source-only additive channel checkpoints, immutable template snapshots and reservation ledger. Preserve receipts/replay fingerprints; recover with a verified backup or reviewed forward fix. Not applied."
+                                                                     },
+                       "20261011221500_section20_financial_safety":  {
+                                                                         "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                         "artifact":  "docs/reviews/section-20-migration-recovery.md",
+                                                                         "decision":  "Source-only unapplied additive safety migration. Disable dispatch/maintenance first; preserve immutable intents, approval, outbox and financial evidence. Recover with a verified compatible backup and reconcile external outcomes, or use a reviewed forward fix. No destructive down SQL authorized."
+                                                                     },
+                       "20261012000000_section21_service_safety":  {
+                                                                       "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                       "artifact":  "docs/reviews/section-21-migration-recovery.md",
+                                                                       "decision":  "Source-only unapplied additive safety migration. Disable dispatch/maintenance first; preserve immutable intents, approval, outbox and financial evidence. Recover with a verified compatible backup and reconcile external outcomes, or use a reviewed forward fix. No destructive down SQL authorized."
+                                                                   },
+                       "20261012010000_section21_close_source":  {
+                                                                     "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                     "artifact":  "docs/reviews/section-21-migration-recovery.md",
+                                                                     "decision":  "Source-only unapplied additive safety migration. Disable dispatch/maintenance first; preserve immutable intents, approval, outbox and financial evidence. Recover with a verified compatible backup and reconcile external outcomes, or use a reviewed forward fix. No destructive down SQL authorized."
+                                                                 },
+                       "20261012010000_audit_workspace":  {
+                                                              "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                              "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                              "decision":  "Source only. No migration was applied in this work. Drain API/workers and preserve investigation/approval/notification evidence and asset journals. Use a compatible verified backup or a reviewed forward fix; no destructive down SQL is authorized."
+                                                          },
+                       "20261012020000_asset_rendition_inventory":  {
+                                                                        "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                        "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                        "decision":  "Source only. No migration was applied in this work. Drain API/workers and preserve investigation/approval/notification evidence and asset journals. Use a compatible verified backup or a reviewed forward fix; no destructive down SQL is authorized."
+                                                                    },
+                       "20261012030000_asset_authoritative_reconciliation":  {
+                                                                                 "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                                 "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                                 "decision":  "Source only. No migration was applied in this work. Drain API/workers and preserve investigation/approval/notification evidence and asset journals. Use a compatible verified backup or a reviewed forward fix; no destructive down SQL is authorized."
+                                                                             },
+                       "20261012040000_settings_governance":  {
+                                                                  "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                  "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                  "decision":  "Source only, unapplied. Preserve immutable Settings history, dependency policy and approval evidence; drain writers. Use a reviewed compatible backup/forward fix. No destructive down SQL is authorized."
+                                                              },
+                       "20261013010000_major_import_owner_review":  {
+                                                                        "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                        "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                        "decision":  "Source only, unapplied. Preserve P10 review and receipt/publication evidence; drain writers and use a reviewed compatible backup or forward fix. No destructive down SQL."
+                                                                    },
+                       "20261013020000_university_program_workspace":  {
+                                                                           "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                           "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                           "decision":  "Source only, unapplied. Preserve stable program/intake identities, language links and audit/outbox evidence. Drain writers and recover through a reviewed compatible backup or forward fix; no destructive rollback or backfill is authorized."
+                                                                       },
+                       "20261013200000_certificate_authority_delegations":  {
+                                                                                "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                                "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                                "decision":  "Source classification only; no database execution or observed application state asserted. Preserve delegation identity, independent approvals, asset checksums and certificate authority history, including EAP reference/lifecycle guards. Shared environments require a verified compatible pre-mutation backup and reviewed restore/reconciliation or forward fix; no destructive down SQL is authorized. Fresh disposable targets may be reprovisioned under the existing policy."
+                                                                            },
+                       "20261013210000_student_support_owner_read_health":  {
+                                                                                "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                                "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                                "decision":  "Source classification only; no database execution or observed application state asserted. Preserve private student ownership and owner-read observation state; do not confuse missing observations with healthy owner reads. Shared environments require a verified compatible pre-mutation backup and reviewed restore/reconciliation or forward fix; no destructive down SQL is authorized. Fresh disposable targets may be reprovisioned under the existing policy."
+                                                                            },
+                       "20261014010000_owner_translation_receipt":  {
+                                                                        "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                        "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                        "decision":  "Source classification only; no database execution or observed application state asserted. Preserve unique owner/handoff receipts, approval/reviewer identity and applied/no-change digests; do not delete replay evidence or enable translation authoring. Shared environments require a verified compatible pre-mutation backup and reviewed restore/reconciliation or forward fix; no destructive down SQL is authorized. Fresh disposable targets may be reprovisioned under the existing policy."
+                                                                    },
+                       "20261014090000_study_destination_governance_source_only":  {
+                                                                                       "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                                       "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                                       "decision":  "Source classification only; no database execution or observed application state asserted. Retain revision, governance provenance and city references while compatible old readers run; no blanket approval backfill or destructive removal of governance. Shared environments require a verified compatible pre-mutation backup and reviewed restore/reconciliation or forward fix; no destructive down SQL is authorized. Fresh disposable targets may be reprovisioned under the existing policy."
+                                                                                   },
+                       "20261014193000_section27_tracker_cycles":  {
+                                                                       "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                       "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                       "decision":  "Source classification only; no database execution or observed application state asserted. Preserve LEGACY snapshots, cycle-specific tracker uniqueness, private document bindings, consent and retention history; do not collapse cycles or discard bindings. Shared environments require a verified compatible pre-mutation backup and reviewed restore/reconciliation or forward fix; no destructive down SQL is authorized. Fresh disposable targets may be reprovisioned under the existing policy."
+                                                                   },
+                       "20261015020000_search_request_actor_boundary":  {
+                                                                            "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                            "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                            "decision":  "Source classification only; no database execution or observed application state asserted. Preserve actor ownership and private historic NULL ownership; never backfill a guessed actor or expose records during an application rollback. Shared environments require a verified compatible pre-mutation backup and reviewed restore/reconciliation or forward fix; no destructive down SQL is authorized. Fresh disposable targets may be reprovisioned under the existing policy."
+                                                                        },
+                       "20261015020000_student_tool_test_discovery":  {
+                                                                          "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                          "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                          "decision":  "Source classification only; no database execution or observed application state asserted. Preserve owner/test revisions, opt-in review decisions, unique links and independent reviewer evidence in the student-tools owner. Shared environments require a verified compatible pre-mutation backup and reviewed restore/reconciliation or forward fix; no destructive down SQL is authorized. Fresh disposable targets may be reprovisioned under the existing policy."
+                                                                      },
+                       "20261015020100_service_test_discovery":  {
+                                                                     "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                     "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                     "decision":  "Source classification only; no database execution or observed application state asserted. Preserve owner/test revisions, opt-in review decisions, unique links and independent reviewer evidence in the services owner. Shared environments require a verified compatible pre-mutation backup and reviewed restore/reconciliation or forward fix; no destructive down SQL is authorized. Fresh disposable targets may be reprovisioned under the existing policy."
+                                                                 },
+                       "20261015030000_student_document_review":  {
+                                                                      "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                      "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                      "decision":  "Source classification only; no database execution or observed application state asserted. Preserve consent windows, retention bounds and version/asset-bound human attestations; do not drop private review evidence. Shared environments require a verified compatible pre-mutation backup and reviewed restore/reconciliation or forward fix; no destructive down SQL is authorized. Fresh disposable targets may be reprovisioned under the existing policy."
+                                                                  },
+                       "20261015031000_scholarship_reference_lifecycle":  {
+                                                                              "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                              "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                              "decision":  "Source classification only; no database execution or observed application state asserted. Preserve immutable scholarship identity, approved reference transitions and anti-deletion/history triggers; do not transfer private student cycles or remove approved decisions. Shared environments require a verified compatible pre-mutation backup and reviewed restore/reconciliation or forward fix; no destructive down SQL is authorized. Fresh disposable targets may be reprovisioned under the existing policy."
+                                                                          },
+                       "20261015100000_student_document_asset_boundary":  {
+                                                                              "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                              "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                              "decision":  "Source classification only; no database execution or observed application state asserted. Preserve owner bindings, restrictive asset FK and EAP lifecycle guards. Inventory existing orphans before any separate VALIDATE; do not invent asset references, delete bindings or remove safety guards to roll back. Shared environments require a verified compatible pre-mutation backup and reviewed restore/reconciliation or forward fix; no destructive down SQL is authorized. Fresh disposable targets may be reprovisioned under the existing policy."
+                                                                          },
+                       "20261016150000_post28_schema_reconciliation":  {
+                                                                           "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                           "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                           "decision":  "Reprovision a fresh disposable target; shared environments require pre-mutation backup and separate authorization. No reverse validation or row repair asserted."
+                                                                       },
+                       "20261019000100_admission_null_identity":  {
+                                                                      "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                      "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                      "decision":  "Preserve the four-column NULLS NOT DISTINCT admission identity and all existing rows. A failed apply rolls back its index replacement atomically; do not drop the stronger index or delete conflicting rows as recovery. Applied shared targets require a verified compatible pre-mutation backup, reconciliation of subsequent writes and separate restore or forward-fix authorization. Local promotion review and measured backup/restore evidence: docs/remediation/POST28_R06_NULL_IDENTITY_ROLLOUT_REVIEW_2026-10-19.md and docs/remediation/POST28_R06_CORE_CLOSURE_2026-10-19.md. Those proofs authorize only fresh isolated synthetic labs, not shared-target recovery. No destructive down SQL is authorized."
+                                                                  },
+                       "20261024000200_review_workspace":  {
+                                                               "recoveryClass":  "FORWARD_FIX_ONLY",
+                                                               "artifact":  "docs/operations/REVIEW_WORKSPACE_MIGRATION_RECOVERY.md",
+                                                               "decision":  "Additive coordination and read-through projection only. Preserve assignment, review history, audit and notification receipts on application rollback. New attested synthetic PostgreSQL 16 rehearsal only; no original, Neon or production execution authorized."
+                                                           },
+                       "20261024000100_executive_dashboard_analytics":  {
+                                                                            "recoveryClass":  "FORWARD_FIX_ONLY",
+                                                                            "artifact":  "docs/operations/EXECUTIVE_DASHBOARD_MIGRATION_RECOVERY.md",
+                                                                            "decision":  "Additive schema only; retain consent, service attestations, ledger and outbox on application rollback. Disable collection/commands and prepare a reviewed forward fix. Isolated synthetic PostgreSQL 16 rehearsal only; shared target execution requires its normal backup, review and mutation gates."
+                                                                        },
+                       "20261025210000_course_lesson_content_blocks":  {
+                                                                           "recoveryClass":  "FORWARD_FIX_ONLY",
+                                                                           "artifact":  "docs/operations/COURSE_CONTENT_BLOCKS_MIGRATION_RECOVERY.md",
+                                                                           "decision":  "Additive course lecture blocks and indexes. Retain blocks, references and audit on application rollback; never drop populated teaching content. Restore the pre-activation backup only under an explicit recovery decision. Shared-target execution requires explicit owner authorization, backup, exact target/role verification and the existing mutation gate."
+                                                                       },
+                       "20261028000100_staff_draft_organization":  {
+                                                                       "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                       "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                       "decision":  "Preserve organization drafts, employee bindings and revision history; do not drop populated organization storage. Source classification only, not execution approval. Shared targets require a verified compatible pre-mutation backup, reconciliation of subsequent writes and separate restore or forward-fix authorization. Fresh attested disposable targets may be reprovisioned under the existing policy. No destructive down SQL is authorized."
+                                                                   },
+                       "20261028000200_student_support_cases":  {
+                                                                    "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                    "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                    "decision":  "Preserve private support cases, participants, messages, attachments, audit and outbox receipts; do not delete conversation evidence. Source classification only, not execution approval. Shared targets require a verified compatible pre-mutation backup, reconciliation of subsequent writes and separate restore or forward-fix authorization. Fresh attested disposable targets may be reprovisioned under the existing policy. No destructive down SQL is authorized."
+                                                                },
+                       "20261028000300_staff_lifecycle":  {
+                                                              "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                              "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                              "decision":  "Preserve invitation token hashes, activation and departure decisions, approvals and lifecycle history; never reactivate a departed identity or reset MFA as recovery. Source classification only, not execution approval. Shared targets require a verified compatible pre-mutation backup, reconciliation of subsequent writes and separate restore or forward-fix authorization. Fresh attested disposable targets may be reprovisioned under the existing policy. No destructive down SQL is authorized."
+                                                          },
+                       "20261117000100_certificate_replacement_one_to_one":  {
+                                                                                 "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                                 "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                                 "decision":  "Source integration only; migration has not been applied. Preserve approvals, review history, provider checkpoints and certificate replacement links. Shared targets require a verified compatible pre-mutation backup and a reviewed restore or forward fix; no destructive down SQL or data repair is authorized."
+                                                                             },
+                       "20261117000200_study_destination_review_proof":  {
+                                                                             "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                             "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                             "decision":  "Source integration only; migration has not been applied. Preserve approvals, review history, provider checkpoints and certificate replacement links. Shared targets require a verified compatible pre-mutation backup and a reviewed restore or forward fix; no destructive down SQL or data repair is authorized."
+                                                                         },
+                       "20261117000300_course_source_approvals":  {
+                                                                      "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                      "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                      "decision":  "Source integration only; migration has not been applied. Preserve approvals, review history, provider checkpoints and certificate replacement links. Shared targets require a verified compatible pre-mutation backup and a reviewed restore or forward fix; no destructive down SQL or data repair is authorized."
+                                                                  },
+                       "20261117000400_study_destination_history_policy":  {
+                                                                               "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                               "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                               "decision":  "Source integration only; migration has not been applied. Preserve approvals, review history, provider checkpoints and certificate replacement links. Shared targets require a verified compatible pre-mutation backup and a reviewed restore or forward fix; no destructive down SQL or data repair is authorized."
+                                                                           },
+                       "20261117000500_course_provider_backlog":  {
+                                                                      "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                      "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                      "decision":  "Source integration only; migration has not been applied. Preserve approvals, review history, provider checkpoints and certificate replacement links. Shared targets require a verified compatible pre-mutation backup and a reviewed restore or forward fix; no destructive down SQL or data repair is authorized."
+                                                                  },
+                       "20261202000100_student_support_attachments":  {
+                                                                          "recoveryClass":  "BACKUP_RESTORE_REQUIRED",
+                                                                          "artifact":  "docs/operations/DATABASE_MIGRATION_RECOVERY_POLICY.md",
+                                                                          "decision":  "No safe reverse SQL is asserted; recover shared environments from pre-mutation backup or reprovision a new greenfield/disposable target."
+                                                                      },
+                       "20261206000100_v9_student_service_bridge":  {
+                                                                        "recoveryClass":  "ROLLBACK_SQL",
+                                                                        "artifact":  "packages/infrastructure/prisma/migrations/20261206000100_v9_student_service_bridge/rollback.sql",
+                                                                        "decision":  "Reviewed reverse SQL is checked in next to the migration."
+                                                                    },
+                       "20261206000200_v9_compliance_completion":  {
+                                                                       "recoveryClass":  "ROLLBACK_SQL",
+                                                                       "artifact":  "packages/infrastructure/prisma/migrations/20261206000200_v9_compliance_completion/rollback.sql",
+                                                                       "decision":  "Reviewed reverse SQL is checked in next to the migration."
+                                                                   }
+                   }
 }

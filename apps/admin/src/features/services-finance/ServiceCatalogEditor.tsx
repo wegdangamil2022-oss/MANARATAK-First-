@@ -64,6 +64,8 @@ export function ServiceCatalogEditor({
   const { hasPermission } = useAdminAuthorization();
   const [section, setSection] = useState('basic');
   const [validation, setValidation] = useState('');
+  const [newFieldKey, setNewFieldKey] = useState('');
+  const [newReqDoc, setNewReqDoc] = useState('');
   const text = (key: keyof ServiceCatalogDraft, label: string, multiline = false) => (
     <label key={key}>
       {label}
@@ -142,7 +144,11 @@ export function ServiceCatalogEditor({
         <div className="sf-panel-heading">
           <div>
             <h2>{service ? c('تحرير الخدمة', 'Edit service') : c('إضافة خدمة', 'Add service')}</h2>
-            {service && <p className="sf-reference">{service.publicId}</p>}
+            {service && (
+              <p className="sf-reference">
+                {service.publicId} · v{service.version}
+              </p>
+            )}
           </div>
           <button type="button" className="sf-secondary" disabled={busy} onClick={onClose}>
             <ArrowRight size={15} />
@@ -223,21 +229,95 @@ export function ServiceCatalogEditor({
             </div>
           )}
           {section === 'requirements' && (
-            <div className="sf-form-grid">
-              {text(
-                'requiredInputsOrDocuments',
-                c('المستندات المطلوبة — تفصل بفواصل', 'Required documents — comma separated'),
-                true,
-              )}
-              {text(
-                'inputFieldKeys',
-                c('مفاتيح حقول الطلب — تفصل بفواصل', 'Request field keys — comma separated'),
-              )}
-              {text(
-                'servicePrerequisites',
-                c('شروط طلب الخدمة — شرط في كل سطر', 'Prerequisites — one per line'),
-                true,
-              )}
+            <div className="space-y-4">
+              <div className="sf-form-grid">
+                {text(
+                  'requiredInputsOrDocuments',
+                  c('المستندات المطلوبة — تفصل بفواصل', 'Required documents — comma separated'),
+                  true,
+                )}
+                {text(
+                  'inputFieldKeys',
+                  c('مفاتيح حقول الطلب — تفصل بفواصل', 'Request field keys — comma separated'),
+                )}
+                {text(
+                  'servicePrerequisites',
+                  c('شروط طلب الخدمة — شرط في كل سطر', 'Prerequisites — one per line'),
+                  true,
+                )}
+              </div>
+
+              {/* Structured Quick-Add Builders for Dynamic Fields & Required Documents */}
+              <div className="grid gap-3 sm:grid-cols-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
+                <div className="space-y-2">
+                  <strong className="block text-slate-900">
+                    {c('منشئ حقول النموذج الديناميكي', 'Dynamic Form Field Builder')}
+                  </strong>
+                  <div className="flex gap-1.5">
+                    <input
+                      type="text"
+                      value={newFieldKey}
+                      onChange={(e) => setNewFieldKey(e.target.value)}
+                      placeholder="مثال: targetUniversity أو studyIntake"
+                      className="flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5"
+                    />
+                    <button
+                      type="button"
+                      className="sf-secondary"
+                      onClick={() => {
+                        const key = newFieldKey.trim();
+                        if (!key) return;
+                        const current = draft.inputFieldKeys
+                          .split(',')
+                          .map((s) => s.trim())
+                          .filter(Boolean);
+                        if (!current.includes(key)) {
+                          onChange({ ...draft, inputFieldKeys: [...current, key].join(', ') });
+                        }
+                        setNewFieldKey('');
+                      }}
+                    >
+                      {c('إضافة حقل', 'Add field')}
+                    </button>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <strong className="block text-slate-900">
+                    {c('منشئ قائمة المستندات المطلوبة', 'Structured Requirements Builder')}
+                  </strong>
+                  <div className="flex gap-1.5">
+                    <input
+                      type="text"
+                      value={newReqDoc}
+                      onChange={(e) => setNewReqDoc(e.target.value)}
+                      placeholder="مثال: جواز سفر ساري، كشف درجات مترجم"
+                      className="flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5"
+                    />
+                    <button
+                      type="button"
+                      className="sf-secondary"
+                      onClick={() => {
+                        const doc = newReqDoc.trim();
+                        if (!doc) return;
+                        const current = draft.requiredInputsOrDocuments
+                          .split(/[،,]/)
+                          .map((s) => s.trim())
+                          .filter(Boolean);
+                        if (!current.includes(doc)) {
+                          onChange({
+                            ...draft,
+                            requiredInputsOrDocuments: [...current, doc].join('، '),
+                          });
+                        }
+                        setNewReqDoc('');
+                      }}
+                    >
+                      {c('إضافة متطلب', 'Add requirement')}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
               <p className="sf-notice">
                 {c(
                   'تحتفظ الطلبات القائمة بمتطلباتها وشروطها المحفوظة؛ تعديل الخدمة يخص النسخة الجديدة.',
@@ -336,6 +416,38 @@ export function ServiceCatalogEditor({
           )}
           {section === 'review' && (
             <div className="space-y-4">
+              {/* Pre-publish Student Form & Card Preview */}
+              <div className="rounded-xl border border-teal-200 bg-teal-50/40 p-3.5 space-y-2 text-xs">
+                <strong className="block text-slate-900">
+                  {c('معاينة نموذج الطالب قبل النشر', 'Pre-publish Student Form Preview')}
+                </strong>
+                <div className="rounded-lg border border-slate-200 bg-white p-3 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <strong className="text-sm text-slate-900">
+                      {draft.displayName || c('اسم الخدمة', 'Service name')}
+                    </strong>
+                    <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[11px] font-bold text-teal-900">
+                      {draft.priceLabel || serviceText(draft.fulfillmentPolicy, language)}
+                    </span>
+                  </div>
+                  <p className="text-slate-600">{draft.serviceDescription || '—'}</p>
+                  <div className="text-[11px] text-slate-700">
+                    <strong>{c('المستندات المطلوبة', 'Required docs')}:</strong>{' '}
+                    {draft.requiredInputsOrDocuments || '—'}
+                  </div>
+                  <div className="text-[11px] text-slate-700">
+                    <strong>{c('الحقول الإضافية', 'Dynamic fields')}:</strong>{' '}
+                    {draft.inputFieldKeys || c('لا توجد حقول إضافية (تُستدعى بيانات الحساب تلقائياً)', 'None (prefilled from account)')}
+                  </div>
+                  <div className="text-[11px] text-amber-800">
+                    {c(
+                      'إفصاح: رسوم الجهات الخارجية (إن وجدت) منفصلة عن رسوم منارتك وتُوضح في عرض السعر.',
+                      'Disclosure: External third-party fees (if any) are separate from Manaratak fees.',
+                    )}
+                  </div>
+                </div>
+              </div>
+
               <p className="sf-notice">
                 {c(
                   'تُحفظ التعديلات أولًا، ثم تُراجع النسخة قبل النشر. تبقى النسخة المنشورة المعتمدة مستقلة عن مسودة التحرير.',

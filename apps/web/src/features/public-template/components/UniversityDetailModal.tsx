@@ -557,19 +557,22 @@ export const UniversityDetailModal: React.FC<UniversityDetailModalProps> = ({
                     />
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
-                      {(
-                        university.studyPrograms.topKeyMajors?.length
-                          ? university.studyPrograms.topKeyMajors.map((label) => {
-                              const linked = university.studyPrograms?.majorLinks?.find(
-                                (m) => m.label === label
-                              );
-                              return { label, majorId: linked?.majorId };
-                            })
-                          : (university.studyPrograms.majorLinks ?? []).map((m) => ({
+                      {(() => {
+                        const majorLinks = university.studyPrograms.majorLinks ?? [];
+                        const idByIndex = new Map<string, string>();
+                        for (const entry of majorLinks) {
+                          if (entry.majorId) idByIndex.set(entry.label, entry.majorId);
+                        }
+                        return university.studyPrograms.topKeyMajors?.length
+                          ? university.studyPrograms.topKeyMajors.map((label) => ({
+                              label,
+                              majorId: idByIndex.get(label),
+                            }))
+                          : majorLinks.map((m) => ({
                               label: m.label,
                               majorId: m.majorId,
-                            }))
-                      ).map((major, idx) => {
+                            }));
+                      })().map((major, idx) => {
                         const { label: majorName, majorId } = major;
 
                         return (
@@ -1320,11 +1323,13 @@ function UniversityDecisionSections({
               <SubSectionHeading title={publicT('public_accepted_exams')} />
 
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
-                {language.acceptedTests.map((label) => {
-                  const matchedLink = language.acceptedTestLinks?.find(
-                    (link) => link.label === label
-                  );
-                  const examId = matchedLink?.examId || '';
+                {(() => {
+                  const examIdByKey = new Map<string, string>();
+                  for (const link of language.acceptedTestLinks ?? []) {
+                    if (link.examId) examIdByKey.set(link.label, link.examId);
+                  }
+                  return language.acceptedTests.map((label) => {
+                  const examId = examIdByKey.get(label) || '';
 
                   return examId ? (
                     <button
@@ -1361,7 +1366,8 @@ function UniversityDecisionSections({
                       </span>
                     </div>
                   );
-                })}
+                });
+                })()}
               </div>
             </div>
 

@@ -6,7 +6,43 @@ import type {
   ManagedApplicationEvidenceUseCases,
 } from '@manaratak/application';
 import { Router, Request, Response, NextFunction } from 'express';
-import type { PrismaClient } from '@prisma/client';
+import { assertPasswordPolicy, type ICredentialVerifier } from '@manaratak/application';
+import {
+  attachV9ExtensionsOnRequestCreated,
+  cancelStudentAccountDeletionRequest,
+  cancelStudentEmailChange,
+  confirmStudentEmailChange,
+  createStudentAccountDeletionRequest,
+  createStudentDataExportRequest,
+  decideServiceRequestQuote,
+  deleteStudentServiceDraft,
+  getAccountSecurityOverview,
+  getServiceRequestV9Extensions,
+  getStudentDataExportDownload,
+  linkCertificateAsSmartDocument,
+  linkDeliverableAsSmartDocument,
+  listSmartStudentDocuments,
+  listStudentApplicationServiceLinks,
+  listStudentDocumentSharings,
+  listStudentPrivacyRequests,
+  listStudentSearchHistory,
+  listStudentServiceDrafts,
+  PasswordHasher,
+  patchStudentPrivacyConsent,
+  regenerateMfaRecoveryCodes,
+  replaceSmartStudentDocument,
+  requestStudentEmailChange,
+  revokeOtherStudentSessions,
+  revokeStudentDocumentSharing,
+  revokeStudentSession,
+  saveStudentServiceDraft,
+  searchStudentAccountUnified,
+  setPasswordForGoogleOnlyAccount,
+  unlinkGoogleLoginMethod,
+  updateStudentPhone,
+  upsertSmartStudentDocument,
+  type StudentSearchScope,
+} from '@manaratak/infrastructure';
 import {
   appendUnifiedThreadMessage,
   confirmDeliverableReceipt,
@@ -73,7 +109,9 @@ export class StudentWorkspaceRouter {
       ): Promise<{ items: any[]; nextCursor: string | null; hasMore: boolean }>;
     };
     processAssetLifecycleUseCase: ProcessAssetLifecycleUseCase;
-    prisma?: PrismaClient;
+    credentialVerifier?: ICredentialVerifier;
+    emailDeliveryGateway?: { send?(input: { to: string; subject: string; text: string; html?: string }): Promise<unknown> };
+    prisma?: any;
   }): Router {
     if (!cradle.mfaUseCases) throw new Error('STUDENT_MFA_POLICY_REQUIRED');
     const router = Router();
@@ -302,6 +340,7 @@ export class StudentWorkspaceRouter {
               .positive()
               .max(10 * 1024 * 1024),
             consent: z.literal(true),
+            purpose: z.enum(['DOCUMENT', 'AVATAR']).optional(),
           })
           .strict()
           .parse(req.body);
@@ -464,6 +503,17 @@ export class StudentWorkspaceRouter {
         );
       }),
     );
+    router.patch(
+      '/workspace',
+      asyncHandler(async (req: Request, res: Response) => {
+        res.json(
+          await studentWorkspaceUseCases.upsertWorkspace({
+            studentReferenceId: ownStudent(req),
+            ...workspaceSchema.parse(req.body),
+          }),
+        );
+      }),
+    );
     router.put(
       '/privacy-consent',
       asyncHandler(async (req: Request, res: Response) => {
@@ -477,6 +527,528 @@ export class StudentWorkspaceRouter {
             source: 'student-workspace-api',
             ...body,
           }),
+        );
+      }),
+    );
+    router.patch(
+      '/privacy-consent',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const studentId = ownStudent(req);
+        const body = z
+          .object({
+            expectedVersion: z.number().int().positive(),
+            purpose: z.string().trim().min(1).max(200),
+            privacyPreferences: z
+              .object({
+                retainSearchHistory: z.boolean().optional(),
+                allowPersonalization: z.boolean().optional(),
+                allowProductAnalytics: z.boolean().optional(),
+                publicProfileEnabled: z.boolean().optional(),
+              })
+              .strict(),
+          })
+          .strict()
+          .parse(req.body);
+        res.json(
+          await patchStudentPrivacyConsent(cradle.prisma, {
+            studentId,
+            expectedVersion: body.expectedVersion,
+            purpose: body.purpose,
+            partial: body.privacyPreferences,
+          }),
+        );
+      }),
+    );
+
+    // --- V9 Clause 38-39: Account, Identity, Security, Sessions & MFA Recovery ---
+    router.get(
+      '/account/security',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        res.json({
+          data: await getAccountSecurityOverview(cradle.prisma, ownStudent(req), req.authSessionId),
+        });
+      }),
+    );
+    router.put(
+      '/account/phone',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const body = z
+          .object({ primaryPhone: z.string().trim().max(32).nullable() })
+          .strict()
+          .parse(req.body);
+        res.json({
+          data: await updateStudentPhone(cradle.prisma, ownStudent(req), body.primaryPhone),
+        });
+      }),
+    );
+    router.post(
+      '/account/email-change/request',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const studentId = ownStudent(req);
+        const body = z
+          .object({
+            newEmail: z.string().trim().email().max(255),
+            currentPassword: z.string().min(1).max(128).optional(),
+          })
+          .strict()
+          .parse(req.body);
+        const overview = await getAccountSecurityOverview(cradle.prisma, studentId, req.authSessionId);
+        if (overview.loginMethods.hasPassword) {
+          if (!body.currentPassword || !cradle.credentialVerifier) {
+            return void res.status(400).json({ error: 'CURRENT_PASSWORD_REQUIRED' });
+          }
+          const ok = await cradle.credentialVerifier.verify(studentId, body.currentPassword);
+          if (!ok) return void res.status(403).json({ error: 'CURRENT_PASSWORD_INVALID' });
+        }
+        const created = await requestStudentEmailChange(cradle.prisma, {
+          studentId,
+          newEmail: body.newEmail,
+        });
+        let emailDispatched = false;
+        if (cradle.emailDeliveryGateway?.send) {
+          try {
+            await cradle.emailDeliveryGateway.send({
+              to: created.pendingEmail,
+              subject: 'تأكيد تغيير البريد الإلكتروني في منارتك',
+              text: `رمز تأكيد تغيير بريدك الإلكتروني هو: ${created.verificationCode}\nصالح لمدة 24 ساعة.`,
+            });
+            emailDispatched = true;
+          } catch {
+            emailDispatched = false;
+          }
+        }
+        res.status(201).json({
+          data: {
+            requestId: created.requestId,
+            pendingEmail: created.pendingEmail,
+            expiresAt: created.expiresAt,
+            emailDispatched,
+            ...(process.env.NODE_ENV !== 'production' ? { devVerificationCode: created.verificationCode } : {}),
+          },
+        });
+      }),
+    );
+    router.post(
+      '/account/email-change/confirm',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const body = z
+          .object({ code: z.string().trim().regex(/^\d{6}$/) })
+          .strict()
+          .parse(req.body);
+        res.json({
+          data: await confirmStudentEmailChange(cradle.prisma, {
+            studentId: ownStudent(req),
+            code: body.code,
+          }),
+        });
+      }),
+    );
+    router.post(
+      '/account/email-change/cancel',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        z.object({}).strict().parse(req.body ?? {});
+        res.json({ data: await cancelStudentEmailChange(cradle.prisma, ownStudent(req)) });
+      }),
+    );
+    router.post(
+      '/account/password/set',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const body = z
+          .object({ newPassword: z.string().min(8).max(128) })
+          .strict()
+          .parse(req.body);
+        assertPasswordPolicy(body.newPassword);
+        const passwordHash = await PasswordHasher.hash(body.newPassword);
+        res.status(201).json({
+          data: await setPasswordForGoogleOnlyAccount(cradle.prisma, {
+            studentId: ownStudent(req),
+            passwordHash,
+          }),
+        });
+      }),
+    );
+    router.delete(
+      '/account/login-methods/google',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const studentId = ownStudent(req);
+        const body = z
+          .object({ currentPassword: z.string().min(1).max(128) })
+          .strict()
+          .parse(req.body);
+        if (!cradle.credentialVerifier || !(await cradle.credentialVerifier.verify(studentId, body.currentPassword))) {
+          return void res.status(403).json({ error: 'CURRENT_PASSWORD_INVALID' });
+        }
+        res.json({ data: await unlinkGoogleLoginMethod(cradle.prisma, studentId) });
+      }),
+    );
+    router.delete(
+      '/account/sessions/:sessionId',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        res.json({
+          data: await revokeStudentSession(
+            cradle.prisma,
+            ownStudent(req),
+            boundedIdParam.parse(req.params.sessionId),
+          ),
+        });
+      }),
+    );
+    router.post(
+      '/account/sessions/revoke-others',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        z.object({}).strict().parse(req.body ?? {});
+        res.json({
+          data: await revokeOtherStudentSessions(cradle.prisma, ownStudent(req), req.authSessionId),
+        });
+      }),
+    );
+    router.post(
+      '/account/mfa/recovery-codes',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const studentId = ownStudent(req);
+        const body = z
+          .object({ currentPassword: z.string().min(1).max(128).optional() })
+          .strict()
+          .parse(req.body ?? {});
+        const overview = await getAccountSecurityOverview(cradle.prisma, studentId, req.authSessionId);
+        if (!overview.mfa.enabled) return void res.status(400).json({ error: 'MFA_NOT_ENABLED' });
+        if (overview.loginMethods.hasPassword) {
+          if (!body.currentPassword || !cradle.credentialVerifier || !(await cradle.credentialVerifier.verify(studentId, body.currentPassword))) {
+            return void res.status(403).json({ error: 'CURRENT_PASSWORD_INVALID' });
+          }
+        }
+        res.status(201).json({ data: await regenerateMfaRecoveryCodes(cradle.prisma, studentId) });
+      }),
+    );
+
+    // --- V9 Clause 42: Privacy Document Sharing, Data Export & Account Deletion ---
+    router.get(
+      '/privacy/document-sharings',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        res.json({ data: await listStudentDocumentSharings(cradle.prisma, ownStudent(req)) });
+      }),
+    );
+    router.post(
+      '/privacy/document-sharings/:shareId/revoke',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const body = z
+          .object({ shareKind: z.enum(['DOCUMENT_USAGE', 'APPLICATION_BINDING']) })
+          .strict()
+          .parse(req.body);
+        res.json({
+          data: await revokeStudentDocumentSharing(
+            cradle.prisma,
+            ownStudent(req),
+            boundedIdParam.parse(req.params.shareId),
+            body.shareKind,
+          ),
+        });
+      }),
+    );
+    router.get(
+      '/privacy/requests',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        res.json({ data: await listStudentPrivacyRequests(cradle.prisma, ownStudent(req)) });
+      }),
+    );
+    router.post(
+      '/privacy/data-export',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const studentId = ownStudent(req);
+        const body = z
+          .object({
+            confirm: z.literal(true),
+            currentPassword: z.string().min(1).max(128).optional(),
+          })
+          .strict()
+          .parse(req.body);
+        const overview = await getAccountSecurityOverview(cradle.prisma, studentId, req.authSessionId);
+        if (overview.loginMethods.hasPassword && body.currentPassword && cradle.credentialVerifier) {
+          const ok = await cradle.credentialVerifier.verify(studentId, body.currentPassword);
+          if (!ok) return void res.status(403).json({ error: 'CURRENT_PASSWORD_INVALID' });
+        }
+        res.status(201).json({ data: await createStudentDataExportRequest(cradle.prisma, studentId) });
+      }),
+    );
+    router.get(
+      '/privacy/data-export/:requestId/download',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const payload = await getStudentDataExportDownload(
+          cradle.prisma,
+          ownStudent(req),
+          boundedIdParam.parse(req.params.requestId),
+        );
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.setHeader('Content-Disposition', 'attachment; filename="manaratak-my-data-export.json"');
+        res.send(JSON.stringify(payload, null, 2));
+      }),
+    );
+    router.post(
+      '/privacy/account-deletion',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const studentId = ownStudent(req);
+        const body = z
+          .object({
+            policyAcknowledged: z.literal(true),
+            reason: z.string().trim().max(1000).optional(),
+            currentPassword: z.string().min(1).max(128).optional(),
+          })
+          .strict()
+          .parse(req.body);
+        const overview = await getAccountSecurityOverview(cradle.prisma, studentId, req.authSessionId);
+        if (overview.loginMethods.hasPassword) {
+          if (!body.currentPassword || !cradle.credentialVerifier) {
+            return void res.status(400).json({ error: 'CURRENT_PASSWORD_REQUIRED' });
+          }
+          const ok = await cradle.credentialVerifier.verify(studentId, body.currentPassword);
+          if (!ok) return void res.status(403).json({ error: 'CURRENT_PASSWORD_INVALID' });
+        }
+        res.status(201).json({
+          data: await createStudentAccountDeletionRequest(cradle.prisma, {
+            studentId,
+            reason: body.reason,
+            policyAcknowledged: body.policyAcknowledged,
+          }),
+        });
+      }),
+    );
+    router.post(
+      '/privacy/account-deletion/:requestId/cancel',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        z.object({}).strict().parse(req.body ?? {});
+        res.json({
+          data: await cancelStudentAccountDeletionRequest(
+            cradle.prisma,
+            ownStudent(req),
+            boundedIdParam.parse(req.params.requestId),
+          ),
+        });
+      }),
+    );
+
+    // --- V9 Clause 52: Server-Side Unified Student Search & Search History ---
+    router.get(
+      '/search-history',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) return void res.json({ data: [] });
+        res.json({ data: await listStudentSearchHistory(cradle.prisma, ownStudent(req)) });
+      }),
+    );
+    router.get(
+      '/search',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const query = z
+          .object({
+            q: z.string().trim().max(160).default(''),
+            scopes: z.string().trim().max(200).optional(),
+            page: z.coerce.number().int().min(1).default(1),
+            pageSize: z.coerce.number().int().min(5).max(50).default(20),
+          })
+          .parse(req.query);
+        const allowedScopes = new Set<StudentSearchScope>([
+          'scholarships',
+          'applications',
+          'documents',
+          'requests',
+          'invoices',
+          'courses',
+          'certificates',
+          'saved',
+          'messages',
+        ]);
+        const scopes = query.scopes
+          ? (query.scopes
+              .split(',')
+              .map((s) => s.trim())
+              .filter((s): s is StudentSearchScope => allowedScopes.has(s as StudentSearchScope)))
+          : undefined;
+        res.json(
+          await searchStudentAccountUnified(cradle.prisma, ownStudent(req), {
+            q: query.q,
+            scopes,
+            page: query.page,
+            pageSize: query.pageSize,
+          }),
+        );
+      }),
+    );
+
+    // --- V9 Clause 51: Smart Documents Center ---
+    router.get(
+      '/documents',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        res.json({ data: await listSmartStudentDocuments(cradle.prisma, ownStudent(req)) });
+      }),
+    );
+    router.post(
+      '/documents',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const body = z
+          .object({
+            assetId: z.string().trim().min(1).max(160),
+            documentType: z.string().trim().min(1).max(60),
+            title: z.string().trim().min(1).max(200),
+            relationType: z.enum(['ORIGINAL', 'TRANSLATED', 'CERTIFIED']).optional(),
+            relatedDocumentId: z.string().trim().max(160).nullable().optional(),
+            language: z.string().trim().max(32).nullable().optional(),
+            issuingAuthority: z.string().trim().max(160).nullable().optional(),
+            issuedAt: z.coerce.date().nullable().optional(),
+            expiresAt: z.coerce.date().nullable().optional(),
+          })
+          .strict()
+          .parse(req.body);
+        res.status(201).json({ data: await upsertSmartStudentDocument(cradle.prisma, ownStudent(req), body) });
+      }),
+    );
+    router.patch(
+      '/documents/:documentId',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const body = z
+          .object({
+            documentType: z.string().trim().min(1).max(60),
+            title: z.string().trim().min(1).max(200),
+            relationType: z.enum(['ORIGINAL', 'TRANSLATED', 'CERTIFIED']).optional(),
+            relatedDocumentId: z.string().trim().max(160).nullable().optional(),
+            language: z.string().trim().max(32).nullable().optional(),
+            issuingAuthority: z.string().trim().max(160).nullable().optional(),
+            issuedAt: z.coerce.date().nullable().optional(),
+            expiresAt: z.coerce.date().nullable().optional(),
+          })
+          .strict()
+          .parse(req.body);
+        res.json({
+          data: await upsertSmartStudentDocument(cradle.prisma, ownStudent(req), {
+            id: boundedIdParam.parse(req.params.documentId),
+            ...body,
+          }),
+        });
+      }),
+    );
+    router.post(
+      '/documents/:documentId/replace',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const body = z
+          .object({
+            newAssetId: z.string().trim().min(1).max(160),
+            title: z.string().trim().min(1).max(200).optional(),
+            expiresAt: z.coerce.date().nullable().optional(),
+            language: z.string().trim().max(32).nullable().optional(),
+            issuingAuthority: z.string().trim().max(160).nullable().optional(),
+          })
+          .strict()
+          .parse(req.body);
+        res.status(201).json({
+          data: await replaceSmartStudentDocument(
+            cradle.prisma,
+            ownStudent(req),
+            boundedIdParam.parse(req.params.documentId),
+            body,
+          ),
+        });
+      }),
+    );
+    router.post(
+      '/documents/from-certificate',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const body = z.object({ certificateId: z.string().trim().min(1).max(160) }).strict().parse(req.body);
+        res.status(201).json({
+          data: await linkCertificateAsSmartDocument(cradle.prisma, ownStudent(req), body.certificateId),
+        });
+      }),
+    );
+    router.post(
+      '/documents/from-deliverable',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const body = z
+          .object({
+            requestId: z.string().trim().min(1).max(160),
+            deliverableId: z.string().trim().min(1).max(160),
+            documentType: z.string().trim().min(1).max(60).optional(),
+          })
+          .strict()
+          .parse(req.body);
+        res.status(201).json({
+          data: await linkDeliverableAsSmartDocument(
+            cradle.prisma,
+            ownStudent(req),
+            body.requestId,
+            body.deliverableId,
+            body.documentType,
+          ),
+        });
+      }),
+    );
+
+    // --- V9 Clauses 4 & 9: Student Application <-> Managed Service Links ---
+    router.get(
+      '/application-links',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) return void res.json({ data: [] });
+        res.json({ data: await listStudentApplicationServiceLinks(cradle.prisma, ownStudent(req)) });
+      }),
+    );
+
+    // --- V9 Clause 7.1: Resumable Service Request Drafts ---
+    router.get(
+      '/services/drafts',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) return void res.json({ data: [] });
+        res.json({ data: await listStudentServiceDrafts(cradle.prisma, ownStudent(req)) });
+      }),
+    );
+    router.post(
+      '/services/drafts',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const body = z
+          .object({
+            id: z.string().trim().max(160).optional(),
+            serviceKey: z.string().trim().max(160).nullable().optional(),
+            sourceType: z.string().trim().max(60).nullable().optional(),
+            sourceId: z.string().trim().max(160).nullable().optional(),
+            step: z.number().int().min(1).max(4).default(1),
+            payload: boundedJsonRecord,
+          })
+          .strict()
+          .parse(req.body);
+        res.status(201).json({ data: await saveStudentServiceDraft(cradle.prisma, ownStudent(req), body) });
+      }),
+    );
+    router.delete(
+      '/services/drafts/:draftId',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        res.json(
+          await deleteStudentServiceDraft(
+            cradle.prisma,
+            ownStudent(req),
+            boundedIdParam.parse(req.params.draftId),
+          ),
         );
       }),
     );
@@ -860,8 +1432,41 @@ export class StudentWorkspaceRouter {
           .object({
             serviceId: z.string().min(1),
             applicationOpportunityId: z.string().trim().min(1).max(240).optional(),
+            cycleId: z.string().trim().min(1).max(160).optional(),
+            opportunityKind: z
+              .enum(['SCHOLARSHIP', 'UNIVERSITY_ADMISSION', 'EXCHANGE', 'FELLOWSHIP'])
+              .optional(),
             consent: z.literal(true),
             requestParameters: z.record(z.string(), z.unknown()).optional(),
+            addOnServices: z
+              .array(
+                z.object({
+                  serviceId: z.string().trim().min(1).max(160),
+                  serviceTitle: z.string().trim().min(1).max(200),
+                  requirementKey: z.string().trim().max(120).optional(),
+                  manaratakFeeMinor: z.number().int().min(0).optional(),
+                  externalFeeMinor: z.number().int().min(0).optional(),
+                  currencyCode: z.string().trim().length(3).optional(),
+                  pricingMode: z.enum(['FREE', 'FIXED', 'QUOTE_REQUIRED']).optional(),
+                }),
+              )
+              .max(15)
+              .optional(),
+            requirements: z
+              .array(
+                z.object({
+                  key: z.string().trim().min(1).max(120),
+                  label: z.string().trim().min(1).max(240),
+                  source: z.enum(['OFFICIAL_SOURCE', 'SERVICE']).optional(),
+                  required: z.boolean().optional(),
+                  documentId: z.string().trim().max(160).nullable().optional(),
+                  assetId: z.string().trim().max(160).nullable().optional(),
+                }),
+              )
+              .max(40)
+              .optional(),
+            linkedAssetIds: z.array(z.string().trim().min(1).max(160)).max(25).optional(),
+            draftId: z.string().trim().min(1).max(160).optional(),
           })
           .strict()
           .parse(req.body);
@@ -869,16 +1474,40 @@ export class StudentWorkspaceRouter {
         const created = await studentServiceRequestUseCases.createRequest({
           studentReferenceId: studentId,
           idempotencyKey: String(req.headers['idempotency-key'] ?? ''),
-          ...body,
+          serviceId: body.serviceId,
+          applicationOpportunityId: body.applicationOpportunityId,
+          consent: body.consent,
+          requestParameters: body.requestParameters,
         });
         let receiptMessageSent = false;
+        let v9Extensions: { subItems: unknown[]; applicationLink: unknown } | null = null;
         if (cradle.prisma && created?.id) {
+          const svcTitle =
+            typeof body.requestParameters?.serviceTitle === 'string' &&
+            body.requestParameters.serviceTitle.trim()
+              ? body.requestParameters.serviceTitle.trim().slice(0, 180)
+              : created.serviceId;
           try {
-            const svcTitle =
-              typeof body.requestParameters?.serviceTitle === 'string' &&
-              body.requestParameters.serviceTitle.trim()
-                ? body.requestParameters.serviceTitle.trim().slice(0, 180)
-                : created.serviceId;
+            v9Extensions = await attachV9ExtensionsOnRequestCreated(cradle.prisma, {
+              requestId: created.id,
+              requestPublicId: created.publicId,
+              studentId,
+              serviceId: created.serviceId,
+              serviceTitle: svcTitle,
+              applicationOpportunityId: body.applicationOpportunityId ?? null,
+              cycleId: body.cycleId ?? null,
+              opportunityKind: body.opportunityKind,
+              addOnServices: body.addOnServices,
+              requirements: body.requirements,
+              linkedAssetIds: body.linkedAssetIds,
+            });
+            if (body.draftId) {
+              await deleteStudentServiceDraft(cradle.prisma, studentId, body.draftId).catch(() => {});
+            }
+          } catch {
+            // Preserve created service request even if secondary V9 metadata extension fails
+          }
+          try {
             await appendUnifiedThreadMessage(cradle.prisma, {
               studentId,
               authorId: 'system:manaratak-services',
@@ -897,11 +1526,56 @@ export class StudentWorkspaceRouter {
             });
             receiptMessageSent = true;
           } catch {
-            // Request creation succeeded even if auto-receipt chat message failed
             receiptMessageSent = false;
           }
         }
-        res.status(201).json({ ...created, receiptMessageSent });
+        res.status(201).json({
+          ...created,
+          receiptMessageSent,
+          subItems: v9Extensions?.subItems ?? [],
+          applicationLink: v9Extensions?.applicationLink ?? null,
+        });
+      }),
+    );
+    router.get(
+      '/services/requests/:requestId/v9-details',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const studentId = ownStudent(req);
+        const ownedRequest = await studentServiceRequestUseCases.getMyRequest(
+          studentId,
+          req.params.requestId,
+        );
+        res.json({
+          data: await getServiceRequestV9Extensions(cradle.prisma, ownedRequest.id, studentId),
+        });
+      }),
+    );
+    router.post(
+      '/services/requests/:requestId/quotes/:quoteId/decide',
+      asyncHandler(async (req: Request, res: Response) => {
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const studentId = ownStudent(req);
+        const ownedRequest = await studentServiceRequestUseCases.getMyRequest(
+          studentId,
+          req.params.requestId,
+        );
+        const body = z
+          .object({
+            decision: z.enum(['ACCEPTED', 'DECLINED']),
+            note: z.string().trim().max(1000).optional(),
+          })
+          .strict()
+          .parse(req.body);
+        res.json({
+          data: await decideServiceRequestQuote(cradle.prisma, {
+            studentId,
+            requestId: ownedRequest.id,
+            quoteId: boundedIdParam.parse(req.params.quoteId),
+            decision: body.decision,
+            note: body.note,
+          }),
+        });
       }),
     );
     router.get(

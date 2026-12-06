@@ -343,6 +343,7 @@ function AdminLayout() {
                   <Route path="/assets" element={<RequireAdminPermission permission="admin:assets:manage"><AssetAdminPage /></RequireAdminPermission>} />
                   <Route path="/student-document-reviews" element={<RequireAdminPermission permission="admin:students:documents:review"><StudentDocumentReviewPanel/></RequireAdminPermission>}/>
                   <Route path="/students" element={<RequireAdminPermission permission={["admin:students:support", "admin:students:support:cases:view", "admin:students:support:settings", "admin:students:support:metrics"]}><StudentSupportAdminPage /></RequireAdminPermission>} />
+                  <Route path="/students/support" element={<RequireAdminPermission permission={["admin:students:support", "admin:students:support:cases:view", "admin:students:support:settings", "admin:students:support:metrics"]}><StudentSupportAdminPage /></RequireAdminPermission>} />
                   <Route path="/settings" element={<RequireAdminPermission permission="admin:settings:manage"><SettingsAdminPage /></RequireAdminPermission>} />
                   <Route path="/settings/reference-data" element={<RequireAdminPermission permission="admin:reference-data:manage"><ReferenceDataAdminPage /></RequireAdminPermission>} />
                   <Route path="/reference-data" element={<RequireAdminPermission permission="admin:reference-data:manage"><ReferenceDataAdminPage /></RequireAdminPermission>} />

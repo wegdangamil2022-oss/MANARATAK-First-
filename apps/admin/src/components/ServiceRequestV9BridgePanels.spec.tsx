@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { AdminAuthorizationProvider } from '../security/AdminAuthorizationContext';
 import {
   AdminCustomStudentNotificationModal,
   AdminRequestOneUploadDeliveryPanel,
@@ -9,11 +10,13 @@ import {
 describe('Admin V9 Service Request Bridge Panels', () => {
   it('renders unified permanent student conversation panel inside request details', () => {
     const html = renderToStaticMarkup(
-      <AdminRequestUnifiedChatPanel
-        requestId="req-1"
-        requestPublicId="MN-501"
-        studentDisplayName="أحمد العلي"
-      />,
+      <AdminAuthorizationProvider permissions={['admin:students:support:cases:notes']}>
+        <AdminRequestUnifiedChatPanel
+          requestId="req-1"
+          requestPublicId="MN-501"
+          studentDisplayName="أحمد العلي"
+        />
+      </AdminAuthorizationProvider>,
     );
     expect(html).toContain('أحمد العلي');
     expect(html).toContain('#MN-501');

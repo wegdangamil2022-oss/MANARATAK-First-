@@ -41,12 +41,12 @@ export class StudentWorkspaceUseCases {
       purpose: 'STUDENT_AVATAR',
       expectedOwnerId: data.studentReferenceId,
       allowedOwnerTypes: ['STUDENT'],
-      allowedMimeTypePrefixes: ['image/'],
+      allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
       allowedClassifications: [
         AssetSecurityClassification.PUBLIC,
         AssetSecurityClassification.INTERNAL,
-        AssetSecurityClassification.CONFIDENTIAL,
       ],
+      forbiddenReferencePrefixes: ['STUDENT-DOCUMENT-'],
     });
     const current = await this.requireReadableWorkspace(data.studentReferenceId);
     if (!Number.isSafeInteger(data.expectedVersion) || (data.expectedVersion ?? 0) <= 0) throw new Error('STUDENT_WORKSPACE_VERSION_REQUIRED');

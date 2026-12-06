@@ -15,6 +15,8 @@ export interface AssetReferencePolicyOptions {
   expectedOwnerId?: string;
   allowedOwnerTypes?: readonly string[];
   allowedMimeTypePrefixes?: readonly string[];
+  allowedMimeTypes?: readonly string[];
+  forbiddenReferencePrefixes?: readonly string[];
 }
 
 const DEFAULT_STATES = [AssetLifecycleState.ACTIVE] as const;
@@ -59,6 +61,17 @@ export class AssetReferencePolicy {
       const mimeType = asset.metadata.mimeType.toLowerCase();
       const allowed = options.allowedMimeTypePrefixes.some((prefix) => mimeType.startsWith(prefix.toLowerCase()));
       if (!allowed) throw new Error(`${options.purpose}_ASSET_MIME_NOT_ALLOWED:${asset.metadata.mimeType}`);
+    }
+    if (options.allowedMimeTypes?.length) {
+      const mimeType = asset.metadata.mimeType.toLowerCase();
+      const allowed = options.allowedMimeTypes.some((exact) => mimeType === exact.toLowerCase());
+      if (!allowed) throw new Error(`${options.purpose}_ASSET_MIME_NOT_ALLOWED:${asset.metadata.mimeType}`);
+    }
+    if (options.forbiddenReferencePrefixes?.length) {
+      const refValue = asset.reference.value;
+      if (options.forbiddenReferencePrefixes.some((prefix) => refValue.startsWith(prefix))) {
+        throw new Error(`${options.purpose}_ASSET_REFERENCE_FORBIDDEN`);
+      }
     }
 
     // Persisted ACTIVE is not proof of safe bytes. Owner writes use the same

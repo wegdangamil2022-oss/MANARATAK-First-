@@ -1,8 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
+  CalendarClock,
   CheckCircle2,
   Download,
+  ExternalLink,
   FileCheck2,
+  FolderPlus,
   Loader2,
   MessageSquareWarning,
   RefreshCw,
@@ -38,6 +41,7 @@ export function StudentServiceDeliverablesSection({
   const [revisionOpenId, setRevisionOpenId] = useState<string | null>(null);
   const [revisionReason, setRevisionReason] = useState('');
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [linkedDocIds, setLinkedDocIds] = useState<Record<string, boolean>>({});
 
   const loadDeliverables = useCallback(async () => {
     setLoading(true);
@@ -103,6 +107,21 @@ export function StudentServiceDeliverablesSection({
       setFeedback('تم إرسال طلب التصحيح وتوثيقه في محادثتك الموحدة مع فريق منارتك.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'تعذر إرسال طلب التصحيح.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleLinkToDocuments = async (item: StudentServiceDeliverableDto) => {
+    setBusyId(item.id);
+    setError(null);
+    setFeedback(null);
+    try {
+      await ActiveApi.linkMyDeliverableToDocuments(requestId, item.id);
+      setLinkedDocIds((prev) => ({ ...prev, [item.id]: true }));
+      setFeedback(`تم حفظ «${item.filename}» بالمرجع داخل مركز مستنداتي بنجاح.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'تعذر حفظ المخرج في مستنداتي.');
     } finally {
       setBusyId(null);
     }
@@ -182,8 +201,12 @@ export function StudentServiceDeliverablesSection({
                     <span>إصدار v{item.version}</span>
                     <span>·</span>
                     <span>{item.artifactType}</span>
-                    <span>·</span>
-                    <span className="tabular-nums">{formatAttachmentSize(item.byteSize)}</span>
+                    {item.byteSize > 0 && (
+                      <>
+                        <span>·</span>
+                        <span className="tabular-nums">{formatAttachmentSize(item.byteSize)}</span>
+                      </>
+                    )}
                   </div>
                   <h5 className="mt-0.5 text-[11.5px] font-bold text-[#142B5F] dark:text-white break-words">
                     {item.filename}
@@ -192,6 +215,42 @@ export function StudentServiceDeliverablesSection({
                     <p className="mt-0.5 text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
                       {item.notes}
                     </p>
+                  )}
+                  {item.sessionDetails && (
+                    <div className="mt-1.5 rounded-lg border border-[#0E7C86]/25 bg-white dark:bg-[#0B1529] p-2 space-y-1 text-[10px]">
+                      <p className="font-bold text-[#142B5F] dark:text-white inline-flex items-center gap-1">
+                        <CalendarClock className="h-3.5 w-3.5 text-[#0E7C86]" />
+                        <span>تفاصيل الجلسة / المخرج التفاعلي</span>
+                      </p>
+                      {typeof item.sessionDetails.scheduledAt === 'string' && (
+                        <p className="text-[#5C707C] dark:text-[#9BB4C7]">
+                          الموعد:{' '}
+                          <strong className="text-[#142B5F] dark:text-white">
+                            {new Date(item.sessionDetails.scheduledAt).toLocaleString('ar')}
+                          </strong>
+                          {typeof item.sessionDetails.timezone === 'string'
+                            ? ` (${item.sessionDetails.timezone})`
+                            : ''}
+                        </p>
+                      )}
+                      {typeof item.sessionDetails.instructions === 'string' && (
+                        <p className="text-[#5C707C] dark:text-[#9BB4C7]">
+                          {item.sessionDetails.instructions}
+                        </p>
+                      )}
+                      {typeof item.sessionDetails.meetingUrl === 'string' &&
+                        /^https?:\/\//i.test(item.sessionDetails.meetingUrl) && (
+                          <a
+                            href={item.sessionDetails.meetingUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline"
+                          >
+                            <span>فتح رابط الجلسة</span>
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        )}
+                    </div>
                   )}
                   <span className="mt-1 block text-[9.5px] text-[#5C707C] dark:text-[#9BB4C7]">
                     تاريخ التسليم:{' '}
@@ -221,15 +280,33 @@ export function StudentServiceDeliverablesSection({
               </div>
 
               <div className="pt-2 border-t border-[#142B5F]/10 dark:border-[#7EAEE5]/20 flex flex-wrap items-center gap-1.5">
-                <button
-                  type="button"
-                  disabled={busyId === item.id}
-                  onClick={() => void handleDownload(item)}
-                  className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] hover:bg-[#142B5F] px-2.5 text-[10px] font-bold text-white cursor-pointer disabled:opacity-50"
-                >
-                  <Download className="h-3 w-3" />
-                  <span>عرض / تحميل آمن</span>
-                </button>
+                {Boolean(item.attachmentId) && item.byteSize > 0 && (
+                  <button
+                    type="button"
+                    disabled={busyId === item.id}
+                    onClick={() => void handleDownload(item)}
+                    className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] hover:bg-[#142B5F] px-2.5 text-[10px] font-bold text-white cursor-pointer disabled:opacity-50"
+                  >
+                    <Download className="h-3 w-3" />
+                    <span>عرض / تحميل آمن</span>
+                  </button>
+                )}
+
+                {Boolean(item.attachmentId) && item.byteSize > 0 && (
+                  <button
+                    type="button"
+                    disabled={busyId === item.id || Boolean(item.linkedDocumentId || linkedDocIds[item.id])}
+                    onClick={() => void handleLinkToDocuments(item)}
+                    className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/30 bg-white dark:bg-[#0B1529] px-2.5 text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4] cursor-pointer disabled:opacity-60"
+                  >
+                    <FolderPlus className="h-3 w-3" />
+                    <span>
+                      {item.linkedDocumentId || linkedDocIds[item.id]
+                        ? 'محفوظ في مستنداتي'
+                        : 'حفظ في مستنداتي'}
+                    </span>
+                  </button>
+                )}
 
                 {!item.receiptConfirmedAt && (
                   <button

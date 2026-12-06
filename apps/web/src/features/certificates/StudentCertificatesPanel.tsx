@@ -183,6 +183,9 @@ export function StudentCertificatesPanel({
                   entityId: row.id,
                 });
               }}
+              onLinkToDocuments={async () => {
+                await ApiClient.linkMyCertificateToDocuments(row.id);
+              }}
             />
           </article>
         ))}

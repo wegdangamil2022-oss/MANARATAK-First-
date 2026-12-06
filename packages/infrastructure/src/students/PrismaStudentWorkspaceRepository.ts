@@ -323,6 +323,12 @@ export class PrismaStudentWorkspaceRepository implements IStudentWorkspaceReposi
         version: row.version,
         status: row.status,
       });
+      if (typeof values.displayName === 'string' && values.displayName.trim().length > 0 && tx.userRecord?.updateMany) {
+        await tx.userRecord.updateMany({
+          where: { identityId: data.studentReferenceId },
+          data: { displayName: values.displayName.trim() },
+        });
+      }
       return this.workspace(row);
     });
   }

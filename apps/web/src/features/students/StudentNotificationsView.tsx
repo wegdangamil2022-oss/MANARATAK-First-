@@ -57,8 +57,10 @@ export function StudentNotificationsView({
   onOpenMessages?: () => void;
 }) {
   const [filterMode, setFilterMode] = useState<NotificationFilterMode>('ALL');
+  const [serverItems, setServerItems] = useState<StudentNotificationProjectionDto[] | null>(null);
   const [reading, setReading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [failedMarkReadIds, setFailedMarkReadIds] = useState<string[]>([]);
   const [readIds, setReadIds] = useState<Set<string>>(new Set());
   const [browserNotifState, setBrowserNotifState] = useState<BrowserNotificationState>(() =>
     getBrowserNotificationState(),
@@ -66,6 +68,25 @@ export function StudentNotificationsView({
   const [requestingNotif, setRequestingNotif] = useState(false);
   const busy = useRef(false);
   const alive = useRef(true);
+
+  useEffect(() => {
+    if (!available) return;
+    let active = true;
+    void ApiClient.listMyNotifications({ filter: 'ALL', limit: 100 })
+      .then((res) => {
+        if (active && Array.isArray(res?.data)) {
+          setServerItems(res.data);
+        }
+      })
+      .catch(() => {
+        // fallback cleanly to parent-provided items prop
+      });
+    return () => {
+      active = false;
+    };
+  }, [available, items]);
+
+  const effectiveItems = serverItems ?? items;
 
   const handleEnableBrowserNotif = async () => {
     if (requestingNotif) return;
@@ -105,36 +126,43 @@ export function StudentNotificationsView({
     }
   };
 
-  const markAllRead = async () => {
+  const markAllRead = async (onlyIds?: string[]) => {
     if (busy.current || !available) return;
-    const unreadItems = items.filter((item) => !isNotificationRead(item, readIds));
+    const unreadItems = effectiveItems.filter(
+      (item) =>
+        !isNotificationRead(item, readIds) &&
+        (!onlyIds || onlyIds.length === 0 || onlyIds.includes(item.id)),
+    );
     if (!unreadItems.length) return;
     busy.current = true;
     setReading('ALL');
     setError(null);
+    setFailedMarkReadIds([]);
     try {
-      // Try atomic V9 server endpoint first
-      try {
-        await ApiClient.markAllMyNotificationsRead();
-        if (alive.current) {
-          setReadIds((current) => new Set([...current, ...unreadItems.map((i) => i.id)]));
-          onRefresh();
+      // Try atomic V9 server endpoint first when marking all
+      if (!onlyIds || onlyIds.length === 0) {
+        try {
+          await ApiClient.markAllMyNotificationsRead();
+          if (alive.current) {
+            setReadIds((current) => new Set([...current, ...unreadItems.map((i) => i.id)]));
+            onRefresh();
+          }
+          return;
+        } catch {
+          // Fall back to per-item updates with strict partial-failure accounting
         }
-        return;
-      } catch {
-        // Fall back to per-item updates with strict partial-failure accounting
       }
 
       const settled = await Promise.allSettled(
         unreadItems.map((item) => ApiClient.markStudentNotificationRead(item.id)),
       );
       const succeededIds: string[] = [];
-      let failedCount = 0;
+      const failedIds: string[] = [];
       settled.forEach((outcome, index) => {
         if (outcome.status === 'fulfilled') {
           succeededIds.push(unreadItems[index].id);
         } else {
-          failedCount += 1;
+          failedIds.push(unreadItems[index].id);
         }
       });
 
@@ -143,11 +171,12 @@ export function StudentNotificationsView({
           setReadIds((current) => new Set([...current, ...succeededIds]));
           onRefresh();
         }
-        if (failedCount > 0) {
+        if (failedIds.length > 0) {
+          setFailedMarkReadIds(failedIds);
           setError(
-            failedCount === unreadItems.length
+            failedIds.length === unreadItems.length
               ? 'تعذر تعليم الإشعارات كمقروءة. يرجى المحاولة مرة أخرى.'
-              : `تم تعليم ${succeededIds.length} إشعار كمقروء، وتعذر تحديث ${failedCount} إشعار. يمكنك إعادة المحاولة للعناصر المتبقية.`,
+              : `تم تعليم ${succeededIds.length} إشعار كمقروء، وتعذر تحديث ${failedIds.length} إشعار.`,
           );
         }
       }
@@ -161,15 +190,15 @@ export function StudentNotificationsView({
   };
 
   const unreadCount = useMemo(
-    () => items.filter((item) => !isNotificationRead(item, readIds)).length,
-    [items, readIds],
+    () => effectiveItems.filter((item) => !isNotificationRead(item, readIds)).length,
+    [effectiveItems, readIds],
   );
-  const totalCount = items.length;
+  const totalCount = effectiveItems.length;
   const readCount = totalCount - unreadCount;
 
   const visible = useMemo(
-    () => filterStudentNotifications(items, filterMode, readIds),
-    [items, filterMode, readIds],
+    () => filterStudentNotifications(effectiveItems, filterMode, readIds),
+    [effectiveItems, filterMode, readIds],
   );
 
   return (
@@ -231,9 +260,19 @@ export function StudentNotificationsView({
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-[#142B5F]/15 dark:border-[#7EAEE5]/28 bg-white dark:bg-[#10264A] px-3 py-2.5 text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-[#F1F5F9]"
+          className="rounded-xl border border-[#142B5F]/15 dark:border-[#7EAEE5]/28 bg-white dark:bg-[#10264A] px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-[#F1F5F9]"
         >
-          {error}
+          <span>{error}</span>
+          {failedMarkReadIds.length > 0 && (
+            <button
+              type="button"
+              disabled={Boolean(reading)}
+              onClick={() => void markAllRead(failedMarkReadIds)}
+              className="rounded-lg bg-[#0E7C86] px-2.5 py-1 text-[10px] font-bold text-white cursor-pointer disabled:opacity-50"
+            >
+              إعادة محاولة الفاشلة ({failedMarkReadIds.length})
+            </button>
+          )}
         </div>
       )}
 

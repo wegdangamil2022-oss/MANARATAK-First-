@@ -443,15 +443,12 @@ function ParticipatingUniversitiesSection({
       </div>
 
       <div className="pt-2 px-1 md:hidden">
-        <div className="w-full h-[4px] rounded-full bg-[#142B5F]/10 dark:bg-white/10 overflow-hidden relative">
-          <div
-            className="h-full rounded-full bg-gradient-to-l from-[#142B5F] via-[#0E7C86] to-[#21A7B4] transition-all duration-150"
-            style={{
-              width: `${Math.round(progress.ratio * 100)}%`,
-              marginRight: `${Math.round(progress.offset * 100)}%`,
-            }}
-          />
-        </div>
+        <progress
+          value={Math.min(100, Math.max(0, Math.round((progress.offset + progress.ratio) * 100)))}
+          max={100}
+          aria-label={dir === 'ltr' ? 'Scroll progress' : 'تقدم التمرير'}
+          className="mn-workspace-progress w-full h-[4px]"
+        />
       </div>
     </div>
   );

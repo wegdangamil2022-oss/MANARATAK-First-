@@ -7525,6 +7525,22 @@
     },
     {
       "method": "POST",
+      "path": "/admin/scholarships/bulk-publish",
+      "owner": "ScholarshipAdminRouter",
+      "classification": "CRITICAL_AUDIT_REQUIRED",
+      "permissionEvidence": [
+        "admin:scholarships:manage"
+      ],
+      "conditionalPermissionReview": false,
+      "validationEvidence": "DIRECT_API_PARSE",
+      "idempotency": "GLOBAL_ADMIN_REQUIRED",
+      "auditEvidence": "REQUEST_INTENT_AND_BEST_EFFORT_HTTP_OUTCOME",
+      "atomicBusinessAudit": "OWNER_VERIFICATION_REQUIRED",
+      "atomicOutbox": "OWNER_VERIFICATION_REQUIRED",
+      "source": "apps/api/src/presentation/api/router/ScholarshipAdminRouter.ts"
+    },
+    {
+      "method": "POST",
       "path": "/admin/scholarships/import-center/import-new",
       "owner": "ScholarshipAdminRouter",
       "classification": "CRITICAL_AUDIT_REQUIRED",
@@ -8713,6 +8729,84 @@
     },
     {
       "method": "POST",
+      "path": "/admin/services/requests/:requestId/deliveries",
+      "owner": "ServiceAdminRouter",
+      "classification": "CRITICAL_AUDIT_REQUIRED",
+      "permissionEvidence": [
+        "admin:finance:invoice:manage",
+        "admin:services:manage",
+        "admin:services:operations:manage",
+        "admin:services:publish",
+        "admin:services:requests:fulfill",
+        "admin:services:requests:pii",
+        "admin:services:requests:view",
+        "admin:services:review"
+      ],
+      "conditionalPermissionReview": true,
+      "validationEvidence": "DIRECT_API_PARSE",
+      "idempotency": "GLOBAL_ADMIN_REQUIRED",
+      "conditionalPermissionPolicies": [
+        {
+          "resolver": "requirePermission",
+          "permissions": [
+            "admin:finance:invoice:manage",
+            "admin:services:manage",
+            "admin:services:operations:manage",
+            "admin:services:publish",
+            "admin:services:requests:fulfill",
+            "admin:services:requests:pii",
+            "admin:services:requests:view",
+            "admin:services:review"
+          ],
+          "sourceFingerprint": "c7d2386e2688a31a75e753acddaf369ed7860cf740e944609757cee23bfdfbe9"
+        }
+      ],
+      "auditEvidence": "REQUEST_INTENT_AND_BEST_EFFORT_HTTP_OUTCOME",
+      "atomicBusinessAudit": "OWNER_VERIFICATION_REQUIRED",
+      "atomicOutbox": "OWNER_VERIFICATION_REQUIRED",
+      "source": "apps/api/src/presentation/api/router/ServiceAdminRouter.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/services/requests/:requestId/deliveries/:deliverableId/retry-chat",
+      "owner": "ServiceAdminRouter",
+      "classification": "CRITICAL_AUDIT_REQUIRED",
+      "permissionEvidence": [
+        "admin:finance:invoice:manage",
+        "admin:services:manage",
+        "admin:services:operations:manage",
+        "admin:services:publish",
+        "admin:services:requests:fulfill",
+        "admin:services:requests:pii",
+        "admin:services:requests:view",
+        "admin:services:review"
+      ],
+      "conditionalPermissionReview": true,
+      "validationEvidence": "OWNER_OR_HANDLER_VERIFICATION_REQUIRED",
+      "idempotency": "GLOBAL_ADMIN_REQUIRED",
+      "conditionalPermissionPolicies": [
+        {
+          "resolver": "requirePermission",
+          "permissions": [
+            "admin:finance:invoice:manage",
+            "admin:services:manage",
+            "admin:services:operations:manage",
+            "admin:services:publish",
+            "admin:services:requests:fulfill",
+            "admin:services:requests:pii",
+            "admin:services:requests:view",
+            "admin:services:review"
+          ],
+          "sourceFingerprint": "c7d2386e2688a31a75e753acddaf369ed7860cf740e944609757cee23bfdfbe9"
+        }
+      ],
+      "auditEvidence": "REQUEST_INTENT_AND_BEST_EFFORT_HTTP_OUTCOME",
+      "atomicBusinessAudit": "OWNER_VERIFICATION_REQUIRED",
+      "atomicOutbox": "OWNER_VERIFICATION_REQUIRED",
+      "source": "apps/api/src/presentation/api/router/ServiceAdminRouter.ts"
+    },
+    {
+      "method": "POST",
       "path": "/admin/services/requests/:requestId/finance-invoice",
       "owner": "ServiceAdminRouter",
       "classification": "CRITICAL_AUDIT_REQUIRED",
@@ -8752,7 +8846,242 @@
     },
     {
       "method": "POST",
+      "path": "/admin/services/requests/:requestId/messages",
+      "owner": "ServiceAdminRouter",
+      "classification": "CRITICAL_AUDIT_REQUIRED",
+      "permissionEvidence": [
+        "admin:students:support:cases:notes",
+        "admin:finance:invoice:manage",
+        "admin:services:manage",
+        "admin:services:operations:manage",
+        "admin:services:publish",
+        "admin:services:requests:fulfill",
+        "admin:services:requests:pii",
+        "admin:services:requests:view",
+        "admin:services:review"
+      ],
+      "conditionalPermissionReview": true,
+      "validationEvidence": "DIRECT_API_PARSE",
+      "idempotency": "GLOBAL_ADMIN_REQUIRED",
+      "conditionalPermissionPolicies": [
+        {
+          "resolver": "requirePermission",
+          "permissions": [
+            "admin:finance:invoice:manage",
+            "admin:services:manage",
+            "admin:services:operations:manage",
+            "admin:services:publish",
+            "admin:services:requests:fulfill",
+            "admin:services:requests:pii",
+            "admin:services:requests:view",
+            "admin:services:review"
+          ],
+          "sourceFingerprint": "c7d2386e2688a31a75e753acddaf369ed7860cf740e944609757cee23bfdfbe9"
+        }
+      ],
+      "auditEvidence": "REQUEST_INTENT_AND_BEST_EFFORT_HTTP_OUTCOME",
+      "atomicBusinessAudit": "OWNER_VERIFICATION_REQUIRED",
+      "atomicOutbox": "OWNER_VERIFICATION_REQUIRED",
+      "source": "apps/api/src/presentation/api/router/ServiceAdminRouter.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/services/requests/:requestId/notifications",
+      "owner": "ServiceAdminRouter",
+      "classification": "CRITICAL_AUDIT_REQUIRED",
+      "permissionEvidence": [
+        "admin:finance:invoice:manage",
+        "admin:services:manage",
+        "admin:services:operations:manage",
+        "admin:services:publish",
+        "admin:services:requests:fulfill",
+        "admin:services:requests:pii",
+        "admin:services:requests:view",
+        "admin:services:review"
+      ],
+      "conditionalPermissionReview": true,
+      "validationEvidence": "DIRECT_API_PARSE",
+      "idempotency": "GLOBAL_ADMIN_REQUIRED",
+      "conditionalPermissionPolicies": [
+        {
+          "resolver": "requirePermission",
+          "permissions": [
+            "admin:finance:invoice:manage",
+            "admin:services:manage",
+            "admin:services:operations:manage",
+            "admin:services:publish",
+            "admin:services:requests:fulfill",
+            "admin:services:requests:pii",
+            "admin:services:requests:view",
+            "admin:services:review"
+          ],
+          "sourceFingerprint": "c7d2386e2688a31a75e753acddaf369ed7860cf740e944609757cee23bfdfbe9"
+        }
+      ],
+      "auditEvidence": "REQUEST_INTENT_AND_BEST_EFFORT_HTTP_OUTCOME",
+      "atomicBusinessAudit": "OWNER_VERIFICATION_REQUIRED",
+      "atomicOutbox": "OWNER_VERIFICATION_REQUIRED",
+      "source": "apps/api/src/presentation/api/router/ServiceAdminRouter.ts"
+    },
+    {
+      "method": "POST",
       "path": "/admin/services/requests/:requestId/provider",
+      "owner": "ServiceAdminRouter",
+      "classification": "CRITICAL_AUDIT_REQUIRED",
+      "permissionEvidence": [
+        "admin:finance:invoice:manage",
+        "admin:services:manage",
+        "admin:services:operations:manage",
+        "admin:services:publish",
+        "admin:services:requests:fulfill",
+        "admin:services:requests:pii",
+        "admin:services:requests:view",
+        "admin:services:review"
+      ],
+      "conditionalPermissionReview": true,
+      "validationEvidence": "DIRECT_API_PARSE",
+      "idempotency": "GLOBAL_ADMIN_REQUIRED",
+      "conditionalPermissionPolicies": [
+        {
+          "resolver": "requirePermission",
+          "permissions": [
+            "admin:finance:invoice:manage",
+            "admin:services:manage",
+            "admin:services:operations:manage",
+            "admin:services:publish",
+            "admin:services:requests:fulfill",
+            "admin:services:requests:pii",
+            "admin:services:requests:view",
+            "admin:services:review"
+          ],
+          "sourceFingerprint": "c7d2386e2688a31a75e753acddaf369ed7860cf740e944609757cee23bfdfbe9"
+        }
+      ],
+      "auditEvidence": "REQUEST_INTENT_AND_BEST_EFFORT_HTTP_OUTCOME",
+      "atomicBusinessAudit": "OWNER_VERIFICATION_REQUIRED",
+      "atomicOutbox": "OWNER_VERIFICATION_REQUIRED",
+      "source": "apps/api/src/presentation/api/router/ServiceAdminRouter.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/services/requests/:requestId/quotes",
+      "owner": "ServiceAdminRouter",
+      "classification": "CRITICAL_AUDIT_REQUIRED",
+      "permissionEvidence": [
+        "admin:finance:invoice:manage",
+        "admin:services:manage",
+        "admin:services:operations:manage",
+        "admin:services:publish",
+        "admin:services:requests:fulfill",
+        "admin:services:requests:pii",
+        "admin:services:requests:view",
+        "admin:services:review"
+      ],
+      "conditionalPermissionReview": true,
+      "validationEvidence": "DIRECT_API_PARSE",
+      "idempotency": "GLOBAL_ADMIN_REQUIRED",
+      "conditionalPermissionPolicies": [
+        {
+          "resolver": "requirePermission",
+          "permissions": [
+            "admin:finance:invoice:manage",
+            "admin:services:manage",
+            "admin:services:operations:manage",
+            "admin:services:publish",
+            "admin:services:requests:fulfill",
+            "admin:services:requests:pii",
+            "admin:services:requests:view",
+            "admin:services:review"
+          ],
+          "sourceFingerprint": "c7d2386e2688a31a75e753acddaf369ed7860cf740e944609757cee23bfdfbe9"
+        }
+      ],
+      "auditEvidence": "REQUEST_INTENT_AND_BEST_EFFORT_HTTP_OUTCOME",
+      "atomicBusinessAudit": "OWNER_VERIFICATION_REQUIRED",
+      "atomicOutbox": "OWNER_VERIFICATION_REQUIRED",
+      "source": "apps/api/src/presentation/api/router/ServiceAdminRouter.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/services/requests/:requestId/requirements/review",
+      "owner": "ServiceAdminRouter",
+      "classification": "CRITICAL_AUDIT_REQUIRED",
+      "permissionEvidence": [
+        "admin:finance:invoice:manage",
+        "admin:services:manage",
+        "admin:services:operations:manage",
+        "admin:services:publish",
+        "admin:services:requests:fulfill",
+        "admin:services:requests:pii",
+        "admin:services:requests:view",
+        "admin:services:review"
+      ],
+      "conditionalPermissionReview": true,
+      "validationEvidence": "DIRECT_API_PARSE",
+      "idempotency": "GLOBAL_ADMIN_REQUIRED",
+      "conditionalPermissionPolicies": [
+        {
+          "resolver": "requirePermission",
+          "permissions": [
+            "admin:finance:invoice:manage",
+            "admin:services:manage",
+            "admin:services:operations:manage",
+            "admin:services:publish",
+            "admin:services:requests:fulfill",
+            "admin:services:requests:pii",
+            "admin:services:requests:view",
+            "admin:services:review"
+          ],
+          "sourceFingerprint": "c7d2386e2688a31a75e753acddaf369ed7860cf740e944609757cee23bfdfbe9"
+        }
+      ],
+      "auditEvidence": "REQUEST_INTENT_AND_BEST_EFFORT_HTTP_OUTCOME",
+      "atomicBusinessAudit": "OWNER_VERIFICATION_REQUIRED",
+      "atomicOutbox": "OWNER_VERIFICATION_REQUIRED",
+      "source": "apps/api/src/presentation/api/router/ServiceAdminRouter.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/services/requests/:requestId/sub-items",
+      "owner": "ServiceAdminRouter",
+      "classification": "CRITICAL_AUDIT_REQUIRED",
+      "permissionEvidence": [
+        "admin:finance:invoice:manage",
+        "admin:services:manage",
+        "admin:services:operations:manage",
+        "admin:services:publish",
+        "admin:services:requests:fulfill",
+        "admin:services:requests:pii",
+        "admin:services:requests:view",
+        "admin:services:review"
+      ],
+      "conditionalPermissionReview": true,
+      "validationEvidence": "DIRECT_API_PARSE",
+      "idempotency": "GLOBAL_ADMIN_REQUIRED",
+      "conditionalPermissionPolicies": [
+        {
+          "resolver": "requirePermission",
+          "permissions": [
+            "admin:finance:invoice:manage",
+            "admin:services:manage",
+            "admin:services:operations:manage",
+            "admin:services:publish",
+            "admin:services:requests:fulfill",
+            "admin:services:requests:pii",
+            "admin:services:requests:view",
+            "admin:services:review"
+          ],
+          "sourceFingerprint": "c7d2386e2688a31a75e753acddaf369ed7860cf740e944609757cee23bfdfbe9"
+        }
+      ],
+      "auditEvidence": "REQUEST_INTENT_AND_BEST_EFFORT_HTTP_OUTCOME",
+      "atomicBusinessAudit": "OWNER_VERIFICATION_REQUIRED",
+      "atomicOutbox": "OWNER_VERIFICATION_REQUIRED",
+      "source": "apps/api/src/presentation/api/router/ServiceAdminRouter.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/admin/services/requests/:requestId/sub-items/:subItemId",
       "owner": "ServiceAdminRouter",
       "classification": "CRITICAL_AUDIT_REQUIRED",
       "permissionEvidence": [
@@ -9527,6 +9856,20 @@
     },
     {
       "method": "POST",
+      "path": "/admin/support/cases/:id/attachments",
+      "owner": "SupportCaseRouter",
+      "classification": "CRITICAL_AUDIT_REQUIRED",
+      "permissionEvidence": [],
+      "conditionalPermissionReview": false,
+      "validationEvidence": "DIRECT_API_PARSE",
+      "idempotency": "GLOBAL_ADMIN_REQUIRED",
+      "auditEvidence": "REQUEST_INTENT_AND_BEST_EFFORT_HTTP_OUTCOME",
+      "atomicBusinessAudit": "OWNER_VERIFICATION_REQUIRED",
+      "atomicOutbox": "OWNER_VERIFICATION_REQUIRED",
+      "source": "apps/api/src/presentation/api/router/SupportCaseRouter.ts"
+    },
+    {
+      "method": "POST",
       "path": "/admin/support/cases/:id/close",
       "owner": "SupportCaseRouter",
       "classification": "CRITICAL_AUDIT_REQUIRED",
@@ -9556,6 +9899,104 @@
     {
       "method": "PUT",
       "path": "/admin/support/configuration/:kind",
+      "owner": "SupportCaseRouter",
+      "classification": "CRITICAL_AUDIT_REQUIRED",
+      "permissionEvidence": [],
+      "conditionalPermissionReview": false,
+      "validationEvidence": "DIRECT_API_PARSE",
+      "idempotency": "GLOBAL_ADMIN_REQUIRED",
+      "auditEvidence": "REQUEST_INTENT_AND_BEST_EFFORT_HTTP_OUTCOME",
+      "atomicBusinessAudit": "OWNER_VERIFICATION_REQUIRED",
+      "atomicOutbox": "OWNER_VERIFICATION_REQUIRED",
+      "source": "apps/api/src/presentation/api/router/SupportCaseRouter.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/support/students/:studentId/thread/attachments",
+      "owner": "SupportCaseRouter",
+      "classification": "CRITICAL_AUDIT_REQUIRED",
+      "permissionEvidence": [],
+      "conditionalPermissionReview": false,
+      "validationEvidence": "DIRECT_API_PARSE",
+      "idempotency": "GLOBAL_ADMIN_REQUIRED",
+      "auditEvidence": "REQUEST_INTENT_AND_BEST_EFFORT_HTTP_OUTCOME",
+      "atomicBusinessAudit": "OWNER_VERIFICATION_REQUIRED",
+      "atomicOutbox": "OWNER_VERIFICATION_REQUIRED",
+      "source": "apps/api/src/presentation/api/router/SupportCaseRouter.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/support/students/:studentId/thread/messages",
+      "owner": "SupportCaseRouter",
+      "classification": "CRITICAL_AUDIT_REQUIRED",
+      "permissionEvidence": [],
+      "conditionalPermissionReview": false,
+      "validationEvidence": "DIRECT_API_PARSE",
+      "idempotency": "GLOBAL_ADMIN_REQUIRED",
+      "auditEvidence": "REQUEST_INTENT_AND_BEST_EFFORT_HTTP_OUTCOME",
+      "atomicBusinessAudit": "OWNER_VERIFICATION_REQUIRED",
+      "atomicOutbox": "OWNER_VERIFICATION_REQUIRED",
+      "source": "apps/api/src/presentation/api/router/SupportCaseRouter.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/support/students/:studentId/thread/read",
+      "owner": "SupportCaseRouter",
+      "classification": "CRITICAL_AUDIT_REQUIRED",
+      "permissionEvidence": [],
+      "conditionalPermissionReview": false,
+      "validationEvidence": "DIRECT_API_PARSE",
+      "idempotency": "GLOBAL_ADMIN_REQUIRED",
+      "auditEvidence": "REQUEST_INTENT_AND_BEST_EFFORT_HTTP_OUTCOME",
+      "atomicBusinessAudit": "OWNER_VERIFICATION_REQUIRED",
+      "atomicOutbox": "OWNER_VERIFICATION_REQUIRED",
+      "source": "apps/api/src/presentation/api/router/SupportCaseRouter.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/support/thread/attachments",
+      "owner": "SupportCaseRouter",
+      "classification": "CRITICAL_AUDIT_REQUIRED",
+      "permissionEvidence": [],
+      "conditionalPermissionReview": false,
+      "validationEvidence": "OWNER_OR_HANDLER_VERIFICATION_REQUIRED",
+      "idempotency": "GLOBAL_ADMIN_REQUIRED",
+      "auditEvidence": "REQUEST_INTENT_AND_BEST_EFFORT_HTTP_OUTCOME",
+      "atomicBusinessAudit": "OWNER_VERIFICATION_REQUIRED",
+      "atomicOutbox": "OWNER_VERIFICATION_REQUIRED",
+      "source": "apps/api/src/presentation/api/router/SupportCaseRouter.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/support/thread/messages",
+      "owner": "SupportCaseRouter",
+      "classification": "CRITICAL_AUDIT_REQUIRED",
+      "permissionEvidence": [],
+      "conditionalPermissionReview": false,
+      "validationEvidence": "DIRECT_API_PARSE",
+      "idempotency": "GLOBAL_ADMIN_REQUIRED",
+      "auditEvidence": "REQUEST_INTENT_AND_BEST_EFFORT_HTTP_OUTCOME",
+      "atomicBusinessAudit": "OWNER_VERIFICATION_REQUIRED",
+      "atomicOutbox": "OWNER_VERIFICATION_REQUIRED",
+      "source": "apps/api/src/presentation/api/router/SupportCaseRouter.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/support/thread/read",
+      "owner": "SupportCaseRouter",
+      "classification": "CRITICAL_AUDIT_REQUIRED",
+      "permissionEvidence": [],
+      "conditionalPermissionReview": false,
+      "validationEvidence": "OWNER_OR_HANDLER_VERIFICATION_REQUIRED",
+      "idempotency": "GLOBAL_ADMIN_REQUIRED",
+      "auditEvidence": "REQUEST_INTENT_AND_BEST_EFFORT_HTTP_OUTCOME",
+      "atomicBusinessAudit": "OWNER_VERIFICATION_REQUIRED",
+      "atomicOutbox": "OWNER_VERIFICATION_REQUIRED",
+      "source": "apps/api/src/presentation/api/router/SupportCaseRouter.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/support/thread/saved-documents",
       "owner": "SupportCaseRouter",
       "classification": "CRITICAL_AUDIT_REQUIRED",
       "permissionEvidence": [],
@@ -10063,5 +10504,9 @@
     "reviewedChanges": 59,
     "scope": "Reviewed 50 outstanding contracts and nine existing student-tool/document-review handlers newly fingerprinted by inline middleware discovery. Global HTTP audit/idempotency and owner-level atomic evidence remain distinct.",
     "evidence": "docs/admin-sections-main-integration-20261028.md"
+  },
+  "summary": {
+    "handlers": 508,
+    "uniqueEndpoints": 507
   }
 }

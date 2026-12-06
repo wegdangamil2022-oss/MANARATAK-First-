@@ -207,7 +207,10 @@ function buildMajorsByLanguageFromDto(
             langMap.set(lang.id, group);
           }
           const label = (pair.majorLabel || pair.programName || '').trim();
-          if (label && !group.majors.some((m) => m.label === label && m.majorId === pair.majorId)) {
+          const alreadyListed = pair.majorId
+            ? group.majors.some((m) => m.majorId === pair.majorId)
+            : group.majors.some((m) => m.majorId === '' && m.label.localeCompare(label) === 0);
+          if (label && !alreadyListed) {
             group.majors.push({ label, majorId: pair.majorId });
           }
         }

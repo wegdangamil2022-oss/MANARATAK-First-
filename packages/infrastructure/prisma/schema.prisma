@@ -4473,6 +4473,10 @@ model SessionRecord {
   refreshTokenHash String    @unique
   familyId         String
   parentSessionId  String?
+  userAgent        String?
+  deviceLabel      String?
+  ipAddress        String?
+  lastSeenAt       DateTime?
   expiresAt        DateTime
   revokedAt        DateTime?
   rotatedAt        DateTime?
@@ -6722,4 +6726,262 @@ model CourseProviderHealthRetry {
   updatedAt DateTime @updatedAt
   @@unique([providerId,courseId,urlHash])
   @@index([providerId,state,nextAttemptAt,id])
+}
+
+// --- V9.0 Student Workspace, Account Security, Smart Documents & Service Bridge ---
+
+model StudentPermanentThreadRecord {
+  studentId         String    @id
+  caseId            String
+  lastStudentReadAt DateTime?
+  lastStaffReadAt   DateTime?
+  updatedAt         DateTime  @default(now()) @updatedAt
+
+  @@index([caseId])
+}
+
+model SupportMessageContextRecord {
+  messageId              String   @id
+  caseId                 String
+  studentId              String
+  cardKind               String
+  serviceRequestId       String?
+  serviceRequestPublicId String?
+  serviceTitle           String?
+  serviceStatus          String?
+  deliverableId          String?
+  attachmentId           String?
+  filename               String?
+  mimeType               String?
+  byteSize               Int?
+  idempotencyKey         String?
+  createdAt              DateTime @default(now())
+
+  @@index([studentId, createdAt])
+  @@index([serviceRequestId])
+}
+
+model ServiceRequestDeliverableRecord {
+  id                  String    @id @default(uuid())
+  requestId           String
+  studentId           String
+  attachmentId        String
+  artifactType        String
+  version             Int       @default(1)
+  filename            String
+  mimeType            String
+  byteSize            Int
+  deliveryMode        String
+  notes               String?
+  deliveredBy         String
+  deliveredAt         DateTime  @default(now())
+  receiptConfirmedAt  DateTime?
+  revisionRequestedAt DateTime?
+  revisionReason      String?
+  messageId           String?
+  idempotencyKey      String?
+  approvalStatus      String    @default("PUBLISHED")
+  sessionDetails      Json?
+  linkedDocumentId    String?
+
+  @@index([requestId, deliveredAt])
+  @@index([studentId, deliveredAt])
+}
+
+model StudentEmailChangeRequestRecord {
+  id          String    @id @default(uuid())
+  identityId  String
+  currentEmail String
+  newEmail    String
+  tokenHash   String    @unique
+  status      String    @default("PENDING")
+  expiresAt   DateTime
+  confirmedAt DateTime?
+  cancelledAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([identityId, status, createdAt])
+}
+
+model StudentMfaRecoveryCodeRecord {
+  id         String    @id @default(uuid())
+  identityId String
+  codeHash   String
+  usedAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([identityId, usedAt])
+}
+
+model StudentPrivacyRequestRecord {
+  id                        String    @id @default(uuid())
+  studentReferenceId        String
+  requestKind               String
+  status                    String    @default("PENDING")
+  reason                    String?
+  policyAcknowledged        Boolean   @default(false)
+  activeObligationsSnapshot Json?
+  exportPayload             Json?
+  downloadTokenHash         String?
+  expiresAt                 DateTime?
+  completedAt               DateTime?
+  cancelledAt               DateTime?
+  createdAt                 DateTime  @default(now())
+  updatedAt                 DateTime  @updatedAt
+
+  @@index([studentReferenceId, requestKind, createdAt])
+}
+
+model StudentDocumentRecord {
+  id                 String    @id @default(uuid())
+  studentReferenceId String
+  assetId            String?
+  sourceKind         String    @default("UPLOAD")
+  sourceReferenceId  String?
+  documentType       String
+  title              String
+  originalFilename   String?
+  mimeType           String?
+  byteSize           Int?
+  relationType       String    @default("ORIGINAL")
+  relatedDocumentId  String?
+  replacesDocumentId String?
+  version            Int       @default(1)
+  isActiveVersion    Boolean   @default(true)
+  language           String?
+  issuingAuthority   String?
+  issuedAt           DateTime?
+  expiresAt          DateTime?
+  scanStatus         String    @default("CLEAN")
+  verificationStatus String    @default("UNVERIFIED")
+  verificationNotes  String?
+  verifiedBy         String?
+  verifiedAt         DateTime?
+  metadata           Json?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  archivedAt         DateTime?
+
+  @@index([studentReferenceId, isActiveVersion, updatedAt])
+  @@index([studentReferenceId, expiresAt])
+  @@index([assetId])
+}
+
+model StudentDocumentUsageRecord {
+  id                 String    @id @default(uuid())
+  documentId         String
+  documentVersion    Int       @default(1)
+  assetIdSnapshot    String?
+  studentReferenceId String
+  targetKind         String
+  targetId           String
+  targetLabel        String?
+  requirementKey     String?
+  requirementLabel   String?
+  purpose            String
+  authorizedAudience String    @default("MANARATAK_REVIEW_TEAM")
+  consentGrantedAt   DateTime  @default(now())
+  consentRevokedAt   DateTime?
+  reviewStatus       String    @default("PENDING")
+  reviewReason       String?
+  reviewedBy         String?
+  reviewedAt         DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([studentReferenceId, targetKind, targetId])
+  @@index([documentId, consentRevokedAt])
+}
+
+model ServiceRequestSubItemRecord {
+  id                 String   @id @default(uuid())
+  parentRequestId    String
+  studentReferenceId String
+  serviceId          String
+  serviceTitle       String
+  requirementKey     String?
+  status             String   @default("REQUESTED")
+  assignedStaffId    String?
+  manaratakFeeMinor  Int      @default(0)
+  externalFeeMinor   Int      @default(0)
+  currencyCode       String   @default("USD")
+  pricingMode        String   @default("QUOTE_REQUIRED")
+  deliverableId      String?
+  linkedDocumentId   String?
+  notes              String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([parentRequestId, createdAt])
+  @@index([studentReferenceId, status])
+}
+
+model ServiceRequestQuoteRecord {
+  id                 String    @id @default(uuid())
+  requestId          String
+  studentReferenceId String
+  version            Int       @default(1)
+  status             String    @default("PROPOSED")
+  currencyCode       String    @default("USD")
+  manaratakFeeMinor  Int       @default(0)
+  externalFeeMinor   Int       @default(0)
+  totalMinor         Int       @default(0)
+  lineItems          Json
+  notes              String?
+  proposedBy         String
+  proposedAt         DateTime  @default(now())
+  decidedAt          DateTime?
+  decisionNote       String?
+  expiresAt          DateTime?
+
+  @@index([requestId, version])
+  @@index([studentReferenceId, status])
+}
+
+model ServiceRequestApplicationLinkRecord {
+  id                 String   @id @default(uuid())
+  serviceRequestId   String   @unique
+  trackerId          String
+  studentReferenceId String
+  opportunityKind    String   @default("SCHOLARSHIP")
+  opportunityId      String?
+  cycleId            String?
+  createdAt          DateTime @default(now())
+
+  @@index([trackerId])
+  @@index([studentReferenceId, opportunityId])
+}
+
+model ServiceRequestDraftRecord {
+  id                 String   @id @default(uuid())
+  studentReferenceId String
+  serviceKey         String?
+  sourceType         String?
+  sourceId           String?
+  step               Int      @default(1)
+  payload            Json
+  updatedAt          DateTime @updatedAt
+  createdAt          DateTime @default(now())
+
+  @@index([studentReferenceId, updatedAt])
+}
+
+model ServiceRequestRequirementReviewRecord {
+  id                 String    @id @default(uuid())
+  requestId          String
+  studentReferenceId String
+  requirementKey     String
+  requirementLabel   String
+  requirementSource  String    @default("SERVICE")
+  required           Boolean   @default(true)
+  documentId         String?
+  assetId            String?
+  status             String    @default("MISSING")
+  reviewReason       String?
+  reviewedBy         String?
+  reviewedAt         DateTime?
+  updatedAt          DateTime  @updatedAt
+
+  @@unique([requestId, requirementKey])
+  @@index([studentReferenceId, status])
 }

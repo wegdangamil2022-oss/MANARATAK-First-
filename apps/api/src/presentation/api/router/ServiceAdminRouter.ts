@@ -2,8 +2,13 @@ import { testDiscoveryOwnerRouter } from './TestDiscoveryOwnerRouter.js';
 import type {TestDiscoveryOwnerUseCases} from '@manaratak/application';
 import { randomUUID } from 'node:crypto';
 import express, { Router, Request, Response, NextFunction } from 'express';
-import type { PrismaClient } from '@prisma/client';
 import { z } from 'zod';
+import {
+  getServiceRequestV9Extensions,
+  proposeServiceRequestQuote,
+  reviewServiceRequestRequirement,
+  upsertSubServiceItem,
+} from '@manaratak/infrastructure';
 import {
   appendUnifiedThreadMessage,
   createCustomServiceNotification,
@@ -14,6 +19,7 @@ import {
   listServiceRequestDeliverables,
   markUnifiedThreadRead,
   resolveStudentIdentitiesMap,
+  retryDeliverableChatCard,
   type DeliveryMode,
 } from './studentServiceBridge.js';
 import { SUPPORT_ATTACHMENT_MAX_BYTES } from './supportAttachments.js';
@@ -41,7 +47,7 @@ export class ServiceAdminRouter {
     authEvaluatorService: AuthorizationEvaluatorService;
     adminServiceCatalogUseCases: AdminServiceCatalogUseCases;
     adminServiceFulfillmentUseCases: AdminServiceFulfillmentUseCases;
-    prisma?: PrismaClient;
+    prisma?: any;
   }): Router {
     const router = Router();
     if(cradle.serviceTestDiscovery)router.use('/:ownerKey/test-discovery',testDiscoveryOwnerRouter(cradle.serviceTestDiscovery,cradle.authEvaluatorService,{view:'admin:services:manage',propose:'admin:services:manage',review:'admin:services:manage'}));
@@ -592,7 +598,16 @@ export class ServiceAdminRouter {
           resourceId: 'requests', requestTime: new Date(), ip: req.ip, userAgent: req.headers['user-agent'],
         })).isGranted;
         // PII-derived filters and searches can themselves disclose identities through counts.
-        if (!pii && (filters.studentReferenceId || filters.providerReferenceId || filters.search))
+        // Non-PII staff may still search strictly by public request reference ID (e.g. SRV- or MN-).
+        const isPublicRequestIdQuery =
+          typeof filters.search === 'string' &&
+          /^(?:SRV|MN|REQ)-[A-Za-z0-9_-]{3,}$/i.test(filters.search.trim());
+        if (
+          !pii &&
+          (filters.studentReferenceId ||
+            filters.providerReferenceId ||
+            (filters.search && !isPublicRequestIdQuery))
+        )
           throw new Error('SERVICE_ACCESS_DENIED');
         const result = await adminServiceFulfillmentUseCases.listRequests({
           ...filters,
@@ -643,21 +658,32 @@ export class ServiceAdminRouter {
       '/requests/grouped-by-student',
       asyncHandler(async (req: Request, res: Response) => {
         res.setHeader('Cache-Control', 'no-store');
-        const { mine, ...filters } = requestListQuerySchema.parse(req.query);
+        const { mine, page = 1, pageSize = 25, ...filters } = requestListQuerySchema.parse(req.query);
         const result = await adminServiceFulfillmentUseCases.listRequests({
           ...filters,
           page: 1,
-          pageSize: 100,
+          pageSize: 500,
           ...(mine || !(await mayReadAll(req)) ? { assignedStaffId: req.authUserId! } : {}),
         });
         const studentIds = [...new Set(result.data.map((r) => r.studentReferenceId))];
         const requestIds = result.data.map((r) => r.id);
-        const [identities, deliverablesCounts] = cradle.prisma
+        const [identities, deliverablesCounts, subItems] = cradle.prisma
           ? await Promise.all([
               resolveStudentIdentitiesMap(cradle.prisma, studentIds),
               getDeliverablesCountByRequestIds(cradle.prisma, requestIds),
+              cradle.prisma.serviceRequestSubItemRecord
+                ?.findMany({ where: { parentRequestId: { in: requestIds } } })
+                .catch(() => []) ?? Promise.resolve([]),
             ])
-          : [new Map(), new Map<string, number>()];
+          : [new Map(), new Map<string, number>(), []];
+
+        const subItemsByReq = new Map<string, Array<Record<string, unknown>>>();
+        for (const sub of subItems as Array<Record<string, unknown>>) {
+          const pid = String(sub.parentRequestId);
+          const list = subItemsByReq.get(pid) ?? [];
+          list.push(sub);
+          subItemsByReq.set(pid, list);
+        }
 
         const grouped = new Map<
           string,
@@ -668,6 +694,7 @@ export class ServiceAdminRouter {
             activeCount: number;
             completedCount: number;
             totalCount: number;
+            subItemsCount: number;
             latestActivityAt: string;
             requests: Array<Record<string, unknown>>;
           }
@@ -682,25 +709,38 @@ export class ServiceAdminRouter {
             activeCount: 0,
             completedCount: 0,
             totalCount: 0,
+            subItemsCount: 0,
             latestActivityAt: new Date(row.updatedAt ?? row.createdAt).toISOString(),
             requests: [] as Array<Record<string, unknown>>,
           };
           existing.totalCount += 1;
           if (row.status === ServiceRequestStatus.COMPLETED) existing.completedCount += 1;
           else if (row.status !== ServiceRequestStatus.CANCELLED) existing.activeCount += 1;
+          const reqSubs = subItemsByReq.get(row.id) ?? [];
+          existing.subItemsCount += reqSubs.length;
           const ts = new Date(row.updatedAt ?? row.createdAt).toISOString();
           if (ts > existing.latestActivityAt) existing.latestActivityAt = ts;
           existing.requests.push({
             ...row,
             studentDisplayName: identity?.displayName ?? null,
             deliverablesCount: deliverablesCounts.get(row.id) ?? 0,
+            subItems: reqSubs,
           });
           grouped.set(sid, existing);
         }
-        const groups = [...grouped.values()].sort((a, b) =>
+        const allGroups = [...grouped.values()].sort((a, b) =>
           b.latestActivityAt.localeCompare(a.latestActivityAt),
         );
-        res.json({ totalStudents: groups.length, totalRequests: result.data.length, groups });
+        const start = (page - 1) * pageSize;
+        const pagedGroups = allGroups.slice(start, start + pageSize);
+        res.json({
+          totalStudents: allGroups.length,
+          totalRequests: result.data.length,
+          page,
+          pageSize,
+          hasMore: start + pageSize < allGroups.length,
+          groups: pagedGroups,
+        });
       }),
     );
 
@@ -757,6 +797,9 @@ export class ServiceAdminRouter {
           })
           .strict()
           .parse(req.body);
+        if (body.internal) {
+          await requirePermission(req, 'admin:students:support:cases:notes');
+        }
         const serviceTitle = await resolveServiceTitle(record.serviceId);
         const result = await appendUnifiedThreadMessage(cradle.prisma, {
           studentId: record.studentReferenceId,
@@ -833,9 +876,10 @@ export class ServiceAdminRouter {
 
         let mode: DeliveryMode;
         let artifactType: string;
-        let filename: string;
-        let mimeType: string;
-        let buffer: Buffer;
+        let filename: string | undefined;
+        let mimeType: string | undefined;
+        let buffer: Buffer | undefined;
+        let sessionDetails: Record<string, unknown> | null = null;
         let notes: string | undefined;
 
         if (Buffer.isBuffer(req.body)) {
@@ -858,10 +902,24 @@ export class ServiceAdminRouter {
             .object({
               mode: z.enum(['CHAT_ONLY', 'OFFICIAL_DELIVERY_ONLY', 'OFFICIAL_DELIVERY_AND_CHAT']),
               artifactType: z.string().trim().min(1).max(80).default('FINAL_DELIVERABLE'),
-              filename: z.string().trim().min(1).max(240),
-              mimeType: z.string().trim().min(1).max(120),
-              contentBase64: z.string().min(1).max(12_000_000),
+              filename: z.string().trim().min(1).max(240).optional(),
+              mimeType: z.string().trim().min(1).max(120).optional(),
+              contentBase64: z.string().min(1).max(12_000_000).optional(),
+              sessionDetails: z
+                .object({
+                  sessionKind: z
+                    .enum(['CONSULTATION', 'BOOKING_CONFIRMATION', 'EXAM_REGISTRATION', 'COURSE_ENROLLMENT', 'OTHER'])
+                    .optional(),
+                  scheduledAt: z.string().trim().max(80).nullable().optional(),
+                  timezone: z.string().trim().max(64).nullable().optional(),
+                  meetingUrl: z.string().trim().max(500).nullable().optional(),
+                  confirmationCode: z.string().trim().max(120).nullable().optional(),
+                  summary: z.string().trim().max(1500).nullable().optional(),
+                })
+                .nullable()
+                .optional(),
               notes: z.string().trim().max(1500).optional(),
+              idempotencyKey: z.string().trim().min(4).max(160).optional(),
             })
             .strict()
             .parse(req.body);
@@ -869,7 +927,8 @@ export class ServiceAdminRouter {
           artifactType = parsed.artifactType;
           filename = parsed.filename;
           mimeType = parsed.mimeType;
-          buffer = Buffer.from(parsed.contentBase64, 'base64');
+          buffer = parsed.contentBase64 ? Buffer.from(parsed.contentBase64, 'base64') : undefined;
+          sessionDetails = parsed.sessionDetails ?? null;
           notes = parsed.notes;
         }
 
@@ -885,10 +944,170 @@ export class ServiceAdminRouter {
           filename,
           mimeType,
           buffer,
+          sessionDetails: sessionDetails as any,
           notes,
-          idempotencyKey: req.header('Idempotency-Key') ?? undefined,
+          idempotencyKey:
+            req.header('Idempotency-Key') ??
+            (typeof req.body?.idempotencyKey === 'string' ? req.body.idempotencyKey : undefined),
         });
-        res.status(201).json(result);
+        res.status(result.deduplicated ? 200 : 201).json(result);
+      }),
+    );
+
+    router.post(
+      '/requests/:requestId/deliveries/:deliverableId/retry-chat',
+      asyncHandler(async (req: Request, res: Response) => {
+        res.setHeader('Cache-Control', 'no-store');
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const record = await scopedRequest(req);
+        const serviceTitle = await resolveServiceTitle(record.serviceId);
+        const result = await retryDeliverableChatCard(cradle.prisma, {
+          requestId: record.id,
+          requestPublicId: record.publicId,
+          serviceTitle,
+          serviceStatus: record.status,
+          deliverableId: req.params.deliverableId,
+          actorId: req.authUserId!,
+        });
+        res.json({ data: result });
+      }),
+    );
+
+    // --- V9 Admin Service Extensions: Sub-Services, Quotes, Requirements Review, Application Link ---
+    router.get(
+      '/requests/:requestId/v9-details',
+      asyncHandler(async (req: Request, res: Response) => {
+        res.setHeader('Cache-Control', 'no-store');
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const record = await scopedRequest(req);
+        res.json({ data: await getServiceRequestV9Extensions(cradle.prisma, record.id) });
+      }),
+    );
+
+    router.post(
+      '/requests/:requestId/quotes',
+      asyncHandler(async (req: Request, res: Response) => {
+        res.setHeader('Cache-Control', 'no-store');
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        await requirePermission(req, 'admin:finance:invoice:manage');
+        const record = await scopedRequest(req);
+        const body = z
+          .object({
+            currencyCode: z.string().trim().regex(/^[A-Z]{3}$/).default('USD'),
+            manaratakFeeMinor: z.number().int().min(0),
+            externalFeeMinor: z.number().int().min(0).default(0),
+            lineItems: z
+              .array(
+                z.object({
+                  label: z.string().trim().min(1).max(200),
+                  kind: z.enum(['MANARATAK_FEE', 'EXTERNAL_FEE', 'ADD_ON']),
+                  amountMinor: z.number().int().min(0),
+                }),
+              )
+              .min(1)
+              .max(30),
+            notes: z.string().trim().max(1500).optional(),
+            expiresInDays: z.number().int().min(1).max(90).optional(),
+          })
+          .strict()
+          .parse(req.body);
+        const serviceTitle = await resolveServiceTitle(record.serviceId);
+        const created = await proposeServiceRequestQuote(cradle.prisma, {
+          requestId: record.id,
+          requestPublicId: record.publicId,
+          serviceTitle,
+          studentId: record.studentReferenceId,
+          staffId: req.authUserId!,
+          ...body,
+        });
+        res.status(201).json({ data: created });
+      }),
+    );
+
+    router.post(
+      '/requests/:requestId/sub-items',
+      asyncHandler(async (req: Request, res: Response) => {
+        res.setHeader('Cache-Control', 'no-store');
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const record = await scopedRequest(req);
+        const body = z
+          .object({
+            serviceId: z.string().trim().min(1).max(160),
+            serviceTitle: z.string().trim().min(1).max(200),
+            requirementKey: z.string().trim().max(120).nullable().optional(),
+            status: z.string().trim().max(60).optional(),
+            assignedStaffId: z.string().trim().max(160).nullable().optional(),
+            manaratakFeeMinor: z.number().int().min(0).optional(),
+            externalFeeMinor: z.number().int().min(0).optional(),
+            currencyCode: z.string().trim().length(3).optional(),
+            pricingMode: z.enum(['FREE', 'FIXED', 'QUOTE_REQUIRED']).optional(),
+            notes: z.string().trim().max(1000).nullable().optional(),
+          })
+          .strict()
+          .parse(req.body);
+        const created = await upsertSubServiceItem(cradle.prisma, {
+          parentRequestId: record.id,
+          studentId: record.studentReferenceId,
+          ...body,
+        });
+        res.status(201).json({ data: created });
+      }),
+    );
+
+    router.patch(
+      '/requests/:requestId/sub-items/:subItemId',
+      asyncHandler(async (req: Request, res: Response) => {
+        res.setHeader('Cache-Control', 'no-store');
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const record = await scopedRequest(req);
+        const body = z
+          .object({
+            status: z.string().trim().max(60).optional(),
+            assignedStaffId: z.string().trim().max(160).nullable().optional(),
+            manaratakFeeMinor: z.number().int().min(0).optional(),
+            externalFeeMinor: z.number().int().min(0).optional(),
+            currencyCode: z.string().trim().length(3).optional(),
+            notes: z.string().trim().max(1000).nullable().optional(),
+          })
+          .strict()
+          .parse(req.body);
+        const updated = await upsertSubServiceItem(cradle.prisma, {
+          parentRequestId: record.id,
+          studentId: record.studentReferenceId,
+          subItemId: req.params.subItemId,
+          ...body,
+        });
+        res.json({ data: updated });
+      }),
+    );
+
+    router.post(
+      '/requests/:requestId/requirements/review',
+      asyncHandler(async (req: Request, res: Response) => {
+        res.setHeader('Cache-Control', 'no-store');
+        if (!cradle.prisma) throw new Error('SERVICE_BRIDGE_NOT_READY');
+        const record = await scopedRequest(req);
+        const body = z
+          .object({
+            requirementKey: z.string().trim().min(1).max(120),
+            requirementLabel: z.string().trim().min(1).max(240),
+            requirementSource: z.enum(['OFFICIAL_SOURCE', 'SERVICE']).optional(),
+            status: z.enum(['APPROVED', 'REJECTED', 'REPLACEMENT_REQUESTED', 'MISSING']),
+            reviewReason: z.string().trim().max(1500).optional(),
+            notifyStudentInChat: z.boolean().default(true),
+          })
+          .strict()
+          .parse(req.body);
+        const serviceTitle = await resolveServiceTitle(record.serviceId);
+        const saved = await reviewServiceRequestRequirement(cradle.prisma, {
+          requestId: record.id,
+          requestPublicId: record.publicId,
+          serviceTitle,
+          studentId: record.studentReferenceId,
+          staffId: req.authUserId!,
+          ...body,
+        });
+        res.json({ data: saved });
       }),
     );
 

@@ -1,5 +1,6 @@
 import { useTranslation } from '../../../i18n/I18nProvider';
 import React, { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   ChevronDown,
   ChevronLeft,
@@ -63,6 +64,7 @@ export const ServicesDirectoryPage: React.FC<ServicesDirectoryPageProps> = ({
   onToggleFavorite,
 }) => {
   const { language, dir } = useTranslation();
+  const navigate = useNavigate();
   const isAr = language !== 'en';
 
   const catalog = services && services.length > 0 ? services : UNIFIED_SERVICES_CATALOG;
@@ -738,17 +740,24 @@ export const ServicesDirectoryPage: React.FC<ServicesDirectoryPageProps> = ({
                             </span>
                           </div>
 
-                          {/* Two Action Buttons: «طلب الخدمة» (Non-Interactive) + «عرض التفاصيل» (Interactive) */}
+                          {/* Two Action Buttons: «طلب الخدمة» + «عرض التفاصيل» */}
                           <div className="grid grid-cols-2 gap-2 pt-0.5">
-                            <div
-                              role="button"
-                              aria-disabled="true"
-                              onClick={(event) => event.stopPropagation()}
-                              className="rounded-xl bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] border border-transparent dark:border-[#38C6D4]/30 py-2 px-2.5 flex items-center justify-center gap-1.5 text-[10.5px] sm:text-[11px] font-bold text-white shadow-2xs cursor-default select-none mn-inverse"
+                            <button
+                              type="button"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                const locale = isAr ? 'ar' : 'en';
+                                const key = encodeURIComponent(service.slug || service.code || service.id);
+                                const srcId = encodeURIComponent(service.id);
+                                navigate(
+                                  `/${locale}/student?tab=services&action=request&serviceKey=${key}&sourceType=SERVICE&sourceId=${srcId}`,
+                                );
+                              }}
+                              className="rounded-xl bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 border border-transparent dark:border-[#38C6D4]/30 py-2 px-2.5 flex items-center justify-center gap-1.5 text-[10.5px] sm:text-[11px] font-bold text-white shadow-2xs cursor-pointer transition-opacity mn-inverse"
                             >
                               <Send className="w-3.5 h-3.5 text-[#DFC276] shrink-0" />
                               <span>{isAr ? 'طلب الخدمة' : 'Request'}</span>
-                            </div>
+                            </button>
 
                             <button
                               type="button"
