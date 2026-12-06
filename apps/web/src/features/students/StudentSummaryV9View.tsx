@@ -72,6 +72,14 @@ const TRACKER_STAGE_LABEL_AR: Record<string, { badge: string; hint: string }> = 
   WAITLISTED: { badge: 'قائمة الانتظار', hint: 'بانتظار التحديث النهائي' },
 };
 
+/** Official MANARATAK inner card surface matching IELTS / Scholarship / Major detail cards. */
+const OFFICIAL_INNER_BOX =
+  'rounded-xl bg-[#F6F8FA] dark:bg-[#0B1529]/70 border border-[#142B5F]/10 dark:border-[#7EAEE5]/24';
+
+/** Official solid Petrol icon badge used inside inner boxes across MANARATAK. */
+const PETROL_ICON_BADGE =
+  'grid h-5.5 w-5.5 sm:h-6 sm:w-6 shrink-0 place-items-center rounded-md bg-[#0E7C86] text-white';
+
 function formatArabicRelativeTime(isoDate: string): string {
   const ts = new Date(isoDate).getTime();
   if (!Number.isFinite(ts)) return '';
@@ -105,8 +113,9 @@ function formatArabicCount(count: number, singular: string, plural: string): str
 }
 
 /**
- * V9.0 «ملخصي» Smart Follow-Up Hub — Arabic RTL Dynamic Empty + Populated Design.
- * Preserves Manaratak visual identity (Royal Navy #142B5F, Gold #DFC276, Petrol #0E7C86, Cairo font, strict CSP).
+ * V9.0 «ملخصي» Smart Follow-Up Hub — Official MANARATAK RTL Design.
+ * Strict 2-surface palette (white card + #F6F8FA inner boxes), solid Petrol (#0E7C86) inner icons,
+ * Navy+Gold (#142B5F / #DFC276) section header icons, IELTS-grade Cairo typography, strict CSP.
  */
 export function StudentSummaryV9View({
   dashboard,
@@ -344,7 +353,7 @@ export function StudentSummaryV9View({
     sectionFailures.some((f) => /cert|شهاد/i.test(f)) ||
     dashboard.partialFailures.some((f) => /cert/i.test(f));
 
-  // Card 1 KPI Tiles: very compact icons, 1-step smaller font, "خدمات نشطة" (without "طلبات")
+  // Card 1 KPI Tiles: compact solid Petrol icons, "خدمات نشطة"
   const overviewKpis: Array<{
     id: string;
     label: string;
@@ -395,37 +404,35 @@ export function StudentSummaryV9View({
     onNavigateTab(action.targetTab);
   };
 
-  const isOnlyOptionalProfileAction =
-    priorityResult.actions.length === 1 &&
-    priorityResult.primary?.id === 'profile-incomplete' &&
-    priorityResult.primary.level === 'OPTIONAL';
-
   const visibleSecondaryActions = showAllActions
     ? priorityResult.actions.slice(1)
     : priorityResult.actions.slice(1, 3);
 
   const renderActionRowIcon = (actionId: string) => {
     if (actionId.startsWith('invoice-') || actionId.includes('quote')) {
-      return <Receipt className="h-3.5 w-3.5 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />;
+      return <Receipt className="h-3 w-3 text-white" aria-hidden="true" />;
     }
     if (actionId.startsWith('messages')) {
-      return <MessageSquare className="h-3.5 w-3.5 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />;
+      return <MessageSquare className="h-3 w-3 text-white" aria-hidden="true" />;
     }
     if (actionId.includes('doc') || actionId.startsWith('tracker-')) {
-      return <FileUp className="h-3.5 w-3.5 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />;
+      return <FileUp className="h-3 w-3 text-white" aria-hidden="true" />;
     }
-    return <FileCheck2 className="h-3.5 w-3.5 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />;
+    if (actionId.includes('profile')) {
+      return <GraduationCap className="h-3 w-3 text-white" aria-hidden="true" />;
+    }
+    return <FileCheck2 className="h-3 w-3 text-white" aria-hidden="true" />;
   };
 
   const renderActivityIcon = (title: string, entityType?: string) => {
     const key = `${entityType || ''} ${title}`.toLowerCase();
     if (/حفظ|محفوظ|saved|bookmark/.test(key)) {
-      return <Bookmark className="h-3.5 w-3.5 text-[#0E7C86] dark:text-[#38C6D4] shrink-0" aria-hidden="true" />;
+      return <Bookmark className="h-3 w-3 text-white" aria-hidden="true" />;
     }
     if (/ملف|مستند|مخرج|طلب|service|document/.test(key)) {
-      return <FileText className="h-3.5 w-3.5 text-[#0E7C86] dark:text-[#38C6D4] shrink-0" aria-hidden="true" />;
+      return <FileText className="h-3 w-3 text-white" aria-hidden="true" />;
     }
-    return <CheckCircle2 className="h-3.5 w-3.5 text-[#0E7C86] dark:text-[#38C6D4] shrink-0" aria-hidden="true" />;
+    return <CheckCircle2 className="h-3 w-3 text-white" aria-hidden="true" />;
   };
 
   const coursesForCard = inProgressCourses.length > 0 ? inProgressCourses : allEnrollments;
@@ -436,18 +443,18 @@ export function StudentSummaryV9View({
       {showNewStudentOnboarding && (
         <section
           aria-label="تهيئة الطالب الجديد"
-          className="rounded-2xl border border-[#DFC276]/50 bg-[#FCFAF3] dark:bg-[#10264A] dark:border-[#DFC276]/35 p-3 space-y-2 shadow-2xs"
+          className="rounded-2xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-white dark:bg-[#10264A] p-3.5 space-y-2.5 shadow-2xs"
         >
           <div className="flex items-start justify-between gap-2">
-            <div className="flex items-start gap-2">
-              <span className="grid h-6.5 w-6.5 shrink-0 place-items-center rounded-lg bg-[#0E7C86] text-white">
-                <Sparkles className="h-3.5 w-3.5 text-white" aria-hidden="true" />
+            <div className="flex items-start gap-2.5">
+              <span className={PETROL_ICON_BADGE}>
+                <Sparkles className="h-3 w-3 text-white" aria-hidden="true" />
               </span>
               <div>
-                <h2 className="text-[12px] sm:text-[13px] font-bold text-[#142B5F] dark:text-white">
+                <h2 className="text-[12.5px] sm:text-[13.5px] font-bold text-[#142B5F] dark:text-white">
                   أهلاً بك{studentDisplayName ? `، ${studentDisplayName}` : ''} في حسابك بمنارتك
                 </h2>
-                <p className="mt-0.5 text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+                <p className="mt-0.5 text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
                   خطوات اختيارية سريعة لتفعيل تجربتك الأكاديمية دون أي إلزام أو رسوم:
                 </p>
               </div>
@@ -457,10 +464,10 @@ export function StudentSummaryV9View({
               onClick={() => void onDismissOnboarding()}
               aria-label="تجاوز التهيئة"
               title="تجاوز وإخفاء التهيئة"
-              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-bold text-[#5C707C] hover:text-[#142B5F] cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold text-[#5C707C] hover:text-[#142B5F] cursor-pointer"
             >
               <span>تجاوز</span>
-              <X className="h-3 w-3" aria-hidden="true" />
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
 
@@ -488,14 +495,14 @@ export function StudentSummaryV9View({
                 type="button"
                 disabled={!step.onClick}
                 onClick={step.onClick}
-                className={`rounded-xl border px-2 py-1.5 text-right flex items-center gap-1.5 text-[9.5px] font-bold transition-colors ${
+                className={`rounded-xl border px-2.5 py-2 text-right flex items-center gap-1.5 text-[10.5px] font-bold transition-colors ${
                   step.done
                     ? 'border-[#0E7C86]/35 bg-[#0E7C86]/10 text-[#0E7C86] dark:text-[#38C6D4]'
-                    : 'border-[#142B5F]/12 bg-white dark:bg-[#0B1529] text-[#142B5F] dark:text-white hover:border-[#0E7C86] cursor-pointer'
+                    : 'border-[#142B5F]/12 bg-[#F6F8FA] dark:bg-[#0B1529]/70 text-[#142B5F] dark:text-white hover:border-[#0E7C86] cursor-pointer'
                 }`}
               >
                 <CheckCircle2
-                  className={`h-3 w-3 shrink-0 ${step.done ? 'text-[#0E7C86]' : 'text-[#5C707C]/45'}`}
+                  className={`h-3.5 w-3.5 shrink-0 ${step.done ? 'text-[#0E7C86]' : 'text-[#5C707C]/45'}`}
                 />
                 <span className="truncate">{step.label}</span>
               </button>
@@ -509,7 +516,7 @@ export function StudentSummaryV9View({
         applicationTrackers.length === 0 &&
         serviceRequests.length === 0 &&
         dashboard.courseEnrollments.length === 0 && (
-          <div className="flex items-center justify-between gap-2 rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/20 bg-[#F6F8FA] dark:bg-[#0B1529]/60 px-3 py-1.5 text-[10px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+          <div className={`flex items-center justify-between gap-2 ${OFFICIAL_INNER_BOX} px-3 py-2 text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]`}>
             <span>تم إخفاء دليل البداية السريعة.</span>
             <button
               type="button"
@@ -521,26 +528,26 @@ export function StudentSummaryV9View({
           </div>
         )}
 
-      {/* CARD 1: نظرة عامة — Compact Icons & 1-step Smaller Typography */}
+      {/* CARD 1: نظرة عامة — Compact Solid Petrol KPI Icons & "خدمات نشطة" */}
       <SummarySectionCard
         title="نظرة عامة"
         icon={LayoutDashboard}
         action={
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={onOpenSearch}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-2 py-1 text-[9.5px] font-bold text-[#142B5F] dark:text-white hover:border-[#0E7C86] cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-2.5 py-1 text-[10.5px] font-bold text-[#142B5F] dark:text-white hover:border-[#0E7C86] cursor-pointer"
             >
-              <Search className="h-2.5 w-2.5 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
+              <Search className="h-3 w-3 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
               <span>بحث</span>
             </button>
             <button
               type="button"
               onClick={() => onNavigateTab('MESSAGES')}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-2 py-1 text-[9.5px] font-bold text-[#142B5F] dark:text-white hover:border-[#0E7C86] cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-2.5 py-1 text-[10.5px] font-bold text-[#142B5F] dark:text-white hover:border-[#0E7C86] cursor-pointer"
             >
-              <MessageSquare className="h-2.5 w-2.5 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
+              <MessageSquare className="h-3 w-3 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
               <span>مراسلاتي</span>
             </button>
           </div>
@@ -554,13 +561,13 @@ export function StudentSummaryV9View({
                 key={kpi.id}
                 type="button"
                 onClick={() => onNavigateTab(kpi.tab)}
-                className="rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/22 bg-[#F7FAFB] hover:bg-white dark:bg-[#0B1529]/65 dark:hover:bg-[#152E56] hover:border-[#0E7C86]/40 px-2.5 py-2 flex items-center justify-between gap-1.5 text-right transition-all cursor-pointer"
+                className={`${OFFICIAL_INNER_BOX} hover:bg-white dark:hover:bg-[#152E56] hover:border-[#0E7C86]/45 px-2.5 py-2 flex items-center justify-between gap-1.5 text-right transition-all cursor-pointer`}
               >
                 <span className="flex items-center gap-1.5 min-w-0">
                   <span className="grid h-5 w-5 shrink-0 place-items-center rounded-md bg-[#0E7C86] text-white">
                     <Icon className="h-2.5 w-2.5 text-white" aria-hidden="true" />
                   </span>
-                  <span className="text-[10px] sm:text-[11px] font-bold text-[#142B5F] dark:text-[#F1F5F9] truncate">
+                  <span className="text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-[#F1F5F9] truncate">
                     {kpi.label}
                   </span>
                 </span>
@@ -576,7 +583,7 @@ export function StudentSummaryV9View({
         </div>
       </SummarySectionCard>
 
-      {/* CARD 2: يتطلب انتباهك */}
+      {/* CARD 2: يتطلب انتباهك — Official #F6F8FA Box + Solid Petrol Icons */}
       <SummarySectionCard
         title="يتطلب انتباهك"
         icon={AlertTriangle}
@@ -589,133 +596,106 @@ export function StudentSummaryV9View({
         }
       >
         {priorityResult.primary ? (
-          isOnlyOptionalProfileAction ? (
-            /* Empty/New Student Optional Profile Prompt (Matches Screenshot 2 in Arabic RTL) */
-            <div className="rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/22 bg-[#F7FAFB] dark:bg-[#0B1529]/60 p-3 space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
-                  <Compass className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  <span>رحلتي الدراسية</span>
+          <div className="space-y-2">
+            <article className={`${OFFICIAL_INNER_BOX} p-3 space-y-2`}>
+              <div className="flex items-start gap-2.5">
+                <span className={PETROL_ICON_BADGE}>
+                  {renderActionRowIcon(priorityResult.primary.id)}
                 </span>
-                <span className="text-[10px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
-                  اختياري
-                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white leading-snug">
+                      {priorityResult.primary.title}
+                    </h4>
+                    {priorityResult.primary.level === 'OPTIONAL' && (
+                      <span className="shrink-0 text-[10.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+                        اختياري
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1 text-[11px] sm:text-[11.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] leading-relaxed">
+                    {priorityResult.primary.subtitle}
+                  </p>
+                </div>
               </div>
-              <div>
-                <h4 className="text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white">
-                  استكمال ملفي الأكاديمي
-                </h4>
-                <p className="mt-0.5 text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] leading-relaxed">
-                  أكمل بياناتك الأساسية لتحسين ترشيح المنح والفرص المناسبة لك.
-                </p>
-              </div>
-              <div className="pt-0.5">
+              <div className="pt-1.5 border-t border-[#142B5F]/10 dark:border-[#7EAEE5]/20 flex items-center justify-end">
                 <button
                   type="button"
                   onClick={() => handleActionClick(priorityResult.primary!)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0E7C86] hover:bg-[#142B5F] px-3.5 py-1.5 text-[10.5px] font-bold text-white cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-1 text-[11px] sm:text-[11.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:text-[#142B5F] cursor-pointer transition-colors"
                 >
-                  <span>تحديث الملف الأكاديمي</span>
-                  <ArrowLeft className="h-3 w-3 text-white" aria-hidden="true" />
+                  <span>{priorityResult.primary.ctaLabel}</span>
+                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </div>
-            </div>
-          ) : (
-            /* Populated Priority Actions (Matches Screenshot 4 in Arabic RTL) */
-            <div className="space-y-2">
-              <article className="rounded-xl border border-[#DFC276]/30 bg-[#FAF8F2] dark:bg-[#17294B]/75 dark:border-[#DFC276]/25 p-3 space-y-2">
-                <div className="flex items-start gap-2.5">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#E6F4F5] dark:bg-[#0E7C86]/25">
-                    {renderActionRowIcon(priorityResult.primary.id)}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <h4 className="text-[11.5px] sm:text-[12px] font-bold text-[#142B5F] dark:text-white leading-snug">
-                      {priorityResult.primary.title}
-                    </h4>
-                    <p className="mt-0.5 text-[10px] sm:text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
-                      {priorityResult.primary.subtitle}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center justify-end pt-0.5">
-                  <button
-                    type="button"
-                    onClick={() => handleActionClick(priorityResult.primary!)}
-                    className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:text-[#142B5F] cursor-pointer transition-colors"
-                  >
-                    <span>{priorityResult.primary.ctaLabel}</span>
-                    <ArrowLeft className="h-3 w-3" aria-hidden="true" />
-                  </button>
-                </div>
-              </article>
+            </article>
 
-              {visibleSecondaryActions.length > 0 && (
-                <div className="divide-y divide-[#142B5F]/8 dark:divide-white/10">
-                  {visibleSecondaryActions.map((act) => (
-                    <div
-                      key={act.id}
-                      className="flex items-center justify-between gap-2.5 py-2 first:pt-1 last:pb-0"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#EEF6F7] dark:bg-[#0E7C86]/20">
-                          {renderActionRowIcon(act.id)}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="text-[11.5px] font-bold text-[#142B5F] dark:text-white truncate">
-                            {act.title}
-                          </p>
-                          <p className="text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7] truncate">
-                            {act.subtitle}
-                          </p>
-                        </div>
+            {visibleSecondaryActions.length > 0 && (
+              <div className="space-y-1.5">
+                {visibleSecondaryActions.map((act) => (
+                  <div
+                    key={act.id}
+                    className={`${OFFICIAL_INNER_BOX} flex items-center justify-between gap-2.5 px-3 py-2.5`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className={PETROL_ICON_BADGE}>{renderActionRowIcon(act.id)}</span>
+                      <div className="min-w-0">
+                        <p className="text-[12px] font-bold text-[#142B5F] dark:text-white truncate">
+                          {act.title}
+                        </p>
+                        <p className="text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] truncate">
+                          {act.subtitle}
+                        </p>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => handleActionClick(act)}
-                        className="shrink-0 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
-                      >
-                        {act.ctaLabel}
-                      </button>
                     </div>
-                  ))}
-                </div>
-              )}
+                    <button
+                      type="button"
+                      onClick={() => handleActionClick(act)}
+                      className="shrink-0 text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
+                    >
+                      {act.ctaLabel}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
 
-              {priorityResult.actions.length > 3 && (
-                <div className="pt-1 border-t border-[#142B5F]/8 dark:border-white/10 flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() => setShowAllActions((v) => !v)}
-                    className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
-                  >
-                    <span>
-                      {showAllActions
-                        ? 'عرض أقل'
-                        : `عرض جميع الإجراءات (+${priorityResult.actions.length - 3})`}
-                    </span>
-                    <ChevronDown
-                      className={`h-3 w-3 transition-transform ${showAllActions ? 'rotate-180' : ''}`}
-                    />
-                  </button>
-                </div>
-              )}
-            </div>
-          )
+            {priorityResult.actions.length > 3 && (
+              <div className="pt-1 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setShowAllActions((v) => !v)}
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
+                >
+                  <span>
+                    {showAllActions
+                      ? 'عرض أقل'
+                      : `عرض جميع الإجراءات (+${priorityResult.actions.length - 3})`}
+                  </span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform ${showAllActions ? 'rotate-180' : ''}`}
+                  />
+                </button>
+              </div>
+            )}
+          </div>
         ) : hasDataFailure ? (
-          <p className="rounded-xl border border-amber-300/60 bg-amber-50/70 dark:bg-amber-950/30 p-2.5 text-[10.5px] font-bold text-amber-900 dark:text-amber-200">
+          <p className={`${OFFICIAL_INNER_BOX} p-3 text-[11px] font-bold text-amber-900 dark:text-amber-200`}>
             تعذر تحميل بعض المصادر؛ لا يمكن التأكد من خلو حسابك من الإجراءات حتى اكتمال التحميل.
           </p>
         ) : (
-          <div className="rounded-xl bg-[#F4F8F9] dark:bg-[#0B1529]/65 px-3 py-2.5 flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
-            <p className="text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+          <div className={`${OFFICIAL_INNER_BOX} px-3 py-2.5 flex items-center gap-2.5`}>
+            <span className={PETROL_ICON_BADGE}>
+              <CheckCircle2 className="h-3 w-3 text-white" aria-hidden="true" />
+            </span>
+            <p className="text-[11.5px] font-bold text-[#142B5F] dark:text-[#F1F5F9]">
               لا توجد إجراءات مطلوبة منك حالياً — جميع ملفاتك وطلباتك في حالة مستقرة.
             </p>
           </div>
         )}
       </SummarySectionCard>
 
-      {/* CARD 3: مواعيدي القادمة */}
+      {/* CARD 3: مواعيدي القادمة — Official #F6F8FA Box + Solid Petrol Icons */}
       <SummarySectionCard
         title="مواعيدي القادمة"
         icon={CalendarClock}
@@ -726,63 +706,63 @@ export function StudentSummaryV9View({
         }
       >
         {upcomingDeadlines.length === 0 ? (
-          <div className="rounded-xl bg-[#F4F7F9] dark:bg-[#0B1529]/65 px-3 py-2.5 flex items-center gap-2">
-            <Calendar className="h-3.5 w-3.5 shrink-0 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
-            <span className="text-[10.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+          <div className={`${OFFICIAL_INNER_BOX} px-3 py-2.5 flex items-center gap-2.5`}>
+            <span className={PETROL_ICON_BADGE}>
+              <Calendar className="h-3 w-3 text-white" aria-hidden="true" />
+            </span>
+            <span className="text-[11.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
               لا توجد مواعيد قادمة حالياً.
             </span>
           </div>
         ) : (
-          <div>
-            <div className="divide-y divide-[#142B5F]/8 dark:divide-white/10">
-              {(showAllDeadlines ? upcomingDeadlines : upcomingDeadlines.slice(0, 3)).map((dl) => {
-                const { day, month } = splitArabicDayMonth(dl.dueAt);
-                return (
-                  <button
-                    key={dl.id}
-                    type="button"
-                    onClick={() =>
-                      dl.targetTab === 'SERVICES' && dl.kind === 'SERVICE_DUE'
-                        ? onOpenServiceRequest(dl.targetEntityId)
-                        : onNavigateTab(dl.targetTab)
-                    }
-                    className="w-full flex items-center justify-between gap-2.5 py-2 first:pt-0 last:pb-0 text-right hover:bg-[#F7FAFB] dark:hover:bg-[#0B1529]/40 rounded-lg px-1 -mx-1 cursor-pointer transition-colors"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="w-11 shrink-0 rounded-xl bg-[#EDF6F7] dark:bg-[#0E7C86]/20 py-1.5 px-1 text-center">
-                        <strong className="block text-[13px] font-extrabold text-[#0E7C86] dark:text-[#38C6D4] tabular-nums leading-none">
-                          {day}
-                        </strong>
-                        <span className="block text-[9px] font-bold text-[#0E7C86]/85 dark:text-[#38C6D4]/85 mt-0.5 truncate">
-                          {month}
-                        </span>
+          <div className="space-y-2">
+            {(showAllDeadlines ? upcomingDeadlines : upcomingDeadlines.slice(0, 3)).map((dl) => {
+              const { day, month } = splitArabicDayMonth(dl.dueAt);
+              return (
+                <button
+                  key={dl.id}
+                  type="button"
+                  onClick={() =>
+                    dl.targetTab === 'SERVICES' && dl.kind === 'SERVICE_DUE'
+                      ? onOpenServiceRequest(dl.targetEntityId)
+                      : onNavigateTab(dl.targetTab)
+                  }
+                  className={`w-full ${OFFICIAL_INNER_BOX} hover:bg-white dark:hover:bg-[#152E56] hover:border-[#0E7C86]/45 flex items-center justify-between gap-2.5 px-3 py-2.5 text-right cursor-pointer transition-colors`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="w-11 shrink-0 rounded-lg bg-[#0E7C86] py-1.5 px-1 text-center text-white">
+                      <strong className="block text-[13px] font-extrabold tabular-nums leading-none">
+                        {day}
+                      </strong>
+                      <span className="block text-[9.5px] font-bold text-white/90 mt-0.5 truncate">
+                        {month}
                       </span>
-                      <div className="min-w-0">
-                        <span className="block text-[11.5px] font-bold text-[#142B5F] dark:text-white truncate">
-                          {dl.title}
-                        </span>
-                        <span className="block text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7] mt-0.5">
-                          {dl.kindLabel}
-                          {dl.timezoneLabel ? ` · ${dl.timezoneLabel}` : ''}
-                        </span>
-                      </div>
-                    </div>
-                    <span className="shrink-0 text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4] tabular-nums">
-                      {dl.daysRemaining <= 0 ? 'اليوم' : `بعد ${dl.daysRemaining} يوم`}
                     </span>
-                  </button>
-                );
-              })}
-            </div>
+                    <div className="min-w-0">
+                      <span className="block text-[12px] font-bold text-[#142B5F] dark:text-white truncate">
+                        {dl.title}
+                      </span>
+                      <span className="block text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] mt-0.5">
+                        {dl.kindLabel}
+                        {dl.timezoneLabel ? ` · ${dl.timezoneLabel}` : ''}
+                      </span>
+                    </div>
+                  </div>
+                  <span className="shrink-0 text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] tabular-nums">
+                    {dl.daysRemaining <= 0 ? 'اليوم' : `بعد ${dl.daysRemaining} يوم`}
+                  </span>
+                </button>
+              );
+            })}
             {upcomingDeadlines.length > 3 && (
-              <div className="mt-2 pt-2 border-t border-[#142B5F]/8 dark:border-white/10 flex justify-end">
+              <div className="pt-1 flex justify-end">
                 <button
                   type="button"
                   onClick={() => setShowAllDeadlines((v) => !v)}
-                  className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
                 >
                   <span>{showAllDeadlines ? 'عرض أقل' : 'عرض الكل'}</span>
-                  <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </div>
             )}
@@ -790,12 +770,12 @@ export function StudentSummaryV9View({
         )}
       </SummarySectionCard>
 
-      {/* CARD 4: ملفي الأكاديمي */}
+      {/* CARD 4: ملفي الأكاديمي — Understated Compact CTA + Solid Petrol Icon */}
       <SummarySectionCard
         title="ملفي الأكاديمي"
         icon={GraduationCap}
         metaLabel={
-          <span className="text-[13px] sm:text-[14px] font-extrabold text-[#0E7C86] dark:text-[#38C6D4] tabular-nums">
+          <span className="text-[13.5px] sm:text-[14.5px] font-extrabold text-[#0E7C86] dark:text-[#38C6D4] tabular-nums">
             {profileCompletion.percentage}%
           </span>
         }
@@ -809,45 +789,46 @@ export function StudentSummaryV9View({
             className="mn-workspace-progress mn-workspace-progress--frost"
           />
 
-          <p className="text-[10px] sm:text-[10.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+          <p className="text-[11px] sm:text-[11.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
             {profileCompletion.filledCount} من {profileCompletion.totalCount} بيانات أساسية مكتملة
           </p>
 
-          <div className="pt-2 border-t border-[#142B5F]/8 dark:border-white/10 flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              {profileCompletion.missingKeyFields[0] ? (
-                <>
-                  <span className="block text-[9.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
-                    الحقل المقترح استكماله
+          <div className={`${OFFICIAL_INNER_BOX} px-3 py-2.5 flex items-center justify-between gap-2.5`}>
+            <div className="flex items-center gap-2 min-w-0">
+              <span className={PETROL_ICON_BADGE}>
+                {profileCompletion.missingKeyFields[0] ? (
+                  <Globe className="h-3 w-3 text-white" aria-hidden="true" />
+                ) : (
+                  <CheckCircle2 className="h-3 w-3 text-white" aria-hidden="true" />
+                )}
+              </span>
+              <div className="min-w-0">
+                {profileCompletion.missingKeyFields[0] ? (
+                  <>
+                    <span className="block text-[10.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+                      الحقل المقترح استكماله
+                    </span>
+                    <span className="block text-[12px] font-bold text-[#142B5F] dark:text-white truncate">
+                      {profileCompletion.missingKeyFields[0].label}
+                    </span>
+                  </>
+                ) : (
+                  <span className="block text-[11.5px] font-bold text-[#142B5F] dark:text-white">
+                    ملفك الأكاديمي مكتمل ويغذي مطابقة الفرص
                   </span>
-                  <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
-                    <Globe className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    <span className="truncate">{profileCompletion.missingKeyFields[0].label}</span>
-                  </span>
-                </>
-              ) : (
-                <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
-                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>ملفك الأكاديمي مكتمل</span>
-                </span>
-              )}
+                )}
+              </div>
             </div>
 
             <button
               type="button"
               onClick={() => onNavigateTab('OPPORTUNITIES')}
-              className="shrink-0 inline-flex items-center gap-1 rounded-full bg-[#0E7C86] hover:bg-[#142B5F] px-3.5 py-1.5 text-[10.5px] font-bold text-white cursor-pointer transition-colors"
+              className="shrink-0 inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/35 bg-white dark:bg-[#10264A] hover:bg-[#0E7C86] text-[#0E7C86] dark:text-[#38C6D4] hover:text-white px-2.5 py-1 text-[11px] font-bold cursor-pointer transition-colors"
             >
               <span>{profileCompletion.percentage < 100 ? 'استكمال الملف' : 'عرض الملف'}</span>
-              <ArrowLeft className="h-3 w-3 text-white" aria-hidden="true" />
+              <ArrowLeft className="h-3 w-3" aria-hidden="true" />
             </button>
           </div>
-
-          {profileCompletion.filledCount === 0 && (
-            <p className="rounded-xl bg-[#F4F7F9] dark:bg-[#0B1529]/65 px-3 py-2 text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
-              ابدأ بتحديد جنسيتك لتحسين مطابقة الفرص.
-            </p>
-          )}
         </div>
       </SummarySectionCard>
 
@@ -863,73 +844,76 @@ export function StudentSummaryV9View({
       >
         {activeTrackers.length === 0 ? (
           <div className="space-y-2.5">
-            <p className="text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] py-1">
-              لا توجد تقديمات نشطة حالياً.
-            </p>
-            <div className="pt-2 border-t border-[#142B5F]/8 dark:border-white/10 flex justify-end">
+            <div className={`${OFFICIAL_INNER_BOX} px-3 py-2.5 flex items-center gap-2.5`}>
+              <span className={PETROL_ICON_BADGE}>
+                <Compass className="h-3 w-3 text-white" aria-hidden="true" />
+              </span>
+              <p className="text-[11.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+                لا توجد تقديمات نشطة حالياً.
+              </p>
+            </div>
+            <div className="flex justify-end">
               <button
                 type="button"
                 onClick={() => onNavigateTab('OPPORTUNITIES')}
-                className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
               >
                 <span>عرض الكل</span>
-                <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
           </div>
         ) : (
-          <div>
-            <div className="divide-y divide-[#142B5F]/8 dark:divide-white/10">
-              {activeTrackers.slice(0, 3).map((tracker) => {
-                const stageMeta = TRACKER_STAGE_LABEL_AR[tracker.stage] ?? {
-                  badge: tracker.stage,
-                  hint: 'ملف تقديم نشط',
-                };
-                const totalTasks = tracker.checklist?.length ?? 0;
-                const doneTasks = (tracker.checklist ?? []).filter((c) => c.completed).length;
-                const subtitle =
-                  totalTasks > 0
-                    ? `${stageMeta.hint} (${doneTasks}/${totalTasks})`
-                    : stageMeta.hint;
-                return (
-                  <button
-                    key={tracker.id}
-                    type="button"
-                    onClick={() => onNavigateTab('OPPORTUNITIES')}
-                    className="w-full flex items-center justify-between gap-2.5 py-2 first:pt-0 last:pb-0 text-right hover:bg-[#F7FAFB] dark:hover:bg-[#0B1529]/40 rounded-lg px-1 -mx-1 cursor-pointer transition-colors"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#EDF6F7] dark:bg-[#0E7C86]/20 text-[#0E7C86] dark:text-[#38C6D4]">
-                        {tracker.stage === 'SUBMITTED' || tracker.stage === 'ACCEPTED' ? (
-                          <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
-                        ) : (
-                          <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                        )}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-[11.5px] font-bold text-[#142B5F] dark:text-white truncate">
-                          {tracker.owner?.displayName || 'ملف تقديم منحة'}
-                        </p>
-                        <span className="block text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7] truncate">
-                          {subtitle}
-                        </span>
-                      </div>
-                    </div>
-                    <span className="shrink-0 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
-                      {stageMeta.badge}
+          <div className="space-y-2">
+            {activeTrackers.slice(0, 3).map((tracker) => {
+              const stageMeta = TRACKER_STAGE_LABEL_AR[tracker.stage] ?? {
+                badge: tracker.stage,
+                hint: 'ملف تقديم نشط',
+              };
+              const totalTasks = tracker.checklist?.length ?? 0;
+              const doneTasks = (tracker.checklist ?? []).filter((c) => c.completed).length;
+              const subtitle =
+                totalTasks > 0
+                  ? `${stageMeta.hint} (${doneTasks}/${totalTasks})`
+                  : stageMeta.hint;
+              return (
+                <button
+                  key={tracker.id}
+                  type="button"
+                  onClick={() => onNavigateTab('OPPORTUNITIES')}
+                  className={`w-full ${OFFICIAL_INNER_BOX} hover:bg-white dark:hover:bg-[#152E56] hover:border-[#0E7C86]/45 flex items-center justify-between gap-2.5 px-3 py-2.5 text-right cursor-pointer transition-colors`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className={PETROL_ICON_BADGE}>
+                      {tracker.stage === 'SUBMITTED' || tracker.stage === 'ACCEPTED' ? (
+                        <GraduationCap className="h-3 w-3 text-white" aria-hidden="true" />
+                      ) : (
+                        <FileText className="h-3 w-3 text-white" aria-hidden="true" />
+                      )}
                     </span>
-                  </button>
-                );
-              })}
-            </div>
-            <div className="mt-2 pt-2 border-t border-[#142B5F]/8 dark:border-white/10 flex justify-end">
+                    <div className="min-w-0">
+                      <p className="text-[12px] font-bold text-[#142B5F] dark:text-white truncate">
+                        {tracker.owner?.displayName || 'ملف تقديم منحة'}
+                      </p>
+                      <span className="block text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] truncate">
+                        {subtitle}
+                      </span>
+                    </div>
+                  </div>
+                  <span className="shrink-0 text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+                    {stageMeta.badge}
+                  </span>
+                </button>
+              );
+            })}
+            <div className="pt-1 flex justify-end">
               <button
                 type="button"
                 onClick={() => onNavigateTab('OPPORTUNITIES')}
-                className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
               >
                 <span>جميع تقديماتي</span>
-                <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -948,77 +932,80 @@ export function StudentSummaryV9View({
       >
         {displayedServices.length === 0 ? (
           <div className="space-y-2.5">
-            <p className="text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] py-1">
-              لا توجد طلبات خدمات جارية.
-            </p>
-            <div className="pt-2 border-t border-[#142B5F]/8 dark:border-white/10 flex justify-end">
+            <div className={`${OFFICIAL_INNER_BOX} px-3 py-2.5 flex items-center gap-2.5`}>
+              <span className={PETROL_ICON_BADGE}>
+                <BriefcaseBusiness className="h-3 w-3 text-white" aria-hidden="true" />
+              </span>
+              <p className="text-[11.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+                لا توجد طلبات خدمات جارية.
+              </p>
+            </div>
+            <div className="flex justify-end">
               <button
                 type="button"
                 onClick={() => onNavigateTab('SERVICES')}
-                className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
               >
                 <span>جميع طلباتي</span>
-                <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
           </div>
         ) : (
-          <div>
-            <div className="divide-y divide-[#142B5F]/8 dark:divide-white/10">
-              {displayedServices.map((req) => {
-                const isDeliverableReady =
-                  req.status === 'READY_FOR_DELIVERY' || req.status === 'COMPLETED';
-                const subtitle = isDeliverableReady
-                  ? 'المخرج جاهز للاستلام'
-                  : `طلب رقم ${req.publicId}`;
-                return (
-                  <button
-                    key={req.id}
-                    type="button"
-                    onClick={() => onOpenServiceRequest(req.id)}
-                    className="w-full flex items-center justify-between gap-2.5 py-2 first:pt-0 last:pb-0 text-right hover:bg-[#F7FAFB] dark:hover:bg-[#0B1529]/40 rounded-lg px-1 -mx-1 cursor-pointer transition-colors"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#EDF6F7] dark:bg-[#0E7C86]/20 text-[#0E7C86] dark:text-[#38C6D4]">
-                        {isDeliverableReady ? (
-                          <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        ) : (
-                          <BriefcaseBusiness className="h-3.5 w-3.5" aria-hidden="true" />
-                        )}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-[11.5px] font-bold text-[#142B5F] dark:text-white truncate">
-                          {typeof req.requestParameters?.serviceTitle === 'string'
-                            ? req.requestParameters.serviceTitle
-                            : `طلب خدمة #${req.publicId}`}
-                        </p>
-                        <span className="block text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7] truncate">
-                          {subtitle}
-                        </span>
-                      </div>
-                    </div>
-                    <span className="shrink-0 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
-                      {SERVICE_STATUS_LABEL_AR[req.status] || req.status}
+          <div className="space-y-2">
+            {displayedServices.map((req) => {
+              const isDeliverableReady =
+                req.status === 'READY_FOR_DELIVERY' || req.status === 'COMPLETED';
+              const subtitle = isDeliverableReady
+                ? 'المخرج جاهز للاستلام'
+                : `طلب رقم ${req.publicId}`;
+              return (
+                <button
+                  key={req.id}
+                  type="button"
+                  onClick={() => onOpenServiceRequest(req.id)}
+                  className={`w-full ${OFFICIAL_INNER_BOX} hover:bg-white dark:hover:bg-[#152E56] hover:border-[#0E7C86]/45 flex items-center justify-between gap-2.5 px-3 py-2.5 text-right cursor-pointer transition-colors`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className={PETROL_ICON_BADGE}>
+                      {isDeliverableReady ? (
+                        <FileCheck2 className="h-3 w-3 text-white" aria-hidden="true" />
+                      ) : (
+                        <BriefcaseBusiness className="h-3 w-3 text-white" aria-hidden="true" />
+                      )}
                     </span>
-                  </button>
-                );
-              })}
-            </div>
-            <div className="mt-2 pt-2 border-t border-[#142B5F]/8 dark:border-white/10 flex justify-end">
+                    <div className="min-w-0">
+                      <p className="text-[12px] font-bold text-[#142B5F] dark:text-white truncate">
+                        {typeof req.requestParameters?.serviceTitle === 'string'
+                          ? req.requestParameters.serviceTitle
+                          : `طلب خدمة #${req.publicId}`}
+                      </p>
+                      <span className="block text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] truncate">
+                        {subtitle}
+                      </span>
+                    </div>
+                  </div>
+                  <span className="shrink-0 text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+                    {SERVICE_STATUS_LABEL_AR[req.status] || req.status}
+                  </span>
+                </button>
+              );
+            })}
+            <div className="pt-1 flex justify-end">
               <button
                 type="button"
                 onClick={() => onNavigateTab('SERVICES')}
-                className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
               >
                 <span>جميع طلباتي</span>
-                <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
           </div>
         )}
       </SummarySectionCard>
 
-      {/* CARD 7: تعلمي (Always visible: Clean empty state OR course progress cards + certificates footer) */}
+      {/* CARD 7: تعلمي */}
       <SummarySectionCard
         title="تعلمي"
         icon={BookOpen}
@@ -1026,25 +1013,30 @@ export function StudentSummaryV9View({
       >
         {coursesForCard.length === 0 ? (
           <div className="space-y-2.5">
-            <p className="text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] py-1">
-              لا توجد دورات مسجلة حالياً.
-            </p>
-            <div className="pt-2 border-t border-[#142B5F]/8 dark:border-white/10 flex justify-end">
+            <div className={`${OFFICIAL_INNER_BOX} px-3 py-2.5 flex items-center gap-2.5`}>
+              <span className={PETROL_ICON_BADGE}>
+                <BookOpen className="h-3 w-3 text-white" aria-hidden="true" />
+              </span>
+              <p className="text-[11.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+                لا توجد دورات مسجلة حالياً.
+              </p>
+            </div>
+            <div className="flex justify-end">
               <button
                 type="button"
                 onClick={() => onNavigateTab('LEARNING')}
-                className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
               >
                 <span>تصفح الدورات</span>
-                <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
           </div>
         ) : (
           <div className="space-y-2.5">
-            <div className="inline-flex items-center gap-1.5 text-[10.5px] font-bold text-[#5C707C] dark:text-[#9BB4C7]">
-              <span className="grid h-4 w-4 place-items-center rounded-full bg-[#0E7C86] text-white">
-                <Play className="h-2 w-2 fill-current" aria-hidden="true" />
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#5C707C] dark:text-[#9BB4C7]">
+              <span className="grid h-4.5 w-4.5 place-items-center rounded-md bg-[#0E7C86] text-white">
+                <Play className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
               </span>
               <span>متابعة التعلم</span>
             </div>
@@ -1055,24 +1047,23 @@ export function StudentSummaryV9View({
                 return (
                   <div
                     key={course.enrollmentId || course.courseId}
-                    className="rounded-xl bg-[#F5F9FA] dark:bg-[#0B1529]/60 border border-[#142B5F]/8 dark:border-[#7EAEE5]/20 p-2.5 space-y-2"
+                    className={`${OFFICIAL_INNER_BOX} p-3 space-y-2`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-start gap-2 min-w-0">
-                        <BookOpen
-                          className="h-3.5 w-3.5 shrink-0 text-[#0E7C86] dark:text-[#38C6D4] mt-0.5"
-                          aria-hidden="true"
-                        />
+                        <span className={PETROL_ICON_BADGE}>
+                          <BookOpen className="h-3 w-3 text-white" aria-hidden="true" />
+                        </span>
                         <div className="min-w-0">
-                          <h4 className="text-[11.5px] font-bold text-[#142B5F] dark:text-white truncate">
+                          <h4 className="text-[12px] font-bold text-[#142B5F] dark:text-white leading-snug line-clamp-2">
                             {course.courseName}
                           </h4>
-                          <p className="text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+                          <p className="text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
                             {pct >= 100 ? 'مكتملة' : `التقدم الحالي ${pct}%`}
                           </p>
                         </div>
                       </div>
-                      <span className="shrink-0 text-[11px] font-extrabold text-[#0E7C86] dark:text-[#38C6D4] tabular-nums">
+                      <span className="shrink-0 text-[11.5px] font-extrabold text-[#0E7C86] dark:text-[#38C6D4] tabular-nums">
                         {pct}%
                       </span>
                     </div>
@@ -1088,10 +1079,10 @@ export function StudentSummaryV9View({
                     <div className="flex justify-end">
                       <Link
                         to={`../student/courses/${encodeURIComponent(course.courseId)}`}
-                        className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline"
                       >
                         <span>متابعة الدورة</span>
-                        <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+                        <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                       </Link>
                     </div>
                   </div>
@@ -1099,9 +1090,11 @@ export function StudentSummaryV9View({
               })}
             </div>
 
-            <div className="pt-2 border-t border-[#142B5F]/8 dark:border-white/10 flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold text-[#5C707C] dark:text-[#9BB4C7]">
-                <Award className="h-3.5 w-3.5 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
+            <div className={`${OFFICIAL_INNER_BOX} px-3 py-2 flex items-center justify-between gap-2`}>
+              <span className="inline-flex items-center gap-2 text-[11px] font-bold text-[#142B5F] dark:text-white">
+                <span className={PETROL_ICON_BADGE}>
+                  <Award className="h-3 w-3 text-white" aria-hidden="true" />
+                </span>
                 <span>
                   {issuedCertificatesCount === 0
                     ? 'لا توجد شهادات مكتسبة بعد'
@@ -1115,7 +1108,7 @@ export function StudentSummaryV9View({
               <button
                 type="button"
                 onClick={() => onNavigateTab('LEARNING')}
-                className="text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
+                className="shrink-0 text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
               >
                 عرض الشهادات
               </button>
@@ -1124,7 +1117,7 @@ export function StudentSummaryV9View({
         )}
       </SummarySectionCard>
 
-      {/* CARD 8: فرص مناسبة لك */}
+      {/* CARD 8: فرص مناسبة لك — Clean Spacious Official #F6F8FA Redesign (Zero Overflow / Zero Crowding) */}
       <SummarySectionCard
         title="فرص مناسبة لك"
         icon={Target}
@@ -1135,81 +1128,90 @@ export function StudentSummaryV9View({
         }
       >
         {matchesLoading ? (
-          <p className="text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] py-1">
-            جارٍ تقييم ملاءمة المنح والفرص لملفك الأكاديمي...
-          </p>
-        ) : matchedOpportunities.length === 0 ? (
-          <div className="rounded-xl bg-[#F4F7F9] dark:bg-[#0B1529]/65 p-3 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
-              أكمل بياناتك الأساسية لعرض فرص ومنح مطابقة لملفك.
+          <div className={`${OFFICIAL_INNER_BOX} px-3 py-2.5 flex items-center gap-2.5`}>
+            <span className={PETROL_ICON_BADGE}>
+              <Target className="h-3 w-3 text-white" aria-hidden="true" />
+            </span>
+            <p className="text-[11.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+              جارٍ تقييم ملاءمة المنح والفرص لملفك الأكاديمي...
             </p>
+          </div>
+        ) : matchedOpportunities.length === 0 ? (
+          <div className={`${OFFICIAL_INNER_BOX} p-3 flex items-center justify-between gap-2.5`}>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className={PETROL_ICON_BADGE}>
+                <Target className="h-3 w-3 text-white" aria-hidden="true" />
+              </span>
+              <p className="text-[11.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+                أكمل بياناتك الأساسية لعرض فرص ومنح مطابقة لملفك.
+              </p>
+            </div>
             <button
               type="button"
               onClick={() => onNavigateTab('OPPORTUNITIES')}
-              className="rounded-full bg-[#0E7C86] hover:bg-[#142B5F] px-3 py-1 text-[10px] font-bold text-white cursor-pointer transition-colors"
+              className="shrink-0 rounded-lg border border-[#0E7C86]/35 bg-white dark:bg-[#10264A] hover:bg-[#0E7C86] text-[#0E7C86] dark:text-[#38C6D4] hover:text-white px-2.5 py-1 text-[11px] font-bold cursor-pointer transition-colors"
             >
-              استكشاف الفرص
+              استكشاف
             </button>
           </div>
         ) : (
           <div className="space-y-2">
             {matchedOpportunities.map(({ scholarship, degreeSummary, fundingSummary, evaluation }) => (
-              <div
+              <article
                 key={scholarship.publicId || scholarship.slug}
-                className="rounded-xl bg-[#F5F9FA] dark:bg-[#0B1529]/60 border border-[#142B5F]/8 dark:border-[#7EAEE5]/20 p-2.5 space-y-1.5"
+                className={`${OFFICIAL_INNER_BOX} p-3 space-y-2 overflow-hidden`}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-start gap-2 min-w-0 flex-1">
-                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#E6F4F5] dark:bg-[#0E7C86]/20 text-[#0E7C86] dark:text-[#38C6D4]">
-                      <Globe className="h-3.5 w-3.5" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <Link
-                        to={`/scholarships/${encodeURIComponent(scholarship.slug || scholarship.publicId)}`}
-                        className="text-[11.5px] font-bold text-[#142B5F] dark:text-white hover:text-[#0E7C86] block truncate"
-                      >
-                        {scholarship.displayName || scholarship.canonicalName}
-                      </Link>
-                      <span className="block text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7] truncate">
-                        {[degreeSummary, fundingSummary].filter(Boolean).join(' · ')}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="shrink-0 text-left">
-                    {evaluation.fitScore !== null ? (
-                      <span className="text-[10.5px] font-extrabold text-[#0E7C86] dark:text-[#38C6D4] tabular-nums whitespace-nowrap">
-                        {evaluation.fitScore}% مطابقة
-                      </span>
-                    ) : (
-                      <span className="text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
-                        {evaluation.eligibilityLabel}
-                      </span>
-                    )}
-                  </div>
+                {/* Row 1: Solid Petrol icon + Full-width clean scholarship title (wraps cleanly up to 2 lines, never overflows) */}
+                <div className="flex items-start gap-2 min-w-0">
+                  <span className={`${PETROL_ICON_BADGE} mt-0.5`}>
+                    <Globe className="h-3 w-3 text-white" aria-hidden="true" />
+                  </span>
+                  <Link
+                    to={`/scholarships/${encodeURIComponent(scholarship.slug || scholarship.publicId)}`}
+                    className="min-w-0 flex-1 text-[11.5px] sm:text-[12px] font-bold text-[#142B5F] dark:text-white hover:text-[#0E7C86] leading-snug line-clamp-2 break-words"
+                  >
+                    {scholarship.displayName || scholarship.canonicalName}
+                  </Link>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 pt-0.5">
-                  <span className="text-[9.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] truncate">
+                {/* Row 2: Degree / funding metadata on RIGHT + match indicator on LEFT */}
+                <div className="flex items-center justify-between gap-2">
+                  <span className="min-w-0 truncate text-[10.5px] sm:text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+                    {[scholarship.studyCountryLabel, degreeSummary, fundingSummary]
+                      .filter(Boolean)
+                      .join(' · ') || 'منحة دراسية معتمدة'}
+                  </span>
+                  <span className="shrink-0 rounded-md bg-[#0E7C86]/12 dark:bg-[#38C6D4]/15 px-2 py-0.5 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] tabular-nums whitespace-nowrap">
+                    {evaluation.fitScore !== null
+                      ? `مطابقة ${evaluation.fitScore}%`
+                      : evaluation.eligibilityLabel}
+                  </span>
+                </div>
+
+                {/* Row 3: Subtle divider + single reason + details link */}
+                <div className="pt-2 border-t border-[#142B5F]/10 dark:border-[#7EAEE5]/20 flex items-center justify-between gap-2">
+                  <span className="min-w-0 truncate text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
                     {evaluation.matchedPoints[0]
                       ? `✓ ${evaluation.matchedPoints[0]}`
                       : evaluation.missingData[0]
                         ? `• ${evaluation.missingData[0]}`
-                        : scholarship.studyCountryLabel || 'منحة معتمدة'}
+                        : 'فرصة مرشّحة حسب ملفك'}
                   </span>
                   <Link
                     to={`/scholarships/${encodeURIComponent(scholarship.slug || scholarship.publicId)}`}
-                    className="shrink-0 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline"
+                    className="shrink-0 inline-flex items-center gap-1 text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline whitespace-nowrap"
                   >
-                    عرض التفاصيل
+                    <span>عرض التفاصيل</span>
+                    <ArrowLeft className="h-3 w-3" aria-hidden="true" />
                   </Link>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         )}
       </SummarySectionCard>
 
-      {/* CARD 9: نشاطي الأخير */}
+      {/* CARD 9: نشاطي الأخير — Every Item Inside Official #F6F8FA Box + Solid Petrol Icon */}
       <SummarySectionCard
         title="نشاطي الأخير"
         icon={HistoryIcon}
@@ -1218,7 +1220,7 @@ export function StudentSummaryV9View({
             <button
               type="button"
               onClick={() => setShowAllActivities((v) => !v)}
-              className="text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
+              className="text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
             >
               {showAllActivities ? 'عرض أقل' : 'عرض المزيد'}
             </button>
@@ -1226,23 +1228,30 @@ export function StudentSummaryV9View({
         }
       >
         {recentActivities.length === 0 ? (
-          <p className="text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] py-1">
-            ستظهر هنا أحدث نشاطاتك وتحديثات ملفك وطلباتك.
-          </p>
+          <div className={`${OFFICIAL_INNER_BOX} px-3 py-2.5 flex items-center gap-2.5`}>
+            <span className={PETROL_ICON_BADGE}>
+              <HistoryIcon className="h-3 w-3 text-white" aria-hidden="true" />
+            </span>
+            <p className="text-[11.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+              ستظهر هنا أحدث نشاطاتك وتحديثات ملفك وطلباتك.
+            </p>
+          </div>
         ) : (
-          <ul className="divide-y divide-[#142B5F]/8 dark:divide-white/10">
+          <ul className="space-y-1.5">
             {(showAllActivities ? recentActivities : recentActivities.slice(0, 4)).map((act) => (
               <li
                 key={act.id}
-                className="flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0"
+                className={`${OFFICIAL_INNER_BOX} flex items-center justify-between gap-2.5 px-3 py-2.5`}
               >
-                <span className="flex items-center gap-2 min-w-0">
-                  {renderActivityIcon(act.title, act.entityType)}
-                  <span className="text-[11px] font-bold text-[#142B5F] dark:text-white truncate">
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <span className={PETROL_ICON_BADGE}>
+                    {renderActivityIcon(act.title, act.entityType)}
+                  </span>
+                  <span className="text-[11.5px] sm:text-[12px] font-bold text-[#142B5F] dark:text-white leading-snug line-clamp-2">
                     {act.title}
                   </span>
                 </span>
-                <time className="shrink-0 text-[9.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
+                <time className="shrink-0 text-[10.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] tabular-nums whitespace-nowrap">
                   {formatArabicRelativeTime(act.occurredAt)}
                 </time>
               </li>
