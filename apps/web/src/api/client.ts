@@ -2129,18 +2129,139 @@ function ensureCanonicalMutationHeaders(init?: RequestInit): RequestInit | undef
   return { ...init, headers };
 }
 
-let isRefreshing = false;
-let refreshSubscribers: ((ok: boolean) => void)[] = [];
-let activeWebRefreshPromise: Promise<boolean> | null = null;
-let webRefreshFailedPermanently = false;
+type RefreshOutcome = 'SUCCESS' | 'UNAUTHENTICATED' | 'TRANSIENT';
 
-function subscribeTokenRefresh(cb: (ok: boolean) => void) {
+const AUTH_SYNC_CHANNEL_NAME = 'manaratak_auth_sync';
+const AUTH_REFRESH_LOCK_NAME = 'manaratak:auth:refresh';
+
+let isRefreshing = false;
+let refreshSubscribers: ((outcome: RefreshOutcome) => void)[] = [];
+let activeWebRefreshPromise: Promise<RefreshOutcome> | null = null;
+let webRefreshFailedPermanently = false;
+let lastRefreshSucceededAt = 0;
+
+export function __resetWebAuthRefreshStateForTests(): void {
+  isRefreshing = false;
+  refreshSubscribers = [];
+  activeWebRefreshPromise = null;
+  webRefreshFailedPermanently = false;
+  lastRefreshSucceededAt = 0;
+}
+
+type AuthSyncSignal =
+  | { type: 'REFRESH_SUCCEEDED'; at: number }
+  | { type: 'LOGIN'; at: number }
+  | { type: 'LOGOUT'; at: number };
+
+let authSyncChannel: BroadcastChannel | null = null;
+function getAuthSyncChannel(): BroadcastChannel | null {
+  if (typeof window === 'undefined' || typeof BroadcastChannel === 'undefined') return null;
+  if (!authSyncChannel) {
+    try {
+      authSyncChannel = new BroadcastChannel(AUTH_SYNC_CHANNEL_NAME);
+      authSyncChannel.onmessage = (event: MessageEvent<AuthSyncSignal>) => {
+        const msg = event?.data;
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.type === 'REFRESH_SUCCEEDED' || msg.type === 'LOGIN') {
+          if (typeof msg.at === 'number' && msg.at > lastRefreshSucceededAt) {
+            lastRefreshSucceededAt = msg.at;
+          }
+          webRefreshFailedPermanently = false;
+          csrfManager.clearToken();
+        } else if (msg.type === 'LOGOUT') {
+          csrfManager.clearToken();
+          webRefreshFailedPermanently = false;
+          lastRefreshSucceededAt = 0;
+          try {
+            window.dispatchEvent(
+              new CustomEvent('manaratak-student-preferences', { detail: { clearProfile: true } }),
+            );
+          } catch {
+            // Ignore in headless/non-DOM environments
+          }
+        }
+      };
+    } catch {
+      authSyncChannel = null;
+    }
+  }
+  return authSyncChannel;
+}
+
+function broadcastAuthSync(signal: AuthSyncSignal): void {
+  try {
+    getAuthSyncChannel()?.postMessage(signal);
+  } catch {
+    // BroadcastChannel may be unavailable in private/sandboxed contexts
+  }
+}
+
+async function withCrossTabRefreshLock<T>(work: () => Promise<T>): Promise<T> {
+  const navLocks =
+    typeof navigator !== 'undefined' && navigator && 'locks' in navigator
+      ? (navigator as Navigator & { locks?: { request?: <R>(name: string, cb: () => Promise<R>) => Promise<R> } }).locks
+      : undefined;
+  if (navLocks && typeof navLocks.request === 'function') {
+    try {
+      return await navLocks.request(AUTH_REFRESH_LOCK_NAME, work);
+    } catch {
+      return await work();
+    }
+  }
+  return await work();
+}
+
+export function isAuthFailureError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const err = error as { status?: unknown; isAuthFailure?: unknown; code?: unknown };
+  if (err.isAuthFailure === true) return true;
+  if (err.status === 401) return true;
+  if (err.code === 'UNAUTHORIZED' || err.code === 'SESSION_NOT_ACTIVE' || err.code === 'INVALID_TOKEN') {
+    return true;
+  }
+  return false;
+}
+
+export function isTransientNetworkOrServerError(error: unknown): boolean {
+  if (!error) return false;
+  if (error instanceof TypeError) return true;
+  if (typeof error === 'object') {
+    const err = error as { status?: unknown; isTransient?: unknown; code?: unknown; name?: unknown; message?: unknown };
+    if (err.isTransient === true) return true;
+    if (typeof err.status === 'number' && (err.status === 0 || err.status === 408 || err.status === 429 || err.status >= 500)) {
+      return true;
+    }
+    if (err.code === 'AUTH_UNAVAILABLE' || err.code === 'AUTH_TRANSIENT_UNAVAILABLE') return true;
+    if (err.name === 'AbortError') return true;
+    if (typeof err.message === 'string' && /Failed to fetch|NetworkError|Load failed|network/i.test(err.message)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function subscribeTokenRefresh(cb: (outcome: RefreshOutcome) => void) {
   refreshSubscribers.push(cb);
 }
 
-function onRefreshed(ok: boolean) {
-  refreshSubscribers.forEach((cb) => cb(ok));
+function onRefreshed(outcome: RefreshOutcome) {
+  refreshSubscribers.forEach((cb) => cb(outcome));
   refreshSubscribers = [];
+}
+
+function createTransientAuthResponse(): Response {
+  return new Response(
+    JSON.stringify({
+      error: {
+        code: 'AUTH_TRANSIENT_UNAVAILABLE',
+        message: 'تعذر الاتصال مؤقتاً بالخادم، جلستك ما زالت محفوظة.',
+      },
+    }),
+    {
+      status: 503,
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    },
+  );
 }
 
 const PUBLIC_GET_CACHE_TTL_MS = 5 * 60 * 1000;
@@ -2236,6 +2357,7 @@ export async function apiFetch(
       urlStr.includes('/auth/reset-password'));
 
   const modifiedInit = ensureCanonicalMutationHeaders(init) || {};
+  const requestStartedAt = Date.now();
   const response = isPublicUnauthenticatedAuthPost
     ? await (typeof window !== 'undefined' && window.fetch ? window.fetch.bind(window) : fetch)(input, {
         ...modifiedInit,
@@ -2244,11 +2366,15 @@ export async function apiFetch(
     : await csrfManager.fetchWithCsrf(input, modifiedInit);
 
   if (response.status === 401 && !isAuthRoute) {
+    getAuthSyncChannel();
+
     if (isRefreshing) {
       return new Promise<Response>((resolve) => {
-        subscribeTokenRefresh((ok) => {
-          if (ok) {
+        subscribeTokenRefresh((outcome) => {
+          if (outcome === 'SUCCESS') {
             resolve(csrfManager.fetchWithCsrf(input, modifiedInit));
+          } else if (outcome === 'TRANSIENT') {
+            resolve(createTransientAuthResponse());
           } else {
             resolve(response);
           }
@@ -2263,7 +2389,13 @@ export async function apiFetch(
     isRefreshing = true;
 
     if (!activeWebRefreshPromise) {
-      activeWebRefreshPromise = (async () => {
+      activeWebRefreshPromise = withCrossTabRefreshLock<RefreshOutcome>(async () => {
+        // Another tab rotated the shared HttpOnly cookie AFTER this request began — skip duplicate rotation and retry!
+        if (lastRefreshSucceededAt > requestStartedAt) {
+          csrfManager.clearToken();
+          webRefreshFailedPermanently = false;
+          return 'SUCCESS';
+        }
         try {
           const refreshRes = await csrfManager.fetchWithCsrf(`${API_BASE_URL}/auth/refresh`, {
             method: 'POST',
@@ -2279,28 +2411,37 @@ export async function apiFetch(
               } catch {}
               csrfManager.clearToken();
               webRefreshFailedPermanently = false;
-              return true;
+              lastRefreshSucceededAt = Date.now();
+              broadcastAuthSync({ type: 'REFRESH_SUCCEEDED', at: lastRefreshSucceededAt });
+              return 'SUCCESS';
             }
-          } else if (refreshRes.status === 401) {
-            webRefreshFailedPermanently = true;
+            return 'TRANSIENT';
           }
+          if (refreshRes.status === 401) {
+            webRefreshFailedPermanently = true;
+            return 'UNAUTHENTICATED';
+          }
+          // 5xx, 429, 408, or transient 403 race must NOT terminate the session.
+          return 'TRANSIENT';
         } catch {
-          // Storage may be unavailable in privacy-restricted contexts; server-side network limiting still applies.
+          // Network/offline error must NOT terminate the session.
+          return 'TRANSIENT';
         }
-        return false;
-      })();
+      });
     }
 
-    const refreshOk = await activeWebRefreshPromise;
-    onRefreshed(refreshOk);
+    const refreshOutcome = await activeWebRefreshPromise;
+    onRefreshed(refreshOutcome);
     isRefreshing = false;
     activeWebRefreshPromise = null;
 
-    if (refreshOk) {
+    if (refreshOutcome === 'SUCCESS') {
       return csrfManager.fetchWithCsrf(input, modifiedInit);
-    } else {
-      return response;
     }
+    if (refreshOutcome === 'TRANSIENT') {
+      return createTransientAuthResponse();
+    }
+    return response;
   }
 
   return response;
@@ -3364,7 +3505,11 @@ export class ApiClient {
       headers: getStudentHeaders(),
     });
     if (!res.ok) {
-      throw new Error(await parseErrorMessage(res, 'تعذر تحميل مساحة الطالب'));
+      const err: any = new Error(await parseErrorMessage(res, 'تعذر تحميل مساحة الطالب'));
+      err.status = res.status;
+      err.isAuthFailure = res.status === 401;
+      err.isTransient = res.status === 0 || res.status === 408 || res.status === 429 || res.status >= 500;
+      throw err;
     }
     return res.json();
   }
@@ -3867,7 +4012,17 @@ export class ApiClient {
     effectivePermissions?: string[];
   }> {
     const res = await apiFetch(`${API_BASE_URL}/auth/me`, { headers: getStudentHeaders() });
-    if (!res.ok) throw new Error('يلزم تسجيل الدخول للوصول إلى الحساب');
+    if (!res.ok) {
+      const err: any = new Error(
+        res.status === 401
+          ? 'يلزم تسجيل الدخول للوصول إلى الحساب'
+          : 'تعذر التحقق من الجلسة مؤقتاً بسبب خطأ في الخادم أو الاتصال',
+      );
+      err.status = res.status;
+      err.isAuthFailure = res.status === 401;
+      err.isTransient = res.status === 0 || res.status === 408 || res.status === 429 || res.status >= 500;
+      throw err;
+    }
     const payload = await res.json();
     return payload.data;
   }
@@ -3910,8 +4065,8 @@ export class ApiClient {
   static async login(
     email: string,
     password: string,
-    rememberMe?: boolean,
-    mfaCode?: string,
+    mfaCodeOrLegacy?: string | boolean,
+    mfaCodeArg?: string,
   ): Promise<{
     authenticated: boolean;
     identity?: {
@@ -3923,14 +4078,19 @@ export class ApiClient {
       effectivePermissions?: string[];
     };
   }> {
+    const resolvedMfaCode =
+      typeof mfaCodeOrLegacy === 'string'
+        ? mfaCodeOrLegacy
+        : typeof mfaCodeArg === 'string'
+          ? mfaCodeArg
+          : undefined;
     const res = await apiFetch(`${API_BASE_URL}/auth/login`, {
       method: 'POST',
       headers: getStudentHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({
         email: email.trim(),
         password,
-        rememberMe,
-        ...(mfaCode ? { mfaCode } : {}),
+        ...(resolvedMfaCode ? { mfaCode: resolvedMfaCode } : {}),
       }),
     });
     const body = await res.json().catch(() => ({}));
@@ -3943,6 +4103,8 @@ export class ApiClient {
       throw err;
     }
     this.clearAuthSessionStorage();
+    lastRefreshSucceededAt = Date.now();
+    broadcastAuthSync({ type: 'LOGIN', at: lastRefreshSucceededAt });
     return body.data;
   }
 
@@ -4006,6 +4168,8 @@ export class ApiClient {
     }
     if (body?.data?.authenticated) {
       this.clearAuthSessionStorage();
+      lastRefreshSucceededAt = Date.now();
+      broadcastAuthSync({ type: 'LOGIN', at: lastRefreshSucceededAt });
     }
     return body.data;
   }
@@ -4046,6 +4210,8 @@ export class ApiClient {
     }
     if (body?.data?.authenticated) {
       this.clearAuthSessionStorage();
+      lastRefreshSucceededAt = Date.now();
+      broadcastAuthSync({ type: 'LOGIN', at: lastRefreshSucceededAt });
     }
     return body.data;
   }
@@ -4120,6 +4286,8 @@ export class ApiClient {
     } catch {
       // Ignore network errors on logout
     } finally {
+      lastRefreshSucceededAt = 0;
+      broadcastAuthSync({ type: 'LOGOUT', at: Date.now() });
       if (typeof window !== 'undefined') {
         try {
           sessionStorage.removeItem(STUDENT_TOOLS_SESSION_STORAGE_KEY);
@@ -5791,6 +5959,7 @@ export class ApiClient {
       serviceStatus: string;
       opportunityKind: string;
       opportunityId: string | null;
+      opportunityTitle?: string | null;
       cycleId: string | null;
       createdAt: string | null;
     }>
@@ -5900,11 +6069,14 @@ export class ApiClient {
       trackerId: string;
       opportunityKind: string;
       opportunityId: string | null;
+      opportunityTitle?: string | null;
       cycleId: string | null;
       tracker: {
         id: string;
         scholarshipId: string;
         scholarshipSlug: string | null;
+        opportunityKind?: string;
+        opportunityTitle?: string | null;
         cycleReferenceId?: string | null;
         stage: string;
         status: string;

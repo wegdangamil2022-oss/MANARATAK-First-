@@ -1,6 +1,17 @@
-import { ISessionManager, RefreshSession } from '@manaratak/core';
+import {
+  ISessionManager,
+  RefreshSession,
+  SessionCreationOptions,
+  SessionPolicyKind,
+  SessionRotationOptions,
+} from '@manaratak/core';
 import { PrismaClient } from '@prisma/client';
 import * as crypto from 'node:crypto';
+
+function normalizePolicy(value: string | null | undefined): SessionPolicyKind {
+  if (value === 'STUDENT_PERSISTENT' || value === 'STAFF_STRICT') return value;
+  return 'STANDARD';
+}
 
 export class PrismaSessionManager implements ISessionManager {
   constructor(
@@ -14,10 +25,23 @@ export class PrismaSessionManager implements ISessionManager {
     return crypto.createHash('sha256').update(token).digest('hex');
   }
 
-  public async createSession(userId: string, refreshToken: string, sessionId = crypto.randomUUID(), sessionTtlSeconds?: number): Promise<void> {
+  public async createSession(
+    userId: string,
+    refreshToken: string,
+    sessionId = crypto.randomUUID(),
+    sessionTtlSecondsOrOptions?: number | SessionCreationOptions,
+  ): Promise<void> {
     const hashed = this.hashToken(refreshToken);
-    const ttl = sessionTtlSeconds ?? this.sessionTtlSeconds;
-    const expiresAt = new Date(Date.now() + ttl * 1000);
+    const now = new Date();
+    const opts = typeof sessionTtlSecondsOrOptions === 'object' ? sessionTtlSecondsOrOptions : undefined;
+    const ttl = typeof sessionTtlSecondsOrOptions === 'number'
+      ? sessionTtlSecondsOrOptions
+      : (opts?.sessionTtlSeconds ?? this.sessionTtlSeconds);
+    const absoluteExpiresAt = opts?.absoluteMaxLifetimeSeconds
+      ? new Date(now.getTime() + opts.absoluteMaxLifetimeSeconds * 1000)
+      : null;
+    const rawExpiresAt = new Date(now.getTime() + ttl * 1000);
+    const expiresAt = absoluteExpiresAt && rawExpiresAt > absoluteExpiresAt ? absoluteExpiresAt : rawExpiresAt;
 
     await this.prisma.sessionRecord.create({
       data: {
@@ -25,6 +49,13 @@ export class PrismaSessionManager implements ISessionManager {
         identityId: userId,
         refreshTokenHash: hashed,
         familyId: sessionId,
+        sessionPolicy: opts?.sessionPolicy ?? 'STANDARD',
+        slidingTtlSeconds: opts?.slidingTtlSeconds ?? null,
+        absoluteExpiresAt,
+        userAgent: opts?.userAgent ?? null,
+        deviceLabel: opts?.deviceLabel ?? null,
+        ipAddress: opts?.ipAddress ?? null,
+        lastSeenAt: now,
         expiresAt,
       },
     });
@@ -72,18 +103,42 @@ export class PrismaSessionManager implements ISessionManager {
   }
 
   public async findRefreshSession(refreshToken: string): Promise<RefreshSession | null> {
+    const now = new Date();
     const session = await this.prisma.sessionRecord.findFirst({
       where: {
         refreshTokenHash: this.hashToken(refreshToken),
         revokedAt: null,
-        expiresAt: { gt: new Date() },
+        expiresAt: { gt: now },
       },
-      select: { id: true, identityId: true, familyId: true },
+      select: {
+        id: true,
+        identityId: true,
+        familyId: true,
+        expiresAt: true,
+        absoluteExpiresAt: true,
+        slidingTtlSeconds: true,
+        sessionPolicy: true,
+      },
     });
-    return session ? { userId: session.identityId, sessionId: session.id, familyId: session.familyId } : null;
+    if (!session) return null;
+    if (session.absoluteExpiresAt && session.absoluteExpiresAt <= now) return null;
+    return {
+      userId: session.identityId,
+      sessionId: session.id,
+      familyId: session.familyId,
+      expiresAt: session.expiresAt,
+      absoluteExpiresAt: session.absoluteExpiresAt ?? null,
+      slidingTtlSeconds: session.slidingTtlSeconds ?? null,
+      sessionPolicy: normalizePolicy(session.sessionPolicy),
+    };
   }
 
-  public async consumeAndRotateRefreshSession(refreshToken: string, nextRefreshToken: string, nextSessionId: string): Promise<RefreshSession | null> {
+  public async consumeAndRotateRefreshSession(
+    refreshToken: string,
+    nextRefreshToken: string,
+    nextSessionId: string,
+    options?: SessionRotationOptions,
+  ): Promise<RefreshSession | null> {
     const parentHash = this.hashToken(refreshToken);
     const nextHash = this.hashToken(nextRefreshToken);
 
@@ -98,6 +153,13 @@ export class PrismaSessionManager implements ISessionManager {
           revokedAt: true,
           rotatedAt: true,
           expiresAt: true,
+          absoluteExpiresAt: true,
+          slidingTtlSeconds: true,
+          sessionPolicy: true,
+          userAgent: true,
+          deviceLabel: true,
+          ipAddress: true,
+          createdAt: true,
         },
       });
 
@@ -105,13 +167,41 @@ export class PrismaSessionManager implements ISessionManager {
 
       // A token that was already consumed by rotation is a replay signal.
       // Revoke the whole family so a concurrent descendant cannot survive.
-      if (parent.revokedAt || parent.expiresAt <= now) {
+      if (
+        parent.revokedAt ||
+        parent.expiresAt <= now ||
+        (parent.absoluteExpiresAt && parent.absoluteExpiresAt <= now)
+      ) {
         if (parent.rotatedAt) {
           await tx.sessionRecord.updateMany({
             where: { familyId: parent.familyId, revokedAt: null },
             data: { revokedAt: now },
           });
         }
+        return null;
+      }
+
+      let nextPolicy = normalizePolicy(parent.sessionPolicy);
+      let nextSlidingTtl = parent.slidingTtlSeconds ?? null;
+      let nextAbsoluteExpiresAt = parent.absoluteExpiresAt ?? null;
+      if (options?.upgradePolicyIfStandard && nextPolicy === 'STANDARD') {
+        nextPolicy = options.upgradePolicyIfStandard.sessionPolicy;
+        nextSlidingTtl = options.upgradePolicyIfStandard.slidingTtlSeconds;
+        const anchorMs = (parent.createdAt ?? now).getTime();
+        nextAbsoluteExpiresAt = new Date(
+          anchorMs + options.upgradePolicyIfStandard.absoluteMaxLifetimeSeconds * 1000,
+        );
+      }
+
+      let nextExpiresAt = parent.expiresAt;
+      if (nextSlidingTtl && nextSlidingTtl > 0) {
+        const slid = new Date(now.getTime() + nextSlidingTtl * 1000);
+        nextExpiresAt =
+          nextAbsoluteExpiresAt && slid > nextAbsoluteExpiresAt ? nextAbsoluteExpiresAt : slid;
+      } else if (nextAbsoluteExpiresAt && nextExpiresAt > nextAbsoluteExpiresAt) {
+        nextExpiresAt = nextAbsoluteExpiresAt;
+      }
+      if (nextExpiresAt <= now) {
         return null;
       }
 
@@ -142,11 +232,26 @@ export class PrismaSessionManager implements ISessionManager {
           refreshTokenHash: nextHash,
           familyId: parent.familyId,
           parentSessionId: parent.id,
-          expiresAt: parent.expiresAt,
+          sessionPolicy: nextPolicy,
+          slidingTtlSeconds: nextSlidingTtl,
+          absoluteExpiresAt: nextAbsoluteExpiresAt,
+          userAgent: options?.userAgent ?? parent.userAgent ?? null,
+          deviceLabel: options?.deviceLabel ?? parent.deviceLabel ?? null,
+          ipAddress: options?.ipAddress ?? parent.ipAddress ?? null,
+          lastSeenAt: now,
+          expiresAt: nextExpiresAt,
         },
       });
 
-      return { userId: parent.identityId, sessionId: nextSessionId, familyId: parent.familyId };
+      return {
+        userId: parent.identityId,
+        sessionId: nextSessionId,
+        familyId: parent.familyId,
+        expiresAt: nextExpiresAt,
+        absoluteExpiresAt: nextAbsoluteExpiresAt,
+        slidingTtlSeconds: nextSlidingTtl,
+        sessionPolicy: nextPolicy,
+      };
     }, { isolationLevel: 'Serializable' });
 
     for (let attempt = 0; ; attempt += 1) {
@@ -169,10 +274,13 @@ export class PrismaSessionManager implements ISessionManager {
   }
 
   public async isSessionActive(userId: string, sessionId: string): Promise<boolean> {
+    const now = new Date();
     const session = await this.prisma.sessionRecord.findFirst({
-      where: { id: sessionId, identityId: userId, revokedAt: null, expiresAt: { gt: new Date() } },
-      select: { id: true },
+      where: { id: sessionId, identityId: userId, revokedAt: null, expiresAt: { gt: now } },
+      select: { id: true, absoluteExpiresAt: true },
     });
-    return !!session;
+    if (!session) return false;
+    if (session.absoluteExpiresAt && session.absoluteExpiresAt <= now) return false;
+    return true;
   }
 }

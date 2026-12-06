@@ -121,16 +121,16 @@ const sampleDashboard: StudentDashboardSummaryDto = {
 };
 
 describe('V9.0 Student Account UI, Canonical 8-Tab Architecture, Visual Preservation & Strict CSP', () => {
-  it('enforces the exact V9.0 8-tab order with ملخصي 8th/LAST, preserves colors/font/11px sizing, and emits zero inline style attributes', () => {
+  it('enforces the exact approved 8-tab order starting with ملخصي, preserves colors/font/11px sizing, and emits zero inline style attributes', () => {
     expect(STUDENT_WORKSPACE_V9_TABS.map((t) => [t.id, t.label])).toEqual([
-      ['OPPORTUNITIES', 'رحلتي الدراسية'],
-      ['SERVICES', 'خدماتي'],
+      ['SUMMARY', 'ملخصي'],
       ['MESSAGES', 'مراسلاتي'],
+      ['SERVICES', 'خدماتي'],
+      ['OPPORTUNITIES', 'رحلتي الدراسية'],
       ['LEARNING', 'تعلمي'],
       ['VAULT', 'محفوظاتي'],
       ['NOTIFICATIONS', 'إشعاراتي'],
       ['PROFILE', 'إعداداتي'],
-      ['SUMMARY', 'ملخصي'],
     ]);
 
     const html = renderToStaticMarkup(
@@ -260,13 +260,16 @@ describe('V9.0 Student Account UI, Canonical 8-Tab Architecture, Visual Preserva
     );
 
     expect(html).toContain('نظرة عامة');
+    expect(html).toContain('خدمات نشطة');
+    expect(html).not.toContain('طلبات خدمات نشطة');
     expect(html).toContain('يتطلب انتباهك');
     expect(html).toContain('مواعيدي القادمة');
     expect(html).toContain('ملفي الأكاديمي');
     expect(html).toContain('تقديماتي');
     expect(html).toContain('خدماتي');
+    expect(html).toContain('تعلمي');
     expect(html).toContain('متابعة التعلم');
-    expect(html).toContain('آخر النشاطات');
+    expect(html).toContain('نشاطي الأخير');
     expect(html).toContain('bg-[#0E7C86] text-white');
     expect(html).not.toContain('style="');
   });

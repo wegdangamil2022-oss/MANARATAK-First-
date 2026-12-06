@@ -49,6 +49,11 @@ export async function ensureV9ComplianceTables(prisma: PrismaClient): Promise<vo
     `CREATE TABLE IF NOT EXISTS "ServiceRequestDraftRecord" ("id" TEXT NOT NULL, "studentReferenceId" TEXT NOT NULL, "serviceKey" TEXT, "sourceType" TEXT, "sourceId" TEXT, "step" INTEGER NOT NULL DEFAULT 1, "payload" JSONB NOT NULL, "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "ServiceRequestDraftRecord_pkey" PRIMARY KEY ("id"))`,
     `CREATE TABLE IF NOT EXISTS "ServiceRequestRequirementReviewRecord" ("id" TEXT NOT NULL, "requestId" TEXT NOT NULL, "studentReferenceId" TEXT NOT NULL, "requirementKey" TEXT NOT NULL, "requirementLabel" TEXT NOT NULL, "requirementSource" TEXT NOT NULL DEFAULT 'SERVICE', "required" BOOLEAN NOT NULL DEFAULT true, "documentId" TEXT, "assetId" TEXT, "status" TEXT NOT NULL DEFAULT 'MISSING', "reviewReason" TEXT, "reviewedBy" TEXT, "reviewedAt" TIMESTAMP(3), "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "ServiceRequestRequirementReviewRecord_pkey" PRIMARY KEY ("id"))`,
     `CREATE UNIQUE INDEX IF NOT EXISTS "ServiceRequestRequirementReviewRecord_requestId_requirementKey_key" ON "ServiceRequestRequirementReviewRecord"("requestId", "requirementKey")`,
+    `ALTER TABLE "StudentApplicationTracker" ADD COLUMN IF NOT EXISTS "opportunityKind" TEXT NOT NULL DEFAULT 'SCHOLARSHIP', ADD COLUMN IF NOT EXISTS "opportunityTitle" TEXT`,
+    `CREATE INDEX IF NOT EXISTS "StudentApplicationTracker_student_opportunityKind_status_idx" ON "StudentApplicationTracker"("studentReferenceId", "opportunityKind", "status")`,
+    `ALTER TABLE "ServiceRequestApplicationLinkRecord" ADD COLUMN IF NOT EXISTS "opportunityTitle" TEXT`,
+    `ALTER TABLE "ServiceRequestSubItemRecord" ADD COLUMN IF NOT EXISTS "requirementKeyNormalized" TEXT NOT NULL DEFAULT ''`,
+    `CREATE UNIQUE INDEX IF NOT EXISTS "ServiceRequestSubItemRecord_parent_service_req_key" ON "ServiceRequestSubItemRecord"("parentRequestId", "serviceId", "requirementKeyNormalized")`,
   ];
 
   for (const sql of statements) {
@@ -173,12 +178,14 @@ export async function getAccountSecurityOverview(
     sessions: sessions.map((s) => ({
       id: s.id,
       familyId: s.familyId,
+      sessionPolicy: s.sessionPolicy ?? 'STANDARD',
       deviceLabel: s.deviceLabel || (s.id === currentSessionId ? 'الجهاز الحالي' : 'جلسة نشطة'),
       userAgent: s.userAgent ?? null,
       ipAddress: s.ipAddress ?? null,
       createdAt: toIso(s.createdAt),
       lastSeenAt: toIso(s.lastSeenAt ?? s.updatedAt),
       expiresAt: toIso(s.expiresAt),
+      absoluteExpiresAt: toIso(s.absoluteExpiresAt),
       isCurrent: Boolean(currentSessionId && s.id === currentSessionId),
     })),
     securityAlerts: securityAlerts.map((a) => ({
@@ -411,8 +418,17 @@ export async function revokeStudentSession(
   sessionId: string,
 ): Promise<{ revoked: boolean }> {
   await ensureV9ComplianceTables(prisma);
-  const res = await prisma.sessionRecord.updateMany({
+  const target = await prisma.sessionRecord.findFirst({
     where: { id: sessionId, identityId: studentId, revokedAt: null },
+    select: { id: true, familyId: true },
+  });
+  if (!target) return { revoked: false };
+  const res = await prisma.sessionRecord.updateMany({
+    where: {
+      identityId: studentId,
+      revokedAt: null,
+      OR: [{ id: target.id }, { familyId: target.familyId }],
+    },
     data: { revokedAt: new Date() },
   });
   if (res.count > 0) {
@@ -432,11 +448,21 @@ export async function revokeOtherStudentSessions(
   currentSessionId: string | null | undefined,
 ): Promise<{ revokedCount: number }> {
   await ensureV9ComplianceTables(prisma);
+  const current = currentSessionId
+    ? await prisma.sessionRecord.findFirst({
+        where: { id: currentSessionId, identityId: studentId },
+        select: { familyId: true },
+      })
+    : null;
   const res = await prisma.sessionRecord.updateMany({
     where: {
       identityId: studentId,
       revokedAt: null,
-      ...(currentSessionId ? { id: { not: currentSessionId } } : {}),
+      ...(current?.familyId
+        ? { familyId: { not: current.familyId } }
+        : currentSessionId
+          ? { id: { not: currentSessionId } }
+          : {}),
     },
     data: { revokedAt: new Date() },
   });
@@ -1488,6 +1514,120 @@ export async function linkDeliverableAsSmartDocument(
 // 4. SERVICES ENGINE: SUB-SERVICES, QUOTES, APPLICATION LINK, DRAFTS & REVIEW
 // ============================================================================
 
+const OPEN_SCHOLARSHIP_CYCLE_STATUSES = new Set(['PUBLISHED', 'OPEN', 'ACTIVE']);
+
+export function isScholarshipCycleOpen(
+  cycle: {
+    status?: string | null;
+    opensAt?: Date | string | null;
+    closesAt?: Date | string | null;
+  },
+  nowMs = Date.now(),
+): boolean {
+  const status = String(cycle.status ?? '').toUpperCase();
+  if (!OPEN_SCHOLARSHIP_CYCLE_STATUSES.has(status)) return false;
+  if (cycle.opensAt) {
+    const opensMs = new Date(cycle.opensAt).getTime();
+    if (!Number.isFinite(opensMs) || opensMs > nowMs) return false;
+  }
+  if (cycle.closesAt) {
+    const closesMs = new Date(cycle.closesAt).getTime();
+    if (!Number.isFinite(closesMs) || closesMs <= nowMs) return false;
+  }
+  return true;
+}
+
+function normalizeSubItemRequirementKey(requirementKey?: string | null): string {
+  return requirementKey?.trim() || '';
+}
+
+function isPrismaUniqueConstraintError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const code = (err as { code?: string }).code;
+  if (code === 'P2002') return true;
+  const message = (err as { message?: string }).message ?? '';
+  return message.includes('Unique constraint') || message.includes('duplicate key value');
+}
+
+const OPPORTUNITY_KIND_AR: Record<string, string> = {
+  SCHOLARSHIP: 'منحة دراسية',
+  UNIVERSITY_ADMISSION: 'قبول جامعي',
+  EXCHANGE: 'تبادل أكاديمي',
+  FELLOWSHIP: 'زمالة',
+};
+
+async function createOrReuseSubServiceItem(
+  tx: any,
+  data: {
+    parentRequestId: string;
+    studentReferenceId: string;
+    serviceId: string;
+    serviceTitle: string;
+    requirementKey: string | null;
+    requirementKeyNormalized: string;
+    status: string;
+    assignedStaffId?: string | null;
+    manaratakFeeMinor: number;
+    externalFeeMinor: number;
+    currencyCode: string;
+    pricingMode: string;
+    deliverableId?: string | null;
+    linkedDocumentId?: string | null;
+    notes?: string | null;
+  },
+) {
+  // Prefer atomic Prisma upsert on DB unique key (parentRequestId, serviceId, requirementKeyNormalized)
+  if (typeof tx.serviceRequestSubItemRecord?.upsert === 'function') {
+    try {
+      return await tx.serviceRequestSubItemRecord.upsert({
+        where: {
+          parentRequestId_serviceId_requirementKeyNormalized: {
+            parentRequestId: data.parentRequestId,
+            serviceId: data.serviceId,
+            requirementKeyNormalized: data.requirementKeyNormalized,
+          },
+        },
+        update: {},
+        create: {
+          id: randomUUID(),
+          ...data,
+        },
+      });
+    } catch (err) {
+      if (!isPrismaUniqueConstraintError(err)) throw err;
+    }
+  }
+
+  const existing = await tx.serviceRequestSubItemRecord.findFirst({
+    where: {
+      parentRequestId: data.parentRequestId,
+      serviceId: data.serviceId,
+      requirementKeyNormalized: data.requirementKeyNormalized,
+    },
+  });
+  if (existing) return existing;
+
+  try {
+    return await tx.serviceRequestSubItemRecord.create({
+      data: {
+        id: randomUUID(),
+        ...data,
+      },
+    });
+  } catch (err) {
+    if (!isPrismaUniqueConstraintError(err)) throw err;
+    const raced = await tx.serviceRequestSubItemRecord.findFirst({
+      where: {
+        parentRequestId: data.parentRequestId,
+        serviceId: data.serviceId,
+        requirementKeyNormalized: data.requirementKeyNormalized,
+      },
+    });
+    if (raced) return raced;
+    throw err;
+  }
+}
+
 export async function attachV9ExtensionsOnRequestCreated(
   prisma: PrismaClient,
   input: {
@@ -1499,6 +1639,7 @@ export async function attachV9ExtensionsOnRequestCreated(
     applicationOpportunityId?: string | null;
     cycleId?: string | null;
     opportunityKind?: 'SCHOLARSHIP' | 'UNIVERSITY_ADMISSION' | 'EXCHANGE' | 'FELLOWSHIP';
+    opportunityTitle?: string | null;
     addOnServices?: Array<{
       serviceId: string;
       serviceTitle: string;
@@ -1522,81 +1663,150 @@ export async function attachV9ExtensionsOnRequestCreated(
   await ensureV9ComplianceTables(prisma);
 
   return prisma.$transaction(async (tx) => {
-    // 1. Sub-Services (100% Idempotent: reuse existing sub-item on retry instead of duplicating)
+    // 1. Sub-Services (Concurrency-safe via DB unique constraint + atomic upsert/P2002 recovery)
     const createdSubItems = [];
     for (const addOn of input.addOnServices ?? []) {
       const reqKey = addOn.requirementKey?.trim() || null;
-      const existingSub = await tx.serviceRequestSubItemRecord.findFirst({
-        where: {
-          parentRequestId: input.requestId,
-          studentReferenceId: input.studentId,
-          serviceId: addOn.serviceId,
-          requirementKey: reqKey,
-        },
-      });
-      if (existingSub) {
-        createdSubItems.push(existingSub);
-        continue;
-      }
-      const item = await tx.serviceRequestSubItemRecord.create({
-        data: {
-          id: randomUUID(),
-          parentRequestId: input.requestId,
-          studentReferenceId: input.studentId,
-          serviceId: addOn.serviceId,
-          serviceTitle: addOn.serviceTitle,
-          requirementKey: reqKey,
-          status: 'REQUESTED',
-          manaratakFeeMinor: Math.max(0, Math.round(addOn.manaratakFeeMinor ?? 0)),
-          externalFeeMinor: Math.max(0, Math.round(addOn.externalFeeMinor ?? 0)),
-          currencyCode: (addOn.currencyCode ?? 'USD').toUpperCase(),
-          pricingMode: addOn.pricingMode ?? 'QUOTE_REQUIRED',
-        },
+      const reqKeyNorm = normalizeSubItemRequirementKey(reqKey);
+      const item = await createOrReuseSubServiceItem(tx, {
+        parentRequestId: input.requestId,
+        studentReferenceId: input.studentId,
+        serviceId: addOn.serviceId,
+        serviceTitle: addOn.serviceTitle,
+        requirementKey: reqKey,
+        requirementKeyNormalized: reqKeyNorm,
+        status: 'REQUESTED',
+        manaratakFeeMinor: Math.max(0, Math.round(addOn.manaratakFeeMinor ?? 0)),
+        externalFeeMinor: Math.max(0, Math.round(addOn.externalFeeMinor ?? 0)),
+        currencyCode: (addOn.currencyCode ?? 'USD').toUpperCase(),
+        pricingMode: addOn.pricingMode ?? 'QUOTE_REQUIRED',
       });
       createdSubItems.push(item);
     }
 
-    // 2. V9 Clauses 4 & 9: Link managed/contextual service request to exact Scholarship + Cycle
-    //    WITHOUT duplicating trackers and WITHOUT conflating service status with official academic status.
+    // 2. V9 Clauses 4 & 9: Strict separation of academic opportunity kinds
+    //    (SCHOLARSHIP vs UNIVERSITY_ADMISSION vs EXCHANGE vs FELLOWSHIP) + strict open scholarship cycle validation.
     let applicationLink = null;
     if (input.applicationOpportunityId) {
       const oppRef = input.applicationOpportunityId.trim();
-      const scholarship = await tx.scholarship
-        .findFirst({
-          where: { OR: [{ id: oppRef }, { slug: oppRef }] },
-          select: { id: true, slug: true, applicationDeadline: true },
-        })
-        .catch(() => null);
-      const canonicalScholarshipId = scholarship?.id ?? oppRef;
+      const kind = input.opportunityKind ?? 'SCHOLARSHIP';
       const explicitCycleId = input.cycleId?.trim() || null;
+      const nowMs = Date.now();
 
-      let resolvedCycleRef = explicitCycleId || 'LEGACY';
-      if (!explicitCycleId && scholarship?.id) {
-        const activeCycle = await tx.scholarshipApplicationCycle
-          ?.findFirst({
-            where: { scholarshipId: scholarship.id },
-            orderBy: { closesAt: 'asc' },
-            select: { id: true },
+      let canonicalOpportunityId = oppRef;
+      let resolvedSlug: string | null = null;
+      let resolvedTitle: string | null = input.opportunityTitle?.trim() || null;
+      let resolvedCycleRef = explicitCycleId || kind;
+      let resolvedDeadline: Date | null = null;
+      let finalCycleId: string | null = explicitCycleId;
+
+      if (kind === 'SCHOLARSHIP') {
+        const scholarship = await tx.scholarship
+          .findFirst({
+            where: { OR: [{ id: oppRef }, { slug: oppRef }] },
+            select: { id: true, slug: true, displayName: true, applicationDeadline: true },
           })
           .catch(() => null);
-        if (activeCycle?.id) {
-          resolvedCycleRef = activeCycle.id;
+        canonicalOpportunityId = scholarship?.id ?? oppRef;
+        resolvedSlug = scholarship?.slug ?? null;
+        resolvedTitle = scholarship?.displayName ?? resolvedTitle ?? oppRef;
+        resolvedDeadline = scholarship?.applicationDeadline ?? null;
+
+        const allCycles = await (tx.scholarshipApplicationCycle?.findMany
+          ? tx.scholarshipApplicationCycle
+              .findMany({
+                where: { scholarshipId: canonicalOpportunityId },
+                orderBy: { closesAt: 'asc' },
+                select: { id: true, scholarshipId: true, status: true, opensAt: true, closesAt: true },
+              })
+              .catch(() => [])
+          : Promise.resolve([]));
+
+        if (explicitCycleId) {
+          const matchedInScholarship = allCycles.find((c: any) => c.id === explicitCycleId) ?? null;
+          const explicitCycle =
+            matchedInScholarship ??
+            (await tx.scholarshipApplicationCycle
+              ?.findFirst({
+                where: { id: explicitCycleId },
+                select: { id: true, scholarshipId: true, status: true, opensAt: true, closesAt: true },
+              })
+              .catch(() => null));
+
+          if (!explicitCycle) {
+            throw new Error('SCHOLARSHIP_CYCLE_NOT_FOUND');
+          }
+          if (explicitCycle.scholarshipId !== canonicalOpportunityId) {
+            throw new Error('SCHOLARSHIP_CYCLE_MISMATCH');
+          }
+          if (!isScholarshipCycleOpen(explicitCycle, nowMs)) {
+            throw new Error('SCHOLARSHIP_CYCLE_CLOSED');
+          }
+          resolvedCycleRef = explicitCycle.id;
+          finalCycleId = explicitCycle.id;
+          if (explicitCycle.closesAt) {
+            resolvedDeadline = new Date(explicitCycle.closesAt);
+          }
+        } else {
+          const openCycles = allCycles.filter((c: any) => isScholarshipCycleOpen(c, nowMs));
+          if (openCycles.length > 0) {
+            // Pick nearest open upcoming cycle (never an old/closed cycle)
+            const chosen = openCycles[0];
+            resolvedCycleRef = chosen.id;
+            finalCycleId = chosen.id;
+            if (chosen.closesAt) {
+              resolvedDeadline = new Date(chosen.closesAt);
+            }
+          } else if (allCycles.length > 0) {
+            // Scholarship has defined cycles and NONE of them are open -> refuse linking to old/closed cycles!
+            throw new Error('SCHOLARSHIP_NO_OPEN_CYCLE');
+          } else {
+            // Legacy scholarship without cycle rows: reject if scholarship deadline already passed
+            if (resolvedDeadline && new Date(resolvedDeadline).getTime() <= nowMs) {
+              throw new Error('SCHOLARSHIP_CYCLE_CLOSED');
+            }
+            resolvedCycleRef = 'LEGACY';
+            finalCycleId = null;
+          }
         }
+      } else if (kind === 'UNIVERSITY_ADMISSION') {
+        const university = await (tx.university?.findFirst
+          ? tx.university
+              .findFirst({
+                where: { OR: [{ id: oppRef }, { slug: oppRef }] },
+                select: { id: true, slug: true, displayName: true },
+              })
+              .catch(() => null)
+          : Promise.resolve(null));
+        canonicalOpportunityId = university?.id ?? oppRef;
+        resolvedSlug = university?.slug ?? null;
+        resolvedTitle = university?.displayName ?? resolvedTitle ?? oppRef;
+        resolvedCycleRef = explicitCycleId || 'UNIVERSITY_ADMISSION';
+        finalCycleId = explicitCycleId;
+      } else {
+        // EXCHANGE or FELLOWSHIP: independent academic opportunity record (never treated as a Scholarship)
+        canonicalOpportunityId = oppRef;
+        resolvedSlug = null;
+        resolvedTitle = resolvedTitle ?? oppRef;
+        resolvedCycleRef = explicitCycleId || kind;
+        finalCycleId = explicitCycleId;
       }
 
       let tracker = await tx.studentApplicationTracker.findFirst({
         where: {
           studentReferenceId: input.studentId,
-          scholarshipId: canonicalScholarshipId,
+          scholarshipId: canonicalOpportunityId,
           cycleReferenceId: resolvedCycleRef,
+          opportunityKind: kind,
         },
       });
-      // Only fall back to another active tracker for the same scholarship when caller did NOT request a specific cycle
-      if (!tracker && !explicitCycleId) {
+      // Only fall back to another active tracker of the EXACT SAME opportunityKind when no explicit cycle was requested
+      if (!tracker && !explicitCycleId && kind !== 'SCHOLARSHIP') {
         tracker = await tx.studentApplicationTracker.findFirst({
           where: {
             studentReferenceId: input.studentId,
-            scholarshipId: canonicalScholarshipId,
+            scholarshipId: canonicalOpportunityId,
+            opportunityKind: kind,
             status: 'ACTIVE',
           },
           orderBy: { updatedAt: 'desc' },
@@ -1607,33 +1817,42 @@ export async function attachV9ExtensionsOnRequestCreated(
           data: {
             id: randomUUID(),
             studentReferenceId: input.studentId,
-            scholarshipId: canonicalScholarshipId,
-            scholarshipSlug: scholarship?.slug ?? null,
+            scholarshipId: canonicalOpportunityId,
+            scholarshipSlug: resolvedSlug,
+            opportunityKind: kind,
+            opportunityTitle: resolvedTitle,
             cycleReferenceId: resolvedCycleRef,
             stage: 'PREPARING_DOCUMENTS',
             status: 'ACTIVE',
-            deadlineAt: scholarship?.applicationDeadline ?? null,
-            notes: `مرتبط بطلب الخدمة ${input.requestPublicId} (حالة التقديم الرسمي مستقلة عن تنفيذ الخدمة).`,
+            deadlineAt: resolvedDeadline,
+            notes: `مرتبط بطلب الخدمة ${input.requestPublicId} — ${OPPORTUNITY_KIND_AR[kind] || kind} (حالة التقديم الرسمي مستقلة عن تنفيذ الخدمة).`,
           },
         });
       }
 
-      const finalCycleId = explicitCycleId ?? (tracker.cycleReferenceId !== 'LEGACY' ? tracker.cycleReferenceId : null);
+      const persistedCycleId =
+        kind === 'SCHOLARSHIP'
+          ? finalCycleId ?? (tracker.cycleReferenceId !== 'LEGACY' ? tracker.cycleReferenceId : null)
+          : explicitCycleId;
+
       applicationLink = await tx.serviceRequestApplicationLinkRecord.upsert({
         where: { serviceRequestId: input.requestId },
         update: {
           trackerId: tracker.id,
-          opportunityId: canonicalScholarshipId,
-          cycleId: finalCycleId,
+          opportunityKind: kind,
+          opportunityId: canonicalOpportunityId,
+          opportunityTitle: resolvedTitle,
+          cycleId: persistedCycleId,
         },
         create: {
           id: randomUUID(),
           serviceRequestId: input.requestId,
           trackerId: tracker.id,
           studentReferenceId: input.studentId,
-          opportunityKind: input.opportunityKind ?? 'SCHOLARSHIP',
-          opportunityId: canonicalScholarshipId,
-          cycleId: finalCycleId,
+          opportunityKind: kind,
+          opportunityId: canonicalOpportunityId,
+          opportunityTitle: resolvedTitle,
+          cycleId: persistedCycleId,
         },
       });
     }
@@ -1845,7 +2064,17 @@ export async function getServiceRequestV9Extensions(
   if (appLink && (!expectedStudentId || appLink.studentReferenceId === expectedStudentId)) {
     linkedTracker = await prisma.studentApplicationTracker.findUnique({
       where: { id: appLink.trackerId },
-      select: { id: true, scholarshipId: true, scholarshipSlug: true, cycleReferenceId: true, stage: true, status: true, deadlineAt: true },
+      select: {
+        id: true,
+        scholarshipId: true,
+        scholarshipSlug: true,
+        opportunityKind: true,
+        opportunityTitle: true,
+        cycleReferenceId: true,
+        stage: true,
+        status: true,
+        deadlineAt: true,
+      },
     });
   }
 
@@ -1918,6 +2147,7 @@ export async function getServiceRequestV9Extensions(
             trackerId: appLink.trackerId,
             opportunityKind: appLink.opportunityKind,
             opportunityId: appLink.opportunityId,
+            opportunityTitle: appLink.opportunityTitle ?? linkedTracker?.opportunityTitle ?? null,
             cycleId: appLink.cycleId,
             tracker: linkedTracker
               ? {
@@ -1978,6 +2208,7 @@ export async function listStudentApplicationServiceLinks(prisma: PrismaClient, s
       serviceStatus: req?.status ?? 'REQUESTED',
       opportunityKind: l.opportunityKind,
       opportunityId: l.opportunityId,
+      opportunityTitle: l.opportunityTitle ?? null,
       cycleId: l.cycleId,
       createdAt: toIso(l.createdAt),
     };
@@ -2164,25 +2395,16 @@ export async function upsertSubServiceItem(
     });
   }
   if (!input.serviceId || !input.serviceTitle) throw new Error('SUB_SERVICE_FIELDS_REQUIRED');
-  const existingDuplicate = await prisma.serviceRequestSubItemRecord.findFirst({
-    where: {
+  const reqKey = input.requirementKey?.trim() || null;
+  const reqKeyNorm = normalizeSubItemRequirementKey(reqKey);
+  return prisma.$transaction((tx) =>
+    createOrReuseSubServiceItem(tx, {
       parentRequestId: input.parentRequestId,
       studentReferenceId: input.studentId,
-      serviceId: input.serviceId,
-      requirementKey: input.requirementKey ?? null,
-    },
-  });
-  if (existingDuplicate) {
-    return existingDuplicate;
-  }
-  return prisma.serviceRequestSubItemRecord.create({
-    data: {
-      id: randomUUID(),
-      parentRequestId: input.parentRequestId,
-      studentReferenceId: input.studentId,
-      serviceId: input.serviceId,
-      serviceTitle: input.serviceTitle,
-      requirementKey: input.requirementKey ?? null,
+      serviceId: input.serviceId!,
+      serviceTitle: input.serviceTitle!,
+      requirementKey: reqKey,
+      requirementKeyNormalized: reqKeyNorm,
       status: input.status ?? 'REQUESTED',
       assignedStaffId: input.assignedStaffId ?? null,
       manaratakFeeMinor: Math.max(0, input.manaratakFeeMinor ?? 0),
@@ -2192,8 +2414,8 @@ export async function upsertSubServiceItem(
       deliverableId: input.deliverableId ?? null,
       linkedDocumentId: input.linkedDocumentId ?? null,
       notes: input.notes ?? null,
-    },
-  });
+    }),
+  );
 }
 
 export async function reviewServiceRequestRequirement(
@@ -2581,12 +2803,13 @@ export async function searchStudentAccountUnified(
 
   if (activeScopes.has('applications')) {
     for (const t of trackers) {
-      if (matches(t.scholarshipSlug, t.scholarshipId, t.stage, t.notes, t.status)) {
+      const kindLabel = OPPORTUNITY_KIND_AR[t.opportunityKind || 'SCHOLARSHIP'] || 'فرصة أكاديمية';
+      if (matches(t.opportunityTitle, t.scholarshipSlug, t.scholarshipId, t.stage, t.notes, t.status, kindLabel)) {
         items.push({
           id: `application:${t.id}`,
           scope: 'applications',
-          title: t.scholarshipSlug || t.scholarshipId,
-          subtitle: `مرحلة التقديم: ${t.stage}`,
+          title: t.opportunityTitle || t.scholarshipSlug || t.scholarshipId,
+          subtitle: `${kindLabel} • مرحلة التقديم: ${t.stage}`,
           status: t.status,
           targetTab: 'OPPORTUNITIES',
           targetSubTab: 'APPLICATIONS',

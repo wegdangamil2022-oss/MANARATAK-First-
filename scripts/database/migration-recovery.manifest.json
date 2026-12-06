@@ -627,6 +627,16 @@
                                                                        "recoveryClass":  "ROLLBACK_SQL",
                                                                        "artifact":  "packages/infrastructure/prisma/migrations/20261206000200_v9_compliance_completion/rollback.sql",
                                                                        "decision":  "Reviewed reverse SQL is checked in next to the migration."
-                                                                   }
+                                                                   },
+                       "20261206000300_v9_targeted_fixes":  {
+                                                                "recoveryClass":  "ROLLBACK_SQL",
+                                                                "artifact":  "packages/infrastructure/prisma/migrations/20261206000300_v9_targeted_fixes/rollback.sql",
+                                                                "decision":  "Reviewed reverse SQL is checked in next to the migration."
+                                                            },
+                       "20261206000400_student_persistent_sessions":  {
+                                                                          "recoveryClass":  "ROLLBACK_SQL",
+                                                                          "artifact":  "packages/infrastructure/prisma/migrations/20261206000400_student_persistent_sessions/rollback.sql",
+                                                                          "decision":  "Reviewed reverse SQL is checked in next to the migration."
+                                                                      }
                    }
 }

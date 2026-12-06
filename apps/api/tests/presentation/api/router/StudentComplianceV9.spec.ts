@@ -11,6 +11,8 @@ import {
   attachV9ExtensionsOnRequestCreated,
   reviewServiceRequestRequirement,
   getServiceRequestV9Extensions,
+  upsertSubServiceItem,
+  isScholarshipCycleOpen,
 } from '@manaratak/infrastructure';
 
 function createInMemoryV9Prisma() {
@@ -74,7 +76,48 @@ function createInMemoryV9Prisma() {
   const applicationLinks: any[] = [];
   const requirementReviews: any[] = [];
   const scholarships: any[] = [
-    { id: 'sch-csc', slug: 'csc-2026', applicationDeadline: new Date('2027-03-31T00:00:00Z') },
+    {
+      id: 'sch-csc',
+      slug: 'csc-2026',
+      displayName: 'منحة الحكومة الصينية CSC',
+      applicationDeadline: new Date('2027-03-31T00:00:00Z'),
+    },
+    {
+      id: 'sch-other',
+      slug: 'other-scholarship',
+      displayName: 'منحة أخرى',
+      applicationDeadline: new Date('2027-06-30T00:00:00Z'),
+    },
+  ];
+  const universities: any[] = [
+    {
+      id: 'uni-tsinghua',
+      slug: 'tsinghua-university',
+      displayName: 'جامعة تسينغهوا',
+    },
+  ];
+  const scholarshipCycles: any[] = [
+    {
+      id: 'cycle-2025-closed',
+      scholarshipId: 'sch-csc',
+      status: 'PUBLISHED',
+      opensAt: new Date('2024-11-01T00:00:00Z'),
+      closesAt: new Date('2025-03-01T00:00:00Z'),
+    },
+    {
+      id: 'cycle-2027',
+      scholarshipId: 'sch-csc',
+      status: 'PUBLISHED',
+      opensAt: new Date('2026-01-01T00:00:00Z'),
+      closesAt: new Date('2027-03-31T00:00:00Z'),
+    },
+    {
+      id: 'cycle-other-sch',
+      scholarshipId: 'sch-other',
+      status: 'PUBLISHED',
+      opensAt: new Date('2026-01-01T00:00:00Z'),
+      closesAt: new Date('2027-06-30T00:00:00Z'),
+    },
   ];
   const supportMessages: any[] = [
     {
@@ -235,7 +278,24 @@ function createInMemoryV9Prisma() {
       findUnique: async ({ where }: any) => scholarships.find((s) => s.id === where.id) ?? null,
     },
     scholarshipApplicationCycle: {
-      findFirst: async () => null,
+      findMany: async ({ where }: any) =>
+        scholarshipCycles
+          .filter((c) => !where?.scholarshipId || c.scholarshipId === where.scholarshipId)
+          .sort((a, b) => new Date(a.closesAt).getTime() - new Date(b.closesAt).getTime()),
+      findFirst: async ({ where }: any) =>
+        scholarshipCycles.find(
+          (c) =>
+            (!where?.id || c.id === where.id) &&
+            (!where?.scholarshipId || c.scholarshipId === where.scholarshipId),
+        ) ?? null,
+    },
+    university: {
+      findFirst: async ({ where }: any) =>
+        universities.find(
+          (u) =>
+            where?.OR?.some((c: any) => (c.id && u.id === c.id) || (c.slug && u.slug === c.slug)) ||
+            (where?.id && u.id === where.id),
+        ) ?? null,
     },
     studentApplicationTracker: {
       findMany: async () => trackers,
@@ -246,10 +306,16 @@ function createInMemoryV9Prisma() {
             (!where?.studentReferenceId || t.studentReferenceId === where.studentReferenceId) &&
             (!where?.scholarshipId || t.scholarshipId === where.scholarshipId) &&
             (!where?.cycleReferenceId || t.cycleReferenceId === where.cycleReferenceId) &&
+            (!where?.opportunityKind || (t.opportunityKind || 'SCHOLARSHIP') === where.opportunityKind) &&
             (!where?.status || t.status === where.status),
         ) ?? null,
       create: async ({ data }: any) => {
-        const rec = { id: data.id || `trk-${trackers.length + 1}`, updatedAt: new Date(), ...data };
+        const rec = {
+          id: data.id || `trk-${trackers.length + 1}`,
+          opportunityKind: 'SCHOLARSHIP',
+          updatedAt: new Date(),
+          ...data,
+        };
         trackers.push(rec);
         return rec;
       },
@@ -303,10 +369,37 @@ function createInMemoryV9Prisma() {
             (!where?.parentRequestId || s.parentRequestId === where.parentRequestId) &&
             (!where?.studentReferenceId || s.studentReferenceId === where.studentReferenceId) &&
             (!where?.serviceId || s.serviceId === where.serviceId) &&
+            (where?.requirementKeyNormalized === undefined ||
+              (s.requirementKeyNormalized ?? '') === where.requirementKeyNormalized) &&
             (where?.requirementKey === undefined || s.requirementKey === where.requirementKey),
         ) ?? null,
+      upsert: async ({ where, create }: any) => {
+        const key = where.parentRequestId_serviceId_requirementKeyNormalized;
+        const existing = subItems.find(
+          (s) =>
+            s.parentRequestId === key.parentRequestId &&
+            s.serviceId === key.serviceId &&
+            (s.requirementKeyNormalized ?? '') === key.requirementKeyNormalized,
+        );
+        if (existing) return existing;
+        const rec = { createdAt: new Date(), updatedAt: new Date(), ...create };
+        subItems.push(rec);
+        return rec;
+      },
       create: async ({ data }: any) => {
-        const rec = { createdAt: new Date(), updatedAt: new Date(), ...data };
+        const norm = data.requirementKeyNormalized ?? (data.requirementKey?.trim() || '');
+        const dup = subItems.find(
+          (s) =>
+            s.parentRequestId === data.parentRequestId &&
+            s.serviceId === data.serviceId &&
+            (s.requirementKeyNormalized ?? '') === norm,
+        );
+        if (dup) {
+          const err: any = new Error('Unique constraint failed on ServiceRequestSubItemRecord_parent_service_req_key');
+          err.code = 'P2002';
+          throw err;
+        }
+        const rec = { createdAt: new Date(), updatedAt: new Date(), requirementKeyNormalized: norm, ...data };
         subItems.push(rec);
         return rec;
       },
@@ -385,6 +478,7 @@ function createInMemoryV9Prisma() {
     subItems,
     applicationLinks,
     requirementReviews,
+    scholarshipCycles,
     searchHistory,
     workspaces,
   };
@@ -603,5 +697,186 @@ describe('MANARATAK V9 Final Compliance Store', () => {
         relatedDocumentId: 'other-student-doc',
       }),
     ).rejects.toThrow('STUDENT_RELATED_DOCUMENT_NOT_FOUND');
+  });
+
+  it('enforces scholarship cycle ownership and open status, rejecting closed/mismatched/missing cycles and auto-picking only open cycles', async () => {
+    const { prisma, scholarshipCycles } = createInMemoryV9Prisma();
+
+    expect(isScholarshipCycleOpen(scholarshipCycles[0])).toBe(false); // closed 2025
+    expect(isScholarshipCycleOpen(scholarshipCycles[1])).toBe(true); // open 2027
+
+    // 1. Reject closed cycle
+    await expect(
+      attachV9ExtensionsOnRequestCreated(prisma, {
+        requestId: 'req-closed',
+        requestPublicId: 'SRV-2001',
+        studentId: 'stu-1',
+        serviceId: 'svc-csc',
+        serviceTitle: 'تقديم منحة',
+        applicationOpportunityId: 'sch-csc',
+        cycleId: 'cycle-2025-closed',
+        opportunityKind: 'SCHOLARSHIP',
+      }),
+    ).rejects.toThrow('SCHOLARSHIP_CYCLE_CLOSED');
+
+    // 2. Reject cycle belonging to a different scholarship
+    await expect(
+      attachV9ExtensionsOnRequestCreated(prisma, {
+        requestId: 'req-mismatch',
+        requestPublicId: 'SRV-2002',
+        studentId: 'stu-1',
+        serviceId: 'svc-csc',
+        serviceTitle: 'تقديم منحة',
+        applicationOpportunityId: 'sch-csc',
+        cycleId: 'cycle-other-sch',
+        opportunityKind: 'SCHOLARSHIP',
+      }),
+    ).rejects.toThrow('SCHOLARSHIP_CYCLE_MISMATCH');
+
+    // 3. Reject unknown explicit cycle
+    await expect(
+      attachV9ExtensionsOnRequestCreated(prisma, {
+        requestId: 'req-missing',
+        requestPublicId: 'SRV-2003',
+        studentId: 'stu-1',
+        serviceId: 'svc-csc',
+        serviceTitle: 'تقديم منحة',
+        applicationOpportunityId: 'sch-csc',
+        cycleId: 'cycle-nonexistent',
+        opportunityKind: 'SCHOLARSHIP',
+      }),
+    ).rejects.toThrow('SCHOLARSHIP_CYCLE_NOT_FOUND');
+
+    // 4. Auto-select ONLY the open cycle (skips older closed 2025 cycle!)
+    const autoLinked = await attachV9ExtensionsOnRequestCreated(prisma, {
+      requestId: 'req-auto',
+      requestPublicId: 'SRV-2004',
+      studentId: 'stu-1',
+      serviceId: 'svc-csc',
+      serviceTitle: 'تقديم منحة',
+      applicationOpportunityId: 'sch-csc',
+      opportunityKind: 'SCHOLARSHIP',
+    });
+    expect(autoLinked.applicationLink?.cycleId).toBe('cycle-2027');
+
+    // 5. Reject when ALL cycles of the scholarship are closed
+    scholarshipCycles[1].status = 'CLOSED';
+    await expect(
+      attachV9ExtensionsOnRequestCreated(prisma, {
+        requestId: 'req-no-open',
+        requestPublicId: 'SRV-2005',
+        studentId: 'stu-1',
+        serviceId: 'svc-csc',
+        serviceTitle: 'تقديم منحة',
+        applicationOpportunityId: 'sch-csc',
+        opportunityKind: 'SCHOLARSHIP',
+      }),
+    ).rejects.toThrow('SCHOLARSHIP_NO_OPEN_CYCLE');
+  });
+
+  it('prevents duplicate sub-service records under concurrent requests and P2002 unique constraint races', async () => {
+    const { prisma, subItems } = createInMemoryV9Prisma();
+    // Simulate a race where upsert throws P2002 on concurrent insert while findFirst/create enforces DB unique constraint
+    const origUpsert = prisma.serviceRequestSubItemRecord.upsert;
+    prisma.serviceRequestSubItemRecord.upsert = undefined;
+
+    const [a, b, c] = await Promise.all([
+      upsertSubServiceItem(prisma, {
+        parentRequestId: 'req-1',
+        studentId: 'stu-1',
+        serviceId: 'svc-translate',
+        serviceTitle: 'ترجمة معتمدة',
+        requirementKey: null,
+      }),
+      upsertSubServiceItem(prisma, {
+        parentRequestId: 'req-1',
+        studentId: 'stu-1',
+        serviceId: 'svc-translate',
+        serviceTitle: 'ترجمة معتمدة',
+        requirementKey: null,
+      }),
+      upsertSubServiceItem(prisma, {
+        parentRequestId: 'req-1',
+        studentId: 'stu-1',
+        serviceId: 'svc-translate',
+        serviceTitle: 'ترجمة معتمدة',
+        requirementKey: '',
+      }),
+    ]);
+
+    expect(subItems.length).toBe(1);
+    expect(a.id).toBe(b.id);
+    expect(b.id).toBe(c.id);
+
+    // Restore upsert and verify atomic upsert path also never duplicates
+    prisma.serviceRequestSubItemRecord.upsert = origUpsert;
+    const d = await upsertSubServiceItem(prisma, {
+      parentRequestId: 'req-1',
+      studentId: 'stu-1',
+      serviceId: 'svc-translate',
+      serviceTitle: 'ترجمة معتمدة',
+      requirementKey: null,
+    });
+    expect(subItems.length).toBe(1);
+    expect(d.id).toBe(a.id);
+  });
+
+  it('separates UNIVERSITY_ADMISSION, EXCHANGE, and FELLOWSHIP applications cleanly from SCHOLARSHIP records', async () => {
+    const { prisma, trackers } = createInMemoryV9Prisma();
+
+    // 1. UNIVERSITY_ADMISSION resolves from University (NOT Scholarship, no scholarship cycle required!)
+    const uniRes = await attachV9ExtensionsOnRequestCreated(prisma, {
+      requestId: 'req-uni',
+      requestPublicId: 'SRV-3001',
+      studentId: 'stu-1',
+      serviceId: 'svc-uni-apply',
+      serviceTitle: 'تقديم قبول جامعي',
+      applicationOpportunityId: 'tsinghua-university',
+      opportunityKind: 'UNIVERSITY_ADMISSION',
+      opportunityTitle: 'جامعة تسينغهوا',
+    });
+    expect(uniRes.applicationLink?.opportunityKind).toBe('UNIVERSITY_ADMISSION');
+    expect(uniRes.applicationLink?.opportunityId).toBe('uni-tsinghua');
+    expect(uniRes.applicationLink?.opportunityTitle).toBe('جامعة تسينغهوا');
+    expect(uniRes.applicationLink?.cycleId).toBeNull();
+
+    // 2. EXCHANGE creates independent EXCHANGE tracker
+    const exRes = await attachV9ExtensionsOnRequestCreated(prisma, {
+      requestId: 'req-ex',
+      requestPublicId: 'SRV-3002',
+      studentId: 'stu-1',
+      serviceId: 'svc-exchange',
+      serviceTitle: 'برنامج تبادل أكاديمي',
+      applicationOpportunityId: 'erasmus-2027',
+      opportunityKind: 'EXCHANGE',
+      opportunityTitle: 'تبادل إراسموس 2027',
+    });
+    expect(exRes.applicationLink?.opportunityKind).toBe('EXCHANGE');
+    expect(exRes.applicationLink?.opportunityTitle).toBe('تبادل إراسموس 2027');
+
+    // 3. FELLOWSHIP creates independent FELLOWSHIP tracker
+    const felRes = await attachV9ExtensionsOnRequestCreated(prisma, {
+      requestId: 'req-fel',
+      requestPublicId: 'SRV-3003',
+      studentId: 'stu-1',
+      serviceId: 'svc-fellowship',
+      serviceTitle: 'تقديم زمالة بحثية',
+      applicationOpportunityId: 'fellowship-ai-2027',
+      opportunityKind: 'FELLOWSHIP',
+      opportunityTitle: 'زمالة أبحاث الذكاء الاصطناعي',
+    });
+    expect(felRes.applicationLink?.opportunityKind).toBe('FELLOWSHIP');
+
+    // Verify all 3 trackers stored distinct opportunityKind and never overwrote scholarship trackers
+    const uniTracker = trackers.find((t) => t.id === uniRes.applicationLink?.trackerId);
+    const exTracker = trackers.find((t) => t.id === exRes.applicationLink?.trackerId);
+    const felTracker = trackers.find((t) => t.id === felRes.applicationLink?.trackerId);
+    expect(uniTracker?.opportunityKind).toBe('UNIVERSITY_ADMISSION');
+    expect(exTracker?.opportunityKind).toBe('EXCHANGE');
+    expect(felTracker?.opportunityKind).toBe('FELLOWSHIP');
+
+    // Unified search labels UNIVERSITY_ADMISSION accurately (not as a scholarship)
+    const search = await searchStudentAccountUnified(prisma, 'stu-1', { q: 'تسينغهوا' });
+    expect(search.items.some((i) => i.scope === 'applications' && i.subtitle.includes('قبول جامعي'))).toBe(true);
   });
 });

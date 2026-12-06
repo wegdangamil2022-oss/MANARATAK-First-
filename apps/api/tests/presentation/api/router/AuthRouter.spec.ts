@@ -512,5 +512,143 @@ describe('AuthRouter API endpoints', () => {
       expect(forgedCallback.status).toBe(302);
       expect(forgedCallback.headers.location).toContain('oauthError=GOOGLE_STATE_INVALID');
     });
+
+    it('automatically issues a persistent 30d-sliding / 90d-max HttpOnly session for students without rememberMe, while keeping staff sessions strict', async () => {
+      const roleAssignmentRepository = {
+        findByIdentityId: vi.fn(),
+      };
+      const policyApp = express();
+      policyApp.use(express.json());
+      policyApp.use('/api/v1/auth', AuthRouter.create({
+        forgotPasswordUseCase: { execute: vi.fn() } as never,
+        resetPasswordUseCase: { execute: vi.fn() } as never,
+        roleAssignmentRepository: roleAssignmentRepository as never,
+        authRateLimitKey: (value: string) => `synthetic-${value.length}`,
+        authService: mockAuthService,
+        identityRepository: mockIdentityRepository,
+        securityService: mockSecurityService,
+        tokenProvider: mockTokenProvider,
+        sessionManager: mockSessionManager,
+        principalAccessValidator: mockPrincipalAccessValidator,
+      }));
+
+      // 1. Strict student login without rememberMe
+      mockIdentityRepository.findByEmail.mockResolvedValue({
+        id: 'student-1',
+        user: { profile: { props: { displayName: 'Student' } }, contactRegistry: { primaryEmail: 'student@manaratak.local' } },
+      });
+      roleAssignmentRepository.findByIdentityId.mockResolvedValue([{ roleId: 'student' }]);
+      mockAuthService.login.mockResolvedValue({
+        accessToken: 'student-access',
+        refreshToken: 'student-refresh',
+        sessionPolicy: 'STUDENT_PERSISTENT',
+        expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+      });
+
+      const studentRes = await supertest(policyApp)
+        .post('/api/v1/auth/login')
+        .send({ email: 'student@manaratak.local', password: 'StrongPassword99!' });
+
+      expect(studentRes.status).toBe(200);
+      expect(mockAuthService.login).toHaveBeenCalledWith(
+        'student-1',
+        'StrongPassword99!',
+        expect.objectContaining({
+          sessionPolicy: 'STUDENT_PERSISTENT',
+          sessionTtlSeconds: 30 * 24 * 60 * 60,
+          slidingTtlSeconds: 30 * 24 * 60 * 60,
+          absoluteMaxLifetimeSeconds: 90 * 24 * 60 * 60,
+        }),
+        undefined,
+      );
+      const studentCookies = studentRes.headers['set-cookie'] as unknown as string[];
+      const studentRefreshCookie = studentCookies.find((c) => c.startsWith('manaratak_refresh='));
+      expect(studentRefreshCookie).toContain('HttpOnly');
+      expect(studentRefreshCookie).toContain('Max-Age=');
+
+      // 2. Staff/admin login without rememberMe remains strictly session-only & non-sliding
+      mockIdentityRepository.findByEmail.mockResolvedValue({
+        id: 'admin-1',
+        user: { profile: { props: { displayName: 'Admin' } }, contactRegistry: { primaryEmail: 'admin@manaratak.local' } },
+      });
+      roleAssignmentRepository.findByIdentityId.mockResolvedValue([{ roleId: 'administrator' }]);
+      mockAuthService.login.mockResolvedValue({
+        accessToken: 'admin-access',
+        refreshToken: 'admin-refresh',
+        sessionPolicy: 'STAFF_STRICT',
+        expiresAt: new Date(Date.now() + 12 * 60 * 60 * 1000),
+      });
+
+      const adminRes = await supertest(policyApp)
+        .post('/api/v1/auth/login')
+        .send({ email: 'admin@manaratak.local', password: 'StrongPassword99!' });
+
+      expect(adminRes.status).toBe(200);
+      expect(mockAuthService.login).toHaveBeenLastCalledWith(
+        'admin-1',
+        'StrongPassword99!',
+        expect.objectContaining({
+          sessionPolicy: 'STAFF_STRICT',
+          sessionTtlSeconds: 12 * 60 * 60,
+          slidingTtlSeconds: null,
+        }),
+        undefined,
+      );
+      const adminCookies = adminRes.headers['set-cookie'] as unknown as string[];
+      const adminRefreshCookie = adminCookies.find((c) => c.startsWith('manaratak_refresh='));
+      expect(adminRefreshCookie).toContain('HttpOnly');
+      expect(adminRefreshCookie).not.toContain('Max-Age=');
+    });
+
+    it('coalesces simultaneous in-flight /refresh requests and preserves cookies on transient 503 storage errors', async () => {
+      let resolveRefresh!: (value: any) => void;
+      let refreshStarted!: () => void;
+      const started = new Promise<void>((resolve) => {
+        refreshStarted = resolve;
+      });
+      mockAuthService.refreshTokens.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveRefresh = resolve;
+            refreshStarted();
+          }),
+      );
+
+      const req1 = supertest(app)
+        .post('/api/v1/auth/refresh')
+        .set('Cookie', 'manaratak_refresh=concurrent-token')
+        .set('X-CSRF-Token', 'signed-csrf-token')
+        .then((r) => r);
+      const req2 = supertest(app)
+        .post('/api/v1/auth/refresh')
+        .set('Cookie', 'manaratak_refresh=concurrent-token')
+        .set('X-CSRF-Token', 'signed-csrf-token')
+        .then((r) => r);
+
+      await started;
+      await new Promise((r) => setTimeout(r, 25));
+      resolveRefresh({
+        accessToken: 'rotated-access',
+        refreshToken: 'rotated-refresh',
+        sessionPolicy: 'STUDENT_PERSISTENT',
+        expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+      });
+
+      const [res1, res2] = await Promise.all([req1, req2]);
+      expect(res1.status).toBe(200);
+      expect(res2.status).toBe(200);
+      expect(mockAuthService.refreshTokens).toHaveBeenCalledTimes(1);
+      expect((res1.headers['set-cookie'] as unknown as string[]).some((c) => c.startsWith('manaratak_refresh=rotated-refresh') && c.includes('Max-Age='))).toBe(true);
+
+      // Transient DB failure must return 503 and NOT clear auth cookies
+      mockAuthService.refreshTokens.mockRejectedValueOnce(Object.assign(new Error('DB restarting'), { code: 'P1001' }));
+      const transientRes = await supertest(app)
+        .post('/api/v1/auth/refresh')
+        .set('Cookie', 'manaratak_refresh=live-token')
+        .set('X-CSRF-Token', 'signed-csrf-token');
+      expect(transientRes.status).toBe(503);
+      expect(transientRes.body.error.code).toBe('AUTH_UNAVAILABLE');
+      expect(transientRes.headers['set-cookie']).toBeUndefined();
+    });
   });
 });

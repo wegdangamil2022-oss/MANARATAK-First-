@@ -66,6 +66,13 @@ const SUB_ITEM_PRICING_AR: Record<string, string> = {
   QUOTE_REQUIRED: 'حسب عرض السعر',
 };
 
+const OPPORTUNITY_KIND_AR: Record<string, string> = {
+  SCHOLARSHIP: 'منحة دراسية',
+  UNIVERSITY_ADMISSION: 'قبول جامعي',
+  EXCHANGE: 'تبادل أكاديمي',
+  FELLOWSHIP: 'زمالة',
+};
+
 function formatMinor(minor: number, currency: string): string {
   return `${(minor / 100).toFixed(2)} ${currency || 'USD'}`;
 }
@@ -172,7 +179,8 @@ export function StudentServiceRequestV9DetailsPanel({
             </span>
             <div className="min-w-0">
               <p className="text-[11px] font-bold text-[#142B5F] dark:text-white">
-                مرتبط بملف تقديم أكاديمي في «رحلتي الدراسية»
+                مرتبط بملف {OPPORTUNITY_KIND_AR[details.applicationLink.opportunityKind] || 'تقديم أكاديمي'}
+                {details.applicationLink.opportunityTitle ? ` — ${details.applicationLink.opportunityTitle}` : ''} في «رحلتي الدراسية»
               </p>
               <p className="text-[9.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
                 تبقى حالة التقديم الأكاديمي مستقلة عن حالة طلب الخدمة ({details.applicationLink.tracker?.stage || 'نشط'})

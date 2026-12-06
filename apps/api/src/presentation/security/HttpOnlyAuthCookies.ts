@@ -5,6 +5,16 @@ export const ACCESS_COOKIE_NAME = 'manaratak_access';
 export const REFRESH_COOKIE_NAME = 'manaratak_refresh';
 export const REMEMBER_ME_COOKIE_NAME = 'manaratak_remember';
 
+export const STUDENT_SESSION_IDLE_TTL_SECONDS = 30 * 24 * 60 * 60; // 30 days sliding idle TTL
+export const STUDENT_SESSION_MAX_LIFETIME_SECONDS = 90 * 24 * 60 * 60; // 90 days absolute max lifetime
+export const STAFF_SESSION_DEFAULT_TTL_SECONDS = 12 * 60 * 60; // 12 hours strict staff default
+export const STAFF_SESSION_REMEMBER_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days strict staff max
+
+export interface SetAuthCookieOptions {
+  readonly persistent: boolean;
+  readonly refreshMaxAgeMs?: number;
+}
+
 type RuntimeEnv = Record<string, string | undefined>;
 
 function isProductionLike(env: RuntimeEnv): boolean {
@@ -54,16 +64,33 @@ export function readRememberMeCookie(req: Request): boolean {
   return readCookie(req, REMEMBER_ME_COOKIE_NAME) === 'true';
 }
 
-export function setAuthCookies(res: Response, tokens: AuthTokens, rememberMe?: boolean, env: RuntimeEnv = process.env): void {
+export function setAuthCookies(
+  res: Response,
+  tokens: AuthTokens,
+  rememberMeOrOptions?: boolean | SetAuthCookieOptions,
+  env: RuntimeEnv = process.env,
+): void {
   const options = cookieOptions(env);
-  
+  const persistent =
+    typeof rememberMeOrOptions === 'object' && rememberMeOrOptions !== null
+      ? rememberMeOrOptions.persistent
+      : Boolean(rememberMeOrOptions);
+  const requestedRefreshMaxAgeMs =
+    typeof rememberMeOrOptions === 'object' && rememberMeOrOptions !== null
+      ? rememberMeOrOptions.refreshMaxAgeMs
+      : undefined;
+
   res.cookie(ACCESS_COOKIE_NAME, tokens.accessToken, {
     ...options,
     maxAge: Math.min(ttlMilliseconds(env.ACCESS_TOKEN_TTL_SECONDS, 900), 900_000),
   });
 
-  if (rememberMe) {
-    const maxAge = 30 * 24 * 60 * 60 * 1000; // 30 days
+  if (persistent) {
+    const defaultMaxAge = STUDENT_SESSION_IDLE_TTL_SECONDS * 1000; // 30 days
+    const maxAge =
+      typeof requestedRefreshMaxAgeMs === 'number' && Number.isFinite(requestedRefreshMaxAgeMs) && requestedRefreshMaxAgeMs > 0
+        ? Math.max(60_000, Math.min(Math.floor(requestedRefreshMaxAgeMs), defaultMaxAge))
+        : defaultMaxAge;
     res.cookie(REFRESH_COOKIE_NAME, tokens.refreshToken, {
       ...options,
       maxAge,

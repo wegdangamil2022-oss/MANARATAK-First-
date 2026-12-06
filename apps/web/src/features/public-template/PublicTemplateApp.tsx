@@ -10,7 +10,7 @@ import { loadPublishedTestReference } from './publishedTestReference';
 import { usePublicNavigation, publicUrlForState } from './usePublicNavigation';
 import { usePublicLiveData } from './usePublicLiveData';
 import { usePublicRelationshipGraph } from './usePublicRelationshipGraph';
-import { ApiClient, type StablePublicGraphIdentity } from '../../api/client';
+import { ApiClient, isAuthFailureError, type StablePublicGraphIdentity } from '../../api/client';
 import { useTranslation } from '../../i18n/I18nProvider';
 import { mapPublicScholarshipDto } from './publicScholarshipDataSource';
 import {
@@ -101,6 +101,7 @@ import { NotificationsPage } from './components/NotificationsPage';
 import { PushNotificationCenter } from './components/PushNotificationCenter';
 import {
   buildLivePublicNotifications,
+  hasPendingGuestFavorites,
   isLikelyRawSlug,
   mapFavoriteKindToSavedItemType,
   readGuestFavorites,
@@ -1453,7 +1454,7 @@ export default function App() {
       void syncLiveFavoritesFromServer();
     };
     const onStudentPrefsForSession = (event: Event) => {
-      const detail = (event as CustomEvent<{ clearProfile?: boolean }>).detail;
+      const detail = (event as CustomEvent<{ clearProfile?: boolean; displayName?: string }>).detail;
       if (detail?.clearProfile) {
         liveStudentSignedInRef.current = false;
         setLiveStudentSignedIn(false);
@@ -1462,12 +1463,20 @@ export default function App() {
         const localGuest = readGuestFavorites();
         setGuestFavorites(localGuest);
         setFavoriteKeys(localGuest.map((entry) => entry.key));
+      } else if (detail?.displayName) {
+        liveStudentSignedInRef.current = true;
+        setLiveStudentSignedIn(true);
       }
     };
     window.addEventListener('manaratak-student-favorites-changed', onFavoritesChanged);
     window.addEventListener('manaratak-student-preferences', onStudentPrefsForSession);
 
+    const isInitialStudentWorkspacePath =
+      typeof window !== 'undefined' && /^\/(?:(?:ar|en)\/)?student\/?$/i.test(window.location.pathname);
+
     void (async () => {
+      // When landing directly on /student, StudentWorkspacePage owns the primary identity + dashboard load.
+      if (isInitialStudentWorkspacePath) return;
       try {
         const identity = await ApiClient.getCurrentSessionIdentity();
         if (cancelled) return;
@@ -1565,7 +1574,11 @@ export default function App() {
             }
           }
         }
-      } catch {
+      } catch (cause) {
+        if (!isAuthFailureError(cause)) {
+          // Transient network or 5xx error must never log the student out or wipe session UI state.
+          return;
+        }
         liveStudentSignedInRef.current = false;
         setLiveStudentSignedIn(false);
         // Anonymous live browsing keeps device-saved guest favorites intact until sign-in.
@@ -2560,12 +2573,24 @@ export default function App() {
             onOpenService={(service) => {
               const rawCycles = (
                 activeScholarshipForModal.publishedData as
-                  | { applicationCycles?: Array<{ id?: string; status?: string }> }
+                  | {
+                      applicationCycles?: Array<{
+                        id?: string;
+                        status?: string;
+                        opensAt?: string | null;
+                        closesAt?: string | null;
+                      }>;
+                    }
                   | undefined
               )?.applicationCycles;
-              const activeCycle =
-                rawCycles?.find((c) => c?.status === 'OPEN' || c?.status === 'ACTIVE') ??
-                rawCycles?.[0];
+              const nowMs = Date.now();
+              const activeCycle = rawCycles?.find((c) => {
+                const st = String(c?.status ?? '').toUpperCase();
+                if (!['PUBLISHED', 'OPEN', 'ACTIVE'].includes(st)) return false;
+                if (c?.opensAt && new Date(c.opensAt).getTime() > nowMs) return false;
+                if (c?.closesAt && new Date(c.closesAt).getTime() <= nowMs) return false;
+                return Boolean(c?.id);
+              });
               setPendingServiceOrigin({
                 kind: 'SCHOLARSHIP',
                 opportunityKind: 'SCHOLARSHIP',
@@ -3924,36 +3949,12 @@ export default function App() {
                   }
                   liveStudentSignedInRef.current = true;
                   setLiveStudentSignedIn(true);
+                  primeStudentWorkspaceCache({ identity });
 
-                  // 1. Wait for guest favorites to finish syncing BEFORE fetching dashboard or navigating
-                  await syncGuestFavoritesToAccount();
-
-                  // 2. Fetch fresh post-sync dashboard & hydrated saved items and prime workspace cache
-                  if (publicDataMode === 'api') {
-                    const [dashRes, hydratedRes] = await Promise.allSettled([
-                      ApiClient.getMyStudentDashboard(),
-                      ApiClient.listMyHydratedStudentSavedItems(),
-                    ]);
-                    const freshDashboard = dashRes.status === 'fulfilled' ? dashRes.value : undefined;
-                    const freshHydrated = hydratedRes.status === 'fulfilled' ? hydratedRes.value : undefined;
-                    if (freshHydrated) {
-                      applyHydratedSavedItems(freshHydrated);
-                    }
-                    primeStudentWorkspaceCache({
-                      identity,
-                      ...(freshDashboard ? { dashboard: freshDashboard } : {}),
-                      ...(freshHydrated ? { hydratedSavedItems: freshHydrated } : {}),
-                    });
-                  } else {
-                    primeStudentWorkspaceCache({ identity });
-                  }
-
-                  window.dispatchEvent(
-                    new CustomEvent('manaratak-student-favorites-changed', { detail: { source: 'auth' } }),
-                  );
-
-                  // 3. Navigate only after sync & post-sync cache hydration complete
-                  if (!accountChanged && postLoginReturn && isStudentPostLoginDestination(postLoginReturn)) {
+                  // Navigate immediately into the student workspace without blocking the login screen on heavy dashboard/favorites fetches.
+                  const hasStudentDestination =
+                    !accountChanged && postLoginReturn && isStudentPostLoginDestination(postLoginReturn);
+                  if (hasStudentDestination) {
                     const normalizedPath = postLoginReturn.split('?')[0];
                     if (/^\/(?:ar\/|en\/)?student\/?$/.test(normalizedPath)) {
                       if (typeof window !== 'undefined') {
@@ -3961,6 +3962,9 @@ export default function App() {
                       }
                       replaceNavigation({ activeTab: 'account' });
                       return;
+                    }
+                    if (hasPendingGuestFavorites()) {
+                      void syncGuestFavoritesToAccount();
                     }
                     window.location.assign(postLoginReturn);
                     return;

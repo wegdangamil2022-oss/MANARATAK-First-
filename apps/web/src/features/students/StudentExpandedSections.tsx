@@ -340,19 +340,26 @@ export function SummarySectionIcon({
   size = 'md',
 }: {
   icon: LucideIcon;
-  size?: 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg';
 }) {
   const boxSize =
     size === 'lg'
-      ? 'w-7 h-7 sm:w-8 sm:h-8'
-      : 'w-6.5 h-6.5 sm:w-7.5 sm:h-7.5';
-  const iconSize = size === 'lg' ? 'h-3.5 w-3.5 sm:h-4 sm:w-4' : 'h-3.5 w-3.5 sm:h-4 sm:w-4';
+      ? 'w-7 h-7 sm:w-7.5 sm:h-7.5'
+      : size === 'sm'
+        ? 'w-5.5 h-5.5 sm:w-6 sm:h-6'
+        : 'w-6 h-6 sm:w-6.5 sm:h-6.5';
+  const iconSize =
+    size === 'lg'
+      ? 'h-3.5 w-3.5'
+      : size === 'sm'
+        ? 'h-2.5 w-2.5 sm:h-3 sm:w-3'
+        : 'h-3 w-3 sm:h-3.5 sm:w-3.5';
   return (
     <span
       aria-hidden="true"
-      className={`relative overflow-hidden ${boxSize} rounded-lg bg-[#142B5F] text-[#DFC276] flex items-center justify-center shrink-0 shadow-[0_2px_8px_rgba(20,43,95,0.2)]`}
+      className={`relative overflow-hidden ${boxSize} rounded-lg bg-[#142B5F] text-[#DFC276] flex items-center justify-center shrink-0 shadow-[0_2px_6px_rgba(20,43,95,0.18)]`}
     >
-      <span className="pointer-events-none absolute top-0 right-0 w-2 h-2 bg-[#DFC276] rounded-bl-[4px]" />
+      <span className="pointer-events-none absolute top-0 right-0 w-1.5 h-1.5 bg-[#DFC276] rounded-bl-[3px]" />
       <Icon className={`relative z-10 ${iconSize} text-[#DFC276]`} />
     </span>
   );
@@ -381,7 +388,7 @@ export function SummarySectionCard({
     <section
       id={id}
       aria-label={title}
-      className="relative overflow-hidden rounded-2xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-white dark:bg-[#10264A] px-3 py-3 sm:px-4.5 sm:py-4 shadow-[0_2px_10px_rgba(20,43,95,0.035)] dark:shadow-[0_6px_18px_rgba(0,0,0,0.24)] mn-panel font-['Cairo',sans-serif]"
+      className="relative overflow-hidden rounded-2xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-white dark:bg-[#10264A] px-3.5 py-3 sm:px-4 sm:py-3.5 shadow-[0_2px_10px_rgba(20,43,95,0.035)] dark:shadow-[0_6px_18px_rgba(0,0,0,0.24)] mn-panel font-['Cairo',sans-serif]"
     >
       {/* Delicate approved top hairline */}
       <span
@@ -393,12 +400,12 @@ export function SummarySectionCard({
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <SummarySectionIcon icon={icon} />
           <div className="inline-flex max-w-full flex-col items-start min-w-0 overflow-hidden">
-            <h3 className="max-w-full text-[13px] sm:text-[14.5px] font-extrabold leading-tight text-[#142B5F] dark:text-[#F1F5F9] truncate font-['Cairo',sans-serif]">
+            <h3 className="max-w-full text-[12.5px] sm:text-[13.5px] font-bold leading-tight text-[#142B5F] dark:text-[#F1F5F9] truncate font-['Cairo',sans-serif]">
               {title}
             </h3>
             <span
               aria-hidden="true"
-              className="w-full min-w-[60px] h-[1.5px] mt-0.5 rounded-full bg-[linear-gradient(270deg,rgba(14,124,134,0.68)_0%,rgba(14,124,134,0.3)_72%,transparent_100%)] dark:bg-[linear-gradient(270deg,rgba(56,198,212,0.75)_0%,rgba(56,198,212,0.34)_72%,transparent_100%)]"
+              className="w-full min-w-[48px] h-[1.5px] mt-0.5 rounded-full bg-[linear-gradient(270deg,rgba(14,124,134,0.62)_0%,rgba(14,124,134,0.24)_72%,transparent_100%)] dark:bg-[linear-gradient(270deg,rgba(56,198,212,0.72)_0%,rgba(56,198,212,0.3)_72%,transparent_100%)]"
             />
           </div>
         </div>
@@ -406,7 +413,7 @@ export function SummarySectionCard({
         {(metaLabel || action) && (
           <div className="flex items-center gap-1.5 shrink-0">
             {metaLabel && (
-              <span className="text-[10px] sm:text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] tabular-nums whitespace-nowrap">
+              <span className="text-[10.5px] sm:text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] tabular-nums whitespace-nowrap">
                 {metaLabel}
               </span>
             )}

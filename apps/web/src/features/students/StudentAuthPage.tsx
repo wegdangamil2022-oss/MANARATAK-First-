@@ -21,7 +21,6 @@ export function StudentAuthPage({ onAuthenticated }: { onAuthenticated: (destina
   const [mfaCode,setMfaCode] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [resetToken, setResetToken] = useState(() => typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('token') || '');
-  const [rememberMe, setRememberMe] = useState(false);
   const [verificationToken, setVerificationToken] = useState('');
   const [resendEmail, setResendEmail] = useState('');
   const [loading, setLoading] = useState(false);
@@ -135,8 +134,10 @@ export function StudentAuthPage({ onAuthenticated }: { onAuthenticated: (destina
         return;
       }
 
-      await ApiClient.login(email, password, rememberMe, mfaCode || undefined);
-      const identity = await ApiClient.getCurrentSessionIdentity();
+      const loginResult = await ApiClient.login(email, password, mfaCode || undefined);
+      const identity = loginResult?.identity?.principalId
+        ? loginResult.identity
+        : await ApiClient.getCurrentSessionIdentity();
       const destination = resolveAuthenticatedDestination(identity);
       if (destination.kind === 'denied') {
         setError('لا توجد مساحة طالب مفعّلة لهذا الحساب. إذا كنت موظفاً، استخدم بوابة دخول الإدارة.');
@@ -314,22 +315,6 @@ export function StudentAuthPage({ onAuthenticated }: { onAuthenticated: (destina
                   className="mn-search-control w-full pr-10 pl-3 text-sm outline-none"
                 />
               </div></>}
-
-              {mode === 'login' && (
-                <div className="mt-4 flex items-center gap-2 select-none">
-                  <input
-                    id="remember-me"
-                    type="checkbox"
-                    checked={rememberMe}
-                    onChange={(event) => setRememberMe(event.target.checked)}
-                    disabled={loading}
-                    className="h-4 w-4 rounded border-[#142B5F]/20 text-[#0E7C86] focus:ring-[#0E7C86] cursor-pointer"
-                  />
-                  <label htmlFor="remember-me" className="text-xs font-semibold text-[var(--mn-text-muted)] cursor-pointer">
-                    البقاء مسجّلًا على هذا الجهاز لمدة 30 يومًا
-                  </label>
-                </div>
-              )}
             </>
           )}
 

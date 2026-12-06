@@ -133,4 +133,103 @@ describe('AuthService and Package Helpers', () => {
     });
   });
 
+  describe('Persistent Student Session Policy (30d sliding / 90d absolute) & Fast Single-KDF Login', () => {
+    it('slides student session expiry by 30d on refresh while enforcing the 90d absolute ceiling', async () => {
+      const tokens = new TestTokenProvider();
+      const sessions = new InMemorySessionManager();
+      const auth = new AuthService(tokens, sessions, allowPrincipal, { verify: async () => true });
+
+      const THIRTY_DAYS = 30 * 24 * 60 * 60;
+      const NINETY_DAYS = 90 * 24 * 60 * 60;
+      const initial = await auth.login('student-1', 'valid-pass', {
+        sessionTtlSeconds: THIRTY_DAYS,
+        slidingTtlSeconds: THIRTY_DAYS,
+        absoluteMaxLifetimeSeconds: NINETY_DAYS,
+        sessionPolicy: 'STUDENT_PERSISTENT',
+      });
+
+      expect(initial.sessionPolicy).toBe('STUDENT_PERSISTENT');
+      expect(initial.expiresAt).toBeInstanceOf(Date);
+      expect(initial.absoluteExpiresAt).toBeInstanceOf(Date);
+
+      // Simulate time advancing 20 days later via stored record timestamps
+      const internalMap = (sessions as any).sessionsById as Map<string, any>;
+      const firstRec = Array.from(internalMap.values())[0];
+      const dayMs = 24 * 60 * 60 * 1000;
+      firstRec.expiresAt = new Date(Date.now() + 10 * dayMs); // 10 days remaining before refresh
+      firstRec.absoluteExpiresAt = new Date(Date.now() + 70 * dayMs); // 70 days left of 90d cap
+
+      const refreshed1 = await auth.refreshTokens(initial.refreshToken);
+      expect(refreshed1.sessionPolicy).toBe('STUDENT_PERSISTENT');
+      // Sliding renewal extended expiry back out to ~30 days from now
+      expect(refreshed1.expiresAt!.getTime()).toBeGreaterThan(Date.now() + 28 * dayMs);
+      expect(refreshed1.expiresAt!.getTime()).toBeLessThanOrEqual(refreshed1.absoluteExpiresAt!.getTime());
+
+      // Now simulate only 5 days left until the 90-day absolute cap
+      const secondRec = internalMap.get(refreshed1.sessionId!);
+      secondRec.absoluteExpiresAt = new Date(Date.now() + 5 * dayMs);
+      const refreshed2 = await auth.refreshTokens(refreshed1.refreshToken);
+      // Sliding 30d must be clamped to the 5d remaining absolute ceiling
+      expect(refreshed2.expiresAt!.getTime()).toBeLessThanOrEqual(secondRec.absoluteExpiresAt.getTime());
+
+      // Once absoluteExpiresAt has elapsed, refresh must fail closed
+      const thirdRec = internalMap.get(refreshed2.sessionId!);
+      thirdRec.absoluteExpiresAt = new Date(Date.now() - 1000);
+      await expect(auth.refreshTokens(refreshed2.refreshToken)).rejects.toThrow(
+        'Session revoked, expired, replayed, or invalid',
+      );
+    });
+
+    it('keeps staff sessions strictly fixed without sliding renewal', async () => {
+      const tokens = new TestTokenProvider();
+      const sessions = new InMemorySessionManager();
+      const auth = new AuthService(tokens, sessions, allowPrincipal, { verify: async () => true });
+
+      const TWELVE_HOURS = 12 * 60 * 60;
+      const initial = await auth.login('staff-1', 'valid-pass', {
+        sessionTtlSeconds: TWELVE_HOURS,
+        slidingTtlSeconds: null,
+        absoluteMaxLifetimeSeconds: TWELVE_HOURS,
+        sessionPolicy: 'STAFF_STRICT',
+      });
+
+      const internalMap = (sessions as any).sessionsById as Map<string, any>;
+      const firstRec = Array.from(internalMap.values())[0];
+      const fixedExpiry = new Date(Date.now() + 60 * 60 * 1000); // 1 hour left
+      firstRec.expiresAt = fixedExpiry;
+
+      const refreshed = await auth.refreshTokens(initial.refreshToken);
+      expect(refreshed.sessionPolicy).toBe('STAFF_STRICT');
+      expect(refreshed.expiresAt?.getTime()).toBe(fixedExpiry.getTime());
+    });
+
+    it('runs password KDF only once when verifier supports fingerprint recheck and revokes on mid-login credential change', async () => {
+      const tokens = new TestTokenProvider();
+      const sessions = new InMemorySessionManager();
+      let kdfRuns = 0;
+      let fingerprintStillMatches = true;
+      const fastVerifier: ICredentialVerifier = {
+        verify: async () => {
+          kdfRuns += 1;
+          return true;
+        },
+        verifyWithFingerprint: async (_userId, cred) => {
+          kdfRuns += 1;
+          return cred === 'secret' ? { valid: true, fingerprint: 'hash-v1' } : { valid: false };
+        },
+        isFingerprintActive: async (_userId, fp) => fingerprintStillMatches && fp === 'hash-v1',
+      };
+
+      const auth = new AuthService(tokens, sessions, allowPrincipal, fastVerifier);
+      const ok = await auth.login('student-fast', 'secret');
+      expect(ok.accessToken).toBeTruthy();
+      expect(kdfRuns).toBe(1);
+
+      // If credential changed mid-login, fail closed and revoke created session
+      fingerprintStillMatches = false;
+      await expect(auth.login('student-fast', 'secret')).rejects.toThrow('Authentication not permitted');
+      expect(kdfRuns).toBe(2);
+    });
+  });
+
 });

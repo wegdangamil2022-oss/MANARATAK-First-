@@ -3098,6 +3098,8 @@ model StudentSavedItem {
 
 model StudentApplicationTracker {
   cycleReferenceId String @default("LEGACY")
+  opportunityKind  String @default("SCHOLARSHIP")
+  opportunityTitle String?
   ownerSnapshot Json?
   id                 String   @id @default(uuid())
   studentReferenceId String
@@ -3118,6 +3120,7 @@ model StudentApplicationTracker {
 
   @@unique([studentReferenceId, scholarshipId, cycleReferenceId], map: "StudentTracker_student_scholarship_cycle_key")
   @@index([studentReferenceId, status, updatedAt], map: "StudentApplicationTracker_studentReferenceId_status_updatedAt_i")
+  @@index([studentReferenceId, opportunityKind, status], map: "StudentApplicationTracker_student_opportunityKind_status_idx")
   @@index([deadlineAt, status])
 }
 
@@ -4468,20 +4471,23 @@ model AcademicStandardMapping {
 }
 
 model SessionRecord {
-  id               String    @id @default(uuid())
-  identityId       String
-  refreshTokenHash String    @unique
-  familyId         String
-  parentSessionId  String?
-  userAgent        String?
-  deviceLabel      String?
-  ipAddress        String?
-  lastSeenAt       DateTime?
-  expiresAt        DateTime
-  revokedAt        DateTime?
-  rotatedAt        DateTime?
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
+  id                String    @id @default(uuid())
+  identityId        String
+  refreshTokenHash  String    @unique
+  familyId          String
+  parentSessionId   String?
+  sessionPolicy     String    @default("STANDARD")
+  slidingTtlSeconds Int?
+  absoluteExpiresAt DateTime?
+  userAgent         String?
+  deviceLabel       String?
+  ipAddress         String?
+  lastSeenAt        DateTime?
+  expiresAt         DateTime
+  revokedAt         DateTime?
+  rotatedAt         DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
 
   identity      IdentityRecord   @relation(fields: [identityId], references: [id], onDelete: Cascade)
   parentSession SessionRecord?   @relation("SessionRotationLineage", fields: [parentSessionId], references: [id], onDelete: SetNull)
@@ -6894,24 +6900,26 @@ model StudentDocumentUsageRecord {
 }
 
 model ServiceRequestSubItemRecord {
-  id                 String   @id @default(uuid())
-  parentRequestId    String
-  studentReferenceId String
-  serviceId          String
-  serviceTitle       String
-  requirementKey     String?
-  status             String   @default("REQUESTED")
-  assignedStaffId    String?
-  manaratakFeeMinor  Int      @default(0)
-  externalFeeMinor   Int      @default(0)
-  currencyCode       String   @default("USD")
-  pricingMode        String   @default("QUOTE_REQUIRED")
-  deliverableId      String?
-  linkedDocumentId   String?
-  notes              String?
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  id                       String   @id @default(uuid())
+  parentRequestId          String
+  studentReferenceId       String
+  serviceId                String
+  serviceTitle             String
+  requirementKey           String?
+  requirementKeyNormalized String   @default("")
+  status                   String   @default("REQUESTED")
+  assignedStaffId          String?
+  manaratakFeeMinor        Int      @default(0)
+  externalFeeMinor         Int      @default(0)
+  currencyCode             String   @default("USD")
+  pricingMode              String   @default("QUOTE_REQUIRED")
+  deliverableId            String?
+  linkedDocumentId         String?
+  notes                    String?
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
 
+  @@unique([parentRequestId, serviceId, requirementKeyNormalized], map: "ServiceRequestSubItemRecord_parent_service_req_key")
   @@index([parentRequestId, createdAt])
   @@index([studentReferenceId, status])
 }
@@ -6945,6 +6953,7 @@ model ServiceRequestApplicationLinkRecord {
   studentReferenceId String
   opportunityKind    String   @default("SCHOLARSHIP")
   opportunityId      String?
+  opportunityTitle   String?
   cycleId            String?
   createdAt          DateTime @default(now())
 

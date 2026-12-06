@@ -55,6 +55,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Award, Bell, BookOpen, Bookmark, BriefcaseBusiness, CheckCircle2, ClipboardList, Compass, FileCheck2, Folder, Globe, Heart, Home, Landmark, LayoutGrid, LockKeyhole, MessageSquare, RefreshCw, Route, Settings2, Star, X, User, ListChecks, GraduationCap, CalendarClock, Sparkles, Clock3, Languages, Moon, Sun, LogIn, ShieldCheck, ChevronLeft, History as HistoryIcon, Archive, Trash2, ExternalLink, ChevronDown, ChevronUp, FileText, Check, AlertTriangle, CreditCard, Receipt, Info, LogOut, Shield, RotateCcw, Save, Eye, Search, Plus, Layers, Filter, SlidersHorizontal, ArrowUpLeft, Camera, Upload, Scale, HelpCircle } from 'lucide-react';
 import {
   ApiClient as LiveApiClient,
+  isAuthFailureError,
+  isTransientNetworkOrServerError,
   HydratedStudentSavedItemDto,
   StudentSavedItemDto,
   MoneyAmountDto,
@@ -135,7 +137,7 @@ export function clearStudentWorkspaceCache(): void {
 }
 
 function normalizeTab(t?: WorkspaceTab | null): CanonicalWorkspaceTab {
-  if (!t) return 'OPPORTUNITIES';
+  if (!t) return 'SUMMARY';
   if (t === 'HOME' || t === 'CAREERS') return 'SUMMARY';
   if (t === 'JOURNEY' || t === 'DOCUMENTS') return 'OPPORTUNITIES';
   if (t === 'SETTINGS') return 'PROFILE';
@@ -200,6 +202,7 @@ export function StudentWorkspacePage({
   const [loading, setLoading] = useState(() => !(initialWarmCache?.identity && initialWarmCache?.dashboard));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [transientConnectionError, setTransientConnectionError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [retryKey, setRetryKey] = useState(0);
   const [snapshots, setSnapshots] = useState<StudentWorkspaceSnapshotDto[]>(
@@ -319,9 +322,17 @@ export function StudentWorkspacePage({
     };
     window.addEventListener('mn-preview-auth-change', onAuthChange);
     window.addEventListener('manaratak-student-tab-request', onTabRequest);
+    const onBrowserOnline = () => {
+      setTransientConnectionError((current) => {
+        if (current) setRetryKey((v) => v + 1);
+        return null;
+      });
+    };
+    window.addEventListener('online', onBrowserOnline);
     return () => {
       window.removeEventListener('mn-preview-auth-change', onAuthChange);
       window.removeEventListener('manaratak-student-tab-request', onTabRequest);
+      window.removeEventListener('online', onBrowserOnline);
     };
   }, []);
 
@@ -564,18 +575,26 @@ export function StudentWorkspacePage({
     let active = true;
     let identityLoaded = false;
     async function loadWorkspace() {
-      const hasWarmData = Boolean(liveStudentAccount && readWarmStudentCache()?.dashboard);
+      const warmSnapshot = liveStudentAccount ? readWarmStudentCache() : null;
+      const hasWarmData = Boolean(warmSnapshot?.dashboard);
+      const hasFreshPrimedIdentity = Boolean(
+        retryKey === 0 &&
+          warmSnapshot?.identity?.principalId &&
+          Date.now() - warmSnapshot.ts <= 30_000,
+      );
       if (!hasWarmData || retryKey > 0) setLoading(true);
       setError(null);
+      setTransientConnectionError(null);
       ++invoiceSequence.current;
       try {
         // Phase 1: Parallel identity + core dashboard (unblocks full workspace render after 1 fast round-trip).
-        // If pending guest favorites exist (e.g. after Google OAuth or direct /student navigation),
-        // finish syncing them first so the dashboard immediately includes every saved item.
+        // When identity was just primed from login/verify-email (< 30s), skip the redundant /auth/me round-trip.
         let resolvedIdentity: { principalId: string; displayName: string; primaryEmail?: string; roles?: string[]; roleNames?: string[] };
         let resolvedDashboard: StudentDashboardSummaryDto;
         if (liveStudentAccount && hasPendingGuestFavorites()) {
-          resolvedIdentity = await ApiClient.getCurrentStudentIdentity();
+          resolvedIdentity = hasFreshPrimedIdentity
+            ? warmSnapshot!.identity!
+            : await ApiClient.getCurrentStudentIdentity();
           if (!active) return;
           identityLoaded = true;
           setIdentity(resolvedIdentity);
@@ -597,6 +616,16 @@ export function StudentWorkspacePage({
           }
           if (!active) return;
           resolvedDashboard = await ApiClient.getMyStudentDashboard();
+          if (!active) return;
+        } else if (hasFreshPrimedIdentity) {
+          resolvedIdentity = warmSnapshot!.identity!;
+          identityLoaded = true;
+          setIdentity(resolvedIdentity);
+          setStudentReferenceId(resolvedIdentity.principalId);
+          resolvedDashboard =
+            warmSnapshot?.dashboard && Date.now() - warmSnapshot.ts <= 30_000
+              ? warmSnapshot.dashboard
+              : await ApiClient.getMyStudentDashboard();
           if (!active) return;
         } else {
           const [identityResult, dashboardResult] = await Promise.allSettled([
@@ -716,17 +745,34 @@ export function StudentWorkspacePage({
         }
       } catch (cause) {
         if (active) {
-          if (!identityLoaded) {
-            clearStudentWorkspaceCache();
-            setDashboard(null); setIdentity(null); setStudentReferenceId(null);
-          }
           const msg = cause instanceof Error ? cause.message : 'تعذر تحميل مساحة الطالب';
-          setError(msg);
-          if (msg.includes('PROVISIONING_PENDING') || msg.includes('INITIALIZING')) {
-            // Auto retry in background while outbox event is being processed
+          const isProvisioningError =
+            msg.includes('PROVISIONING_PENDING') || msg.includes('INITIALIZING');
+          const confirmedAuthFailure = isAuthFailureError(cause);
+          const isTransient = !confirmedAuthFailure && !isProvisioningError && isTransientNetworkOrServerError(cause);
+
+          if (isTransient) {
+            // Never log the student out or wipe warm cache on transient network/5xx errors.
+            setTransientConnectionError(
+              'تعذر الاتصال مؤقتاً بالخادم — جلستك ما زالت محفوظة بأمان، وسنعيد المحاولة تلقائياً.',
+            );
             window.setTimeout(() => {
               if (active) setRetryKey((v) => v + 1);
-            }, 2500);
+            }, 4000);
+          } else {
+            if (!identityLoaded || confirmedAuthFailure) {
+              clearStudentWorkspaceCache();
+              setDashboard(null);
+              setIdentity(null);
+              setStudentReferenceId(null);
+            }
+            setError(msg);
+            if (isProvisioningError) {
+              // Auto retry in background while outbox event is being processed
+              window.setTimeout(() => {
+                if (active) setRetryKey((v) => v + 1);
+              }, 2500);
+            }
           }
         }
       } finally {
@@ -1155,6 +1201,32 @@ export function StudentWorkspacePage({
   if (loading) return <WorkspaceSkeleton />;
 
   if ((error && !dashboard) || !dashboard) {
+    if (transientConnectionError) {
+      return (
+        <main dir="rtl" className="mn-page-shell py-24 text-center font-['Cairo',sans-serif]">
+          <div className="mn-public-container mx-auto max-w-xl">
+            <div className="mn-card rounded-[2rem] p-8 sm:p-10">
+              <div className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-2xl bg-[var(--mn-surface-elevated)] text-[var(--mn-primary)]">
+                <RefreshCw className="h-7 w-7 animate-spin" />
+              </div>
+              <h1 className="text-xl font-bold text-[var(--mn-heading)]">الاتصال غير مستقر مؤقتاً</h1>
+              <p className="mt-3 text-sm leading-7 text-[var(--mn-text-muted)]">
+                {transientConnectionError}
+              </p>
+              <div className="mt-6 flex justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setRetryKey((value) => value + 1)}
+                  className="rounded-xl bg-[var(--mn-primary)] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[var(--mn-primary-hover)] mn-inverse cursor-pointer"
+                >
+                  إعادة المحاولة الآن
+                </button>
+              </div>
+            </div>
+          </div>
+        </main>
+      );
+    }
     const isProvisioning = Boolean(error && (error.includes('PROVISIONING_PENDING') || error.includes('INITIALIZING')));
     if (isProvisioning) {
       return (
@@ -1316,6 +1388,18 @@ export function StudentWorkspacePage({
       onTogglePreviewAccount={isPreviewStudent ? () => void logout() : undefined}
     >
       <div className="w-full max-w-4xl mx-auto space-y-4 mt-0 font-['Cairo',sans-serif]">
+        {transientConnectionError && (
+          <div role="status" className="rounded-xl border border-[#0E7C86]/35 bg-[#0E7C86]/8 px-4 py-3 text-xs font-bold text-[#142B5F] dark:text-[#EDF5F5] flex items-center justify-between gap-3">
+            <span>{transientConnectionError}</span>
+            <button
+              type="button"
+              onClick={() => setRetryKey((value) => value + 1)}
+              className="shrink-0 rounded-lg bg-[#0E7C86] px-3 py-1.5 text-white hover:opacity-90 cursor-pointer"
+            >
+              إعادة المحاولة
+            </button>
+          </div>
+        )}
         {error && <Alert tone="error" message={error} onClose={() => setError(null)} />}
         {notice && <Alert tone="success" message={isPreviewStudent ? 'تم تنفيذ الإجراء داخل المعاينة فقط؛ لم يتم حفظ أي بيانات حقيقية.' : notice} onClose={() => setNotice(null)} />}
         {sectionFailures.length > 0 && <div role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">تعذر تحميل: {sectionFailures.join('، ')}. <button type="button" onClick={() => setRetryKey(value => value + 1)} className="font-bold underline">إعادة التحميل</button></div>}

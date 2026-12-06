@@ -194,10 +194,13 @@ export function StudentServiceRequestWizard({
     };
   }, [selectedService]);
 
-  // Fetch official scholarship application cycles when scholarship context is present
+  // Fetch official OPEN scholarship application cycles ONLY for SCHOLARSHIP opportunities
   useEffect(() => {
     const oppId = sourceContext?.opportunityId;
-    if (!oppId || sourceContext?.kind !== 'SCHOLARSHIP') {
+    const isScholarshipOpp =
+      sourceContext?.opportunityKind === 'SCHOLARSHIP' ||
+      (!sourceContext?.opportunityKind && sourceContext?.kind === 'SCHOLARSHIP');
+    if (!oppId || !isScholarshipOpp) {
       setAvailableCycles([]);
       return;
     }
@@ -205,11 +208,17 @@ export function StudentServiceRequestWizard({
     ActiveApi.getScholarshipApplicationCycles(oppId)
       .then((res) => {
         if (!active) return;
-        const cycles = res?.cycles ?? [];
-        setAvailableCycles(cycles);
-        if (!sourceContext?.cycleId && cycles.length > 0) {
-          setSelectedCycleId((prev) => prev || cycles[0].id);
-        }
+        const nowMs = Date.now();
+        const openCycles = (res?.cycles ?? []).filter((c) => {
+          if (!c.closesAt) return true;
+          const closesMs = new Date(c.closesAt).getTime();
+          return Number.isFinite(closesMs) && closesMs > nowMs;
+        });
+        setAvailableCycles(openCycles);
+        setSelectedCycleId((prev) => {
+          if (prev && openCycles.some((c) => c.id === prev)) return prev;
+          return openCycles[0]?.id || '';
+        });
       })
       .catch(() => {
         if (active) setAvailableCycles([]);
@@ -217,7 +226,7 @@ export function StudentServiceRequestWizard({
     return () => {
       active = false;
     };
-  }, [sourceContext?.opportunityId, sourceContext?.kind, sourceContext?.cycleId]);
+  }, [sourceContext?.opportunityId, sourceContext?.kind, sourceContext?.opportunityKind, sourceContext?.cycleId]);
 
   useEffect(() => {
     let active = true;
@@ -661,7 +670,16 @@ export function StudentServiceRequestWizard({
       {sourceContext && (
         <div className="mb-3 rounded-xl border border-[#DFC276]/45 bg-[#FCFAF3] dark:bg-[#0B1529] px-3 py-2 flex items-center justify-between gap-2 text-[10.5px]">
           <span className="font-bold text-[#142B5F] dark:text-[#DFC276] truncate">
-            مصدر الطلب: {sourceContext.title}
+            {sourceContext.opportunityKind === 'UNIVERSITY_ADMISSION'
+              ? 'قبول جامعي'
+              : sourceContext.opportunityKind === 'EXCHANGE'
+                ? 'تبادل أكاديمي'
+                : sourceContext.opportunityKind === 'FELLOWSHIP'
+                  ? 'زمالة'
+                  : sourceContext.kind === 'SCHOLARSHIP'
+                    ? 'منحة دراسية'
+                    : 'مصدر الطلب'}
+            : {sourceContext.title}
           </span>
           {onClearSourceContext && (
             <button

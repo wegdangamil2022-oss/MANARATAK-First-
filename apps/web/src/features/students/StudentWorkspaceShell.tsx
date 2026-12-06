@@ -38,14 +38,14 @@ export const STUDENT_WORKSPACE_V9_TABS: Array<{
   label: string;
   icon: LucideIcon;
 }> = [
-  { id: 'OPPORTUNITIES', label: 'رحلتي الدراسية', icon: Compass },
-  { id: 'SERVICES', label: 'خدماتي', icon: BriefcaseBusiness },
+  { id: 'SUMMARY', label: 'ملخصي', icon: LayoutDashboard },
   { id: 'MESSAGES', label: 'مراسلاتي', icon: MessageSquare },
+  { id: 'SERVICES', label: 'خدماتي', icon: BriefcaseBusiness },
+  { id: 'OPPORTUNITIES', label: 'رحلتي الدراسية', icon: Compass },
   { id: 'LEARNING', label: 'تعلمي', icon: GraduationCap },
   { id: 'VAULT', label: 'محفوظاتي', icon: Bookmark },
   { id: 'NOTIFICATIONS', label: 'إشعاراتي', icon: Bell },
   { id: 'PROFILE', label: 'إعداداتي', icon: Settings },
-  { id: 'SUMMARY', label: 'ملخصي', icon: LayoutDashboard },
 ];
 
 type Props = {

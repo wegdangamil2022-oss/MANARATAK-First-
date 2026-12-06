@@ -1,4 +1,10 @@
-import { ISessionManager, RefreshSession } from '@manaratak/core';
+import {
+  ISessionManager,
+  RefreshSession,
+  SessionCreationOptions,
+  SessionPolicyKind,
+  SessionRotationOptions,
+} from '@manaratak/core';
 import * as crypto from 'node:crypto';
 
 interface MemorySessionRecord {
@@ -7,6 +13,10 @@ interface MemorySessionRecord {
   familyId: string;
   parentSessionId?: string;
   refreshTokenHash: string;
+  sessionPolicy: SessionPolicyKind;
+  slidingTtlSeconds?: number | null;
+  absoluteExpiresAt?: Date | null;
+  createdAt: Date;
   expiresAt: Date;
   revokedAt?: Date;
   rotatedAt?: Date;
@@ -22,9 +32,34 @@ export class InMemorySessionManager implements ISessionManager {
     return crypto.createHash('sha256').update(token).digest('hex');
   }
 
-  public async createSession(userId: string, refreshToken: string, sessionId = crypto.randomUUID(), sessionTtlSeconds?: number): Promise<void> {
+  public async createSession(
+    userId: string,
+    refreshToken: string,
+    sessionId = crypto.randomUUID(),
+    sessionTtlSecondsOrOptions?: number | SessionCreationOptions,
+  ): Promise<void> {
     const hash = this.hashToken(refreshToken);
-    const record: MemorySessionRecord = { userId, sessionId, familyId: sessionId, refreshTokenHash: hash, expiresAt: new Date(Date.now() + (sessionTtlSeconds ?? 7 * 86400) * 1000) };
+    const now = new Date();
+    const opts = typeof sessionTtlSecondsOrOptions === 'object' ? sessionTtlSecondsOrOptions : undefined;
+    const ttl = typeof sessionTtlSecondsOrOptions === 'number'
+      ? sessionTtlSecondsOrOptions
+      : (opts?.sessionTtlSeconds ?? 7 * 86400);
+    const absoluteExpiresAt = opts?.absoluteMaxLifetimeSeconds
+      ? new Date(now.getTime() + opts.absoluteMaxLifetimeSeconds * 1000)
+      : null;
+    const rawExpiresAt = new Date(now.getTime() + ttl * 1000);
+    const expiresAt = absoluteExpiresAt && rawExpiresAt > absoluteExpiresAt ? absoluteExpiresAt : rawExpiresAt;
+    const record: MemorySessionRecord = {
+      userId,
+      sessionId,
+      familyId: sessionId,
+      refreshTokenHash: hash,
+      sessionPolicy: opts?.sessionPolicy ?? 'STANDARD',
+      slidingTtlSeconds: opts?.slidingTtlSeconds ?? null,
+      absoluteExpiresAt,
+      createdAt: now,
+      expiresAt,
+    };
     this.sessionsById.set(sessionId, record);
     this.sessionIdByRefreshHash.set(hash, sessionId);
   }
@@ -57,22 +92,70 @@ export class InMemorySessionManager implements ISessionManager {
   public async findRefreshSession(refreshToken: string): Promise<RefreshSession | null> {
     const sessionId = this.sessionIdByRefreshHash.get(this.hashToken(refreshToken));
     const session = sessionId ? this.sessionsById.get(sessionId) : undefined;
-    if (!session || session.revokedAt || session.expiresAt <= new Date()) return null;
-    return { userId: session.userId, sessionId: session.sessionId, familyId: session.familyId };
+    const now = new Date();
+    if (
+      !session ||
+      session.revokedAt ||
+      session.expiresAt <= now ||
+      (session.absoluteExpiresAt && session.absoluteExpiresAt <= now)
+    ) {
+      return null;
+    }
+    return {
+      userId: session.userId,
+      sessionId: session.sessionId,
+      familyId: session.familyId,
+      expiresAt: session.expiresAt,
+      absoluteExpiresAt: session.absoluteExpiresAt ?? null,
+      slidingTtlSeconds: session.slidingTtlSeconds ?? null,
+      sessionPolicy: session.sessionPolicy,
+    };
   }
 
-  public async consumeAndRotateRefreshSession(refreshToken: string, nextRefreshToken: string, nextSessionId: string): Promise<RefreshSession | null> {
+  public async consumeAndRotateRefreshSession(
+    refreshToken: string,
+    nextRefreshToken: string,
+    nextSessionId: string,
+    options?: SessionRotationOptions,
+  ): Promise<RefreshSession | null> {
     const parentHash = this.hashToken(refreshToken);
     const parentId = this.sessionIdByRefreshHash.get(parentHash);
     const parent = parentId ? this.sessionsById.get(parentId) : undefined;
 
     if (!parent) return null;
-    if (parent.revokedAt || parent.expiresAt <= new Date()) {
+    const now = new Date();
+    if (
+      parent.revokedAt ||
+      parent.expiresAt <= now ||
+      (parent.absoluteExpiresAt && parent.absoluteExpiresAt <= now)
+    ) {
       if (parent.rotatedAt) this.revokeFamily(parent.familyId);
       return null;
     }
 
-    const now = new Date();
+    let nextPolicy: SessionPolicyKind = parent.sessionPolicy;
+    let nextSlidingTtl = parent.slidingTtlSeconds ?? null;
+    let nextAbsoluteExpiresAt = parent.absoluteExpiresAt ?? null;
+    if (
+      options?.upgradePolicyIfStandard &&
+      (!nextPolicy || nextPolicy === 'STANDARD')
+    ) {
+      nextPolicy = options.upgradePolicyIfStandard.sessionPolicy;
+      nextSlidingTtl = options.upgradePolicyIfStandard.slidingTtlSeconds;
+      nextAbsoluteExpiresAt = new Date(
+        parent.createdAt.getTime() + options.upgradePolicyIfStandard.absoluteMaxLifetimeSeconds * 1000,
+      );
+    }
+
+    let nextExpiresAt = parent.expiresAt;
+    if (nextSlidingTtl && nextSlidingTtl > 0) {
+      const slid = new Date(now.getTime() + nextSlidingTtl * 1000);
+      nextExpiresAt = nextAbsoluteExpiresAt && slid > nextAbsoluteExpiresAt ? nextAbsoluteExpiresAt : slid;
+    } else if (nextAbsoluteExpiresAt && nextExpiresAt > nextAbsoluteExpiresAt) {
+      nextExpiresAt = nextAbsoluteExpiresAt;
+    }
+    if (nextExpiresAt <= now) return null;
+
     parent.revokedAt = now;
     parent.rotatedAt = now;
 
@@ -90,11 +173,23 @@ export class InMemorySessionManager implements ISessionManager {
       familyId: parent.familyId,
       parentSessionId: parent.sessionId,
       refreshTokenHash: nextHash,
-      expiresAt: parent.expiresAt,
+      sessionPolicy: nextPolicy,
+      slidingTtlSeconds: nextSlidingTtl,
+      absoluteExpiresAt: nextAbsoluteExpiresAt,
+      createdAt: now,
+      expiresAt: nextExpiresAt,
     };
     this.sessionsById.set(nextSessionId, child);
     this.sessionIdByRefreshHash.set(nextHash, nextSessionId);
-    return { userId: child.userId, sessionId: child.sessionId, familyId: child.familyId };
+    return {
+      userId: child.userId,
+      sessionId: child.sessionId,
+      familyId: child.familyId,
+      expiresAt: child.expiresAt,
+      absoluteExpiresAt: child.absoluteExpiresAt ?? null,
+      slidingTtlSeconds: child.slidingTtlSeconds ?? null,
+      sessionPolicy: child.sessionPolicy,
+    };
   }
 
   /** @deprecated Prefer findRefreshSession; retained for compatibility tests during migration. */
@@ -105,7 +200,14 @@ export class InMemorySessionManager implements ISessionManager {
 
   public async isSessionActive(userId: string, sessionId: string): Promise<boolean> {
     const session = this.sessionsById.get(sessionId);
-    return !!session && session.userId === userId && !session.revokedAt && session.expiresAt > new Date();
+    const now = new Date();
+    return (
+      !!session &&
+      session.userId === userId &&
+      !session.revokedAt &&
+      session.expiresAt > now &&
+      (!session.absoluteExpiresAt || session.absoluteExpiresAt > now)
+    );
   }
 
   private revokeFamily(familyId: string): void {

@@ -35,6 +35,7 @@ export class AuthMiddleware {
 
   public generate = () => {
     return async (req: Request, res: Response, next: NextFunction) => {
+      let checkingStorage = false;
       try {
         const authHeader = req.headers.authorization;
         const token = readAccessCookie(req) || (authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : '');
@@ -42,6 +43,7 @@ export class AuthMiddleware {
 
         const payload = await this.tokenProvider.verifyAccessToken(token);
         if (!payload.sessionId) throw new UnauthorizedException('Session-bound access token required');
+        checkingStorage = true;
         if (!await this.sessionManager.isSessionActive(payload.userId, payload.sessionId)) {
           throw new UnauthorizedException('Authentication required');
         }
@@ -54,7 +56,16 @@ export class AuthMiddleware {
         req.authSessionId = payload.sessionId;
         req.authUserId = payload.userId;
         next();
-      } catch {
+      } catch (error) {
+        if (checkingStorage && !(error instanceof UnauthorizedException)) {
+          res.status(503).json({
+            error: {
+              code: 'AUTH_UNAVAILABLE',
+              message: 'Authentication is temporarily unavailable.',
+            },
+          });
+          return;
+        }
         res.status(401).json({ message: 'Unauthorized' });
       }
     };

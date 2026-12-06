@@ -982,13 +982,25 @@ export function renderOfficialScholarshipSections(
               onClick={() => {
                 const rawCycles = (
                   scholarship.publishedData as
-                    | { applicationCycles?: Array<{ id?: string; status?: string }> }
+                    | {
+                        applicationCycles?: Array<{
+                          id?: string;
+                          status?: string;
+                          opensAt?: string | null;
+                          closesAt?: string | null;
+                        }>;
+                      }
                     | undefined
                 )?.applicationCycles;
-                const activeCycle =
-                  rawCycles?.find((c) => c?.status === 'OPEN' || c?.status === 'ACTIVE') ??
-                  rawCycles?.[0];
-                const activeCycleId = activeCycle?.id ?? null;
+                const nowMs = Date.now();
+                const openCycle = rawCycles?.find((c) => {
+                  const st = String(c?.status ?? '').toUpperCase();
+                  if (!['PUBLISHED', 'OPEN', 'ACTIVE'].includes(st)) return false;
+                  if (c?.opensAt && new Date(c.opensAt).getTime() > nowMs) return false;
+                  if (c?.closesAt && new Date(c.closesAt).getTime() <= nowMs) return false;
+                  return Boolean(c?.id);
+                });
+                const activeCycleId = openCycle?.id ?? null;
                 if (onApplyThroughManaratak) {
                   onApplyThroughManaratak(scholarship, activeCycleId);
                   return;

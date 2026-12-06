@@ -5,19 +5,26 @@ import {
   ArrowLeft,
   Award,
   BookOpen,
+  Bookmark,
   BriefcaseBusiness,
+  Calendar,
   CalendarClock,
   CheckCircle2,
   ChevronDown,
-  ChevronLeft,
-  Clock3,
   Compass,
+  FileCheck2,
+  FileText,
+  FileUp,
+  Globe,
   GraduationCap,
   History as HistoryIcon,
   LayoutDashboard,
   MessageSquare,
+  Play,
+  Receipt,
   Search,
   Sparkles,
+  Target,
   X,
 } from 'lucide-react';
 import {
@@ -44,20 +51,62 @@ import type { StudentWorkspaceTab } from './StudentWorkspaceShell';
 const SERVICE_STATUS_LABEL_AR: Record<string, string> = {
   REQUESTED: 'تم الاستلام',
   UNDER_REVIEW: 'قيد المراجعة',
-  AWAITING_INFO: 'بانتظار استكمال بياناتك',
+  AWAITING_INFO: 'بانتظار بياناتك',
   WAITING_STUDENT: 'بانتظار إجراء منك',
   QUOTED: 'عرض سعر جاهز',
   AWAITING_PAYMENT: 'بانتظار الدفع',
-  IN_PROGRESS: 'قيد التنفيذ لدى منارتك',
-  READY_FOR_DELIVERY: 'مخرج جاهز للاستلام',
+  IN_PROGRESS: 'قيد التنفيذ',
+  READY_FOR_DELIVERY: 'جاهز للاستلام',
   COMPLETED: 'مكتمل',
   CANCELLED: 'ملغى',
 };
 
+const TRACKER_STAGE_LABEL_AR: Record<string, { badge: string; hint: string }> = {
+  SAVED: { badge: 'محفوظة', hint: 'ابدأ تجهيز المستندات' },
+  PREPARING: { badge: 'قيد التجهيز', hint: 'بانتظار استكمال المستندات' },
+  DOCUMENTS_READY: { badge: 'المستندات جاهزة', hint: 'جاهز للتقديم الرسمي' },
+  SUBMITTED: { badge: 'تم التقديم', hint: 'اكتمل التقديم الرسمي' },
+  UNDER_REVIEW: { badge: 'قيد المراجعة', hint: 'بانتظار نتيجة الجهة المانحة' },
+  INTERVIEW: { badge: 'مقابلة', hint: 'التحضير للمقابلة الرسمية' },
+  ACCEPTED: { badge: 'مقبول', hint: 'تهانينا! تم القبول' },
+  WAITLISTED: { badge: 'قائمة الانتظار', hint: 'بانتظار التحديث النهائي' },
+};
+
+function formatArabicRelativeTime(isoDate: string): string {
+  const ts = new Date(isoDate).getTime();
+  if (!Number.isFinite(ts)) return '';
+  const diffMinutes = Math.floor((Date.now() - ts) / 60_000);
+  if (diffMinutes < 1) return 'الآن';
+  if (diffMinutes < 60) return `منذ ${diffMinutes} د`;
+  const diffHours = Math.floor(diffMinutes / 60);
+  if (diffHours === 1) return 'منذ ساعة';
+  if (diffHours === 2) return 'منذ ساعتين';
+  if (diffHours < 24) return `منذ ${diffHours} ساعات`;
+  const diffDays = Math.floor(diffHours / 24);
+  if (diffDays === 1) return 'أمس';
+  if (diffDays === 2) return 'منذ يومين';
+  if (diffDays <= 7) return `منذ ${diffDays} أيام`;
+  return new Date(ts).toLocaleDateString('ar', { day: 'numeric', month: 'short' });
+}
+
+function splitArabicDayMonth(isoDate: string): { day: string; month: string } {
+  const d = new Date(isoDate);
+  if (Number.isNaN(d.getTime())) return { day: '—', month: '' };
+  return {
+    day: String(d.getDate()),
+    month: d.toLocaleDateString('ar', { month: 'long' }),
+  };
+}
+
+function formatArabicCount(count: number, singular: string, plural: string): string {
+  if (count === 0) return `0 ${singular}`;
+  if (count === 1) return `1 ${singular}`;
+  return `${count} ${plural}`;
+}
+
 /**
- * V9.0 Part 8 — «ملخصي» Smart Follow-Up Hub (8th & LAST Tab).
- * Implements all 9 dynamic cards + V8.0 onboarding card while strictly preserving
- * Manaratak's visual identity (Royal Navy #142B5F, solid Petrol #0E7C86 KPI icons, Cairo 11px mobile).
+ * V9.0 «ملخصي» Smart Follow-Up Hub — Arabic RTL Dynamic Empty + Populated Design.
+ * Preserves Manaratak visual identity (Royal Navy #142B5F, Gold #DFC276, Petrol #0E7C86, Cairo font, strict CSP).
  */
 export function StudentSummaryV9View({
   dashboard,
@@ -122,23 +171,26 @@ export function StudentSummaryV9View({
     () => serviceRequests.filter((r) => !['COMPLETED', 'CANCELLED'].includes(r.status)),
     [serviceRequests],
   );
+  const displayedServices = useMemo(() => {
+    const nonCancelled = serviceRequests.filter((r) => r.status !== 'CANCELLED');
+    const ordered = [
+      ...nonCancelled.filter((r) => r.status !== 'COMPLETED'),
+      ...nonCancelled.filter((r) => r.status === 'COMPLETED'),
+    ];
+    return ordered.slice(0, 3);
+  }, [serviceRequests]);
+  const allEnrollments = useMemo(
+    () => dashboard.courseEnrollments ?? [],
+    [dashboard.courseEnrollments],
+  );
   const inProgressCourses = useMemo(
     () =>
-      (dashboard.courseEnrollments ?? []).filter(
-        (c) =>
-          ['ACTIVE', 'ENROLLED', 'IN_PROGRESS'].includes(c.status) &&
-          c.progressPercentage > 0 &&
-          c.progressPercentage < 100,
-      ),
-    [dashboard.courseEnrollments],
-  );
-  const enrolledCoursesCount = useMemo(
-    () =>
-      (dashboard.courseEnrollments ?? []).filter(
+      allEnrollments.filter(
         (c) => ['ACTIVE', 'ENROLLED', 'IN_PROGRESS'].includes(c.status) && c.progressPercentage < 100,
-      ).length,
-    [dashboard.courseEnrollments],
+      ),
+    [allEnrollments],
   );
+  const enrolledCoursesCount = inProgressCourses.length;
   const issuedCertificatesCount = useMemo(
     () =>
       (dashboard.certificates ?? []).filter((c) => c.status === 'ISSUED').length ||
@@ -203,19 +255,23 @@ export function StudentSummaryV9View({
     ],
   );
 
-  // Deduplicated activity stream (by id AND normalized entityType+entityId+title)
   const recentActivities = useMemo(() => {
     const merged = [...(dashboard.timeline ?? []), ...(dashboard.recentActivity ?? [])];
     const seenIds = new Set<string>();
     const seenSemantic = new Set<string>();
-    const unique: Array<{ id: string; title: string; occurredAt: string }> = [];
+    const unique: Array<{ id: string; title: string; occurredAt: string; entityType?: string }> = [];
     for (const item of merged) {
       const normalizedTitle = item.title.trim().replace(/\s+/g, ' ').toLowerCase();
       const entityKey = `${item.entityType || ''}|${item.entityId || ''}|${normalizedTitle}`;
       if (seenIds.has(item.id) || seenSemantic.has(entityKey)) continue;
       seenIds.add(item.id);
       seenSemantic.add(entityKey);
-      unique.push({ id: item.id, title: item.title, occurredAt: item.occurredAt });
+      unique.push({
+        id: item.id,
+        title: item.title,
+        occurredAt: item.occurredAt,
+        entityType: item.entityType,
+      });
     }
     return unique.sort((a, b) => b.occurredAt.localeCompare(a.occurredAt));
   }, [dashboard.timeline, dashboard.recentActivity]);
@@ -224,8 +280,10 @@ export function StudentSummaryV9View({
     const now = Date.now();
     return candidateScholarships
       .map((s) => {
-        const deadlineRaw = (s as { applicationDeadline?: string | null; deadlineAt?: string | null })
-          .applicationDeadline ?? (s as { deadlineAt?: string | null }).deadlineAt ?? null;
+        const deadlineRaw =
+          (s as { applicationDeadline?: string | null; deadlineAt?: string | null }).applicationDeadline ??
+          (s as { deadlineAt?: string | null }).deadlineAt ??
+          null;
         const closedByStatus = Boolean(
           s.applicationStatusLabel && /مغلق|منتهي|closed/i.test(s.applicationStatusLabel),
         );
@@ -264,7 +322,12 @@ export function StudentSummaryV9View({
           },
           academicProfile,
         );
-        return { scholarship: s, evaluation: evalResult };
+        return {
+          scholarship: s,
+          degreeSummary: degreeLevels[0] || '',
+          fundingSummary: s.isFullyFunded ? 'تمويل كامل' : (s.fundingTypeCode || 'تمويل جزئي'),
+          evaluation: evalResult,
+        };
       })
       .filter((row) => row.evaluation.eligibility !== 'INELIGIBLE')
       .sort((a, b) => (b.evaluation.fitScore ?? -1) - (a.evaluation.fitScore ?? -1))
@@ -280,9 +343,8 @@ export function StudentSummaryV9View({
   const certsFailed =
     sectionFailures.some((f) => /cert|شهاد/i.test(f)) ||
     dashboard.partialFailures.some((f) => /cert/i.test(f));
-  const resumableCourse = inProgressCourses[0] ?? null;
 
-  // Card 1 KPI Tiles (Never display 0 when the source failed to load — show '—' instead!)
+  // Card 1 KPI Tiles: very compact icons, 1-step smaller font, "خدمات نشطة" (without "طلبات")
   const overviewKpis: Array<{
     id: string;
     label: string;
@@ -301,7 +363,7 @@ export function StudentSummaryV9View({
     },
     {
       id: 'active-services',
-      label: 'طلبات خدمات نشطة',
+      label: 'خدمات نشطة',
       value: servicesFailed ? '—' : activeServices.length,
       failed: servicesFailed,
       icon: BriefcaseBusiness,
@@ -333,24 +395,59 @@ export function StudentSummaryV9View({
     onNavigateTab(action.targetTab);
   };
 
+  const isOnlyOptionalProfileAction =
+    priorityResult.actions.length === 1 &&
+    priorityResult.primary?.id === 'profile-incomplete' &&
+    priorityResult.primary.level === 'OPTIONAL';
+
+  const visibleSecondaryActions = showAllActions
+    ? priorityResult.actions.slice(1)
+    : priorityResult.actions.slice(1, 3);
+
+  const renderActionRowIcon = (actionId: string) => {
+    if (actionId.startsWith('invoice-') || actionId.includes('quote')) {
+      return <Receipt className="h-3.5 w-3.5 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />;
+    }
+    if (actionId.startsWith('messages')) {
+      return <MessageSquare className="h-3.5 w-3.5 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />;
+    }
+    if (actionId.includes('doc') || actionId.startsWith('tracker-')) {
+      return <FileUp className="h-3.5 w-3.5 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />;
+    }
+    return <FileCheck2 className="h-3.5 w-3.5 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />;
+  };
+
+  const renderActivityIcon = (title: string, entityType?: string) => {
+    const key = `${entityType || ''} ${title}`.toLowerCase();
+    if (/حفظ|محفوظ|saved|bookmark/.test(key)) {
+      return <Bookmark className="h-3.5 w-3.5 text-[#0E7C86] dark:text-[#38C6D4] shrink-0" aria-hidden="true" />;
+    }
+    if (/ملف|مستند|مخرج|طلب|service|document/.test(key)) {
+      return <FileText className="h-3.5 w-3.5 text-[#0E7C86] dark:text-[#38C6D4] shrink-0" aria-hidden="true" />;
+    }
+    return <CheckCircle2 className="h-3.5 w-3.5 text-[#0E7C86] dark:text-[#38C6D4] shrink-0" aria-hidden="true" />;
+  };
+
+  const coursesForCard = inProgressCourses.length > 0 ? inProgressCourses : allEnrollments;
+
   return (
-    <div className="mn-student-summary-v9 mt-0 space-y-2.5 sm:space-y-3.5 font-['Cairo',sans-serif]">
+    <div dir="rtl" className="mn-student-summary-v9 mt-0 space-y-2.5 sm:space-y-3 font-['Cairo',sans-serif] text-right">
       {/* V8.0 New Student Onboarding Card (Only when genuinely new across all domains) */}
       {showNewStudentOnboarding && (
         <section
           aria-label="تهيئة الطالب الجديد"
-          className="rounded-2xl border border-[#DFC276]/55 bg-[#FCFAF3] dark:bg-[#10264A] dark:border-[#DFC276]/35 p-3.5 space-y-2.5 shadow-2xs"
+          className="rounded-2xl border border-[#DFC276]/50 bg-[#FCFAF3] dark:bg-[#10264A] dark:border-[#DFC276]/35 p-3 space-y-2 shadow-2xs"
         >
           <div className="flex items-start justify-between gap-2">
-            <div className="flex items-start gap-2.5">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#0E7C86] text-white">
-                <Sparkles className="h-4 w-4 text-white" aria-hidden="true" />
+            <div className="flex items-start gap-2">
+              <span className="grid h-6.5 w-6.5 shrink-0 place-items-center rounded-lg bg-[#0E7C86] text-white">
+                <Sparkles className="h-3.5 w-3.5 text-white" aria-hidden="true" />
               </span>
               <div>
-                <h2 className="text-[12.5px] sm:text-[13.5px] font-bold text-[#142B5F] dark:text-white">
+                <h2 className="text-[12px] sm:text-[13px] font-bold text-[#142B5F] dark:text-white">
                   أهلاً بك{studentDisplayName ? `، ${studentDisplayName}` : ''} في حسابك بمنارتك
                 </h2>
-                <p className="mt-0.5 text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+                <p className="mt-0.5 text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
                   خطوات اختيارية سريعة لتفعيل تجربتك الأكاديمية دون أي إلزام أو رسوم:
                 </p>
               </div>
@@ -363,7 +460,7 @@ export function StudentSummaryV9View({
               className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-bold text-[#5C707C] hover:text-[#142B5F] cursor-pointer"
             >
               <span>تجاوز</span>
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              <X className="h-3 w-3" aria-hidden="true" />
             </button>
           </div>
 
@@ -391,13 +488,15 @@ export function StudentSummaryV9View({
                 type="button"
                 disabled={!step.onClick}
                 onClick={step.onClick}
-                className={`rounded-xl border px-2.5 py-2 text-right flex items-center gap-1.5 text-[10px] font-bold transition-colors ${
+                className={`rounded-xl border px-2 py-1.5 text-right flex items-center gap-1.5 text-[9.5px] font-bold transition-colors ${
                   step.done
                     ? 'border-[#0E7C86]/35 bg-[#0E7C86]/10 text-[#0E7C86] dark:text-[#38C6D4]'
                     : 'border-[#142B5F]/12 bg-white dark:bg-[#0B1529] text-[#142B5F] dark:text-white hover:border-[#0E7C86] cursor-pointer'
                 }`}
               >
-                <CheckCircle2 className={`h-3.5 w-3.5 shrink-0 ${step.done ? 'text-[#0E7C86]' : 'text-[#5C707C]/45'}`} />
+                <CheckCircle2
+                  className={`h-3 w-3 shrink-0 ${step.done ? 'text-[#0E7C86]' : 'text-[#5C707C]/45'}`}
+                />
                 <span className="truncate">{step.label}</span>
               </button>
             ))}
@@ -422,33 +521,32 @@ export function StudentSummaryV9View({
           </div>
         )}
 
-      {/* CARD 1: نظرة عامة (4 Solid-Petrol KPI Tiles) */}
+      {/* CARD 1: نظرة عامة — Compact Icons & 1-step Smaller Typography */}
       <SummarySectionCard
         title="نظرة عامة"
         icon={LayoutDashboard}
-        metaLabel="متابعة حسابك الآن"
         action={
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={onOpenSearch}
-              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#142B5F]/15 dark:border-[#7EAEE5]/25 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-2.5 text-[10px] font-bold text-[#142B5F] dark:text-white hover:border-[#0E7C86] cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-2 py-1 text-[9.5px] font-bold text-[#142B5F] dark:text-white hover:border-[#0E7C86] cursor-pointer"
             >
-              <Search className="h-3 w-3 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
+              <Search className="h-2.5 w-2.5 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
               <span>بحث</span>
             </button>
             <button
               type="button"
               onClick={() => onNavigateTab('MESSAGES')}
-              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#142B5F]/15 dark:border-[#7EAEE5]/25 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-2.5 text-[10px] font-bold text-[#142B5F] dark:text-white hover:border-[#0E7C86] cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-2 py-1 text-[9.5px] font-bold text-[#142B5F] dark:text-white hover:border-[#0E7C86] cursor-pointer"
             >
-              <MessageSquare className="h-3 w-3 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
+              <MessageSquare className="h-2.5 w-2.5 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
               <span>مراسلاتي</span>
             </button>
           </div>
         }
       >
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
           {overviewKpis.map((kpi) => {
             const Icon = kpi.icon;
             return (
@@ -456,19 +554,19 @@ export function StudentSummaryV9View({
                 key={kpi.id}
                 type="button"
                 onClick={() => onNavigateTab(kpi.tab)}
-                className="rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] hover:border-[#0E7C86]/45 px-2.5 py-2.5 flex items-center justify-between gap-2 text-right transition-all cursor-pointer"
+                className="rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/22 bg-[#F7FAFB] hover:bg-white dark:bg-[#0B1529]/65 dark:hover:bg-[#152E56] hover:border-[#0E7C86]/40 px-2.5 py-2 flex items-center justify-between gap-1.5 text-right transition-all cursor-pointer"
               >
-                <span className="flex items-center gap-2 min-w-0">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#0E7C86] text-white shadow-2xs">
-                    <Icon className="h-3.5 w-3.5 text-white" aria-hidden="true" />
+                <span className="flex items-center gap-1.5 min-w-0">
+                  <span className="grid h-5 w-5 shrink-0 place-items-center rounded-md bg-[#0E7C86] text-white">
+                    <Icon className="h-2.5 w-2.5 text-white" aria-hidden="true" />
                   </span>
-                  <span className="text-[11px] sm:text-[12px] font-bold text-[#142B5F] dark:text-[#F1F5F9] truncate">
+                  <span className="text-[10px] sm:text-[11px] font-bold text-[#142B5F] dark:text-[#F1F5F9] truncate">
                     {kpi.label}
                   </span>
                 </span>
                 <strong
                   title={kpi.failed ? 'تعذر تحميل هذا المصدر حالياً' : undefined}
-                  className="shrink-0 text-[13px] sm:text-[15px] font-extrabold tabular-nums text-[#142B5F] dark:text-white"
+                  className="shrink-0 text-[12px] sm:text-[13.5px] font-extrabold tabular-nums text-[#142B5F] dark:text-white"
                 >
                   {kpi.value}
                 </strong>
@@ -478,60 +576,113 @@ export function StudentSummaryV9View({
         </div>
       </SummarySectionCard>
 
-      {/* CARD 2: يتطلب انتباهك (V9.0 Smart Priority Engine) */}
+      {/* CARD 2: يتطلب انتباهك */}
       <SummarySectionCard
         title="يتطلب انتباهك"
         icon={AlertTriangle}
         metaLabel={
           priorityResult.actions.length > 0
-            ? `${priorityResult.actions.length} إجراء`
+            ? formatArabicCount(priorityResult.actions.length, 'إجراء', 'إجراءات')
             : hasDataFailure
               ? 'بيانات غير مكتملة'
               : 'الوضع مستقر'
         }
       >
         {priorityResult.primary ? (
-          <div className="space-y-2">
-            {/* Primary Top Priority Action */}
-            <article className="relative overflow-hidden rounded-xl border border-[#142B5F]/14 dark:border-[#7EAEE5]/28 bg-[#F6F8FA] dark:bg-[#0B1529]/80 pr-3.5 pl-3 py-3 space-y-2">
-              <span aria-hidden="true" className="mn-summary-start-bar" />
-              <div className="flex flex-wrap items-center justify-between gap-1.5 text-[9.5px] font-bold">
-                <span
-                  className={`rounded-full px-2 py-0.5 ${
-                    priorityResult.primary.level === 'URGENT'
-                      ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-200'
-                      : priorityResult.primary.level === 'ACTION_REQUIRED'
-                        ? 'bg-[#142B5F] text-white'
-                        : 'bg-[#0E7C86]/15 text-[#0E7C86] dark:text-[#38C6D4]'
-                  }`}
-                >
-                  {priorityResult.primary.levelLabel} · {priorityResult.primary.sourceLabel}
+          isOnlyOptionalProfileAction ? (
+            /* Empty/New Student Optional Profile Prompt (Matches Screenshot 2 in Arabic RTL) */
+            <div className="rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/22 bg-[#F7FAFB] dark:bg-[#0B1529]/60 p-3 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+                  <Compass className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  <span>رحلتي الدراسية</span>
                 </span>
-                <span className="text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
-                  {priorityResult.primary.dateLabel}
+                <span className="text-[10px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+                  اختياري
                 </span>
               </div>
-
               <div>
-                <h4 className="text-[12px] sm:text-[13px] font-bold text-[#142B5F] dark:text-white leading-snug">
-                  {priorityResult.primary.title}
+                <h4 className="text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white">
+                  استكمال ملفي الأكاديمي
                 </h4>
-                <p className="mt-0.5 text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
-                  {priorityResult.primary.subtitle} — {priorityResult.primary.reason}
+                <p className="mt-0.5 text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] leading-relaxed">
+                  أكمل بياناتك الأساسية لتحسين ترشيح المنح والفرص المناسبة لك.
                 </p>
               </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div className="pt-0.5">
                 <button
                   type="button"
                   onClick={() => handleActionClick(priorityResult.primary!)}
-                  className="mn-workspace-btn-sm inline-flex items-center gap-1.5 rounded-lg bg-[#142B5F] hover:bg-[#0E7C86] px-3.5 text-[10.5px] font-bold text-white cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0E7C86] hover:bg-[#142B5F] px-3.5 py-1.5 text-[10.5px] font-bold text-white cursor-pointer transition-colors"
                 >
-                  <span>{priorityResult.primary.ctaLabel}</span>
+                  <span>تحديث الملف الأكاديمي</span>
                   <ArrowLeft className="h-3 w-3 text-white" aria-hidden="true" />
                 </button>
+              </div>
+            </div>
+          ) : (
+            /* Populated Priority Actions (Matches Screenshot 4 in Arabic RTL) */
+            <div className="space-y-2">
+              <article className="rounded-xl border border-[#DFC276]/30 bg-[#FAF8F2] dark:bg-[#17294B]/75 dark:border-[#DFC276]/25 p-3 space-y-2">
+                <div className="flex items-start gap-2.5">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#E6F4F5] dark:bg-[#0E7C86]/25">
+                    {renderActionRowIcon(priorityResult.primary.id)}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h4 className="text-[11.5px] sm:text-[12px] font-bold text-[#142B5F] dark:text-white leading-snug">
+                      {priorityResult.primary.title}
+                    </h4>
+                    <p className="mt-0.5 text-[10px] sm:text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+                      {priorityResult.primary.subtitle}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center justify-end pt-0.5">
+                  <button
+                    type="button"
+                    onClick={() => handleActionClick(priorityResult.primary!)}
+                    className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:text-[#142B5F] cursor-pointer transition-colors"
+                  >
+                    <span>{priorityResult.primary.ctaLabel}</span>
+                    <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                </div>
+              </article>
 
-                {priorityResult.actions.length > 1 && (
+              {visibleSecondaryActions.length > 0 && (
+                <div className="divide-y divide-[#142B5F]/8 dark:divide-white/10">
+                  {visibleSecondaryActions.map((act) => (
+                    <div
+                      key={act.id}
+                      className="flex items-center justify-between gap-2.5 py-2 first:pt-1 last:pb-0"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#EEF6F7] dark:bg-[#0E7C86]/20">
+                          {renderActionRowIcon(act.id)}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-[11.5px] font-bold text-[#142B5F] dark:text-white truncate">
+                            {act.title}
+                          </p>
+                          <p className="text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7] truncate">
+                            {act.subtitle}
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleActionClick(act)}
+                        className="shrink-0 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
+                      >
+                        {act.ctaLabel}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {priorityResult.actions.length > 3 && (
+                <div className="pt-1 border-t border-[#142B5F]/8 dark:border-white/10 flex justify-end">
                   <button
                     type="button"
                     onClick={() => setShowAllActions((v) => !v)}
@@ -539,118 +690,102 @@ export function StudentSummaryV9View({
                   >
                     <span>
                       {showAllActions
-                        ? 'إخفاء بقية الإجراءات'
-                        : `عرض جميع الإجراءات (+${priorityResult.actions.length - 1})`}
+                        ? 'عرض أقل'
+                        : `عرض جميع الإجراءات (+${priorityResult.actions.length - 3})`}
                     </span>
                     <ChevronDown
-                      className={`h-3.5 w-3.5 transition-transform ${showAllActions ? 'rotate-180' : ''}`}
+                      className={`h-3 w-3 transition-transform ${showAllActions ? 'rotate-180' : ''}`}
                     />
                   </button>
-                )}
-              </div>
-            </article>
-
-            {showAllActions && priorityResult.actions.length > 1 && (
-              <div className="space-y-1.5">
-                {priorityResult.actions.slice(1).map((act) => (
-                  <div
-                    key={act.id}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/22 bg-white dark:bg-[#10264A] px-3 py-2"
-                  >
-                    <div className="min-w-0">
-                      <span className="text-[9px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
-                        {act.levelLabel} · {act.sourceLabel}
-                      </span>
-                      <p className="text-[11px] font-bold text-[#142B5F] dark:text-white truncate">
-                        {act.title}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleActionClick(act)}
-                      className="shrink-0 rounded-lg border border-[#0E7C86]/35 px-2.5 py-1 text-[10px] font-bold text-[#142B5F] dark:text-white hover:bg-[#0E7C86] hover:text-white cursor-pointer transition-colors"
-                    >
-                      {act.ctaLabel}
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+                </div>
+              )}
+            </div>
+          )
         ) : hasDataFailure ? (
-          <p className="rounded-xl border border-amber-300/60 bg-amber-50/70 dark:bg-amber-950/30 p-3 text-[11px] font-bold text-amber-900 dark:text-amber-200">
+          <p className="rounded-xl border border-amber-300/60 bg-amber-50/70 dark:bg-amber-950/30 p-2.5 text-[10.5px] font-bold text-amber-900 dark:text-amber-200">
             تعذر تحميل بعض المصادر؛ لا يمكن التأكد من خلو حسابك من الإجراءات حتى اكتمال التحميل.
           </p>
         ) : (
-          <div className="rounded-xl border border-[#0E7C86]/25 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-3.5 flex items-center gap-2.5">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#0E7C86] text-white">
-              <CheckCircle2 className="h-4 w-4 text-white" aria-hidden="true" />
-            </span>
-            <div>
-              <p className="text-[11.5px] font-bold text-[#142B5F] dark:text-white">
-                لا توجد إجراءات مطلوبة منك حالياً
-              </p>
-              <p className="text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
-                جميع ملفاتك وطلباتك في حالة مستقرة. يمكنك استكشاف فرص جديدة أو متابعة تعلمك.
-              </p>
-            </div>
+          <div className="rounded-xl bg-[#F4F8F9] dark:bg-[#0B1529]/65 px-3 py-2.5 flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
+            <p className="text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+              لا توجد إجراءات مطلوبة منك حالياً — جميع ملفاتك وطلباتك في حالة مستقرة.
+            </p>
           </div>
         )}
       </SummarySectionCard>
 
-      {/* CARD 3: مواعيدي القادمة (Confirmed Deadlines Only — Replaces Settings Calendar) */}
+      {/* CARD 3: مواعيدي القادمة */}
       <SummarySectionCard
         title="مواعيدي القادمة"
         icon={CalendarClock}
-        metaLabel={`${upcomingDeadlines.length} موعد مؤكد`}
-        action={
-          upcomingDeadlines.length > 3 ? (
-            <button
-              type="button"
-              onClick={() => setShowAllDeadlines((v) => !v)}
-              className="text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
-            >
-              {showAllDeadlines ? 'عرض أقل' : 'عرض الكل'}
-            </button>
-          ) : undefined
+        metaLabel={
+          upcomingDeadlines.length === 0
+            ? '0 موعد مؤكد'
+            : formatArabicCount(upcomingDeadlines.length, 'موعد', 'مواعيد')
         }
       >
         {upcomingDeadlines.length === 0 ? (
-          <p className="rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/22 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-3 text-center text-[10.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
-            لا توجد مواعيد إغلاق أو خدمات مؤكدة مسجلة حالياً. تظهر هنا تلقائياً مواعيد المنح والخدمات عند إضافتها.
-          </p>
+          <div className="rounded-xl bg-[#F4F7F9] dark:bg-[#0B1529]/65 px-3 py-2.5 flex items-center gap-2">
+            <Calendar className="h-3.5 w-3.5 shrink-0 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
+            <span className="text-[10.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+              لا توجد مواعيد قادمة حالياً.
+            </span>
+          </div>
         ) : (
-          <div className="space-y-1.5">
-            {(showAllDeadlines ? upcomingDeadlines : upcomingDeadlines.slice(0, 3)).map((dl) => (
-              <button
-                key={dl.id}
-                type="button"
-                onClick={() =>
-                  dl.targetTab === 'SERVICES' && dl.kind === 'SERVICE_DUE'
-                    ? onOpenServiceRequest(dl.targetEntityId)
-                    : onNavigateTab(dl.targetTab)
-                }
-                className="w-full flex items-center justify-between gap-2.5 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] px-3 py-2 text-right cursor-pointer transition-colors"
-              >
-                <div className="min-w-0">
-                  <span className="block text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
-                    {dl.kindLabel}
-                    {dl.timezoneLabel ? ` (${dl.timezoneLabel})` : ''}
-                  </span>
-                  <span className="block text-[11px] font-bold text-[#142B5F] dark:text-white truncate">
-                    {dl.title}
-                  </span>
-                </div>
-                <span className="shrink-0 text-left">
-                  <strong className="block text-[11px] font-extrabold text-[#142B5F] dark:text-white tabular-nums">
-                    {dl.dateLabel}
-                  </strong>
-                  <span className="block text-[9px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
-                    {dl.daysRemaining <= 0 ? 'اليوم' : `بعد ${dl.daysRemaining} يوم`}
-                  </span>
-                </span>
-              </button>
-            ))}
+          <div>
+            <div className="divide-y divide-[#142B5F]/8 dark:divide-white/10">
+              {(showAllDeadlines ? upcomingDeadlines : upcomingDeadlines.slice(0, 3)).map((dl) => {
+                const { day, month } = splitArabicDayMonth(dl.dueAt);
+                return (
+                  <button
+                    key={dl.id}
+                    type="button"
+                    onClick={() =>
+                      dl.targetTab === 'SERVICES' && dl.kind === 'SERVICE_DUE'
+                        ? onOpenServiceRequest(dl.targetEntityId)
+                        : onNavigateTab(dl.targetTab)
+                    }
+                    className="w-full flex items-center justify-between gap-2.5 py-2 first:pt-0 last:pb-0 text-right hover:bg-[#F7FAFB] dark:hover:bg-[#0B1529]/40 rounded-lg px-1 -mx-1 cursor-pointer transition-colors"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="w-11 shrink-0 rounded-xl bg-[#EDF6F7] dark:bg-[#0E7C86]/20 py-1.5 px-1 text-center">
+                        <strong className="block text-[13px] font-extrabold text-[#0E7C86] dark:text-[#38C6D4] tabular-nums leading-none">
+                          {day}
+                        </strong>
+                        <span className="block text-[9px] font-bold text-[#0E7C86]/85 dark:text-[#38C6D4]/85 mt-0.5 truncate">
+                          {month}
+                        </span>
+                      </span>
+                      <div className="min-w-0">
+                        <span className="block text-[11.5px] font-bold text-[#142B5F] dark:text-white truncate">
+                          {dl.title}
+                        </span>
+                        <span className="block text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7] mt-0.5">
+                          {dl.kindLabel}
+                          {dl.timezoneLabel ? ` · ${dl.timezoneLabel}` : ''}
+                        </span>
+                      </div>
+                    </div>
+                    <span className="shrink-0 text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4] tabular-nums">
+                      {dl.daysRemaining <= 0 ? 'اليوم' : `بعد ${dl.daysRemaining} يوم`}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            {upcomingDeadlines.length > 3 && (
+              <div className="mt-2 pt-2 border-t border-[#142B5F]/8 dark:border-white/10 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setShowAllDeadlines((v) => !v)}
+                  className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
+                >
+                  <span>{showAllDeadlines ? 'عرض أقل' : 'عرض الكل'}</span>
+                  <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+                </button>
+              </div>
+            )}
           </div>
         )}
       </SummarySectionCard>
@@ -659,27 +794,60 @@ export function StudentSummaryV9View({
       <SummarySectionCard
         title="ملفي الأكاديمي"
         icon={GraduationCap}
-        metaLabel={`اكتمال ${profileCompletion.percentage}%`}
-        action={
-          <button
-            type="button"
-            onClick={() => onNavigateTab('OPPORTUNITIES')}
-            className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] hover:bg-[#142B5F] px-2.5 text-[10px] font-bold text-white cursor-pointer"
-          >
-            <span>{profileCompletion.percentage < 100 ? 'استكمال الملف' : 'عرض الملف'}</span>
-            <ChevronLeft className="h-3 w-3 text-white" aria-hidden="true" />
-          </button>
+        metaLabel={
+          <span className="text-[13px] sm:text-[14px] font-extrabold text-[#0E7C86] dark:text-[#38C6D4] tabular-nums">
+            {profileCompletion.percentage}%
+          </span>
         }
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
-          <span className="font-bold text-[#142B5F] dark:text-white">
+        <div className="space-y-2.5">
+          <progress
+            dir="rtl"
+            value={profileCompletion.percentage}
+            max={100}
+            aria-label={`اكتمال ملفي الأكاديمي ${profileCompletion.percentage}%`}
+            className="mn-workspace-progress mn-workspace-progress--frost"
+          />
+
+          <p className="text-[10px] sm:text-[10.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
             {profileCompletion.filledCount} من {profileCompletion.totalCount} بيانات أساسية مكتملة
-          </span>
-          <span className="font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
-            {profileCompletion.missingKeyFields[0]
-              ? `الحقل المقترح استكماله: ${profileCompletion.missingKeyFields[0].label}`
-              : 'ملفك الأكاديمي مكتمل ويغذي مطابقة المنح والخدمات.'}
-          </span>
+          </p>
+
+          <div className="pt-2 border-t border-[#142B5F]/8 dark:border-white/10 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              {profileCompletion.missingKeyFields[0] ? (
+                <>
+                  <span className="block text-[9.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+                    الحقل المقترح استكماله
+                  </span>
+                  <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+                    <Globe className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{profileCompletion.missingKeyFields[0].label}</span>
+                  </span>
+                </>
+              ) : (
+                <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>ملفك الأكاديمي مكتمل</span>
+                </span>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onNavigateTab('OPPORTUNITIES')}
+              className="shrink-0 inline-flex items-center gap-1 rounded-full bg-[#0E7C86] hover:bg-[#142B5F] px-3.5 py-1.5 text-[10.5px] font-bold text-white cursor-pointer transition-colors"
+            >
+              <span>{profileCompletion.percentage < 100 ? 'استكمال الملف' : 'عرض الملف'}</span>
+              <ArrowLeft className="h-3 w-3 text-white" aria-hidden="true" />
+            </button>
+          </div>
+
+          {profileCompletion.filledCount === 0 && (
+            <p className="rounded-xl bg-[#F4F7F9] dark:bg-[#0B1529]/65 px-3 py-2 text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+              ابدأ بتحديد جنسيتك لتحسين مطابقة الفرص.
+            </p>
+          )}
         </div>
       </SummarySectionCard>
 
@@ -687,47 +855,83 @@ export function StudentSummaryV9View({
       <SummarySectionCard
         title="تقديماتي"
         icon={Compass}
-        metaLabel={`${activeTrackers.length} نشط`}
-        action={
-          <button
-            type="button"
-            onClick={() => onNavigateTab('OPPORTUNITIES')}
-            className="text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
-          >
-            عرض الكل
-          </button>
+        metaLabel={
+          activeTrackers.length === 0
+            ? '0 نشط'
+            : formatArabicCount(activeTrackers.length, 'تقديم', 'تقديمات')
         }
       >
         {activeTrackers.length === 0 ? (
-          <p className="text-[10.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
-            لا توجد تقديمات نشطة حالياً. يمكنك فتح ملف تقديم لأي منحة من قسم «رحلتي الدراسية».
-          </p>
+          <div className="space-y-2.5">
+            <p className="text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] py-1">
+              لا توجد تقديمات نشطة حالياً.
+            </p>
+            <div className="pt-2 border-t border-[#142B5F]/8 dark:border-white/10 flex justify-end">
+              <button
+                type="button"
+                onClick={() => onNavigateTab('OPPORTUNITIES')}
+                className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
+              >
+                <span>عرض الكل</span>
+                <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
         ) : (
-          <div className="space-y-1.5">
-            {activeTrackers.slice(0, 3).map((tracker) => {
-              const totalTasks = tracker.checklist?.length ?? 0;
-              const doneTasks = (tracker.checklist ?? []).filter((c) => c.completed).length;
-              const pct = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : null;
-              return (
-                <button
-                  key={tracker.id}
-                  type="button"
-                  onClick={() => onNavigateTab('OPPORTUNITIES')}
-                  className="w-full flex items-center justify-between gap-2 rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/22 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 px-3 py-2 text-right cursor-pointer"
-                >
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-bold text-[#142B5F] dark:text-white truncate">
-                      {tracker.owner?.displayName || 'ملف تقديم منحة'}
-                    </p>
-                    <span className="text-[9.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
-                      المرحلة: {tracker.stage}
-                      {pct !== null ? ` · جاهزية المهام ${pct}%` : ''}
+          <div>
+            <div className="divide-y divide-[#142B5F]/8 dark:divide-white/10">
+              {activeTrackers.slice(0, 3).map((tracker) => {
+                const stageMeta = TRACKER_STAGE_LABEL_AR[tracker.stage] ?? {
+                  badge: tracker.stage,
+                  hint: 'ملف تقديم نشط',
+                };
+                const totalTasks = tracker.checklist?.length ?? 0;
+                const doneTasks = (tracker.checklist ?? []).filter((c) => c.completed).length;
+                const subtitle =
+                  totalTasks > 0
+                    ? `${stageMeta.hint} (${doneTasks}/${totalTasks})`
+                    : stageMeta.hint;
+                return (
+                  <button
+                    key={tracker.id}
+                    type="button"
+                    onClick={() => onNavigateTab('OPPORTUNITIES')}
+                    className="w-full flex items-center justify-between gap-2.5 py-2 first:pt-0 last:pb-0 text-right hover:bg-[#F7FAFB] dark:hover:bg-[#0B1529]/40 rounded-lg px-1 -mx-1 cursor-pointer transition-colors"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#EDF6F7] dark:bg-[#0E7C86]/20 text-[#0E7C86] dark:text-[#38C6D4]">
+                        {tracker.stage === 'SUBMITTED' || tracker.stage === 'ACCEPTED' ? (
+                          <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
+                        ) : (
+                          <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                        )}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-[11.5px] font-bold text-[#142B5F] dark:text-white truncate">
+                          {tracker.owner?.displayName || 'ملف تقديم منحة'}
+                        </p>
+                        <span className="block text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7] truncate">
+                          {subtitle}
+                        </span>
+                      </div>
+                    </div>
+                    <span className="shrink-0 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+                      {stageMeta.badge}
                     </span>
-                  </div>
-                  <ChevronLeft className="h-3.5 w-3.5 shrink-0 text-[#0E7C86]" />
-                </button>
-              );
-            })}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="mt-2 pt-2 border-t border-[#142B5F]/8 dark:border-white/10 flex justify-end">
+              <button
+                type="button"
+                onClick={() => onNavigateTab('OPPORTUNITIES')}
+                className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
+              >
+                <span>جميع تقديماتي</span>
+                <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+              </button>
+            </div>
           </div>
         )}
       </SummarySectionCard>
@@ -736,169 +940,279 @@ export function StudentSummaryV9View({
       <SummarySectionCard
         title="خدماتي"
         icon={BriefcaseBusiness}
-        metaLabel={`${activeServices.length} جارٍ`}
-        action={
-          <button
-            type="button"
-            onClick={() => onNavigateTab('SERVICES')}
-            className="text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
-          >
-            جميع طلباتي
-          </button>
+        metaLabel={
+          displayedServices.length === 0
+            ? '0 جارٍ'
+            : formatArabicCount(activeServices.length || displayedServices.length, 'طلب', 'طلبات')
         }
       >
-        {activeServices.length === 0 ? (
-          <p className="text-[10.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
-            لا توجد طلبات خدمات جارية حالياً. يمكنك طلب أي خدمة من الكتالوج الموحد داخل «خدماتي».
-          </p>
-        ) : (
-          <div className="space-y-1.5">
-            {activeServices.slice(0, 3).map((req) => (
+        {displayedServices.length === 0 ? (
+          <div className="space-y-2.5">
+            <p className="text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] py-1">
+              لا توجد طلبات خدمات جارية.
+            </p>
+            <div className="pt-2 border-t border-[#142B5F]/8 dark:border-white/10 flex justify-end">
               <button
-                key={req.id}
                 type="button"
-                onClick={() => onOpenServiceRequest(req.id)}
-                className="w-full flex items-center justify-between gap-2 rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/22 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 px-3 py-2 text-right cursor-pointer"
+                onClick={() => onNavigateTab('SERVICES')}
+                className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
               >
-                <div className="min-w-0">
-                  <p className="text-[11px] font-bold text-[#142B5F] dark:text-white truncate">
-                    {typeof req.requestParameters?.serviceTitle === 'string'
-                      ? req.requestParameters.serviceTitle
-                      : `طلب خدمة #${req.publicId}`}
-                  </p>
-                  <span className="text-[9.5px] font-semibold text-[#0E7C86] dark:text-[#38C6D4]">
-                    #{req.publicId} · {SERVICE_STATUS_LABEL_AR[req.status] || req.status}
-                  </span>
-                </div>
-                <ChevronLeft className="h-3.5 w-3.5 shrink-0 text-[#0E7C86]" />
+                <span>جميع طلباتي</span>
+                <ArrowLeft className="h-3 w-3" aria-hidden="true" />
               </button>
-            ))}
+            </div>
+          </div>
+        ) : (
+          <div>
+            <div className="divide-y divide-[#142B5F]/8 dark:divide-white/10">
+              {displayedServices.map((req) => {
+                const isDeliverableReady =
+                  req.status === 'READY_FOR_DELIVERY' || req.status === 'COMPLETED';
+                const subtitle = isDeliverableReady
+                  ? 'المخرج جاهز للاستلام'
+                  : `طلب رقم ${req.publicId}`;
+                return (
+                  <button
+                    key={req.id}
+                    type="button"
+                    onClick={() => onOpenServiceRequest(req.id)}
+                    className="w-full flex items-center justify-between gap-2.5 py-2 first:pt-0 last:pb-0 text-right hover:bg-[#F7FAFB] dark:hover:bg-[#0B1529]/40 rounded-lg px-1 -mx-1 cursor-pointer transition-colors"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#EDF6F7] dark:bg-[#0E7C86]/20 text-[#0E7C86] dark:text-[#38C6D4]">
+                        {isDeliverableReady ? (
+                          <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        ) : (
+                          <BriefcaseBusiness className="h-3.5 w-3.5" aria-hidden="true" />
+                        )}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-[11.5px] font-bold text-[#142B5F] dark:text-white truncate">
+                          {typeof req.requestParameters?.serviceTitle === 'string'
+                            ? req.requestParameters.serviceTitle
+                            : `طلب خدمة #${req.publicId}`}
+                        </p>
+                        <span className="block text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7] truncate">
+                          {subtitle}
+                        </span>
+                      </div>
+                    </div>
+                    <span className="shrink-0 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+                      {SERVICE_STATUS_LABEL_AR[req.status] || req.status}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="mt-2 pt-2 border-t border-[#142B5F]/8 dark:border-white/10 flex justify-end">
+              <button
+                type="button"
+                onClick={() => onNavigateTab('SERVICES')}
+                className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
+              >
+                <span>جميع طلباتي</span>
+                <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+              </button>
+            </div>
           </div>
         )}
       </SummarySectionCard>
 
-      {/* CARD 7: متابعة التعلم (Only shown when a resumable course exists!) */}
-      {resumableCourse && (
-        <SummarySectionCard
-          title="متابعة التعلم"
-          icon={BookOpen}
-          metaLabel={`${Math.min(100, Math.max(0, resumableCourse.progressPercentage))}%`}
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-3">
-            <div className="min-w-0 flex-1">
-              <h4 className="text-[11.5px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white truncate">
-                {resumableCourse.courseName}
-              </h4>
-              <progress
-                dir="rtl"
-                value={Math.min(100, Math.max(0, resumableCourse.progressPercentage))}
-                max={100}
-                aria-label={`تقدم دورة ${resumableCourse.courseName}`}
-                className="mn-workspace-progress mt-2"
-              />
+      {/* CARD 7: تعلمي (Always visible: Clean empty state OR course progress cards + certificates footer) */}
+      <SummarySectionCard
+        title="تعلمي"
+        icon={BookOpen}
+        metaLabel={formatArabicCount(allEnrollments.length, 'دورة', 'دورات')}
+      >
+        {coursesForCard.length === 0 ? (
+          <div className="space-y-2.5">
+            <p className="text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] py-1">
+              لا توجد دورات مسجلة حالياً.
+            </p>
+            <div className="pt-2 border-t border-[#142B5F]/8 dark:border-white/10 flex justify-end">
+              <button
+                type="button"
+                onClick={() => onNavigateTab('LEARNING')}
+                className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
+              >
+                <span>تصفح الدورات</span>
+                <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+              </button>
             </div>
-            <Link
-              to={`../student/courses/${encodeURIComponent(resumableCourse.courseId)}`}
-              className="mn-workspace-btn-sm shrink-0 inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] hover:bg-[#142B5F] px-3 text-[10.5px] font-bold text-white"
-            >
-              <span>متابعة آخر درس</span>
-              <ArrowLeft className="h-3 w-3 text-white" aria-hidden="true" />
-            </Link>
           </div>
-        </SummarySectionCard>
-      )}
+        ) : (
+          <div className="space-y-2.5">
+            <div className="inline-flex items-center gap-1.5 text-[10.5px] font-bold text-[#5C707C] dark:text-[#9BB4C7]">
+              <span className="grid h-4 w-4 place-items-center rounded-full bg-[#0E7C86] text-white">
+                <Play className="h-2 w-2 fill-current" aria-hidden="true" />
+              </span>
+              <span>متابعة التعلم</span>
+            </div>
 
-      {/* CARD 8: فرص مناسبة لك (V9 Explainable 3D Matcher) */}
+            <div className="space-y-2">
+              {coursesForCard.slice(0, 2).map((course) => {
+                const pct = Math.min(100, Math.max(0, Math.round(course.progressPercentage)));
+                return (
+                  <div
+                    key={course.enrollmentId || course.courseId}
+                    className="rounded-xl bg-[#F5F9FA] dark:bg-[#0B1529]/60 border border-[#142B5F]/8 dark:border-[#7EAEE5]/20 p-2.5 space-y-2"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-start gap-2 min-w-0">
+                        <BookOpen
+                          className="h-3.5 w-3.5 shrink-0 text-[#0E7C86] dark:text-[#38C6D4] mt-0.5"
+                          aria-hidden="true"
+                        />
+                        <div className="min-w-0">
+                          <h4 className="text-[11.5px] font-bold text-[#142B5F] dark:text-white truncate">
+                            {course.courseName}
+                          </h4>
+                          <p className="text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+                            {pct >= 100 ? 'مكتملة' : `التقدم الحالي ${pct}%`}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="shrink-0 text-[11px] font-extrabold text-[#0E7C86] dark:text-[#38C6D4] tabular-nums">
+                        {pct}%
+                      </span>
+                    </div>
+
+                    <progress
+                      dir="rtl"
+                      value={pct}
+                      max={100}
+                      aria-label={`تقدم دورة ${course.courseName}`}
+                      className="mn-workspace-progress"
+                    />
+
+                    <div className="flex justify-end">
+                      <Link
+                        to={`../student/courses/${encodeURIComponent(course.courseId)}`}
+                        className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline"
+                      >
+                        <span>متابعة الدورة</span>
+                        <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="pt-2 border-t border-[#142B5F]/8 dark:border-white/10 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold text-[#5C707C] dark:text-[#9BB4C7]">
+                <Award className="h-3.5 w-3.5 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
+                <span>
+                  {issuedCertificatesCount === 0
+                    ? 'لا توجد شهادات مكتسبة بعد'
+                    : issuedCertificatesCount === 1
+                      ? 'شهادة واحدة مكتسبة'
+                      : issuedCertificatesCount === 2
+                        ? 'شهادتان مكتسبتان'
+                        : `${issuedCertificatesCount} شهادات مكتسبة`}
+                </span>
+              </span>
+              <button
+                type="button"
+                onClick={() => onNavigateTab('LEARNING')}
+                className="text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
+              >
+                عرض الشهادات
+              </button>
+            </div>
+          </div>
+        )}
+      </SummarySectionCard>
+
+      {/* CARD 8: فرص مناسبة لك */}
       <SummarySectionCard
         title="فرص مناسبة لك"
-        icon={Sparkles}
+        icon={Target}
         metaLabel={
-          matchedOpportunities.length > 0 ? `${matchedOpportunities.length} فرصة مقترحة` : 'محرك المطابقة'
-        }
-        action={
-          <button
-            type="button"
-            onClick={() => onNavigateTab('OPPORTUNITIES')}
-            className="text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
-          >
-            استكشاف الكل
-          </button>
+          matchedOpportunities.length > 0
+            ? formatArabicCount(matchedOpportunities.length, 'فرصة', 'فرص')
+            : 'محرك المطابقة'
         }
       >
         {matchesLoading ? (
-          <p className="text-[10.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+          <p className="text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] py-1">
             جارٍ تقييم ملاءمة المنح والفرص لملفك الأكاديمي...
           </p>
         ) : matchedOpportunities.length === 0 ? (
-          <div className="rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/22 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-3 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-[10.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
-              أكمل بياناتك الأساسية (الجنسية، الدرجة المستهدفة، الدول المفضلة) لعرض ترشيحات مفسّرة بالمنح المتاحة.
+          <div className="rounded-xl bg-[#F4F7F9] dark:bg-[#0B1529]/65 p-3 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+              أكمل بياناتك الأساسية لعرض فرص ومنح مطابقة لملفك.
             </p>
             <button
               type="button"
               onClick={() => onNavigateTab('OPPORTUNITIES')}
-              className="rounded-lg bg-[#0E7C86] px-2.5 py-1 text-[10px] font-bold text-white cursor-pointer"
+              className="rounded-full bg-[#0E7C86] hover:bg-[#142B5F] px-3 py-1 text-[10px] font-bold text-white cursor-pointer transition-colors"
             >
-              تحديث ملفي
+              استكشاف الفرص
             </button>
           </div>
         ) : (
           <div className="space-y-2">
-            {matchedOpportunities.map(({ scholarship, evaluation }) => (
+            {matchedOpportunities.map(({ scholarship, degreeSummary, fundingSummary, evaluation }) => (
               <div
                 key={scholarship.publicId || scholarship.slug}
-                className="rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/22 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-2.5 space-y-1.5"
+                className="rounded-xl bg-[#F5F9FA] dark:bg-[#0B1529]/60 border border-[#142B5F]/8 dark:border-[#7EAEE5]/20 p-2.5 space-y-1.5"
               >
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <Link
-                      to={`/scholarships/${encodeURIComponent(scholarship.slug || scholarship.publicId)}`}
-                      className="text-[11px] sm:text-[11.5px] font-bold text-[#142B5F] dark:text-white hover:text-[#0E7C86] block truncate"
-                    >
-                      {scholarship.displayName || scholarship.canonicalName}
-                    </Link>
-                    <span className="text-[9.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
-                      {scholarship.providerName || scholarship.studyCountryLabel || 'منحة أكاديمية'}
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-start gap-2 min-w-0 flex-1">
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#E6F4F5] dark:bg-[#0E7C86]/20 text-[#0E7C86] dark:text-[#38C6D4]">
+                      <Globe className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>
+                    <div className="min-w-0 flex-1">
+                      <Link
+                        to={`/scholarships/${encodeURIComponent(scholarship.slug || scholarship.publicId)}`}
+                        className="text-[11.5px] font-bold text-[#142B5F] dark:text-white hover:text-[#0E7C86] block truncate"
+                      >
+                        {scholarship.displayName || scholarship.canonicalName}
+                      </Link>
+                      <span className="block text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7] truncate">
+                        {[degreeSummary, fundingSummary].filter(Boolean).join(' · ')}
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-1 shrink-0">
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[9px] font-bold ${
-                        evaluation.eligibility === 'ELIGIBLE'
-                          ? 'bg-[#0E7C86]/15 text-[#0E7C86] dark:text-[#38C6D4]'
-                          : 'bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-200'
-                      }`}
-                    >
-                      {evaluation.eligibilityLabel}
-                    </span>
-                    {evaluation.fitScore !== null && (
-                      <span className="rounded-full bg-[#142B5F]/10 dark:bg-white/10 px-2 py-0.5 text-[9px] font-bold text-[#142B5F] dark:text-white tabular-nums">
-                        ملاءمة {evaluation.fitScore}%
+                  <div className="shrink-0 text-left">
+                    {evaluation.fitScore !== null ? (
+                      <span className="text-[10.5px] font-extrabold text-[#0E7C86] dark:text-[#38C6D4] tabular-nums whitespace-nowrap">
+                        {evaluation.fitScore}% مطابقة
+                      </span>
+                    ) : (
+                      <span className="text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+                        {evaluation.eligibilityLabel}
                       </span>
                     )}
                   </div>
                 </div>
-                {(evaluation.matchedPoints[0] || evaluation.missingData[0]) && (
-                  <p className="text-[9.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+
+                <div className="flex items-center justify-between gap-2 pt-0.5">
+                  <span className="text-[9.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] truncate">
                     {evaluation.matchedPoints[0]
                       ? `✓ ${evaluation.matchedPoints[0]}`
-                      : `• ${evaluation.missingData[0]}`}
-                  </p>
-                )}
+                      : evaluation.missingData[0]
+                        ? `• ${evaluation.missingData[0]}`
+                        : scholarship.studyCountryLabel || 'منحة معتمدة'}
+                  </span>
+                  <Link
+                    to={`/scholarships/${encodeURIComponent(scholarship.slug || scholarship.publicId)}`}
+                    className="shrink-0 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline"
+                  >
+                    عرض التفاصيل
+                  </Link>
+                </div>
               </div>
             ))}
-            <p className="text-[9.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
-              نسبة الملاءمة ليست احتمال القبول. يتم تقييم الأهلية والملاءمة وجاهزية المستندات بشكل مستقل.
-            </p>
           </div>
         )}
       </SummarySectionCard>
 
-      {/* CARD 9: آخر النشاطات (Deduplicated Feed) */}
+      {/* CARD 9: نشاطي الأخير */}
       <SummarySectionCard
-        title="آخر النشاطات"
+        title="نشاطي الأخير"
         icon={HistoryIcon}
-        metaLabel={`${recentActivities.length} تحديث`}
         action={
           recentActivities.length > 4 ? (
             <button
@@ -912,27 +1226,24 @@ export function StudentSummaryV9View({
         }
       >
         {recentActivities.length === 0 ? (
-          <p className="text-[10.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+          <p className="text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] py-1">
             ستظهر هنا أحدث نشاطاتك وتحديثات ملفك وطلباتك.
           </p>
         ) : (
-          <ul className="space-y-1.5">
+          <ul className="divide-y divide-[#142B5F]/8 dark:divide-white/10">
             {(showAllActivities ? recentActivities : recentActivities.slice(0, 4)).map((act) => (
               <li
                 key={act.id}
-                className="flex items-center justify-between gap-2 rounded-xl border border-[#142B5F]/8 dark:border-[#7EAEE5]/20 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2"
+                className="flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0"
               >
                 <span className="flex items-center gap-2 min-w-0">
-                  <Clock3 className="h-3.5 w-3.5 shrink-0 text-[#0E7C86]" aria-hidden="true" />
-                  <span className="text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white truncate">
+                  {renderActivityIcon(act.title, act.entityType)}
+                  <span className="text-[11px] font-bold text-[#142B5F] dark:text-white truncate">
                     {act.title}
                   </span>
                 </span>
-                <time className="shrink-0 text-[9.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
-                  {new Date(act.occurredAt).toLocaleDateString('ar', {
-                    day: 'numeric',
-                    month: 'short',
-                  })}
+                <time className="shrink-0 text-[9.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
+                  {formatArabicRelativeTime(act.occurredAt)}
                 </time>
               </li>
             ))}

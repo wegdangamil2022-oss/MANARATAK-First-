@@ -32,7 +32,12 @@ import {
   readRefreshCookie,
   setAuthCookies,
   readRememberMeCookie,
+  STUDENT_SESSION_IDLE_TTL_SECONDS,
+  STUDENT_SESSION_MAX_LIFETIME_SECONDS,
+  STAFF_SESSION_DEFAULT_TTL_SECONDS,
+  STAFF_SESSION_REMEMBER_TTL_SECONDS,
 } from '../../security/HttpOnlyAuthCookies.js';
+import type { AuthSessionTokens, SessionCreationOptions, SessionRotationOptions } from '@manaratak/core';
 import type {
   ChangePasswordUseCase,
   DisablePasswordCredentialUseCase,
@@ -94,6 +99,108 @@ export class AuthRouter {
       next();
     });
     const responseFormatter = new ResponseFormatter('v1');
+    const inFlightRefreshes = new Map<string, Promise<AuthSessionTokens>>();
+
+    const isTransientAuthStorageError = (error: unknown): boolean => {
+      if (!error || typeof error !== 'object') return false;
+      const err = error as { code?: unknown; message?: unknown; name?: unknown };
+      const code = typeof err.code === 'string' ? err.code : '';
+      const message = typeof err.message === 'string' ? err.message : '';
+      if (
+        code === 'P1001' ||
+        code === 'P1002' ||
+        code === 'P1008' ||
+        code === 'P1017' ||
+        code === 'P2024' ||
+        code === 'P2034' ||
+        code === 'ECONNREFUSED' ||
+        code === 'ECONNRESET' ||
+        code === 'ETIMEDOUT' ||
+        code === 'EPIPE' ||
+        code === '57P01' ||
+        code === '57P02' ||
+        code === '57P03' ||
+        code === '08001' ||
+        code === '08003' ||
+        code === '08006'
+      ) {
+        return true;
+      }
+      return (
+        message === 'AUTHENTICATION_STATE_UNAVAILABLE' ||
+        /Can't reach database server|Connection terminated|Connection refused|Timed out fetching a new connection|database system is shutting down/i.test(
+          message,
+        )
+      );
+    };
+
+    const summarizeDeviceLabel = (userAgentRaw: string | undefined): string => {
+      const ua = (userAgentRaw || '').trim();
+      if (!ua) return 'متصفح ويب';
+      const browser = /Edg\//i.test(ua)
+        ? 'Edge'
+        : /OPR\//i.test(ua)
+          ? 'Opera'
+          : /Chrome\//i.test(ua) && !/Chromium/i.test(ua)
+            ? 'Chrome'
+            : /Firefox\//i.test(ua)
+              ? 'Firefox'
+              : /Safari\//i.test(ua) && !/Chrome\//i.test(ua)
+                ? 'Safari'
+                : 'متصفح';
+      const os = /iPhone|iPad|iOS/i.test(ua)
+        ? 'iOS'
+        : /Android/i.test(ua)
+          ? 'Android'
+          : /Windows/i.test(ua)
+            ? 'Windows'
+            : /Mac OS X|Macintosh/i.test(ua)
+              ? 'macOS'
+              : /Linux/i.test(ua)
+                ? 'Linux'
+                : '';
+      return os ? `${browser} — ${os}` : browser;
+    };
+
+    const extractSessionClientMetadata = (req: Request) => {
+      const rawUa = typeof req.headers['user-agent'] === 'string' ? req.headers['user-agent'].trim() : '';
+      const rawIp = (req.ip || req.socket?.remoteAddress || '').trim();
+      return {
+        userAgent: rawUa ? rawUa.slice(0, 512) : null,
+        deviceLabel: summarizeDeviceLabel(rawUa),
+        ipAddress: rawIp ? rawIp.slice(0, 64) : null,
+      };
+    };
+
+    const isStrictStudentAssignments = (assignments: Array<{ roleId: string }>): boolean =>
+      assignments.length > 0 && assignments.every((role) => role.roleId === 'student');
+
+    const buildStudentPersistentSessionOptions = (req: Request): SessionCreationOptions => ({
+      sessionTtlSeconds: STUDENT_SESSION_IDLE_TTL_SECONDS,
+      slidingTtlSeconds: STUDENT_SESSION_IDLE_TTL_SECONDS,
+      absoluteMaxLifetimeSeconds: STUDENT_SESSION_MAX_LIFETIME_SECONDS,
+      sessionPolicy: 'STUDENT_PERSISTENT',
+      ...extractSessionClientMetadata(req),
+    });
+
+    const buildStaffStrictSessionOptions = (req: Request, rememberMe?: boolean): SessionCreationOptions => {
+      const ttl = rememberMe ? STAFF_SESSION_REMEMBER_TTL_SECONDS : STAFF_SESSION_DEFAULT_TTL_SECONDS;
+      return {
+        sessionTtlSeconds: ttl,
+        slidingTtlSeconds: null,
+        absoluteMaxLifetimeSeconds: ttl,
+        sessionPolicy: 'STAFF_STRICT',
+        ...extractSessionClientMetadata(req),
+      };
+    };
+
+    const computeRemainingRefreshMaxAgeMs = (tokens: AuthSessionTokens, fallbackSeconds: number): number => {
+      if (tokens.expiresAt instanceof Date) {
+        const remainingMs = tokens.expiresAt.getTime() - Date.now();
+        if (remainingMs > 0) return remainingMs;
+      }
+      return fallbackSeconds * 1000;
+    };
     const credentialCsrfGuard = (req: Request, res: Response, next: NextFunction) => {
       if (readAccessCookie(req) && !readRefreshCookie(req)) {
         res.status(403).json({ error: { code: 'CSRF_SESSION_REQUIRED' } });
@@ -492,7 +599,16 @@ export class AuthRouter {
         const token = securityService.generateCsrfToken(refreshToken);
         res.setHeader('X-CSRF-Token', token);
         res.status(200).json(responseFormatter.success({ csrfToken: token }));
-      } catch {
+      } catch (error) {
+        if (isTransientAuthStorageError(error)) {
+          res.status(503).json(
+            responseFormatter.error({
+              code: 'AUTH_UNAVAILABLE',
+              message: 'Authentication is temporarily unavailable.',
+            }),
+          );
+          return;
+        }
         clearAuthCookies(res);
         res.status(401).json(
           responseFormatter.error({
@@ -757,20 +873,31 @@ export class AuthRouter {
           return;
         }
 
-        let tokens;
+        const identityId = identity.id.toString();
+        const preloadedAssignments = roleAssignmentRepository
+          ? await roleAssignmentRepository.findByIdentityId(identityId)
+          : undefined;
+        const isStrictStudent = preloadedAssignments
+          ? isStrictStudentAssignments(preloadedAssignments)
+          : false;
+
+        let tokens: AuthSessionTokens;
         try {
-          const sessionTtlSeconds = rememberMe ? 30 * 24 * 60 * 60 : 7 * 24 * 60 * 60;
+          const sessionPolicyInput = isStrictStudent
+            ? buildStudentPersistentSessionOptions(req)
+            : preloadedAssignments !== undefined
+              ? buildStaffStrictSessionOptions(req, !!rememberMe)
+              : rememberMe
+                ? 30 * 24 * 60 * 60
+                : 7 * 24 * 60 * 60;
           tokens = await (authService as any).login(
-            identity.id.toString(),
+            identityId,
             password,
-            sessionTtlSeconds,
+            sessionPolicyInput,
             mfaCode,
           );
         } catch (authError) {
-          if (
-            authError instanceof Error &&
-            authError.message === 'AUTHENTICATION_STATE_UNAVAILABLE'
-          ) {
+          if (isTransientAuthStorageError(authError)) {
             res.status(503).json(
               responseFormatter.error({
                 code: 'AUTH_UNAVAILABLE',
@@ -794,11 +921,30 @@ export class AuthRouter {
           return;
         }
 
-        setAuthCookies(res, tokens, !!rememberMe);
+        if (isStrictStudent || tokens.sessionPolicy === 'STUDENT_PERSISTENT') {
+          setAuthCookies(res, tokens, {
+            persistent: true,
+            refreshMaxAgeMs: computeRemainingRefreshMaxAgeMs(
+              tokens,
+              STUDENT_SESSION_IDLE_TTL_SECONDS,
+            ),
+          });
+        } else if (preloadedAssignments !== undefined) {
+          setAuthCookies(res, tokens, {
+            persistent: Boolean(rememberMe),
+            refreshMaxAgeMs: computeRemainingRefreshMaxAgeMs(
+              tokens,
+              rememberMe ? STAFF_SESSION_REMEMBER_TTL_SECONDS : STAFF_SESSION_DEFAULT_TTL_SECONDS,
+            ),
+          });
+        } else {
+          setAuthCookies(res, tokens, !!rememberMe);
+        }
         const identitySummary = await buildAuthenticatedIdentityPayload(
           req,
-          identity.id.toString(),
+          identityId,
           identity,
+          preloadedAssignments,
         ).catch(() => null);
         res.status(200).json(
           responseFormatter.success({
@@ -833,14 +979,78 @@ export class AuthRouter {
           return;
         }
         const rememberMe = readRememberMeCookie(req);
-        const tokens = await authService.refreshTokens(refreshToken);
-        setAuthCookies(res, tokens, rememberMe);
+        const flightKey = createHash('sha256').update(refreshToken).digest('hex');
+        let pendingRefresh = inFlightRefreshes.get(flightKey);
+        if (!pendingRefresh) {
+          pendingRefresh = (async () => {
+            let rotationOptions: SessionRotationOptions | undefined;
+            if (sessionManager && roleAssignmentRepository) {
+              const existingSession = await sessionManager.findRefreshSession(refreshToken);
+              const clientMeta = extractSessionClientMetadata(req);
+              if (existingSession && (!existingSession.sessionPolicy || existingSession.sessionPolicy === 'STANDARD')) {
+                const roles = await roleAssignmentRepository.findByIdentityId(existingSession.userId);
+                if (isStrictStudentAssignments(roles)) {
+                  rotationOptions = {
+                    ...clientMeta,
+                    upgradePolicyIfStandard: {
+                      sessionPolicy: 'STUDENT_PERSISTENT',
+                      slidingTtlSeconds: STUDENT_SESSION_IDLE_TTL_SECONDS,
+                      absoluteMaxLifetimeSeconds: STUDENT_SESSION_MAX_LIFETIME_SECONDS,
+                    },
+                  };
+                } else {
+                  rotationOptions = clientMeta;
+                }
+              } else if (existingSession) {
+                rotationOptions = clientMeta;
+              }
+            }
+            return rotationOptions !== undefined
+              ? await authService.refreshTokens(refreshToken, rotationOptions)
+              : await authService.refreshTokens(refreshToken);
+          })();
+          inFlightRefreshes.set(flightKey, pendingRefresh);
+          pendingRefresh.finally(() => {
+            if (inFlightRefreshes.get(flightKey) === pendingRefresh) {
+              inFlightRefreshes.delete(flightKey);
+            }
+          }).catch(() => {});
+        }
+        const tokens = await pendingRefresh;
+        if (tokens.sessionPolicy === 'STUDENT_PERSISTENT') {
+          setAuthCookies(res, tokens, {
+            persistent: true,
+            refreshMaxAgeMs: computeRemainingRefreshMaxAgeMs(
+              tokens,
+              STUDENT_SESSION_IDLE_TTL_SECONDS,
+            ),
+          });
+        } else if (tokens.sessionPolicy === 'STAFF_STRICT') {
+          setAuthCookies(res, tokens, {
+            persistent: rememberMe,
+            refreshMaxAgeMs: computeRemainingRefreshMaxAgeMs(
+              tokens,
+              rememberMe ? STAFF_SESSION_REMEMBER_TTL_SECONDS : STAFF_SESSION_DEFAULT_TTL_SECONDS,
+            ),
+          });
+        } else {
+          setAuthCookies(res, tokens, rememberMe);
+        }
         res.status(200).json(
           responseFormatter.success({
             authenticated: true,
           }),
         );
-      } catch {
+      } catch (error) {
+        if (isTransientAuthStorageError(error)) {
+          res.status(503).json(
+            responseFormatter.error({
+              code: 'AUTH_UNAVAILABLE',
+              message: 'Authentication is temporarily unavailable.',
+            }),
+          );
+          return;
+        }
         clearAuthCookies(res);
         res.status(401).json(
           responseFormatter.error({
@@ -1027,9 +1237,18 @@ export class AuthRouter {
               isStrictStudent &&
               typeof (authService as any).issueSessionForVerifiedIdentity === 'function'
                 ? (authService as any)
-                    .issueSessionForVerifiedIdentity(result.identityId, 30 * 24 * 60 * 60)
-                    .then((tokens: any) => {
-                      setAuthCookies(res, tokens, true);
+                    .issueSessionForVerifiedIdentity(
+                      result.identityId,
+                      buildStudentPersistentSessionOptions(req),
+                    )
+                    .then((tokens: AuthSessionTokens) => {
+                      setAuthCookies(res, tokens, {
+                        persistent: true,
+                        refreshMaxAgeMs: computeRemainingRefreshMaxAgeMs(
+                          tokens,
+                          STUDENT_SESSION_IDLE_TTL_SECONDS,
+                        ),
+                      });
                       authenticated = true;
                     })
                     .catch(() => {
@@ -1312,11 +1531,17 @@ export class AuthRouter {
             return;
           }
 
-          const tokens = await (authService as any).issueSessionForVerifiedIdentity(
+          const tokens: AuthSessionTokens = await (authService as any).issueSessionForVerifiedIdentity(
             authResult.identityId,
-            30 * 24 * 60 * 60,
+            buildStudentPersistentSessionOptions(req),
           );
-          setAuthCookies(res, tokens, true);
+          setAuthCookies(res, tokens, {
+            persistent: true,
+            refreshMaxAgeMs: computeRemainingRefreshMaxAgeMs(
+              tokens,
+              STUDENT_SESSION_IDLE_TTL_SECONDS,
+            ),
+          });
           res.redirect(302, `${publicWebUrl}/${locale}/student?auth=google`);
         } catch (error: any) {
           const allowedCodes = new Set([

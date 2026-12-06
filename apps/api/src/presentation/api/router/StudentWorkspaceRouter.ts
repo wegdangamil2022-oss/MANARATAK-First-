@@ -1526,6 +1526,7 @@ export class StudentWorkspaceRouter {
               applicationOpportunityId: linkOpportunityId,
               cycleId: body.cycleId ?? null,
               opportunityKind: body.opportunityKind,
+              opportunityTitle: body.wizardMetadata?.sourceTitle ?? null,
               addOnServices: body.addOnServices,
               requirements: body.requirements,
               linkedAssetIds: body.linkedAssetIds,

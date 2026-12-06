@@ -127,7 +127,6 @@ export const AuthPage: React.FC<AuthPageProps> = ({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [rememberMe, setRememberMe] = useState(true);
   const [mfaCode, setMfaCode] = useState('');
   const [mfaRequired, setMfaRequired] = useState(false);
   const [verificationCode, setVerificationCode] = useState('');
@@ -535,7 +534,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
     }
     setSubmitting(true);
     try {
-      const loginResult = await ApiClient.login(email.trim(), password, rememberMe, mfaCode || undefined);
+      const loginResult = await ApiClient.login(email.trim(), password, mfaCode || undefined);
       setPassword('');
       setMfaCode('');
       await finishLiveAuthentication(loginResult?.identity);
@@ -880,22 +879,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
               </>
             )}
 
-            {isLogin && (
-              <>
-                <div className="flex items-center justify-between gap-2 pt-0.5">
-                  <label className="flex items-center gap-2 text-[10.5px] font-bold text-[#5C707C] dark:text-[#9BB4C7] cursor-pointer select-none">
-                    <input
-                      type="checkbox"
-                      checked={rememberMe}
-                      disabled={submitting}
-                      onChange={(e) => setRememberMe(e.target.checked)}
-                      className="h-3.5 w-3.5 rounded border-[#142B5F]/25 text-[#0E7C86] focus:ring-[#0E7C86]"
-                    />
-                    <span>البقاء مسجلاً على هذا الجهاز (لمدة 30 يوماً)</span>
-                  </label>
-                </div>
-
-                {mfaRequired && (
+            {isLogin && mfaRequired && (
                   <div>
                     <label className="block text-[10.5px] font-bold text-[#142B5F] dark:text-[#EDF5F5] mb-1">
                       رمز تطبيق المصادقة (6 أرقام)
@@ -918,8 +902,6 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                       />
                     </div>
                   </div>
-                )}
-              </>
             )}
 
             <div className="pt-1.5">
