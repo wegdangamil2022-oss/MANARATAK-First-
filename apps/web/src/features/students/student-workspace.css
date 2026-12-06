@@ -984,3 +984,21 @@
 .dark .mn-workspace-progress::-moz-progress-bar {
   background: linear-gradient(270deg, #0E7C86 0%, #38C6D4 100%);
 }
+
+/* Unified Chat («مراسلاتي») Cairo font & compact mobile sizing overrides */
+.mn-student-workspace .mn-chat-composer-input,
+.mn-student-workspace .mn-chat-composer-input::placeholder {
+  font-family: 'Cairo', 'Noto Sans Arabic', sans-serif !important;
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+}
+.mn-student-workspace .mn-chat-search-input,
+.mn-student-workspace .mn-chat-search-input::placeholder {
+  font-family: 'Cairo', 'Noto Sans Arabic', sans-serif !important;
+  font-size: 11px !important;
+  line-height: 1.4 !important;
+}
+.mn-student-workspace .mn-chat-search-input {
+  min-height: 32px !important;
+  height: 32px !important;
+}

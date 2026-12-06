@@ -8,6 +8,8 @@ import {useTranslation} from '../../i18n/I18nProvider';
 import {StudentPrivateToolResult} from './StudentPrivateToolResult';
 import { StudentApplicationDocuments } from './StudentApplicationDocuments';
 import {
+  clearUnifiedChatCache,
+  primeUnifiedChatCache,
   StudentDirectMessagingHub,
   type UnifiedChatContextRequest,
 } from './StudentDirectMessagingHub';
@@ -128,6 +130,7 @@ export function primeStudentWorkspaceCache(patch: Omit<WarmStudentWorkspaceCache
 
 export function clearStudentWorkspaceCache(): void {
   memoryStudentCache = null;
+  clearUnifiedChatCache();
   if (typeof window === 'undefined' || !window.sessionStorage) return;
   try {
     window.sessionStorage.removeItem(STUDENT_CACHE_KEY);
@@ -336,16 +339,24 @@ export function StudentWorkspacePage({
     };
   }, []);
 
-  // Load real unread messages badge count from the unified permanent thread
+  // Load real unread messages badge count & pre-warm the unified permanent thread cache
+  // so opening or returning to «مراسلاتي» renders instantly with zero loading spinner.
   useEffect(() => {
     if (!studentReferenceId) return;
     let active = true;
-    ApiClient.getMyUnifiedThread({ limit: 1 })
+    ApiClient.getMyUnifiedThread({ limit: 80 })
       .then((res) => {
-        if (active) setUnreadMessagesCount(res.thread.studentUnreadCount ?? 0);
+        if (!active) return;
+        setUnreadMessagesCount(res.thread.studentUnreadCount ?? 0);
+        primeUnifiedChatCache(
+          studentReferenceId,
+          res.thread,
+          res.attachments ?? [],
+          Boolean((res.thread as { hasMore?: boolean }).hasMore),
+        );
       })
       .catch(() => {
-        // Keep 0 on transient error
+        // Keep current state on transient error
       });
     return () => {
       active = false;
@@ -1562,6 +1573,7 @@ export function StudentWorkspacePage({
         {/* TAB 3: مراسلاتي (V4.0 Standalone Single Permanent Chat with فريق منارتك) */}
         {tab === 'MESSAGES' && (
           <StudentDirectMessagingHub
+            studentReferenceId={workspace.studentReferenceId}
             studentDisplayName={workspace.displayName || identity?.displayName}
             contextRequest={chatContextRequest}
             onClearContextRequest={() => setChatContextRequest(null)}

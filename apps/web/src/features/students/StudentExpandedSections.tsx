@@ -395,6 +395,11 @@ export function SummarySectionCard({
         aria-hidden="true"
         className="pointer-events-none absolute top-0 inset-x-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#142B5F]/28 dark:via-[#DFC276]/35 to-transparent"
       />
+      {/* Light start-edge line (RTL right side) subtly signaling a new section */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-3 right-0 w-[2px] rounded-full bg-gradient-to-b from-[#0E7C86]/48 via-[#142B5F]/22 to-[#0E7C86]/10 dark:from-[#38C6D4]/55 dark:via-[#7EAEE5]/30 dark:to-[#38C6D4]/12"
+      />
 
       <div className="relative z-10 flex min-w-0 items-center justify-between gap-2 mb-2.5 sm:mb-3">
         <div className="flex min-w-0 flex-1 items-center gap-2">

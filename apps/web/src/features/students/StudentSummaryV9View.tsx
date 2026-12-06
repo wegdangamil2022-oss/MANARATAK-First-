@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   Award,
   BookOpen,
-  Bookmark,
   BriefcaseBusiness,
   Calendar,
   CalendarClock,
@@ -44,6 +43,7 @@ import {
 } from './studentAccountBriefLogic';
 import {
   SummarySectionCard,
+  WorkspaceTabCanopy,
   type AcademicProfileDraft,
 } from './StudentExpandedSections';
 import type { StudentWorkspaceTab } from './StudentWorkspaceShell';
@@ -110,6 +110,22 @@ function formatArabicCount(count: number, singular: string, plural: string): str
   if (count === 0) return `0 ${singular}`;
   if (count === 1) return `1 ${singular}`;
   return `${count} ${plural}`;
+}
+
+function formatArabicFundingSummary(
+  isFullyFunded?: boolean | null,
+  fundingTypeCode?: string | null,
+): string {
+  if (isFullyFunded) return 'تمويل كامل';
+  const raw = (fundingTypeCode || '').trim();
+  if (!raw) return 'تمويل جزئي';
+  const upper = raw.toUpperCase();
+  if (upper.includes('FULL')) return 'تمويل كامل';
+  if (upper.includes('PARTIAL')) return 'تمويل جزئي';
+  if (upper.includes('TUITION')) return 'إعفاء رسوم';
+  if (upper.includes('STIPEND')) return 'راتب شهري';
+  if (upper.includes('SELF')) return 'تمويل ذاتي';
+  return raw;
 }
 
 /**
@@ -279,7 +295,7 @@ export function StudentSummaryV9View({
         id: item.id,
         title: item.title,
         occurredAt: item.occurredAt,
-        entityType: item.entityType,
+        entityType: item.entityType ?? undefined,
       });
     }
     return unique.sort((a, b) => b.occurredAt.localeCompare(a.occurredAt));
@@ -333,8 +349,9 @@ export function StudentSummaryV9View({
         );
         return {
           scholarship: s,
-          degreeSummary: degreeLevels[0] || '',
-          fundingSummary: s.isFullyFunded ? 'تمويل كامل' : (s.fundingTypeCode || 'تمويل جزئي'),
+          countrySummary: s.studyCountryLabel || s.countrySourceLabel || 'دولي',
+          degreeSummary: degreeLevels[0] || 'متعدد الدرجات',
+          fundingSummary: formatArabicFundingSummary(s.isFullyFunded, s.fundingTypeCode),
           evaluation: evalResult,
         };
       })
@@ -422,17 +439,6 @@ export function StudentSummaryV9View({
       return <GraduationCap className="h-3 w-3 text-white" aria-hidden="true" />;
     }
     return <FileCheck2 className="h-3 w-3 text-white" aria-hidden="true" />;
-  };
-
-  const renderActivityIcon = (title: string, entityType?: string) => {
-    const key = `${entityType || ''} ${title}`.toLowerCase();
-    if (/حفظ|محفوظ|saved|bookmark/.test(key)) {
-      return <Bookmark className="h-3 w-3 text-white" aria-hidden="true" />;
-    }
-    if (/ملف|مستند|مخرج|طلب|service|document/.test(key)) {
-      return <FileText className="h-3 w-3 text-white" aria-hidden="true" />;
-    }
-    return <CheckCircle2 className="h-3 w-3 text-white" aria-hidden="true" />;
   };
 
   const coursesForCard = inProgressCourses.length > 0 ? inProgressCourses : allEnrollments;
@@ -528,11 +534,11 @@ export function StudentSummaryV9View({
           </div>
         )}
 
-      {/* CARD 1: نظرة عامة — Compact Solid Petrol KPI Icons & "خدمات نشطة" */}
-      <SummarySectionCard
+      {/* CARD 1: نظرة عامة — Signature U-Cap Top-to-Sides Line Matching All Primary Sections */}
+      <WorkspaceTabCanopy
         title="نظرة عامة"
         icon={LayoutDashboard}
-        action={
+        actions={
           <div className="flex items-center gap-1.5">
             <button
               type="button"
@@ -553,7 +559,7 @@ export function StudentSummaryV9View({
           </div>
         }
       >
-        <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
+        <div className="mt-2.5 grid grid-cols-2 gap-1.5 sm:gap-2">
           {overviewKpis.map((kpi) => {
             const Icon = kpi.icon;
             return (
@@ -581,9 +587,9 @@ export function StudentSummaryV9View({
             );
           })}
         </div>
-      </SummarySectionCard>
+      </WorkspaceTabCanopy>
 
-      {/* CARD 2: يتطلب انتباهك — Official #F6F8FA Box + Solid Petrol Icons */}
+      {/* CARD 2: يتطلب انتباهك — Compact, Low-Profile Official #F6F8FA Box */}
       <SummarySectionCard
         title="يتطلب انتباهك"
         icon={AlertTriangle}
@@ -596,36 +602,32 @@ export function StudentSummaryV9View({
         }
       >
         {priorityResult.primary ? (
-          <div className="space-y-2">
-            <article className={`${OFFICIAL_INNER_BOX} p-3 space-y-2`}>
-              <div className="flex items-start gap-2.5">
-                <span className={PETROL_ICON_BADGE}>
+          <div className="space-y-1.5">
+            <article className={`${OFFICIAL_INNER_BOX} px-3 py-2 space-y-1`}>
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="grid h-5 w-5 shrink-0 place-items-center rounded-md bg-[#0E7C86] text-white">
                   {renderActionRowIcon(priorityResult.primary.id)}
                 </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <h4 className="text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white leading-snug">
-                      {priorityResult.primary.title}
-                    </h4>
-                    {priorityResult.primary.level === 'OPTIONAL' && (
-                      <span className="shrink-0 text-[10.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
-                        اختياري
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-1 text-[11px] sm:text-[11.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] leading-relaxed">
-                    {priorityResult.primary.subtitle}
-                  </p>
-                </div>
+                <h4 className="min-w-0 flex-1 text-[11.5px] sm:text-[12px] font-bold text-[#142B5F] dark:text-white leading-snug truncate">
+                  {priorityResult.primary.title}
+                </h4>
+                {priorityResult.primary.level === 'DEVELOPMENT' && (
+                  <span className="shrink-0 text-[10px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+                    اختياري
+                  </span>
+                )}
               </div>
-              <div className="pt-1.5 border-t border-[#142B5F]/10 dark:border-[#7EAEE5]/20 flex items-center justify-end">
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pr-7">
+                <p className="text-[10.5px] sm:text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] leading-snug">
+                  {priorityResult.primary.subtitle}
+                </p>
                 <button
                   type="button"
                   onClick={() => handleActionClick(priorityResult.primary!)}
-                  className="inline-flex items-center gap-1 text-[11px] sm:text-[11.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:text-[#142B5F] cursor-pointer transition-colors"
+                  className="shrink-0 inline-flex items-center gap-1 text-[10.5px] sm:text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:text-[#142B5F] cursor-pointer transition-colors"
                 >
                   <span>{priorityResult.primary.ctaLabel}</span>
-                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ArrowLeft className="h-3 w-3" aria-hidden="true" />
                 </button>
               </div>
             </article>
@@ -717,7 +719,7 @@ export function StudentSummaryV9View({
         ) : (
           <div className="space-y-2">
             {(showAllDeadlines ? upcomingDeadlines : upcomingDeadlines.slice(0, 3)).map((dl) => {
-              const { day, month } = splitArabicDayMonth(dl.dueAt);
+              const { day, month } = splitArabicDayMonth(dl.dateIso);
               return (
                 <button
                   key={dl.id}
@@ -1117,7 +1119,7 @@ export function StudentSummaryV9View({
         )}
       </SummarySectionCard>
 
-      {/* CARD 8: فرص مناسبة لك — Clean Spacious Official #F6F8FA Redesign (Zero Overflow / Zero Crowding) */}
+      {/* CARD 8: فرص مناسبة لك — White Opportunity Card + Official #F6F8FA Boxes for Country, Degree, Funding & View Details */}
       <SummarySectionCard
         title="فرص مناسبة لك"
         icon={Target}
@@ -1155,63 +1157,79 @@ export function StudentSummaryV9View({
             </button>
           </div>
         ) : (
-          <div className="space-y-2">
-            {matchedOpportunities.map(({ scholarship, degreeSummary, fundingSummary, evaluation }) => (
-              <article
-                key={scholarship.publicId || scholarship.slug}
-                className={`${OFFICIAL_INNER_BOX} p-3 space-y-2 overflow-hidden`}
-              >
-                {/* Row 1: Solid Petrol icon + Full-width clean scholarship title (wraps cleanly up to 2 lines, never overflows) */}
-                <div className="flex items-start gap-2 min-w-0">
-                  <span className={`${PETROL_ICON_BADGE} mt-0.5`}>
-                    <Globe className="h-3 w-3 text-white" aria-hidden="true" />
-                  </span>
-                  <Link
-                    to={`/scholarships/${encodeURIComponent(scholarship.slug || scholarship.publicId)}`}
-                    className="min-w-0 flex-1 text-[11.5px] sm:text-[12px] font-bold text-[#142B5F] dark:text-white hover:text-[#0E7C86] leading-snug line-clamp-2 break-words"
-                  >
-                    {scholarship.displayName || scholarship.canonicalName}
-                  </Link>
-                </div>
+          <div className="space-y-2.5">
+            {matchedOpportunities.map(
+              ({ scholarship, countrySummary, degreeSummary, fundingSummary, evaluation }) => (
+                <article
+                  key={scholarship.publicId || scholarship.slug}
+                  className="rounded-xl bg-white dark:bg-[#0E2244] border border-[#142B5F]/14 dark:border-[#7EAEE5]/28 p-2.5 sm:p-3 space-y-2 shadow-[0_1px_5px_rgba(20,43,95,0.045)] overflow-hidden"
+                >
+                  {/* Row 1: Solid Petrol icon + Clean Title + Compact Match Pill */}
+                  <div className="flex items-start justify-between gap-2 min-w-0">
+                    <div className="flex items-start gap-2 min-w-0 flex-1">
+                      <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md bg-[#0E7C86] text-white">
+                        <Globe className="h-2.5 w-2.5 text-white" aria-hidden="true" />
+                      </span>
+                      <Link
+                        to={`/scholarships/${encodeURIComponent(scholarship.slug || scholarship.publicId)}`}
+                        className="min-w-0 flex-1 text-[11.5px] sm:text-[12px] font-bold text-[#142B5F] dark:text-white hover:text-[#0E7C86] leading-snug line-clamp-2 break-words"
+                      >
+                        {scholarship.displayName || scholarship.canonicalName}
+                      </Link>
+                    </div>
+                    <span className="shrink-0 rounded-lg bg-[#F6F8FA] dark:bg-[#0B1529]/80 border border-[#0E7C86]/25 px-2 py-0.5 text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4] tabular-nums whitespace-nowrap">
+                      {evaluation.fitScore !== null
+                        ? `مطابقة ${evaluation.fitScore}%`
+                        : evaluation.eligibilityLabel}
+                    </span>
+                  </div>
 
-                {/* Row 2: Degree / funding metadata on RIGHT + match indicator on LEFT */}
-                <div className="flex items-center justify-between gap-2">
-                  <span className="min-w-0 truncate text-[10.5px] sm:text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
-                    {[scholarship.studyCountryLabel, degreeSummary, fundingSummary]
-                      .filter(Boolean)
-                      .join(' · ') || 'منحة دراسية معتمدة'}
-                  </span>
-                  <span className="shrink-0 rounded-md bg-[#0E7C86]/12 dark:bg-[#38C6D4]/15 px-2 py-0.5 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] tabular-nums whitespace-nowrap">
-                    {evaluation.fitScore !== null
-                      ? `مطابقة ${evaluation.fitScore}%`
-                      : evaluation.eligibilityLabel}
-                  </span>
-                </div>
+                  {/* Row 2: Distributed Official #F6F8FA Mini-Boxes (الدولة · الدرجة · التمويل) */}
+                  <div className="grid grid-cols-3 gap-1.5">
+                    <div className="rounded-lg bg-[#F6F8FA] dark:bg-[#0B1529]/80 border border-[#142B5F]/10 dark:border-[#7EAEE5]/20 px-2 py-1.5 text-center min-w-0">
+                      <span className="block text-[9px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+                        الدولة
+                      </span>
+                      <span className="block text-[10.5px] font-bold text-[#142B5F] dark:text-white truncate">
+                        {countrySummary}
+                      </span>
+                    </div>
+                    <div className="rounded-lg bg-[#F6F8FA] dark:bg-[#0B1529]/80 border border-[#142B5F]/10 dark:border-[#7EAEE5]/20 px-2 py-1.5 text-center min-w-0">
+                      <span className="block text-[9px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+                        الدرجة
+                      </span>
+                      <span className="block text-[10.5px] font-bold text-[#142B5F] dark:text-white truncate">
+                        {degreeSummary}
+                      </span>
+                    </div>
+                    <div className="rounded-lg bg-[#F6F8FA] dark:bg-[#0B1529]/80 border border-[#142B5F]/10 dark:border-[#7EAEE5]/20 px-2 py-1.5 text-center min-w-0">
+                      <span className="block text-[9px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+                        التمويل
+                      </span>
+                      <span className="block text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] truncate">
+                        {fundingSummary}
+                      </span>
+                    </div>
+                  </div>
 
-                {/* Row 3: Subtle divider + single reason + details link */}
-                <div className="pt-2 border-t border-[#142B5F]/10 dark:border-[#7EAEE5]/20 flex items-center justify-between gap-2">
-                  <span className="min-w-0 truncate text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
-                    {evaluation.matchedPoints[0]
-                      ? `✓ ${evaluation.matchedPoints[0]}`
-                      : evaluation.missingData[0]
-                        ? `• ${evaluation.missingData[0]}`
-                        : 'فرصة مرشّحة حسب ملفك'}
-                  </span>
-                  <Link
-                    to={`/scholarships/${encodeURIComponent(scholarship.slug || scholarship.publicId)}`}
-                    className="shrink-0 inline-flex items-center gap-1 text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline whitespace-nowrap"
-                  >
-                    <span>عرض التفاصيل</span>
-                    <ArrowLeft className="h-3 w-3" aria-hidden="true" />
-                  </Link>
-                </div>
-              </article>
-            ))}
+                  {/* Row 3: Official #F6F8FA Details Action Box (no target-degree clutter) */}
+                  <div className="flex items-center justify-end">
+                    <Link
+                      to={`/scholarships/${encodeURIComponent(scholarship.slug || scholarship.publicId)}`}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#F6F8FA] dark:bg-[#0B1529]/80 border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 hover:border-[#0E7C86] hover:bg-[#0E7C86] text-[#0E7C86] dark:text-[#38C6D4] hover:text-white px-3 py-1 text-[10.5px] font-bold transition-colors whitespace-nowrap"
+                    >
+                      <span>عرض التفاصيل</span>
+                      <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </article>
+              ),
+            )}
           </div>
         )}
       </SummarySectionCard>
 
-      {/* CARD 9: نشاطي الأخير — Every Item Inside Official #F6F8FA Box + Solid Petrol Icon */}
+      {/* CARD 9: نشاطي الأخير — Official #F6F8FA Boxes + Light Double-Circle Bullet (No Icons) + Natural Font Size */}
       <SummarySectionCard
         title="نشاطي الأخير"
         icon={HistoryIcon}
@@ -1228,11 +1246,14 @@ export function StudentSummaryV9View({
         }
       >
         {recentActivities.length === 0 ? (
-          <div className={`${OFFICIAL_INNER_BOX} px-3 py-2.5 flex items-center gap-2.5`}>
-            <span className={PETROL_ICON_BADGE}>
-              <HistoryIcon className="h-3 w-3 text-white" aria-hidden="true" />
+          <div className={`${OFFICIAL_INNER_BOX} px-3 py-2 flex items-center gap-2.5`}>
+            <span
+              aria-hidden="true"
+              className="inline-flex h-3 w-3 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#0E7C86]/65 dark:border-[#38C6D4]/75 bg-[#0E7C86]/10 dark:bg-[#38C6D4]/15"
+            >
+              <span className="h-1 w-1 rounded-full bg-[#0E7C86] dark:bg-[#38C6D4]" />
             </span>
-            <p className="text-[11.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+            <p className="text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
               ستظهر هنا أحدث نشاطاتك وتحديثات ملفك وطلباتك.
             </p>
           </div>
@@ -1241,17 +1262,20 @@ export function StudentSummaryV9View({
             {(showAllActivities ? recentActivities : recentActivities.slice(0, 4)).map((act) => (
               <li
                 key={act.id}
-                className={`${OFFICIAL_INNER_BOX} flex items-center justify-between gap-2.5 px-3 py-2.5`}
+                className={`${OFFICIAL_INNER_BOX} flex items-center justify-between gap-2.5 px-3 py-2`}
               >
                 <span className="flex items-center gap-2.5 min-w-0">
-                  <span className={PETROL_ICON_BADGE}>
-                    {renderActivityIcon(act.title, act.entityType)}
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-3 w-3 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#0E7C86]/65 dark:border-[#38C6D4]/75 bg-[#0E7C86]/10 dark:bg-[#38C6D4]/15"
+                  >
+                    <span className="h-1 w-1 rounded-full bg-[#0E7C86] dark:bg-[#38C6D4]" />
                   </span>
-                  <span className="text-[11.5px] sm:text-[12px] font-bold text-[#142B5F] dark:text-white leading-snug line-clamp-2">
+                  <span className="text-[11px] font-semibold text-[#142B5F] dark:text-[#F1F5F9] leading-snug line-clamp-2">
                     {act.title}
                   </span>
                 </span>
-                <time className="shrink-0 text-[10.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] tabular-nums whitespace-nowrap">
+                <time className="shrink-0 text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7] tabular-nums whitespace-nowrap">
                   {formatArabicRelativeTime(act.occurredAt)}
                 </time>
               </li>

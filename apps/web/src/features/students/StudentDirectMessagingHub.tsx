@@ -38,6 +38,88 @@ import { formatAttachmentSize, parseSupportMessageBody } from './supportAttachme
 const ActiveApi = isLiveStudentAccountEnabled() ? LiveApiClient : PreviewStudentApiClient;
 
 const DRAFT_STORAGE_KEY = 'mn_student_unified_chat_draft_v9';
+const UNIFIED_CHAT_CACHE_KEY = 'mn_student_unified_chat_cache_v1';
+const UNIFIED_CHAT_CACHE_TTL_MS = 15 * 60 * 1000;
+
+interface UnifiedChatCacheSnapshot {
+  studentReferenceId: string | null;
+  thread: UnifiedStudentThreadDto;
+  attachments: UnifiedThreadAttachmentDto[];
+  hasMoreOlder: boolean;
+  savedAt: number;
+}
+
+let memoryUnifiedChatCache: UnifiedChatCacheSnapshot | null = null;
+
+function readWarmUnifiedThreadCache(
+  studentReferenceId?: string | null,
+): UnifiedChatCacheSnapshot | null {
+  const matchesOwner = (snap: UnifiedChatCacheSnapshot | null): snap is UnifiedChatCacheSnapshot => {
+    if (!snap || !snap.thread) return false;
+    if (Date.now() - snap.savedAt > UNIFIED_CHAT_CACHE_TTL_MS) return false;
+    if (studentReferenceId && snap.studentReferenceId && snap.studentReferenceId !== studentReferenceId) {
+      return false;
+    }
+    return true;
+  };
+
+  if (matchesOwner(memoryUnifiedChatCache)) {
+    return memoryUnifiedChatCache;
+  }
+  if (typeof window === 'undefined' || !window.sessionStorage) return null;
+  try {
+    const raw = window.sessionStorage.getItem(UNIFIED_CHAT_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as UnifiedChatCacheSnapshot;
+    if (!matchesOwner(parsed)) return null;
+    memoryUnifiedChatCache = parsed;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writeWarmUnifiedThreadCache(
+  studentReferenceId: string | null | undefined,
+  thread: UnifiedStudentThreadDto,
+  attachments: UnifiedThreadAttachmentDto[],
+  hasMoreOlder: boolean,
+): void {
+  const snap: UnifiedChatCacheSnapshot = {
+    studentReferenceId: studentReferenceId ?? null,
+    thread,
+    attachments,
+    hasMoreOlder,
+    savedAt: Date.now(),
+  };
+  memoryUnifiedChatCache = snap;
+  if (typeof window === 'undefined' || !window.sessionStorage) return;
+  try {
+    window.sessionStorage.setItem(UNIFIED_CHAT_CACHE_KEY, JSON.stringify(snap));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+export function primeUnifiedChatCache(
+  studentReferenceId: string | null | undefined,
+  thread: UnifiedStudentThreadDto,
+  attachments: UnifiedThreadAttachmentDto[],
+  hasMoreOlder: boolean,
+): void {
+  writeWarmUnifiedThreadCache(studentReferenceId, thread, attachments, hasMoreOlder);
+}
+
+export function clearUnifiedChatCache(): void {
+  memoryUnifiedChatCache = null;
+  if (typeof window === 'undefined' || !window.sessionStorage) return;
+  try {
+    window.sessionStorage.removeItem(UNIFIED_CHAT_CACHE_KEY);
+    window.sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
 
 function readChatDraft(): string {
   if (typeof window === 'undefined') return '';
@@ -141,6 +223,7 @@ interface PendingAttachmentItem {
 }
 
 export function StudentDirectMessagingHub({
+  studentReferenceId,
   studentDisplayName,
   contextRequest,
   onClearContextRequest,
@@ -149,6 +232,7 @@ export function StudentDirectMessagingHub({
   onUnreadCountChange,
   onThreadMarkedRead,
 }: {
+  studentReferenceId?: string | null;
   studentDisplayName?: string;
   contextRequest?: UnifiedChatContextRequest | null;
   onClearContextRequest?: () => void;
@@ -157,11 +241,21 @@ export function StudentDirectMessagingHub({
   onUnreadCountChange?: (unreadCount: number) => void;
   onThreadMarkedRead?: () => void;
 }) {
-  const [thread, setThread] = useState<UnifiedStudentThreadDto | null>(null);
-  const [attachments, setAttachments] = useState<UnifiedThreadAttachmentDto[]>([]);
-  const [loading, setLoading] = useState(true);
+  const initialCacheRef = useRef<UnifiedChatCacheSnapshot | null>(
+    readWarmUnifiedThreadCache(studentReferenceId),
+  );
+  const [thread, setThread] = useState<UnifiedStudentThreadDto | null>(
+    () => initialCacheRef.current?.thread ?? null,
+  );
+  const [attachments, setAttachments] = useState<UnifiedThreadAttachmentDto[]>(
+    () => initialCacheRef.current?.attachments ?? [],
+  );
+  const [loading, setLoading] = useState<boolean>(() => !initialCacheRef.current);
+  const [refreshing, setRefreshing] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
-  const [hasMoreOlder, setHasMoreOlder] = useState(false);
+  const [hasMoreOlder, setHasMoreOlder] = useState<boolean>(
+    () => initialCacheRef.current?.hasMoreOlder ?? false,
+  );
   const [loadError, setLoadError] = useState<string | null>(null);
   const [optimisticQueue, setOptimisticQueue] = useState<OptimisticBubble[]>([]);
 
@@ -185,19 +279,28 @@ export function StudentDirectMessagingHub({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const imageInputRef = useRef<HTMLInputElement | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const hasThreadRef = useRef<boolean>(Boolean(initialCacheRef.current));
 
   const loadThread = useCallback(
     async (silent = false) => {
-      if (!silent) setLoading(true);
+      const useSilent = silent || hasThreadRef.current;
+      if (!useSilent) setLoading(true);
+      else setRefreshing(true);
       setLoadError(null);
       try {
         const res = await ActiveApi.getMyUnifiedThread({
           limit: 80,
           ...(filterRequestId ? { requestId: filterRequestId } : {}),
         });
+        const nextHasMore = Boolean((res.thread as { hasMore?: boolean }).hasMore);
+        const nextAttachments = res.attachments ?? [];
         setThread(res.thread);
-        setHasMoreOlder(Boolean((res.thread as { hasMore?: boolean }).hasMore));
-        setAttachments(res.attachments ?? []);
+        setHasMoreOlder(nextHasMore);
+        setAttachments(nextAttachments);
+        hasThreadRef.current = true;
+        if (!filterRequestId) {
+          writeWarmUnifiedThreadCache(studentReferenceId, res.thread, nextAttachments, nextHasMore);
+        }
         onUnreadCountChange?.(res.thread.studentUnreadCount);
 
         if (res.thread.studentUnreadCount > 0) {
@@ -205,25 +308,33 @@ export function StudentDirectMessagingHub({
             .then((counts) => {
               onUnreadCountChange?.(counts.studentUnreadCount);
               onThreadMarkedRead?.();
-              setThread((prev) =>
-                prev ? { ...prev, studentUnreadCount: counts.studentUnreadCount } : prev,
-              );
+              setThread((prev) => {
+                if (!prev) return prev;
+                const updated = { ...prev, studentUnreadCount: counts.studentUnreadCount };
+                if (!filterRequestId) {
+                  writeWarmUnifiedThreadCache(studentReferenceId, updated, nextAttachments, nextHasMore);
+                }
+                return updated;
+              });
             })
             .catch(() => {
               // preserve current count if mark-read failed
             });
         }
       } catch (err) {
-        setLoadError(
-          err instanceof Error
-            ? err.message
-            : 'تعذر تحميل سجل المحادثة الموحدة حالياً. يرجى المحاولة مرة أخرى.',
-        );
+        if (!hasThreadRef.current) {
+          setLoadError(
+            err instanceof Error
+              ? err.message
+              : 'تعذر تحميل سجل المحادثة الموحدة حالياً. يرجى المحاولة مرة أخرى.',
+          );
+        }
       } finally {
-        if (!silent) setLoading(false);
+        setLoading(false);
+        setRefreshing(false);
       }
     },
-    [filterRequestId, onUnreadCountChange, onThreadMarkedRead],
+    [filterRequestId, onUnreadCountChange, onThreadMarkedRead, studentReferenceId],
   );
 
   const handleLoadOlderMessages = async () => {
@@ -237,12 +348,17 @@ export function StudentDirectMessagingHub({
         ...(filterRequestId ? { requestId: filterRequestId } : {}),
       });
       const olderMsgs = res.thread.messages ?? [];
-      setHasMoreOlder(Boolean((res.thread as { hasMore?: boolean }).hasMore));
+      const nextHasMore = Boolean((res.thread as { hasMore?: boolean }).hasMore);
+      setHasMoreOlder(nextHasMore);
       setThread((prev) => {
         if (!prev) return res.thread;
         const existingIds = new Set(prev.messages.map((m) => m.id));
         const merged = [...olderMsgs.filter((m) => !existingIds.has(m.id)), ...prev.messages];
-        return { ...prev, messages: merged };
+        const nextThread = { ...prev, messages: merged };
+        if (!filterRequestId) {
+          writeWarmUnifiedThreadCache(studentReferenceId, nextThread, attachments, nextHasMore);
+        }
+        return nextThread;
       });
     } catch {
       // non-fatal
@@ -252,8 +368,14 @@ export function StudentDirectMessagingHub({
   };
 
   useEffect(() => {
-    void loadThread(false);
-  }, [loadThread]);
+    void loadThread(!filterRequestId && hasThreadRef.current);
+  }, [loadThread, filterRequestId]);
+
+  useEffect(() => {
+    if (thread && !filterRequestId) {
+      writeWarmUnifiedThreadCache(studentReferenceId, thread, attachments, hasMoreOlder);
+    }
+  }, [thread, attachments, hasMoreOlder, filterRequestId, studentReferenceId]);
 
   useEffect(() => {
     saveChatDraft(draft);
@@ -705,8 +827,8 @@ export function StudentDirectMessagingHub({
             <h2 className="text-[13px] sm:text-[14px] font-bold text-white leading-tight truncate">
               فريق منارتك
             </h2>
-            <p className="text-[10px] sm:text-[11px] font-medium text-[#DDEFF2] truncate">
-              الدعم والخدمات الطلابية · محادثة واحدة دائمة لجميع استفساراتك وطلباتك
+            <p className="mt-0.5 text-[10px] sm:text-[11px] font-medium text-[#DDEFF2] leading-snug whitespace-normal font-['Cairo',sans-serif]">
+              الدعم والخدمات الطلابية · محادثة واحدة دائمة
             </p>
           </div>
         </div>
@@ -714,12 +836,12 @@ export function StudentDirectMessagingHub({
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
-            onClick={() => void loadThread(false)}
+            onClick={() => void loadThread(Boolean(thread))}
             aria-label="تحديث المحادثة"
             title="تحديث الرسائل"
             className="grid h-8 w-8 place-items-center rounded-xl bg-white/12 hover:bg-white/22 border border-white/20 text-white cursor-pointer transition-colors"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+            <RefreshCw className={`h-3.5 w-3.5 ${loading || refreshing ? 'animate-spin' : ''}`} aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -800,7 +922,7 @@ export function StudentDirectMessagingHub({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="ابحث داخل رسائلك أو أرقام الطلبات..."
-                className="w-full h-8 rounded-xl border border-[#142B5F]/15 dark:border-[#7EAEE5]/25 bg-white dark:bg-[#10264A] pr-8 pl-3 text-[11px] font-medium text-[#142B5F] dark:text-white outline-none focus:border-[#0E7C86]"
+                className="mn-chat-search-input w-full h-8 rounded-xl border border-[#142B5F]/15 dark:border-[#7EAEE5]/25 bg-white dark:bg-[#10264A] pr-8 pl-3 font-['Cairo',sans-serif] text-[11px] placeholder:text-[11px] font-medium text-[#142B5F] dark:text-white outline-none focus:border-[#0E7C86]"
               />
               <Search className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#0E7C86]" />
             </div>
@@ -1229,7 +1351,7 @@ export function StudentDirectMessagingHub({
           }}
           placeholder="اكتب رسالتك لفريق منارتك..."
           aria-label="اكتب رسالتك لفريق منارتك"
-          className="flex-1 min-h-[38px] max-h-28 resize-none rounded-xl border border-[#142B5F]/15 dark:border-[#7EAEE5]/28 bg-[#F6F8FA] dark:bg-[#0B1529]/80 px-3 py-2 text-[11.5px] sm:text-[12.5px] font-medium text-[#142B5F] dark:text-white placeholder:text-[#5C707C] dark:placeholder:text-[#9BB4C7] outline-none focus:border-[#0E7C86] dark:focus:border-[#38C6D4]"
+          className="mn-chat-composer-input flex-1 min-h-[38px] max-h-28 resize-none rounded-xl border border-[#142B5F]/15 dark:border-[#7EAEE5]/28 bg-[#F6F8FA] dark:bg-[#0B1529]/80 px-3 py-2 font-['Cairo',sans-serif] text-[12px] placeholder:text-[12px] font-medium text-[#142B5F] dark:text-white placeholder:text-[#5C707C] dark:placeholder:text-[#9BB4C7] outline-none focus:border-[#0E7C86] dark:focus:border-[#38C6D4]"
         />
 
         <button
