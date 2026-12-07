@@ -1,3 +1,4 @@
+import '../public-template/template.css';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { resolveBilingualStudentName } from '@manaratak/shared';
@@ -526,9 +527,9 @@ export function CourseLearnerPage() {
     return (
       <div
         dir={dir}
-        className="min-h-screen bg-[var(--mn-page)] text-[var(--mn-heading)] pb-24 font-['Cairo',sans-serif]"
+        className="manaratak-public min-h-screen bg-[#F6F8FA] dark:bg-[#09152F] text-[#142B5F] dark:text-[#F1F5F9] pb-24 font-['Cairo',sans-serif]"
       >
-        <div className="relative mn-search-hero text-white px-3 sm:px-4 pt-5 pb-8 overflow-hidden shadow-xs border-b border-[var(--mn-accent)]/20 mn-inverse">
+        <div className="relative mn-search-hero bg-[linear-gradient(250deg,#142B5F_0%,#142B5F_42%,#0E7C86_82%,#0E7C86_100%)] text-white px-3 sm:px-4 pt-5 pb-8 overflow-hidden shadow-xs border-b border-[#DFC276]/25 mn-inverse">
           <div className="max-w-xl mx-auto text-center relative z-10 space-y-3 pt-2">
             <span className="inline-flex w-12 h-12 rounded-2xl bg-white/10 border border-[#DFC276]/45 text-[#DFC276] items-center justify-center mx-auto">
               <GraduationCap className="w-6 h-6" />
@@ -622,7 +623,7 @@ export function CourseLearnerPage() {
 
     return (
       <div
-        className="min-h-screen bg-[var(--mn-page)] text-[var(--mn-heading)] pb-24 font-['Cairo',sans-serif]"
+        className="manaratak-public min-h-screen bg-[#F6F8FA] dark:bg-[#09152F] text-[#142B5F] dark:text-[#F1F5F9] pb-24 font-['Cairo',sans-serif]"
         dir={dir}
       >
         {/* Top Navy Navbar (Exact CourseStudyRoomView View 2 header) */}
@@ -864,7 +865,7 @@ export function CourseLearnerPage() {
 
     return (
       <div
-        className="min-h-screen bg-[var(--mn-page)] text-[var(--mn-heading)] pb-24 font-['Cairo',sans-serif]"
+        className="manaratak-public min-h-screen bg-[#F6F8FA] dark:bg-[#09152F] text-[#142B5F] dark:text-[#F1F5F9] pb-24 font-['Cairo',sans-serif]"
         dir={dir}
       >
         {/* Top Navy Navbar */}
@@ -1122,22 +1123,22 @@ export function CourseLearnerPage() {
   /* ========================================================================= */
   return (
     <div
-      className="min-h-screen bg-[var(--mn-page)] text-[var(--mn-heading)] pb-24 font-['Cairo',sans-serif] select-none"
+      className="manaratak-public min-h-screen bg-[#F6F8FA] dark:bg-[#09152F] text-[#142B5F] dark:text-[#F1F5F9] pb-24 font-['Cairo',sans-serif] select-none"
       dir={dir}
     >
       {/* 1. TOP NAVY HERO (Exact match to CourseStudyRoomView lines 9219-9302) */}
-      <div className="relative mn-search-hero text-white px-3 sm:px-4 pt-4 pb-6 sm:pb-8 overflow-hidden shadow-xs border-b border-[var(--mn-accent)]/20 mn-inverse">
+      <div className="relative mn-search-hero bg-[linear-gradient(250deg,#142B5F_0%,#142B5F_42%,#0E7C86_82%,#0E7C86_100%)] text-white px-3 sm:px-4 pt-4 pb-6 sm:pb-8 overflow-hidden shadow-xs border-b border-[#DFC276]/25 mn-inverse">
         {/* Subtle Gold Decorative SVG Waves & Dots */}
-        <div className="absolute inset-0 pointer-events-none opacity-20">
+        <div className="absolute inset-0 pointer-events-none opacity-25">
           <svg className="w-full h-full" viewBox="0 0 400 200" fill="none" preserveAspectRatio="none">
-            <path d="M-50,50 Q100,-20 250,60 T550,40" stroke="var(--mn-accent)" strokeWidth="1.5" fill="none" />
-            <path d="M-20,120 Q150,40 300,140 T600,100" stroke="var(--mn-accent)" strokeWidth="1" fill="none" />
-            <circle cx="30" cy="30" r="1" fill="var(--mn-accent)" />
-            <circle cx="45" cy="30" r="1" fill="var(--mn-accent)" />
-            <circle cx="60" cy="30" r="1" fill="var(--mn-accent)" />
-            <circle cx="30" cy="45" r="1" fill="var(--mn-accent)" />
-            <circle cx="45" cy="45" r="1" fill="var(--mn-accent)" />
-            <circle cx="60" cy="45" r="1" fill="var(--mn-accent)" />
+            <path d="M-50,50 Q100,-20 250,60 T550,40" stroke="#DFC276" strokeWidth="1.5" fill="none" />
+            <path d="M-20,120 Q150,40 300,140 T600,100" stroke="#DFC276" strokeWidth="1" fill="none" />
+            <circle cx="30" cy="30" r="1" fill="#DFC276" />
+            <circle cx="45" cy="30" r="1" fill="#DFC276" />
+            <circle cx="60" cy="30" r="1" fill="#DFC276" />
+            <circle cx="30" cy="45" r="1" fill="#DFC276" />
+            <circle cx="45" cy="45" r="1" fill="#DFC276" />
+            <circle cx="60" cy="45" r="1" fill="#DFC276" />
           </svg>
         </div>
 
