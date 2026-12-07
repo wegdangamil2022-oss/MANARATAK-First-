@@ -571,12 +571,37 @@ export function mapCourse(dto: PublicCourseDto): {
     directCourseUrl: dto.directCourseUrl,
     courseContent: dto.courseContent,
     description: dto.description,
-    prerequisites: dto.prerequisites,
-    targetAudience: dto.targetAudience,
+    prerequisites: Array.isArray(dto.prerequisites)
+      ? dto.prerequisites
+      : typeof dto.prerequisites === 'string' && String(dto.prerequisites).trim()
+        ? String(dto.prerequisites)
+            .split(/\r?\n/)
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : undefined,
+    targetAudience: Array.isArray(dto.targetAudience)
+      ? dto.targetAudience
+      : typeof dto.targetAudience === 'string' && String(dto.targetAudience).trim()
+        ? String(dto.targetAudience)
+            .split(/\r?\n/)
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : undefined,
     certificateAvailable: dto.certificateAvailable === true,
-    learningOutcomes: dto.learningOutcomes?.join('\n'),
+    learningOutcomes: Array.isArray(dto.learningOutcomes)
+      ? dto.learningOutcomes.join('\n')
+      : typeof dto.learningOutcomes === 'string'
+        ? dto.learningOutcomes
+        : undefined,
     courseModules: dto.curriculumModules,
-    acquiredSkills: dto.acquiredSkills ?? [],
+    acquiredSkills: Array.isArray(dto.acquiredSkills)
+      ? dto.acquiredSkills
+      : typeof dto.acquiredSkills === 'string'
+        ? String(dto.acquiredSkills)
+            .split(/[،,\n]+/)
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : [],
   };
   const hasArabic = (text?: string | null) => Boolean(text && /[\u0600-\u06FF]/.test(text));
   const hasLatin = (text?: string | null) => Boolean(text && /[A-Za-z]/.test(text));
