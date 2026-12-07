@@ -9,6 +9,8 @@ export interface CourseCompletedEventPayload {
   completedAt: Date | string;
   completionId: string;
   eligibleForCertificate: boolean;
+  recipientNameAr?: string | null;
+  recipientNameEn?: string | null;
   assessmentScore?: number | null;
   assessmentGrade?: string | null;
   passingScoreRequired?: number | null;

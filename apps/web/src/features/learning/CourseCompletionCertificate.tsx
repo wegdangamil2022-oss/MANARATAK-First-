@@ -185,6 +185,8 @@ export function CourseCompletionCertificate({
             <OfficialCertificateViewer
               locale={ar ? 'ar' : 'en'}
               studentName={issued.recipientDisplayName || ''}
+              studentNameAr={issued.recipientDisplayNames?.ar}
+              studentNameEn={issued.recipientDisplayNames?.en}
               courseName={issued.achievementDisplayName || courseDisplayName || ''}
               courseNameAr={issued.achievementDisplayNames?.ar}
               courseNameEn={issued.achievementDisplayNames?.en}

@@ -302,6 +302,8 @@ export function StudentCertificateActions({
           <OfficialCertificateViewer
             locale={language === 'en' ? 'en' : 'ar'}
             studentName={certificate.recipientDisplayName || studentName || ''}
+            studentNameAr={certificate.recipientDisplayNames?.ar}
+            studentNameEn={certificate.recipientDisplayNames?.en}
             courseName={certificate.courseDisplayName}
             courseNameAr={certificate.achievementDisplayNames?.ar}
             courseNameEn={certificate.achievementDisplayNames?.en}

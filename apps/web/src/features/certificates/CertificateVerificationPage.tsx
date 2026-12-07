@@ -353,7 +353,13 @@ export function CertificateVerificationPage() {
                           <InfoTile
                             icon={User}
                             label={copy('اسم الطالب (صاحب الشهادة)')}
-                            value={result.recipientDisplayName || copy('مرجع طالب محمي')}
+                            value={
+                              result.recipientDisplayNames?.ar &&
+                              result.recipientDisplayNames?.en &&
+                              result.recipientDisplayNames.ar !== result.recipientDisplayNames.en
+                                ? `${result.recipientDisplayNames.ar} — ${result.recipientDisplayNames.en}`
+                                : result.recipientDisplayName || copy('مرجع طالب محمي')
+                            }
                             highlight
                           />
                           <InfoTile
@@ -545,6 +551,8 @@ export function CertificateVerificationPage() {
                         <OfficialCertificateViewer
                           locale={isAr ? 'ar' : 'en'}
                           studentName={result.recipientDisplayName || ''}
+                          studentNameAr={result.recipientDisplayNames?.ar}
+                          studentNameEn={result.recipientDisplayNames?.en}
                           courseName={courseDisplayName}
                           courseNameAr={result.achievementDisplayNames?.ar}
                           courseNameEn={result.achievementDisplayNames?.en}

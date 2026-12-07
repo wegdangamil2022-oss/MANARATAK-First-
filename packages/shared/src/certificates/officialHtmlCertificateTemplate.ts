@@ -1,4 +1,5 @@
 import { createQrMatrix, qrMatrixToSvg } from '../qr/qrCode';
+import { resolveBilingualStudentName } from './bilingualName';
 
 /** Design identity for the official A4 Landscape bilingual HTML certificate template. */
 export const OFFICIAL_HTML_CERTIFICATE_DESIGN = 'manaratak-official-html-2026-v1';
@@ -149,9 +150,18 @@ function computeAdaptiveStyle(value: string, threshold: number, minPx: number, m
 }
 
 function resolveFields(input: OfficialCertificateInput) {
-  const primaryStudent = input.studentName?.trim() || '';
-  const studentNameAr = input.studentNameAr?.trim() || primaryStudent;
-  const studentNameEn = input.studentNameEn?.trim() || primaryStudent;
+  const hasAnyStudent = Boolean(
+    input.studentName?.trim() || input.studentNameAr?.trim() || input.studentNameEn?.trim(),
+  );
+  const bilingualStudent = hasAnyStudent
+    ? resolveBilingualStudentName({
+        primaryName: input.studentName,
+        nameAr: input.studentNameAr,
+        nameEn: input.studentNameEn,
+      })
+    : { ar: '', en: '' };
+  const studentNameAr = bilingualStudent.ar;
+  const studentNameEn = bilingualStudent.en;
 
   const primaryCourse = input.courseName?.trim() || '';
   const courseNameAr = input.courseNameAr?.trim() || primaryCourse;

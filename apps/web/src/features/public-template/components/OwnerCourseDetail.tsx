@@ -1,6 +1,7 @@
 import { useTranslation as usePublicTemplateTranslation } from '../../../i18n/I18nProvider';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { ApiClient } from '../../../api/client';
 import {
   Award,
   BookOpen,
@@ -89,6 +90,37 @@ export function OwnerCourseDetail({
   const { t: publicT, dir: publicDir, language } = usePublicTemplateTranslation();
   const isEn = language === 'en';
   const { locale = 'ar' } = useParams<{ locale?: string }>();
+  const [hydratedMeta, setHydratedMeta] = useState<{
+    lessonsCount?: number | null;
+    courseModules?: Array<{ title: string; description: string }>;
+  } | null>(null);
+
+  useEffect(() => {
+    setHydratedMeta(null);
+    if (dataMode === 'prototype') return;
+    if (!course.slug || (course.lessonsCount && course.courseModules?.length)) return;
+    let active = true;
+    ApiClient.getCourseBySlug(course.slug, isEn ? 'en' : 'ar')
+      .then((dto) => {
+        if (!active) return;
+        setHydratedMeta({
+          lessonsCount: dto.lessonsCount ?? null,
+          courseModules: dto.curriculumModules,
+        });
+      })
+      .catch(() => {
+        // Non-blocking enrichment
+      });
+    return () => {
+      active = false;
+    };
+  }, [course.slug, course.lessonsCount, course.courseModules?.length, dataMode, isEn]);
+
+  const effectiveLessonsCount = course.lessonsCount ?? hydratedMeta?.lessonsCount ?? null;
+  const effectiveModules =
+    course.courseModules && course.courseModules.length > 0
+      ? course.courseModules
+      : hydratedMeta?.courseModules;
   const learnerPath = courseLearnerPath(course, locale);
 
   const handleStartStudy = () => {
@@ -143,8 +175,8 @@ export function OwnerCourseDetail({
     {
       icon: BookOpen,
       label: publicT('public_lectures_2'),
-      value: course.lessonsCount
-        ? publicT('public_lecture_count', { v0: course.lessonsCount })
+      value: effectiveLessonsCount
+        ? publicT('public_lecture_count', { v0: effectiveLessonsCount })
         : course.ownerId
           ? publicT('public_review_the_course_syllabus')
           : publicT('public_8_lectures'),
@@ -370,7 +402,7 @@ export function OwnerCourseDetail({
           </section>
         )}
 
-        {/* Course Content Summary */}
+        {/* Course Content Summary (IELTS / Cultural Exchange nested cards) */}
         {course.courseContent && (
           <section className={SECTION_CARD_CLASS}>
             <CourseDetailSectionHeader
@@ -379,20 +411,48 @@ export function OwnerCourseDetail({
               title={publicT('public_course_content')}
               dir={publicDir}
             />
-            <div className="relative overflow-hidden rounded-xl bg-[#F6F8FA] dark:bg-[#0B1529]/70 border border-[#142B5F]/8 dark:border-[#7EAEE5]/22 ps-4 pe-3.5 py-3">
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute top-2.5 start-0 bottom-2.5 w-[3px] rounded-e-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]"
-              />
-              <p className="text-[11.5px] sm:text-[12.5px] md:text-[13.5px] font-semibold text-[#203442] dark:text-[#E2ECF4] leading-[1.9] whitespace-pre-wrap">
-                {course.courseContent}
-              </p>
-            </div>
+            {(() => {
+              const lines = course.courseContent
+                .split(/\r?\n/)
+                .map((l) => l.trim())
+                .filter(Boolean);
+              if (lines.length <= 1) {
+                return (
+                  <div className="relative overflow-hidden rounded-xl bg-[#F6F8FA] dark:bg-[#0B1529]/70 border border-[#142B5F]/8 dark:border-[#7EAEE5]/22 ps-4 pe-3.5 py-3">
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-2.5 start-0 bottom-2.5 w-[3px] rounded-e-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]"
+                    />
+                    <p className="text-[11px] sm:text-[12px] font-bold text-[#142B5F]/90 dark:text-[#DCE8F2] leading-[1.9] text-justify">
+                      {course.courseContent}
+                    </p>
+                  </div>
+                );
+              }
+              return (
+                <div className="rounded-xl bg-[#F6F8FA] dark:bg-[#0B1529]/70 border border-[#142B5F]/8 dark:border-[#7EAEE5]/22 p-2.5 sm:p-3 space-y-2">
+                  {lines.map((line, idx) => (
+                    <div
+                      key={idx}
+                      className="rounded-lg bg-white dark:bg-[#10264A] border border-[#142B5F]/8 dark:border-[#7EAEE5]/22 px-3 py-2 flex items-start gap-2 shadow-2xs"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="inline-block w-2 h-2 rotate-45 rounded-[1.5px] bg-[#0E7C86] dark:bg-[#38C6D4] shrink-0 mt-1.5"
+                      />
+                      <span className="text-[11px] sm:text-[12px] font-bold text-[#142B5F]/90 dark:text-[#DCE8F2] leading-[1.85] text-justify flex-1">
+                        {line}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              );
+            })()}
           </section>
         )}
 
         {/* Course Modules / Syllabus */}
-        {course.courseModules && course.courseModules.length > 0 && (
+        {effectiveModules && effectiveModules.length > 0 && (
           <section className={SECTION_CARD_CLASS}>
             <CourseDetailSectionHeader
               id="course-modules-header"
@@ -401,7 +461,7 @@ export function OwnerCourseDetail({
               dir={publicDir}
             />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 md:gap-3">
-              {course.courseModules.map((module, idx) => (
+              {effectiveModules.map((module, idx) => (
                 <div
                   key={idx}
                   className="relative overflow-hidden rounded-xl bg-[#F6F8FA] dark:bg-[#0B1529]/70 border border-[#142B5F]/8 dark:border-[#7EAEE5]/22 hover:border-[#0E7C86]/35 ps-4 pe-3.5 py-3 transition-colors"
@@ -429,14 +489,17 @@ export function OwnerCourseDetail({
           </section>
         )}
 
-        {/* Learning Outcomes */}
+        {/* Learning Outcomes (IELTS / Cultural Exchange nested cards) */}
         {(() => {
-          const outcomesText = Array.isArray(course.learningOutcomes)
-            ? course.learningOutcomes.filter(Boolean).join('\n• ')
+          const outcomeLines = Array.isArray(course.learningOutcomes)
+            ? course.learningOutcomes.map((s) => String(s ?? '').replace(/^[•\-*]\s*/, '').trim()).filter(Boolean)
             : typeof course.learningOutcomes === 'string'
-              ? course.learningOutcomes.trim()
-              : '';
-          if (!outcomesText) return null;
+              ? course.learningOutcomes
+                  .split(/\r?\n/)
+                  .map((s) => s.replace(/^[•\-*]\s*/, '').trim())
+                  .filter(Boolean)
+              : [];
+          if (!outcomeLines.length) return null;
           return (
             <section className={SECTION_CARD_CLASS}>
               <CourseDetailSectionHeader
@@ -445,14 +508,21 @@ export function OwnerCourseDetail({
                 title={publicT('public_what_will_students_learn_by_the_end_of')}
                 dir={publicDir}
               />
-              <div className="relative overflow-hidden rounded-xl bg-[#F6F8FA] dark:bg-[#0B1529]/70 border border-[#142B5F]/8 dark:border-[#7EAEE5]/22 ps-4 pe-3.5 py-3">
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-2.5 start-0 bottom-2.5 w-[3px] rounded-e-full bg-gradient-to-b from-[#142B5F] to-[#0E7C86]"
-                />
-                <p className="text-[11.5px] sm:text-[12.5px] md:text-[13.5px] font-semibold text-[#203442] dark:text-[#E2ECF4] leading-[1.9] whitespace-pre-wrap">
-                  {Array.isArray(course.learningOutcomes) ? `• ${outcomesText}` : outcomesText}
-                </p>
+              <div className="rounded-xl bg-[#F6F8FA] dark:bg-[#0B1529]/70 border border-[#142B5F]/8 dark:border-[#7EAEE5]/22 p-2.5 sm:p-3 space-y-2">
+                {outcomeLines.map((line, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded-lg bg-white dark:bg-[#10264A] border border-[#142B5F]/8 dark:border-[#7EAEE5]/22 px-3 py-2 flex items-start gap-2 shadow-2xs"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="inline-block w-2 h-2 rotate-45 rounded-[1.5px] bg-[#0E7C86] dark:bg-[#38C6D4] shrink-0 mt-1.5"
+                    />
+                    <span className="text-[11px] sm:text-[12px] font-bold text-[#142B5F]/90 dark:text-[#DCE8F2] leading-[1.85] text-justify flex-1">
+                      {line}
+                    </span>
+                  </div>
+                ))}
               </div>
             </section>
           );

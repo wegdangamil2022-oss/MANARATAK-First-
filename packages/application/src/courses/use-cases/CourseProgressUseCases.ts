@@ -592,6 +592,7 @@ export class CourseProgressUseCases {
     courseId: string,
     studentReferenceId: string,
     context?: AtomicMutationRequestContext,
+    options?: { recipientNameAr?: string | null; recipientNameEn?: string | null },
   ): Promise<StudentCourseProgressSnapshotDto> {
     await this.ensureTrackableCourse(courseId);
     const existing = await this.progressRepository.findCompletion(courseId, studentReferenceId);
@@ -637,6 +638,14 @@ export class CourseProgressUseCases {
         }
       }
     }
+    const recipientNameAr =
+      typeof options?.recipientNameAr === 'string' && options.recipientNameAr.trim()
+        ? options.recipientNameAr.trim().slice(0, 120)
+        : null;
+    const recipientNameEn =
+      typeof options?.recipientNameEn === 'string' && options.recipientNameEn.trim()
+        ? options.recipientNameEn.trim().slice(0, 120)
+        : null;
     const assessmentGrade = assessmentScore !== null ? `${Math.round(assessmentScore)}%` : null;
 
     const transactional = this.progressRepository as Partial<ITransactionalCourseProgressRepository>;
@@ -655,6 +664,8 @@ export class CourseProgressUseCases {
           courseId, studentReferenceId, enrollmentId: enrollment.id, completionId, courseVersion: course.version,
           progressPercentage: 100, enrollmentStatus: CourseEnrollmentStatus.COMPLETED,
           enrolledAt: enrollment.enrolledAt.toISOString(), completedAt: completedAt.toISOString(), eligibleForCertificate: Boolean(course.certificateAvailable),
+          ...(recipientNameAr ? { recipientNameAr } : {}),
+          ...(recipientNameEn ? { recipientNameEn } : {}),
           ...(assessmentScore !== null ? { assessmentScore, assessmentGrade } : {}),
           ...(passingScoreRequired !== null ? { passingScoreRequired } : {}),
           certificateOwnerPhase: 'Phase 14 - Enterprise Certificates Platform', sourcePhase: 'Phase 13 - Learning Platform',
@@ -676,6 +687,8 @@ export class CourseProgressUseCases {
         completionSource: 'PHASE_13_LEARNING_PROGRESS', eligibleForCertificate: Boolean(course.certificateAvailable),
         metadata: {
           phase14OwnsCertificateIssuance: true,
+          ...(recipientNameAr ? { recipientNameAr } : {}),
+          ...(recipientNameEn ? { recipientNameEn } : {}),
           ...(assessmentScore !== null ? { assessmentScore, assessmentGrade } : {}),
           ...(passingScoreRequired !== null ? { passingScoreRequired } : {}),
         },

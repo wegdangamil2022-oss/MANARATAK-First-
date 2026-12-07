@@ -495,12 +495,16 @@ export const CourseTrackPreview: React.FC<CourseTrackPreviewProps> = ({
                       <span className="truncate">{course.category || publicT('public_academic_preparation')}</span>
                     </span>
 
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--mn-page)] border border-[var(--mn-border)] text-[var(--mn-heading)] font-bold text-[9px] sm:text-[9.5px] shrink-0">
-                      <BookOpen className="w-3 h-3 text-[#0E7C86] dark:text-[#38C6D4] shrink-0" />
-                      <span>
-                        {course.lessonsCount || 8} {publicT('public_lectures')}
+                    {(course.lessonsCount || course.duration) && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--mn-page)] border border-[var(--mn-border)] text-[var(--mn-heading)] font-bold text-[9px] sm:text-[9.5px] shrink-0">
+                        <BookOpen className="w-3 h-3 text-[#0E7C86] dark:text-[#38C6D4] shrink-0" />
+                        <span>
+                          {course.lessonsCount
+                            ? `${course.lessonsCount} ${publicT('public_lectures')}`
+                            : course.duration}
+                        </span>
                       </span>
-                    </span>
+                    )}
 
                     {course.certificateAvailable && (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FDFBF5] dark:bg-[#142B5F]/60 border border-[#DFC276]/60 text-[#142B5F] dark:text-[#DFC276] font-bold text-[9px] sm:text-[9.5px] shrink-0">

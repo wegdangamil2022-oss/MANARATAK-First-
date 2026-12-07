@@ -15,6 +15,7 @@ export interface StudentCertificateReadModelDto {
   achievementDisplayName: string;
   achievementDisplayNames?: { ar?: string; en?: string } | null;
   recipientDisplayName?: string | null;
+  recipientDisplayNames?: { ar?: string; en?: string } | null;
   grade?: string | null;
   score?: number | null;
   issuedAt: Date;
@@ -38,6 +39,7 @@ export interface PublicCertificateVerificationDto {
   status: CertificateStatus;
   certificateType?: CertificateType;
   recipientDisplayName?: string | null;
+  recipientDisplayNames?: { ar?: string; en?: string } | null;
   achievementType?: 'COURSE' | 'LEARNING_PATH';
   achievementDisplayName?: string;
   achievementDisplayNames?: { ar?: string; en?: string } | null;

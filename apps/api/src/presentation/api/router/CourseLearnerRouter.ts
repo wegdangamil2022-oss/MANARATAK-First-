@@ -120,7 +120,23 @@ export class CourseLearnerRouter {
       const body = submitSchema.parse(req.body);
       res.json(await courseProgressUseCases.submitQuizAttempt({ attemptId: req.params.attemptId, courseId: req.params.courseId, studentReferenceId: student(req), answers: body.answers }));
     }));
-    router.post('/:courseId/complete', asyncHandler(async (req: Request, res: Response) => res.json(await courseProgressUseCases.completeCourse(req.params.courseId, student(req), context(req)))));
+    const completeSchema = z
+      .object({
+        recipientNameAr: z.string().trim().max(120).optional(),
+        recipientNameEn: z.string().trim().max(120).optional(),
+      })
+      .optional();
+    router.post('/:courseId/complete', asyncHandler(async (req: Request, res: Response) => {
+      const parsed = completeSchema.parse(req.body ?? undefined);
+      res.json(
+        await courseProgressUseCases.completeCourse(
+          req.params.courseId,
+          student(req),
+          context(req),
+          parsed,
+        ),
+      );
+    }));
     return router;
   }
 }

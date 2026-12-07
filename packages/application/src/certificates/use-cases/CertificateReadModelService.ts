@@ -23,7 +23,10 @@ export class CertificateReadModelService {
     const rows = await this.repository.listByStudent(studentReferenceId.trim(),1,pageSize,cursor);
     return rows.map((row) => {
       const signedEnvelope = row.metadata?.signedEnvelope as
-        | { achievement?: { displayNames?: { ar?: string; en?: string } } }
+        | {
+            recipientDisplayNames?: { ar?: string; en?: string };
+            achievement?: { displayNames?: { ar?: string; en?: string } };
+          }
         | undefined;
       return {
         certificateId: row.id,
@@ -38,6 +41,10 @@ export class CertificateReadModelService {
         achievementDisplayName: row.achievementDisplayName,
         achievementDisplayNames: signedEnvelope?.achievement?.displayNames ?? null,
         recipientDisplayName: row.recipientDisplayName ?? null,
+        recipientDisplayNames:
+          signedEnvelope?.recipientDisplayNames ??
+          (row.metadata?.recipientDisplayNames as { ar?: string; en?: string } | null | undefined) ??
+          null,
         grade: row.grade ?? null,
         score: row.score ?? null,
         issuedAt: row.issuedAt,
@@ -56,7 +63,10 @@ export class CertificateReadModelService {
     if(row.studentReferenceId!==studentId||row.achievementType!=='COURSE'||row.achievementId!==courseId)throw Error('CERTIFICATE_STUDENT_OWNER_MISMATCH');
     const status=row.status==='ACTIVE'&&row.expiresAt&&new Date(row.expiresAt)<=new Date()?'EXPIRED':row.status;
     const signedEnvelope = row.metadata?.signedEnvelope as
-      | { achievement?: { displayNames?: { ar?: string; en?: string } } }
+      | {
+          recipientDisplayNames?: { ar?: string; en?: string };
+          achievement?: { displayNames?: { ar?: string; en?: string } };
+        }
       | undefined;
     return{
       status,
@@ -70,6 +80,10 @@ export class CertificateReadModelService {
         verificationUrl: row.verificationUrl,
         status,
         recipientDisplayName: row.recipientDisplayName ?? null,
+        recipientDisplayNames:
+          signedEnvelope?.recipientDisplayNames ??
+          (row.metadata?.recipientDisplayNames as { ar?: string; en?: string } | null | undefined) ??
+          null,
         achievementDisplayName: row.achievementDisplayName,
         achievementDisplayNames: signedEnvelope?.achievement?.displayNames ?? null,
         grade: row.grade ?? null,
@@ -93,6 +107,7 @@ export class CertificateReadModelService {
       status: row.status === 'ACTIVE' && row.expiresAt && new Date(row.expiresAt) <= new Date() ? 'EXPIRED' as import('@manaratak/domain').CertificateStatus : row.status,
       certificateType: row.certificateType,
       recipientDisplayName: row.recipientDisplayName,
+      recipientDisplayNames: row.recipientDisplayNames ?? null,
       achievementType: row.achievementType,
       achievementDisplayName: row.achievementDisplayName,
       achievementDisplayNames: row.achievementDisplayNames ?? null,

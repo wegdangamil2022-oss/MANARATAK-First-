@@ -1157,6 +1157,7 @@ export interface CertificateVerificationDto {
   verificationFailure?: 'INTEGRITY_INVALID' | 'REVALIDATION_REQUIRED';
   certificateType?: string;
   recipientDisplayName?: string | null;
+  recipientDisplayNames?: { ar?: string; en?: string } | null;
   achievementType?: 'COURSE' | 'LEARNING_PATH';
   achievementDisplayName?: string;
   achievementDisplayNames?: { ar?: string; en?: string } | null;
@@ -1432,6 +1433,7 @@ export interface StudentCertificateProjectionDto {
   courseDisplayName: string;
   achievementDisplayNames?: { ar?: string; en?: string } | null;
   recipientDisplayName?: string | null;
+  recipientDisplayNames?: { ar?: string; en?: string } | null;
   grade?: string | null;
   score?: number | null;
   issuedAt: string;
@@ -3277,6 +3279,7 @@ export class ApiClient {
       verificationUrl: string;
       status: string;
       recipientDisplayName?: string | null;
+      recipientDisplayNames?: { ar?: string; en?: string } | null;
       achievementDisplayName: string;
       achievementDisplayNames?: { ar?: string; en?: string } | null;
       grade?: string | null;
@@ -3438,10 +3441,23 @@ export class ApiClient {
     return res.json();
   }
 
-  static completeStudentCourse(courseId: string): Promise<StudentCourseProgressSnapshotDto> {
+  static completeStudentCourse(
+    courseId: string,
+    options?: { recipientNameAr?: string; recipientNameEn?: string },
+  ): Promise<StudentCourseProgressSnapshotDto> {
+    const body =
+      options && (options.recipientNameAr?.trim() || options.recipientNameEn?.trim())
+        ? JSON.stringify({
+            ...(options.recipientNameAr?.trim() ? { recipientNameAr: options.recipientNameAr.trim() } : {}),
+            ...(options.recipientNameEn?.trim() ? { recipientNameEn: options.recipientNameEn.trim() } : {}),
+          })
+        : undefined;
     return studentCourseRequest<StudentCourseProgressSnapshotDto>(
       `/${encodeURIComponent(courseId)}/complete`,
-      { method: 'POST' },
+      {
+        method: 'POST',
+        ...(body ? { body } : {}),
+      },
     );
   }
 

@@ -3,7 +3,7 @@ import {
   normalizeCourseCertificateBinding,
   type CourseCertificateBinding,
 } from '@manaratak/domain';
-import { APPROVED_CERTIFICATE_DESIGN, approvedCertificateCopy } from '@manaratak/shared';
+import { APPROVED_CERTIFICATE_DESIGN, approvedCertificateCopy, resolveBilingualStudentName } from '@manaratak/shared';
 import {
   AssetId,
   AssetLifecycleState,
@@ -467,6 +467,7 @@ export class CertificateUseCases {
       status: certificate.status === CertificateStatus.ACTIVE && expired ? CertificateStatus.EXPIRED : certificate.status,
       certificateType: envelope?.certificateType ?? certificate.certificateType,
       recipientDisplayName: envelope?.recipientDisplayName ?? certificate.recipientDisplayName,
+      recipientDisplayNames: envelope?.recipientDisplayNames ?? (certificate.metadata?.recipientDisplayNames as { ar?: string; en?: string } | null | undefined) ?? null,
       achievementType: achievement?.type ?? certificate.achievementType,
       achievementDisplayName: achievement?.displayName ?? certificate.achievementDisplayName,
       achievementDisplayNames: achievement?.displayNames ?? null,
@@ -532,7 +533,19 @@ export class CertificateUseCases {
       )
         throw Error('COURSE_CERTIFICATE_BINDING_STALE');
     }
-    const recipientDisplayName = await this.resolveRecipientDisplayName(payload.studentReferenceId);
+    const accountDisplayName = await this.resolveRecipientDisplayName(payload.studentReferenceId);
+    const explicitAr = typeof payload.recipientNameAr === 'string' && payload.recipientNameAr.trim() ? payload.recipientNameAr.trim().slice(0, 120) : null;
+    const explicitEn = typeof payload.recipientNameEn === 'string' && payload.recipientNameEn.trim() ? payload.recipientNameEn.trim().slice(0, 120) : null;
+    const recipientDisplayName = accountDisplayName ?? explicitAr ?? explicitEn;
+    const bilingualNames =
+      recipientDisplayName || explicitAr || explicitEn
+        ? resolveBilingualStudentName({
+            primaryName: recipientDisplayName,
+            nameAr: explicitAr,
+            nameEn: explicitEn,
+          })
+        : null;
+    const recipientDisplayNames = bilingualNames ? { ar: bilingualNames.ar, en: bilingualNames.en } : undefined;
     const score =
       typeof payload.assessmentScore === 'number' && Number.isFinite(payload.assessmentScore)
         ? payload.assessmentScore
@@ -556,7 +569,7 @@ export class CertificateUseCases {
       courseCompletionId: payload.completionId,
       grade,
       score,
-    }, recipientDisplayName);
+    }, recipientDisplayName, recipientDisplayNames);
   }
 
   private async issueLearningPathCompletion(event: CertificateAuthoritativeEventEnvelope<LearningPathCompletedEventPayload>): Promise<CertificateDto> {
@@ -615,6 +628,7 @@ export class CertificateUseCases {
       score?: number | null;
     },
     recipientDisplayName: string | null,
+    recipientDisplayNames?: { ar?: string; en?: string },
   ): Promise<CertificateDto> {
     const issuer = await this.requireActiveIssuer(template.issuerId);
     await this.trustPolicy.assertIssuerKeyAvailable(issuer.signingKeyReference,issuer.code);
@@ -629,6 +643,7 @@ export class CertificateUseCases {
       certificateType: achievement.certificateType,
       studentReferenceId: event.payload.studentReferenceId,
       recipientDisplayName,
+      recipientDisplayNames,
       achievement,
       issuedAt,
       expiresAt,
@@ -683,7 +698,7 @@ export class CertificateUseCases {
       signingKeyReference: issuer.signingKeyReference,
       skills: [],
       competencies: [],
-      metadata: { issuedBy:'phase14-system', signedEnvelope: envelope, verificationQr, issuedFromEvent: event.eventType, sourceEventId: event.eventId, sourcePhase: event.payload.sourcePhase, certificateOwnerPhase: event.payload.certificateOwnerPhase, artifactState: 'AWAITING_EAP_RENDER' },
+      metadata: { issuedBy:'phase14-system', signedEnvelope: envelope, verificationQr, ...(recipientDisplayNames ? { recipientDisplayNames } : {}), issuedFromEvent: event.eventType, sourceEventId: event.eventId, sourcePhase: event.payload.sourcePhase, certificateOwnerPhase: event.payload.certificateOwnerPhase, artifactState: 'AWAITING_EAP_RENDER' },
       actorId: 'phase14-system',
     });
   }
@@ -778,6 +793,7 @@ export class CertificateUseCases {
     certificateType: CertificateSignedEnvelopeV2['certificateType'];
     studentReferenceId: string;
     recipientDisplayName: string | null;
+    recipientDisplayNames?: { ar?: string; en?: string };
     achievement: { type: 'COURSE' | 'LEARNING_PATH'; id: string; displayName: string; displayNames?: {ar?:string;en?:string}; completionId: string; completedAt: Date };
     issuedAt: Date;
     expiresAt: Date | null;
@@ -795,6 +811,7 @@ export class CertificateUseCases {
       certificateType: input.certificateType,
       studentReferenceId: input.studentReferenceId,
       recipientDisplayName: input.recipientDisplayName,
+      ...(input.recipientDisplayNames ? { recipientDisplayNames: input.recipientDisplayNames } : {}),
       achievement: { ...input.achievement, completedAt: input.achievement.completedAt.toISOString() },
       issuedAt: input.issuedAt.toISOString(),
       validity: { policy: input.template.validityPolicy, expiresAt: input.expiresAt?.toISOString() ?? null, renewalPolicy: input.template.renewalPolicy ?? null, requiresRevalidation: input.template.requiresRevalidation },

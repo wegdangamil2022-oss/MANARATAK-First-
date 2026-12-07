@@ -138,6 +138,7 @@ export interface CertificateSignedEnvelopeV2 {
   certificateType: CertificateType;
   studentReferenceId: string;
   recipientDisplayName: string | null;
+  recipientDisplayNames?: { ar?: string; en?: string };
   achievement: {
     type: 'COURSE' | 'LEARNING_PATH';
     id: string;
@@ -206,6 +207,7 @@ export interface IssueCertificateDto {
   certificateType: CertificateType;
   studentReferenceId: string;
   recipientDisplayName?: string | null;
+  recipientDisplayNames?: { ar?: string; en?: string } | null;
   achievementType: 'COURSE' | 'LEARNING_PATH';
   achievementId: string;
   achievementDisplayName: string;
@@ -287,6 +289,7 @@ export interface CertificateVerificationDto {
   status: CertificateStatus;
   certificateType: CertificateType;
   recipientDisplayName?: string | null;
+  recipientDisplayNames?: { ar?: string; en?: string } | null;
   achievementType: 'COURSE' | 'LEARNING_PATH';
   achievementDisplayName: string;
   achievementDisplayNames?: { ar?: string; en?: string } | null;
