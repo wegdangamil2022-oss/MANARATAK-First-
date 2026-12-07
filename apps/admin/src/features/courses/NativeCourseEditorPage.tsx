@@ -237,6 +237,30 @@ export function NativeCourseEditorPage() {
           </span>
           <span>{dirty ? tr('تعديلات غير محفوظة', 'Unsaved changes') : tr('محفوظ', 'Saved')}</span>
         </div>
+        {data && (
+          <div className="native-hero-stats">
+            <div>
+              <strong>{number(data.curriculum.modules.filter((m) => m.status !== 'ARCHIVED').length)}</strong>
+              <span>{tr('الوحدات', 'Modules')}</span>
+            </div>
+            <div>
+              <strong>{number(data.curriculum.lessons.filter((l) => l.status !== 'ARCHIVED').length)}</strong>
+              <span>{tr('المحاضرات', 'Lectures')}</span>
+            </div>
+            <div>
+              <strong>{number(data.curriculum.assets.length)}</strong>
+              <span>{tr('ملفات ووسائط', 'Media & files')}</span>
+            </div>
+            <div>
+              <strong>{number(data.curriculum.quizzes.filter((q) => q.status !== 'ARCHIVED').length)}</strong>
+              <span>{tr('الاختبارات', 'Quizzes')}</span>
+            </div>
+            <div>
+              <strong>{number(data.readiness.percentage)}%</strong>
+              <span>{tr('جاهزية النشر', 'Readiness')}</span>
+            </div>
+          </div>
+        )}
       </section>
       <div className="course-toolbar">
         <button
@@ -274,13 +298,30 @@ export function NativeCourseEditorPage() {
         <NativeCourseCopyDialog course={data.course} onClose={() => setCopyOpen(false)} onCreated={copyId => { setCopyOpen(false); setDirty(false); navigate(`/courses/${copyId}/editor`); }}/>
       )}
       <label className="course-field course-reason-field">
-        <span>{tr('مبرر الإجراء', 'Action reason')}</span>
+        <span>{tr('مبرر الإجراء (مطلوب لحفظ أي تعديل في سجل النسخ)', 'Action reason (required to save versioned changes)')}</span>
         <input
           value={reason}
           maxLength={2000}
           onChange={(event) => setReason(event.target.value)}
           placeholder={tr('سبب واضح للحفظ أو المراجعة', 'Reason for editing or reviewing')}
         />
+        <div className="native-reason-chips">
+          {[
+            tr('تحديث بيانات ومنهج الدورة', 'Update course details and curriculum'),
+            tr('إضافة محاضرات وملفات ووسائط', 'Add lectures, files, and media'),
+            tr('إعداد الاختبارات وبنك الأسئلة (80%)', 'Configure exams and 80% question bank'),
+            tr('تفعيل الشهادة ومراجعة النشر', 'Enable certificate and review publication'),
+          ].map((preset) => (
+            <button
+              key={preset}
+              type="button"
+              className="native-reason-chip"
+              onClick={() => setReason(preset)}
+            >
+              {preset}
+            </button>
+          ))}
+        </div>
       </label>
       {error && (
         <p role="alert" className="course-error">
@@ -423,13 +464,22 @@ export function NativeCourseEditorPage() {
               </>
             )}
             {tab === 'completion' && (
-              <NativeCompletion
-                course={data.course}
-                readonly={readonly}
-                busy={busy}
-                onDirty={changeDirty}
-                command={command}
-              />
+              <>
+                <NativeCompletion
+                  course={data.course}
+                  readonly={readonly}
+                  busy={busy}
+                  onDirty={changeDirty}
+                  command={command}
+                />
+                <NativeCourseCertificatePanel
+                  key={`certificate-inline-${data.course.version}`}
+                  id={id}
+                  command={command}
+                  disabled={busy || readonly}
+                  onDirty={changeDirty}
+                />
+              </>
             )}
             {tab === 'certificate' && (
               <NativeCourseCertificatePanel
@@ -842,17 +892,26 @@ function NativeCompletion({
   const { tr } = useCourseCopy(),
     criteria = (course.optionalFields?.completionCriteria ?? {}) as Record<string, unknown>;
   const [assessment, setAssessment] = useState(criteria.assessmentRequired === true),
-    [certificate, setCertificate] = useState(course.certificateAvailable === true);
+    [certificate, setCertificate] = useState(course.certificateAvailable === true),
+    [minScore, setMinScore] = useState(
+      String(typeof criteria.minimumAssessmentScore === 'number' ? criteria.minimumAssessmentScore : 80),
+    );
   return (
     <form
       className="course-panel course-section-form"
       onSubmit={(event) => {
         event.preventDefault();
+        const parsedScore = Math.max(0, Math.min(100, Number(minScore) || 80));
         void command(
           '',
           {
             certificateAvailable: certificate,
-            completionCriteria: { ...criteria, assessmentRequired: assessment },
+            completionCriteria: {
+              ...criteria,
+              minimumProgress: 100,
+              assessmentRequired: assessment,
+              minimumAssessmentScore: parsedScore,
+            },
           },
           'PATCH',
         ).catch(() => undefined);
@@ -864,8 +923,8 @@ function NativeCompletion({
       </h2>
       <p>
         {tr(
-          'الإكمال يتطلب 100% من التقدم المحفوظ. الشهادات يصدرها نطاق الشهادات بعد حدث إكمال معتمد؛ هذا النموذج لا يصدر شهادة ولا يحدد رسومًا.',
-          'Completion requires 100% saved progress. Certificates owns issuance after a verified completion event; this form neither issues certificates nor sets fees.',
+          'الإكمال يتطلب إتمام 100% من الدروس واجتياز الاختبارات بالنسبة المطلوبة (الافتراضي 80% لاستحقاق شهادة منارتك الرسمية الموثّقة برمز QR).',
+          'Completion requires 100% lesson progress and passing assessments at the required score (default 80% for an official QR-verified Manaratak certificate).',
         )}
       </p>
       <fieldset disabled={readonly || busy}>
@@ -878,7 +937,7 @@ function NativeCompletion({
               onDirty(true);
             }}
           />
-          {tr('اشتراط اجتياز التقييمات', 'Require passing assessments')}
+          {tr('اشتراط اجتياز التقييمات والاختبارات', 'Require passing assessments')}
         </label>
         <label>
           <input
@@ -889,11 +948,25 @@ function NativeCompletion({
               onDirty(true);
             }}
           />
-          {tr('إتاحة شهادة عند الاستحقاق', 'Certificate eligibility enabled')}
+          {tr('إتاحة شهادة منارتك الرسمية عند الاستحقاق', 'Enable official Manaratak certificate upon eligibility')}
+        </label>
+        <label className="course-field">
+          <span>{tr('الحد الأدنى لاجتياز اختبارات الشهادة (%)', 'Minimum exam pass score for certificate (%)')}</span>
+          <input
+            type="number"
+            min={0}
+            max={100}
+            step={1}
+            value={minScore}
+            onChange={(event) => {
+              setMinScore(event.target.value);
+              onDirty(true);
+            }}
+          />
         </label>
         <button type="submit" className="course-primary">
           <Save size={16} />
-          {tr('حفظ سياسة الإكمال', 'Save completion policy')}
+          {tr('حفظ سياسة الإكمال والشهادة', 'Save completion & certificate policy')}
         </button>
       </fieldset>
     </form>

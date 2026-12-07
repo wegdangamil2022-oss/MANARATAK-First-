@@ -11,50 +11,51 @@
 export type QrMatrix = readonly (readonly boolean[])[];
 
 const VERSION = 4;
-const SIZE = 17 + VERSION * 4; // 37
-const DATA_CODEWORDS = 80;
-const ECC_CODEWORDS = 20;
-const MAX_BYTE_PAYLOAD = 78;
+const V4 = { version: VERSION, size: 33, dataCodewords: 80, eccCodewords: 20, maxBytes: 78, alignment: 26 } as const;
+const V5 = { version: 5, size: 37, dataCodewords: 108, eccCodewords: 26, maxBytes: 106, alignment: 30 } as const;
 const FORMAT_ECL_L_BITS = 1; // QR format bits: L = 01
 const MASK = 0;
 
 export function createQrMatrix(value: string): QrMatrix {
   const payload = new TextEncoder().encode(value);
   if (payload.length === 0) throw new Error('QR_PAYLOAD_REQUIRED');
-  if (payload.length > MAX_BYTE_PAYLOAD) {
-    throw new Error(`QR_PAYLOAD_TOO_LONG:${payload.length}>${MAX_BYTE_PAYLOAD}`);
+  if (payload.length > V5.maxBytes) {
+    throw new Error(`QR_PAYLOAD_TOO_LONG:${payload.length}>${V5.maxBytes}`);
   }
+  const spec = payload.length <= V4.maxBytes ? V4 : V5;
+  const size = spec.size;
 
-  const codewords = [...createDataCodewords(payload), ...reedSolomonRemainder(createDataCodewords(payload), ECC_CODEWORDS)];
-  const modules: (boolean | null)[][] = Array.from({ length: SIZE }, () => Array<boolean | null>(SIZE).fill(null));
-  const functionModules: boolean[][] = Array.from({ length: SIZE }, () => Array<boolean>(SIZE).fill(false));
+  const dataWords = createDataCodewords(payload, spec.dataCodewords);
+  const codewords = [...dataWords, ...reedSolomonRemainder(dataWords, spec.eccCodewords)];
+  const modules: (boolean | null)[][] = Array.from({ length: size }, () => Array<boolean | null>(size).fill(null));
+  const functionModules: boolean[][] = Array.from({ length: size }, () => Array<boolean>(size).fill(false));
 
   const setFunction = (x: number, y: number, dark: boolean) => {
-    if (x < 0 || y < 0 || x >= SIZE || y >= SIZE) return;
+    if (x < 0 || y < 0 || x >= size || y >= size) return;
     modules[y][x] = dark;
     functionModules[y][x] = true;
   };
 
-  drawFinder(modules, functionModules, 0, 0);
-  drawFinder(modules, functionModules, SIZE - 7, 0);
-  drawFinder(modules, functionModules, 0, SIZE - 7);
-  drawAlignment(modules, functionModules, 26, 26);
+  drawFinder(modules, functionModules, 0, 0, size);
+  drawFinder(modules, functionModules, size - 7, 0, size);
+  drawFinder(modules, functionModules, 0, size - 7, size);
+  drawAlignment(modules, functionModules, spec.alignment, spec.alignment);
 
-  for (let i = 8; i < SIZE - 8; i += 1) {
+  for (let i = 8; i < size - 8; i += 1) {
     if (!functionModules[6][i]) setFunction(i, 6, i % 2 === 0);
     if (!functionModules[i][6]) setFunction(6, i, i % 2 === 0);
   }
 
   // Reserve format information areas using a valid provisional value.
-  drawFormatBits(modules, functionModules, MASK);
-  setFunction(8, SIZE - 8, true); // fixed dark module
+  drawFormatBits(modules, functionModules, MASK, size);
+  setFunction(8, size - 8, true); // fixed dark module
 
   let bitIndex = 0;
   let upward = true;
-  for (let right = SIZE - 1; right >= 1; right -= 2) {
+  for (let right = size - 1; right >= 1; right -= 2) {
     if (right === 6) right = 5; // timing column
-    for (let vertical = 0; vertical < SIZE; vertical += 1) {
-      const y = upward ? SIZE - 1 - vertical : vertical;
+    for (let vertical = 0; vertical < size; vertical += 1) {
+      const y = upward ? size - 1 - vertical : vertical;
       for (let dx = 0; dx < 2; dx += 1) {
         const x = right - dx;
         if (functionModules[y][x]) continue;
@@ -70,7 +71,7 @@ export function createQrMatrix(value: string): QrMatrix {
     upward = !upward;
   }
 
-  drawFormatBits(modules, functionModules, MASK);
+  drawFormatBits(modules, functionModules, MASK, size);
   return modules.map((row) => row.map(Boolean));
 }
 
@@ -88,12 +89,12 @@ export function qrMatrixToSvg(matrix: QrMatrix, options: { moduleSize?: number; 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dimension} ${dimension}" width="${dimension}" height="${dimension}" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="100%" height="100%" fill="${escapeXml(background)}"/><g fill="${escapeXml(foreground)}">${rects.join('')}</g></svg>`;
 }
 
-function createDataCodewords(payload: Uint8Array): number[] {
+function createDataCodewords(payload: Uint8Array, dataCodewords: number): number[] {
   const bits: number[] = [];
   appendBits(bits, 0b0100, 4); // Byte mode
   appendBits(bits, payload.length, 8); // Versions 1-9 use 8-bit byte count
   for (const value of payload) appendBits(bits, value, 8);
-  const capacity = DATA_CODEWORDS * 8;
+  const capacity = dataCodewords * 8;
   appendBits(bits, 0, Math.min(4, capacity - bits.length));
   while (bits.length % 8 !== 0) bits.push(0);
 
@@ -104,7 +105,7 @@ function createDataCodewords(payload: Uint8Array): number[] {
     data.push(value);
   }
   let pad = 0;
-  while (data.length < DATA_CODEWORDS) {
+  while (data.length < dataCodewords) {
     data.push(pad % 2 === 0 ? 0xec : 0x11);
     pad += 1;
   }
@@ -159,12 +160,12 @@ function reedSolomonRemainder(data: number[], degree: number): number[] {
   return remainder;
 }
 
-function drawFinder(modules: (boolean | null)[][], functions: boolean[][], left: number, top: number): void {
+function drawFinder(modules: (boolean | null)[][], functions: boolean[][], left: number, top: number, size: number): void {
   for (let dy = -1; dy <= 7; dy += 1) {
     for (let dx = -1; dx <= 7; dx += 1) {
       const x = left + dx;
       const y = top + dy;
-      if (x < 0 || y < 0 || x >= SIZE || y >= SIZE) continue;
+      if (x < 0 || y < 0 || x >= size || y >= size) continue;
       const inPattern = dx >= 0 && dx <= 6 && dy >= 0 && dy <= 6;
       const dark = inPattern && (dx === 0 || dx === 6 || dy === 0 || dy === 6 || (dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4));
       modules[y][x] = dark;
@@ -183,7 +184,7 @@ function drawAlignment(modules: (boolean | null)[][], functions: boolean[][], ce
   }
 }
 
-function drawFormatBits(modules: (boolean | null)[][], functions: boolean[][], mask: number): void {
+function drawFormatBits(modules: (boolean | null)[][], functions: boolean[][], mask: number, size: number): void {
   const data = (FORMAT_ECL_L_BITS << 3) | mask;
   let remainder = data;
   for (let i = 0; i < 10; i += 1) remainder = (remainder << 1) ^ (((remainder >>> 9) & 1) ? 0x537 : 0);
@@ -200,9 +201,9 @@ function drawFormatBits(modules: (boolean | null)[][], functions: boolean[][], m
   set(7, 8, bit(8));
   for (let i = 9; i < 15; i += 1) set(14 - i, 8, bit(i));
 
-  for (let i = 0; i < 8; i += 1) set(SIZE - 1 - i, 8, bit(i));
-  for (let i = 8; i < 15; i += 1) set(8, SIZE - 15 + i, bit(i));
-  set(8, SIZE - 8, true);
+  for (let i = 0; i < 8; i += 1) set(size - 1 - i, 8, bit(i));
+  for (let i = 8; i < 15; i += 1) set(8, size - 15 + i, bit(i));
+  set(8, size - 8, true);
 }
 
 function maskBit(mask: number, x: number, y: number): boolean {

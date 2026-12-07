@@ -153,6 +153,26 @@
 .native-editor fieldset>label.course-field { display:grid; }
 .native-editor .course-hero>div { margin:12px 0 0; }
 .native-editor .course-hero span { color:inherit; }
+.native-hero-stats { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-top:14px; }
+.native-hero-stats>div { background:rgba(255,255,255,0.1); border:1px solid rgba(223,194,118,0.32); border-radius:12px; padding:8px 12px; display:flex; flex-direction:column; gap:2px; }
+.native-hero-stats strong { font-size:18px; font-weight:800; color:#fff; line-height:1.2; }
+.native-hero-stats span { font-size:11px; color:#DDEFF2; font-weight:600; }
+.native-reason-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+.courses-workspace .native-reason-chip { min-height:30px; padding:4px 10px; font-size:11px; border-radius:999px; background:#F6F8FA; color:#142B5F; border:1px solid #DDEFF2; }
+.courses-workspace .native-reason-chip:hover { background:#edf8f8; border-color:#0E7C86; color:#0E7C86; }
+.native-block-palette { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin:14px 0 12px; padding:12px; background:#F6F8FA; border:1px solid #DDEFF2; border-radius:14px; }
+.courses-workspace .native-palette-btn { min-height:40px; padding:8px 10px; font-size:11.5px; font-weight:700; background:#fff; color:#142B5F; border:1px solid #DDEFF2; border-radius:10px; justify-content:flex-start; }
+.courses-workspace .native-palette-btn:hover:not(:disabled) { border-color:#0E7C86; background:#edf8f8; color:#0E7C86; }
+.courses-workspace .native-palette-btn svg { color:#0E7C86; }
+.native-lesson-meta-pills { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
+.native-lesson-meta-pills span { font-size:10px; padding:1px 6px; border-radius:6px; background:rgba(14,124,134,0.12); color:inherit; opacity:.9; }
+.native-csv-import { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:14px 16px; margin:14px 0; border-radius:14px; border:1px dashed #0E7C86; background:#F6FBFD; }
+.native-csv-import-text { display:grid; gap:3px; }
+.native-csv-import-text strong { display:inline-flex; align-items:center; gap:6px; color:#142B5F; font-size:13px; }
+.native-csv-import-text small { color:#5C707C; font-size:11px; }
+.native-csv-upload-btn { display:inline-flex; align-items:center; gap:7px; min-height:40px; padding:8px 14px; border-radius:10px; background:#142B5F; color:#fff; font-size:12px; font-weight:700; cursor:pointer; }
+.native-csv-upload-btn:hover { background:#0E7C86; }
+@media(max-width:800px) { .native-hero-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } .native-block-palette { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 .native-curriculum-layout { display:grid; grid-template-columns:minmax(190px,250px) minmax(0,1fr); gap:16px; align-items:start; }
 .native-curriculum-tree { max-height:72dvh; overflow:auto; position:sticky; top:80px; }
 .native-curriculum-tree h4 { display:flex; gap:6px; align-items:start; color:#0E7C86; }

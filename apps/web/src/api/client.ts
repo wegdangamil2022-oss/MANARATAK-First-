@@ -1159,6 +1159,7 @@ export interface CertificateVerificationDto {
   recipientDisplayName?: string | null;
   achievementType?: 'COURSE' | 'LEARNING_PATH';
   achievementDisplayName?: string;
+  achievementDisplayNames?: { ar?: string; en?: string } | null;
   courseDisplayName?: string | null;
   learningPathDisplayName?: string | null;
   completedAt?: string;
@@ -1166,6 +1167,7 @@ export interface CertificateVerificationDto {
   courseCompletedAt?: string;
   issuedAt?: string;
   expiresAt?: string | null;
+  score?: number | null;
   validityPolicy?: string;
   issuerName?: string | null;
   grade?: string | null;
@@ -1428,6 +1430,10 @@ export interface StudentCertificateProjectionDto {
   verificationCode: string;
   status: string;
   courseDisplayName: string;
+  achievementDisplayNames?: { ar?: string; en?: string } | null;
+  recipientDisplayName?: string | null;
+  grade?: string | null;
+  score?: number | null;
   issuedAt: string;
   expiresAt?: string | null;
   certificatePdfAssetId?: string | null;
@@ -3259,7 +3265,27 @@ export class ApiClient {
 
   static getStudentCourseCertificateStatus(
     courseId: string,
-  ): Promise<{ status: string; certificateId: string | null; pdfAvailable: boolean }> {
+  ): Promise<{
+    status: string;
+    certificateId: string | null;
+    pdfAvailable: boolean;
+    certificate?: {
+      certificateId: string;
+      publicId: string;
+      serialNumber: string;
+      verificationCode: string;
+      verificationUrl: string;
+      status: string;
+      recipientDisplayName?: string | null;
+      achievementDisplayName: string;
+      achievementDisplayNames?: { ar?: string; en?: string } | null;
+      grade?: string | null;
+      score?: number | null;
+      issuedAt: string;
+      certificatePdfAssetId?: string | null;
+      previewImageAssetId?: string | null;
+    } | null;
+  }> {
     return studentCourseRequest(`/${encodeURIComponent(courseId)}/certificate-status`);
   }
 

@@ -112,22 +112,6 @@ function formatArabicCount(count: number, singular: string, plural: string): str
   return `${count} ${plural}`;
 }
 
-function formatArabicFundingSummary(
-  isFullyFunded?: boolean | null,
-  fundingTypeCode?: string | null,
-): string {
-  if (isFullyFunded) return 'تمويل كامل';
-  const raw = (fundingTypeCode || '').trim();
-  if (!raw) return 'تمويل جزئي';
-  const upper = raw.toUpperCase();
-  if (upper.includes('FULL')) return 'تمويل كامل';
-  if (upper.includes('PARTIAL')) return 'تمويل جزئي';
-  if (upper.includes('TUITION')) return 'إعفاء رسوم';
-  if (upper.includes('STIPEND')) return 'راتب شهري';
-  if (upper.includes('SELF')) return 'تمويل ذاتي';
-  return raw;
-}
-
 /**
  * V9.0 «ملخصي» Smart Follow-Up Hub — Official MANARATAK RTL Design.
  * Strict 2-surface palette (white card + #F6F8FA inner boxes), solid Petrol (#0E7C86) inner icons,
@@ -218,7 +202,7 @@ export function StudentSummaryV9View({
   const enrolledCoursesCount = inProgressCourses.length;
   const issuedCertificatesCount = useMemo(
     () =>
-      (dashboard.certificates ?? []).filter((c) => c.status === 'ISSUED').length ||
+      (dashboard.certificates ?? []).filter((c) => c.status === 'ACTIVE' || c.status === 'ISSUED').length ||
       dashboard.statistics.certificates ||
       0,
     [dashboard.certificates, dashboard.statistics.certificates],
@@ -351,7 +335,6 @@ export function StudentSummaryV9View({
           scholarship: s,
           countrySummary: s.studyCountryLabel || s.countrySourceLabel || 'دولي',
           degreeSummary: degreeLevels[0] || 'متعدد الدرجات',
-          fundingSummary: formatArabicFundingSummary(s.isFullyFunded, s.fundingTypeCode),
           evaluation: evalResult,
         };
       })
@@ -1157,69 +1140,49 @@ export function StudentSummaryV9View({
             </button>
           </div>
         ) : (
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             {matchedOpportunities.map(
-              ({ scholarship, countrySummary, degreeSummary, fundingSummary, evaluation }) => (
+              ({ scholarship, countrySummary, degreeSummary, evaluation }) => (
                 <article
                   key={scholarship.publicId || scholarship.slug}
-                  className="rounded-xl bg-white dark:bg-[#0E2244] border border-[#142B5F]/14 dark:border-[#7EAEE5]/28 p-2.5 sm:p-3 space-y-2 shadow-[0_1px_5px_rgba(20,43,95,0.045)] overflow-hidden"
+                  className="rounded-xl bg-white dark:bg-[#0E2244] border border-[#142B5F]/10 dark:border-[#7EAEE5]/22 px-3 py-2.5 space-y-2 overflow-hidden"
                 >
-                  {/* Row 1: Solid Petrol icon + Clean Title + Compact Match Pill */}
+                  {/* Row 1: Tiny Petrol icon + Compact Scholarship Title + Light Match Tag */}
                   <div className="flex items-start justify-between gap-2 min-w-0">
                     <div className="flex items-start gap-2 min-w-0 flex-1">
-                      <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md bg-[#0E7C86] text-white">
+                      <span className="mt-0.5 grid h-4.5 w-4.5 shrink-0 place-items-center rounded-md bg-[#0E7C86] text-white">
                         <Globe className="h-2.5 w-2.5 text-white" aria-hidden="true" />
                       </span>
                       <Link
                         to={`/scholarships/${encodeURIComponent(scholarship.slug || scholarship.publicId)}`}
-                        className="min-w-0 flex-1 text-[11.5px] sm:text-[12px] font-bold text-[#142B5F] dark:text-white hover:text-[#0E7C86] leading-snug line-clamp-2 break-words"
+                        className="min-w-0 flex-1 text-[11px] sm:text-[11.5px] font-bold text-[#142B5F] dark:text-white hover:text-[#0E7C86] leading-snug line-clamp-2 break-words"
                       >
                         {scholarship.displayName || scholarship.canonicalName}
                       </Link>
                     </div>
-                    <span className="shrink-0 rounded-lg bg-[#F6F8FA] dark:bg-[#0B1529]/80 border border-[#0E7C86]/25 px-2 py-0.5 text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4] tabular-nums whitespace-nowrap">
+                    <span className="shrink-0 rounded-md bg-[#F6F8FA] dark:bg-[#0B1529]/75 border border-[#0E7C86]/20 px-1.5 py-0.5 text-[9.5px] font-semibold text-[#0E7C86] dark:text-[#38C6D4] tabular-nums whitespace-nowrap">
                       {evaluation.fitScore !== null
                         ? `مطابقة ${evaluation.fitScore}%`
                         : evaluation.eligibilityLabel}
                     </span>
                   </div>
 
-                  {/* Row 2: Distributed Official #F6F8FA Mini-Boxes (الدولة · الدرجة · التمويل) */}
-                  <div className="grid grid-cols-3 gap-1.5">
-                    <div className="rounded-lg bg-[#F6F8FA] dark:bg-[#0B1529]/80 border border-[#142B5F]/10 dark:border-[#7EAEE5]/20 px-2 py-1.5 text-center min-w-0">
-                      <span className="block text-[9px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
-                        الدولة
-                      </span>
-                      <span className="block text-[10.5px] font-bold text-[#142B5F] dark:text-white truncate">
+                  {/* Row 2: Single Slim Row — Light Pills for Country & Degree ONLY + Compact Details Box */}
+                  <div className="flex items-center justify-between gap-1.5">
+                    <div className="flex items-center flex-wrap gap-1.5 min-w-0">
+                      <span className="rounded-md bg-[#F6F8FA] dark:bg-[#0B1529]/75 border border-[#142B5F]/8 dark:border-[#7EAEE5]/18 px-2 py-0.5 text-[10px] font-medium text-[#142B5F] dark:text-[#E2E8F0] truncate max-w-[120px]">
                         {countrySummary}
                       </span>
-                    </div>
-                    <div className="rounded-lg bg-[#F6F8FA] dark:bg-[#0B1529]/80 border border-[#142B5F]/10 dark:border-[#7EAEE5]/20 px-2 py-1.5 text-center min-w-0">
-                      <span className="block text-[9px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
-                        الدرجة
-                      </span>
-                      <span className="block text-[10.5px] font-bold text-[#142B5F] dark:text-white truncate">
+                      <span className="rounded-md bg-[#F6F8FA] dark:bg-[#0B1529]/75 border border-[#142B5F]/8 dark:border-[#7EAEE5]/18 px-2 py-0.5 text-[10px] font-medium text-[#142B5F] dark:text-[#E2E8F0] truncate max-w-[100px]">
                         {degreeSummary}
                       </span>
                     </div>
-                    <div className="rounded-lg bg-[#F6F8FA] dark:bg-[#0B1529]/80 border border-[#142B5F]/10 dark:border-[#7EAEE5]/20 px-2 py-1.5 text-center min-w-0">
-                      <span className="block text-[9px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
-                        التمويل
-                      </span>
-                      <span className="block text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] truncate">
-                        {fundingSummary}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Row 3: Official #F6F8FA Details Action Box (no target-degree clutter) */}
-                  <div className="flex items-center justify-end">
                     <Link
                       to={`/scholarships/${encodeURIComponent(scholarship.slug || scholarship.publicId)}`}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#F6F8FA] dark:bg-[#0B1529]/80 border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 hover:border-[#0E7C86] hover:bg-[#0E7C86] text-[#0E7C86] dark:text-[#38C6D4] hover:text-white px-3 py-1 text-[10.5px] font-bold transition-colors whitespace-nowrap"
+                      className="shrink-0 inline-flex items-center gap-1 rounded-md bg-[#F6F8FA] dark:bg-[#0B1529]/75 border border-[#0E7C86]/20 hover:border-[#0E7C86] hover:bg-[#0E7C86] text-[#0E7C86] dark:text-[#38C6D4] hover:text-white px-2 py-0.5 text-[10px] font-semibold transition-colors whitespace-nowrap"
                     >
-                      <span>عرض التفاصيل</span>
-                      <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+                      <span>التفاصيل</span>
+                      <ArrowLeft className="h-2.5 w-2.5" aria-hidden="true" />
                     </Link>
                   </div>
                 </article>

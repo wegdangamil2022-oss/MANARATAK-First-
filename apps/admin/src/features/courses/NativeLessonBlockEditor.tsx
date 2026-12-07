@@ -4,21 +4,52 @@ import {
   type CourseContentBlockInput,
   type CourseCurriculumSnapshotDto,
 } from '@manaratak/domain';
-import { ArrowUp, ArrowDown, Plus, Save, Trash2, GripVertical, Undo2, Eye } from 'lucide-react';
+import {
+  ArrowUp,
+  ArrowDown,
+  Plus,
+  Save,
+  Trash2,
+  GripVertical,
+  Undo2,
+  Eye,
+  FileText,
+  Heading,
+  Video,
+  Headphones,
+  Image as ImageIcon,
+  Paperclip,
+  Table2,
+  Code2,
+  Link2,
+  FileQuestion,
+} from 'lucide-react';
 import { useCourseCopy } from './useCourseCopy';
 import { NativeLessonBlockPreview } from './NativeLessonBlockPreview';
 const names = {
-  TEXT: ['نص', 'Text'],
-  HEADING: ['عنوان فاصل', 'Heading'],
+  TEXT: ['نص / شرح', 'Text'],
+  HEADING: ['عنوان فرعي', 'Heading'],
   CODE: ['مثال برمجي', 'Code'],
   TABLE: ['جدول', 'Table'],
-  LINK: ['مرجع', 'Reference'],
+  LINK: ['مرجع / رابط', 'Reference'],
   VIDEO: ['فيديو', 'Video'],
-  AUDIO: ['صوت', 'Audio'],
+  AUDIO: ['صوتيات', 'Audio'],
   IMAGE: ['صورة', 'Image'],
-  FILE: ['ملف', 'File'],
-  QUIZ: ['اختبار', 'Assessment'],
+  FILE: ['ملف / PDF', 'File / PDF'],
+  QUIZ: ['اختبار محاضرة', 'Assessment'],
 };
+const blockIcons = {
+  TEXT: FileText,
+  HEADING: Heading,
+  VIDEO: Video,
+  AUDIO: Headphones,
+  FILE: Paperclip,
+  IMAGE: ImageIcon,
+  TABLE: Table2,
+  CODE: Code2,
+  LINK: Link2,
+  QUIZ: FileQuestion,
+} as const;
 export function NativeLessonBlockEditor({
   lessonId,
   snapshot,
@@ -294,6 +325,37 @@ export function NativeLessonBlockEditor({
           )}
         </p>
       )}
+      <div className="native-block-palette" role="group" aria-label={tr('إضافة سريعة لكتل المحتوى', 'Quick add content blocks')}>
+        {(
+          ['TEXT', 'HEADING', 'VIDEO', 'AUDIO', 'FILE', 'IMAGE', 'TABLE', 'LINK', 'CODE', 'QUIZ'] as const
+        ).map((blockType) => {
+          const BlockIcon = blockIcons[blockType];
+          return (
+            <button
+              key={blockType}
+              type="button"
+              className="native-palette-btn"
+              disabled={!editable || busy || blocks.length >= 200}
+              onClick={() =>
+                change([
+                  ...blocks,
+                  {
+                    id: crypto.randomUUID(),
+                    type: blockType,
+                    payload: blockType === 'TABLE' ? { rows: [['', '']] } : {},
+                    assetReferenceId: null,
+                    quizId: null,
+                  },
+                ])
+              }
+            >
+              <BlockIcon size={15} />
+              <span>{names[blockType][ar ? 0 : 1]}</span>
+            </button>
+          );
+        })}
+      </div>
+
       <div className="course-drawer-toolbar">
         <select
           aria-label={tr('نوع الكتلة الجديدة', 'New block type')}

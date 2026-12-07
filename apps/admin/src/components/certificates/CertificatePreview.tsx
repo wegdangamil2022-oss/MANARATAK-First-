@@ -1,7 +1,11 @@
 import { Award, CheckCircle2, ShieldCheck } from 'lucide-react';
-import { createQrMatrix } from '@manaratak/shared';
-import { APPROVED_CERTIFICATE_DESIGN } from '@manaratak/shared';
+import {
+  APPROVED_CERTIFICATE_DESIGN,
+  OFFICIAL_HTML_CERTIFICATE_DESIGN,
+  createQrMatrix,
+} from '@manaratak/shared';
 import { ApprovedCertificatePreview } from './ApprovedCertificatePreview';
+import { OfficialHtmlCertificatePreview } from './OfficialHtmlCertificatePreview';
 
 export interface CertificateTemplatePreviewModel {
   metadata?: Record<string, unknown> | null;
@@ -129,6 +133,36 @@ export function CertificatePreview({
     certificate?.verificationUrl ||
     `https://app.manaratak.org/certificates/verify?code=${encodeURIComponent(code)}`;
   const issuedAt = certificate?.issuedAt ? new Date(certificate.issuedAt) : new Date();
+
+  if (template.metadata?.designId === OFFICIAL_HTML_CERTIFICATE_DESIGN) {
+    const signedEnvelope = certificate?.metadata?.signedEnvelope as
+      | {
+          recipient?: { displayNames?: { ar?: string; en?: string } };
+          achievement?: { displayNames?: { ar?: string; en?: string } };
+        }
+      | undefined;
+    return (
+      <OfficialHtmlCertificatePreview
+        input={{
+          studentName: recipient,
+          studentNameAr: signedEnvelope?.recipient?.displayNames?.ar,
+          studentNameEn: signedEnvelope?.recipient?.displayNames?.en,
+          courseName: achievement,
+          courseNameAr: signedEnvelope?.achievement?.displayNames?.ar,
+          courseNameEn: signedEnvelope?.achievement?.displayNames?.en,
+          certificateNumber: certificate?.serialNumber || 'TEMPLATE-PREVIEW',
+          issueDate: certificate?.issuedAt ? issuedAt.toISOString().slice(0, 10) : '—',
+          verificationUrl,
+          titleAr: template.titleAr,
+          titleEn: template.titleEn,
+          bodyAr: template.bodyAr,
+          bodyEn: template.bodyEn,
+          signatoryNameAr: template.signatoryNameAr,
+          signatoryNameEn: template.signatoryNameEn,
+        }}
+      />
+    );
+  }
 
   if (template.metadata?.designId === APPROVED_CERTIFICATE_DESIGN)
     return (

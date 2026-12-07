@@ -9,6 +9,9 @@ export interface CourseCompletedEventPayload {
   completedAt: Date | string;
   completionId: string;
   eligibleForCertificate: boolean;
+  assessmentScore?: number | null;
+  assessmentGrade?: string | null;
+  passingScoreRequired?: number | null;
   certificateOwnerPhase: 'Phase 14 - Enterprise Certificates Platform';
   sourcePhase: 'Phase 13 - Learning Platform';
 }

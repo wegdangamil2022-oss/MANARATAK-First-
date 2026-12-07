@@ -289,6 +289,7 @@ export interface CertificateVerificationDto {
   recipientDisplayName?: string | null;
   achievementType: 'COURSE' | 'LEARNING_PATH';
   achievementDisplayName: string;
+  achievementDisplayNames?: { ar?: string; en?: string } | null;
   courseDisplayName?: string | null;
   learningPathDisplayName?: string | null;
   completedAt: Date;
@@ -298,6 +299,7 @@ export interface CertificateVerificationDto {
   issuerId: string;
   issuerName: string;
   grade?: string | null;
+  score?: number | null;
   skills: string[];
   competencies: string[];
   templateVersion: string;

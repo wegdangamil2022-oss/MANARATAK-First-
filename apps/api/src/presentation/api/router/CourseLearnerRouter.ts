@@ -51,6 +51,19 @@ export class CourseLearnerRouter {
         }));
         return;
       }
+        if (
+          error instanceof Error &&
+          (error.message === 'Course progress must reach 100% before completion' ||
+            error.message.startsWith('COURSE_ASSESSMENT_NOT_PASSED:') ||
+            error.message.startsWith('COURSE_CERTIFICATE_SCORE_BELOW_THRESHOLD:') ||
+            error.message === 'COURSE_QUIZ_MAX_ATTEMPTS_REACHED')
+        ) {
+          res.status(400).type('application/problem+json').json(problemDetails({
+            status: 400, code: error.message, detail: error.message,
+            instance: req.originalUrl, traceId: String(req.headers['x-request-id'] || 'unknown'),
+          }));
+          return;
+        }
         next(error);
       });
     router.use(new AuthMiddleware(tokenProvider, sessionManager, principalAccessValidator, cradle.mfaUseCases).generate());

@@ -316,7 +316,19 @@ export function NativeCourseCurriculumPanel({
               <section key={module.id}>
                 <h4>
                   <BookOpen size={16} />
-                  {module.title}
+                  <span style={{ flex: 1, minWidth: 0 }}>{module.title}</span>
+                  <button
+                    type="button"
+                    aria-label={tr('إضافة محاضرة داخل الوحدة', 'Add lecture in module')}
+                    title={tr('إضافة محاضرة داخل الوحدة', 'Add lecture in module')}
+                    disabled={!editable || busy}
+                    onClick={() => {
+                      setModuleId(module.id);
+                      switchMode('lesson');
+                    }}
+                  >
+                    <Plus size={15} />
+                  </button>
                   <button type="button" aria-label={tr('نسخ الوحدة', 'Copy module')} disabled={!editable || busy} onClick={() => openCopy('modules', module.id)}><Copy size={15}/></button>
                   <button
                     type="button"
@@ -327,16 +339,34 @@ export function NativeCourseCurriculumPanel({
                     <Pencil size={15} />
                   </button>
                 </h4>
-                {children.map((lesson) => (
-                  <button
-                    type="button"
-                    key={lesson.id}
-                    aria-current={selected === lesson.id ? 'true' : undefined}
-                    onClick={() => switchMode('blocks', lesson.id)}
-                  >
-                    {lesson.position}. {lesson.title}
-                  </button>
-                ))}
+                {children.map((lesson) => {
+                  const blockCount = (snapshot.contentBlocks ?? []).filter(
+                    (b) => b.lessonId === lesson.id && b.status !== 'ARCHIVED',
+                  ).length;
+                  const assetCount = snapshot.assets.filter((a) => a.lessonId === lesson.id).length;
+                  const quizCount = snapshot.quizzes.filter(
+                    (q) => q.lessonId === lesson.id && q.status !== 'ARCHIVED',
+                  ).length;
+                  return (
+                    <button
+                      type="button"
+                      key={lesson.id}
+                      aria-current={selected === lesson.id ? 'true' : undefined}
+                      onClick={() => switchMode('blocks', lesson.id)}
+                    >
+                      <span style={{ display: 'block' }}>
+                        {lesson.position}. {lesson.title}
+                      </span>
+                      {(blockCount > 0 || assetCount > 0 || quizCount > 0) && (
+                        <small className="native-lesson-meta-pills">
+                          {blockCount > 0 && <span>{blockCount} {tr('كتلة', 'blk')}</span>}
+                          {assetCount > 0 && <span>{assetCount} {tr('ملف', 'file')}</span>}
+                          {quizCount > 0 && <span>{quizCount} {tr('اختبار', 'quiz')}</span>}
+                        </small>
+                      )}
+                    </button>
+                  );
+                })}
               </section>
             );
           })}

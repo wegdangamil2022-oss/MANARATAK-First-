@@ -1762,7 +1762,7 @@ function SummaryView({
             <button
               type="button"
               onClick={onOpenSearch}
-              className="mn-summary-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] hover:border-[#0E7C86]/55 px-2.5 text-[10px] sm:text-[11px] font-bold text-[#142B5F] dark:text-[#EDF5F5] transition-colors cursor-pointer whitespace-nowrap"
+              className="mn-summary-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] hover:border-[#0E7C86]/55 px-2.5 text-[11.5px] sm:text-[12px] font-bold text-[#142B5F] dark:text-[#EDF5F5] transition-colors cursor-pointer whitespace-nowrap"
             >
               <Search className="h-3 w-3 text-[#0E7C86] dark:text-[#38C6D4] shrink-0" />
               <span>بحث</span>
@@ -1770,7 +1770,7 @@ function SummaryView({
             <button
               type="button"
               onClick={onOpenSupport}
-              className="mn-summary-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] hover:border-[#0E7C86]/55 px-2.5 text-[10px] sm:text-[11px] font-bold text-[#142B5F] dark:text-[#EDF5F5] transition-colors cursor-pointer whitespace-nowrap"
+              className="mn-summary-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] hover:border-[#0E7C86]/55 px-2.5 text-[11.5px] sm:text-[12px] font-bold text-[#142B5F] dark:text-[#EDF5F5] transition-colors cursor-pointer whitespace-nowrap"
             >
               <HelpCircle className="h-3 w-3 text-[#0E7C86] dark:text-[#38C6D4] shrink-0" />
               <span>الدعم</span>
@@ -1915,7 +1915,7 @@ function SummaryView({
             <button
               type="button"
               onClick={() => setTab('OPPORTUNITIES')}
-              className="mn-summary-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] hover:border-[#0E7C86]/55 px-2.5 text-[10px] sm:text-[11px] font-bold text-[#142B5F] dark:text-[#EDF5F5] transition-colors cursor-pointer whitespace-nowrap"
+              className="mn-summary-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] hover:border-[#0E7C86]/55 px-2.5 text-[11.5px] sm:text-[12px] font-bold text-[#142B5F] dark:text-[#EDF5F5] transition-colors cursor-pointer whitespace-nowrap"
             >
               <span>عرض الكل</span>
               <ChevronLeft className="h-3 w-3 text-[#0E7C86] dark:text-[#38C6D4] shrink-0" />
@@ -1942,11 +1942,11 @@ function SummaryView({
                         <span className="grid h-6.5 w-6.5 shrink-0 place-items-center rounded-lg bg-[#0E7C86] text-white shadow-[0_2px_6px_rgba(20,43,95,0.14)]">
                           <GraduationCap className="h-3.5 w-3.5 text-white" />
                         </span>
-                        <h4 className="min-w-0 flex-1 text-[10.5px] sm:text-[12px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] break-words">
+                        <h4 className="min-w-0 flex-1 text-[12px] sm:text-[12px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] break-words">
                           {trackerDisplayName(item)}
                         </h4>
                       </div>
-                      <span className="shrink-0 text-[10.5px] sm:text-[11.5px] font-extrabold tabular-nums text-[#0E7C86] dark:text-[#38C6D4]" dir="ltr">
+                      <span className="shrink-0 text-[12px] sm:text-[12.5px] font-extrabold tabular-nums text-[#0E7C86] dark:text-[#38C6D4]" dir="ltr">
                         {progress}%
                       </span>
                     </div>
@@ -1960,13 +1960,13 @@ function SummaryView({
                     />
 
                     <div className="mt-2 flex items-center justify-between gap-2">
-                      <span className="text-[9.5px] sm:text-[10.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] truncate">
+                      <span className="text-[11px] sm:text-[11.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] truncate">
                         {item.stage} · {completed}/{item.checklist.length} مهام
                       </span>
                       <button
                         type="button"
                         onClick={() => setTab('OPPORTUNITIES')}
-                        className="mn-summary-cta-secondary shrink-0 inline-flex items-center justify-center gap-1 rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-white hover:bg-gradient-to-l hover:from-[#142B5F] hover:via-[#133A6A] hover:to-[#0E7C86] hover:border-transparent dark:bg-[#10264A] px-2.5 text-[10px] sm:text-[11px] font-bold text-[#142B5F] hover:text-white dark:text-[#EDF5F5] transition-all cursor-pointer whitespace-nowrap"
+                        className="mn-summary-cta-secondary shrink-0 inline-flex items-center justify-center gap-1 rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-white hover:bg-gradient-to-l hover:from-[#142B5F] hover:via-[#133A6A] hover:to-[#0E7C86] hover:border-transparent dark:bg-[#10264A] px-2.5 text-[11.5px] sm:text-[12px] font-bold text-[#142B5F] hover:text-white dark:text-[#EDF5F5] transition-all cursor-pointer whitespace-nowrap"
                       >
                         <span>متابعة الملف</span>
                         <ArrowLeft className="h-3 w-3 shrink-0" />
@@ -1988,7 +1988,7 @@ function SummaryView({
             <button
               type="button"
               onClick={() => setTab('LEARNING')}
-              className="mn-summary-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] hover:border-[#0E7C86]/55 px-2.5 text-[10px] sm:text-[11px] font-bold text-[#142B5F] dark:text-[#EDF5F5] transition-colors cursor-pointer whitespace-nowrap"
+              className="mn-summary-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] hover:border-[#0E7C86]/55 px-2.5 text-[11.5px] sm:text-[12px] font-bold text-[#142B5F] dark:text-[#EDF5F5] transition-colors cursor-pointer whitespace-nowrap"
             >
               <span>جميع الدورات</span>
               <ChevronLeft className="h-3 w-3 text-[#0E7C86] dark:text-[#38C6D4] shrink-0" />
@@ -2001,11 +2001,11 @@ function SummaryView({
                 <span className="grid h-6.5 w-6.5 shrink-0 place-items-center rounded-lg bg-[#0E7C86] text-white shadow-[0_2px_6px_rgba(20,43,95,0.14)]">
                   <BookOpen className="h-3.5 w-3.5 text-white" />
                 </span>
-                <h4 className="min-w-0 flex-1 text-[10.5px] sm:text-[12px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] break-words">
+                <h4 className="min-w-0 flex-1 text-[12px] sm:text-[12px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] break-words">
                   {activeCourse.courseName}
                 </h4>
               </div>
-              <span className="shrink-0 text-[10.5px] sm:text-[11.5px] font-extrabold tabular-nums text-[#0E7C86] dark:text-[#38C6D4]" dir="ltr">
+              <span className="shrink-0 text-[12px] sm:text-[12.5px] font-extrabold tabular-nums text-[#0E7C86] dark:text-[#38C6D4]" dir="ltr">
                 {Math.min(100, Math.max(0, activeCourse.progressPercentage))}%
               </span>
             </div>
@@ -2019,12 +2019,12 @@ function SummaryView({
             />
 
             <div className="mt-2 flex items-center justify-between gap-2">
-              <span className="text-[9.5px] sm:text-[10.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] truncate">
+              <span className="text-[11px] sm:text-[11.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] truncate">
                 {activeCourse.lastAccessedAt ? `آخر وصول: ${formatDate(activeCourse.lastAccessedAt)}` : `تاريخ التسجيل: ${formatDate(activeCourse.enrolledAt)}`}
               </span>
               <Link
                 to={`../student/courses/${encodeURIComponent(activeCourse.courseId)}`}
-                className="mn-summary-cta-secondary shrink-0 inline-flex items-center justify-center gap-1 rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-white hover:bg-gradient-to-l hover:from-[#142B5F] hover:via-[#133A6A] hover:to-[#0E7C86] hover:border-transparent dark:bg-[#10264A] px-2.5 text-[10px] sm:text-[11px] font-bold text-[#142B5F] hover:text-white dark:text-[#EDF5F5] transition-all whitespace-nowrap"
+                className="mn-summary-cta-secondary shrink-0 inline-flex items-center justify-center gap-1 rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-white hover:bg-gradient-to-l hover:from-[#142B5F] hover:via-[#133A6A] hover:to-[#0E7C86] hover:border-transparent dark:bg-[#10264A] px-2.5 text-[11.5px] sm:text-[12px] font-bold text-[#142B5F] hover:text-white dark:text-[#EDF5F5] transition-all whitespace-nowrap"
               >
                 <span>متابعة التعلم</span>
                 <ArrowLeft className="h-3 w-3 shrink-0" />
@@ -2052,7 +2052,7 @@ function SummaryView({
               onClick={() => setShowAllActivities((previous) => !previous)}
               aria-expanded={showAllActivities}
               aria-controls="student-summary-activity-timeline"
-              className="mn-summary-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] hover:border-[#0E7C86]/55 px-2.5 text-[10px] sm:text-[11px] font-bold text-[#142B5F] dark:text-[#EDF5F5] transition-colors cursor-pointer whitespace-nowrap"
+              className="mn-summary-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] hover:border-[#0E7C86]/55 px-2.5 text-[11.5px] sm:text-[12px] font-bold text-[#142B5F] dark:text-[#EDF5F5] transition-colors cursor-pointer whitespace-nowrap"
             >
               <span>{showAllActivities ? 'إخفاء السجلات' : 'كل السجلات'}</span>
               <ChevronLeft className={`h-3 w-3 text-[#0E7C86] dark:text-[#38C6D4] transition-transform shrink-0 ${showAllActivities ? '-rotate-90' : ''}`} />
@@ -2071,10 +2071,10 @@ function SummaryView({
                     aria-hidden="true"
                     className="absolute -right-[21.5px] top-1 h-2.5 w-2.5 rounded-full border-2 border-[#0E7C86] dark:border-[#38C6D4] bg-white dark:bg-[#10264A]"
                   />
-                  <h4 className="text-[10.5px] sm:text-[11.5px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] break-words">
+                  <h4 className="text-[12px] sm:text-[12.5px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] break-words">
                     {item.title}
                   </h4>
-                  <time className="mt-0.5 block text-[9.5px] sm:text-[10.5px] font-medium leading-4 text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
+                  <time className="mt-0.5 block text-[11px] sm:text-[11.5px] font-medium leading-4 text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
                     {formatDate(item.occurredAt)}
                   </time>
                 </li>
@@ -2255,15 +2255,15 @@ function OpportunitiesView({
                           <GraduationCap className="h-3.5 w-3.5 text-white" aria-hidden="true" />
                         </span>
                         <div className="min-w-0 flex-1">
-                          <h4 className="text-[10.5px] sm:text-[12px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] truncate">
+                          <h4 className="text-[12px] sm:text-[12px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] truncate">
                             {title}
                           </h4>
-                          <p className="mt-0.5 text-[9.5px] sm:text-[10.5px] font-medium leading-snug text-[#5C707C] dark:text-[#9BB4C7] truncate">
+                          <p className="mt-0.5 text-[11px] sm:text-[11.5px] font-medium leading-snug text-[#5C707C] dark:text-[#9BB4C7] truncate">
                             {tracker.stage}
                           </p>
                         </div>
                       </div>
-                      <span className="shrink-0 text-[10px] sm:text-[11px] font-bold tabular-nums text-[#0E7C86] dark:text-[#38C6D4] whitespace-nowrap">
+                      <span className="shrink-0 text-[11.5px] sm:text-[12px] font-bold tabular-nums text-[#0E7C86] dark:text-[#38C6D4] whitespace-nowrap">
                         {formatDate(deadlineStr)}
                       </span>
                     </div>
@@ -2349,7 +2349,7 @@ function ApplicationTrackersPanel({
             <h4 className="font-bold text-[12px] sm:text-[13px] text-[#142B5F] dark:text-[#F1F5F9]">
               لا توجد ملفات تقديم مؤرشفة
             </h4>
-            <p className="text-[10.5px] sm:text-[11.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] mt-1 max-w-sm mx-auto leading-relaxed">
+            <p className="text-[12px] sm:text-[12.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] mt-1 max-w-sm mx-auto leading-relaxed">
               عند إتمام تقديماتك أو أرشفتها ستظهر هنا للاحتفاظ بسجلك الأكاديمي.
             </p>
           </div>
@@ -2365,7 +2365,7 @@ function ApplicationTrackersPanel({
           <h4 className="text-[12px] sm:text-[13px] font-bold text-[#142B5F] dark:text-[#F1F5F9]">
             لا توجد ملفات تقديم نشطة بعد
           </h4>
-          <p className="mx-auto mt-1 max-w-xs text-[10.5px] sm:text-[11px] font-medium leading-relaxed text-[#5C707C] dark:text-[#9BB4C7]">
+          <p className="mx-auto mt-1 max-w-xs text-[12px] sm:text-[12.5px] font-medium leading-relaxed text-[#5C707C] dark:text-[#9BB4C7]">
             اختر «متابعة التقديم» داخل أي منحة في الدليل لفتح ملف تتبع منظم خطوة بخطوة.
           </p>
           <Link
@@ -2469,7 +2469,7 @@ function ApplicationTrackerCard({
 
         <div className="flex flex-wrap items-center gap-1.5 shrink-0">
           <span
-            className={`rounded-full px-2 py-0.5 text-[9.5px] font-bold ${
+            className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
               linkedService
                 ? 'bg-[#142B5F] text-[#DFC276]'
                 : 'bg-[#0E7C86]/12 text-[#0E7C86] dark:text-[#38C6D4]'
@@ -2478,7 +2478,7 @@ function ApplicationTrackerCard({
             {linkedService ? 'تقديم بواسطة منارتك' : 'تقديم ذاتي'}
           </span>
           <span
-            className={`shrink-0 text-[10px] sm:text-[11px] font-bold whitespace-nowrap ${
+            className={`shrink-0 text-[11.5px] sm:text-[12px] font-bold whitespace-nowrap ${
               isArchived
                 ? 'text-[#5C707C] dark:text-[#9BB4C7]'
                 : 'text-[#0E7C86] dark:text-[#38C6D4]'
@@ -2490,7 +2490,7 @@ function ApplicationTrackerCard({
       </div>
 
       {linkedService && (
-        <div className="relative z-10 mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DFC276]/45 bg-[#FCFAF3] dark:bg-[#0B1529] px-3 py-1.5 text-[10px]">
+        <div className="relative z-10 mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DFC276]/45 bg-[#FCFAF3] dark:bg-[#0B1529] px-3 py-1.5 text-[11.5px]">
           <span className="font-semibold text-[#142B5F] dark:text-[#DFC276]">
             طلب خدمة مرتبط #{linkedService.serviceRequestPublicId} ({linkedService.serviceTitle}) · حالة التقديم الأكاديمي مستقلة عن حالة تنفيذ الخدمة.
           </span>
@@ -2513,11 +2513,11 @@ function ApplicationTrackerCard({
             <span className="grid h-5 w-5 shrink-0 place-items-center rounded-md bg-[#0E7C86] text-white">
               <Compass className="h-2.5 w-2.5 text-white" aria-hidden="true" />
             </span>
-            <span className="text-[9.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] truncate">
+            <span className="text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] truncate">
               الدولة / الوجهة
             </span>
           </div>
-          <span className="mt-1 block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-[#F1F5F9] truncate leading-snug">
+          <span className="mt-1 block text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-[#F1F5F9] truncate leading-snug">
             {tracker.owner?.country || 'منحة دولية'}
           </span>
         </div>
@@ -2527,11 +2527,11 @@ function ApplicationTrackerCard({
             <span className="grid h-5 w-5 shrink-0 place-items-center rounded-md bg-[#0E7C86] text-white">
               <CalendarClock className="h-2.5 w-2.5 text-white" aria-hidden="true" />
             </span>
-            <span className="text-[9.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] truncate">
+            <span className="text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] truncate">
               موعد التقديم
             </span>
           </div>
-          <span className="mt-1 block text-[10.5px] sm:text-[11px] font-bold tabular-nums text-[#0E7C86] dark:text-[#38C6D4] truncate leading-snug">
+          <span className="mt-1 block text-[12px] sm:text-[12.5px] font-bold tabular-nums text-[#0E7C86] dark:text-[#38C6D4] truncate leading-snug">
             {deadlineStr ? formatDate(deadlineStr) : 'مفتوح / متجدد'}
           </span>
         </div>
@@ -2541,11 +2541,11 @@ function ApplicationTrackerCard({
             <span className="grid h-5 w-5 shrink-0 place-items-center rounded-md bg-[#0E7C86] text-white">
               <Sparkles className="h-2.5 w-2.5 text-white" aria-hidden="true" />
             </span>
-            <span className="text-[9.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] truncate">
+            <span className="text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] truncate">
               المرحلة الحالية
             </span>
           </div>
-          <span className="mt-1 block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-[#F1F5F9] truncate leading-snug">
+          <span className="mt-1 block text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-[#F1F5F9] truncate leading-snug">
             {tracker.stage}
           </span>
         </div>
@@ -2555,11 +2555,11 @@ function ApplicationTrackerCard({
             <span className="grid h-5 w-5 shrink-0 place-items-center rounded-md bg-[#0E7C86] text-white">
               <ListChecks className="h-2.5 w-2.5 text-white" aria-hidden="true" />
             </span>
-            <span className="text-[9.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] truncate">
+            <span className="text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] truncate">
               نسبة الجاهزية
             </span>
           </div>
-          <span className="mt-1 block text-[10.5px] sm:text-[11px] font-extrabold text-[#142B5F] dark:text-[#38C6D4] leading-snug tabular-nums" dir="ltr">
+          <span className="mt-1 block text-[12px] sm:text-[12.5px] font-extrabold text-[#142B5F] dark:text-[#38C6D4] leading-snug tabular-nums" dir="ltr">
             {progress}% ({completed}/{total})
           </span>
         </div>
@@ -2578,11 +2578,11 @@ function ApplicationTrackerCard({
             <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-[#0E7C86] text-white shadow-2xs">
               <CheckCircle2 className="h-3.5 w-3.5 text-white" aria-hidden="true" />
             </span>
-            <span className="text-[10.5px] sm:text-[11.5px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] tabular-nums">
+            <span className="text-[12px] sm:text-[12.5px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] tabular-nums">
               المهام المنجزة: {completed} من {total}
             </span>
           </div>
-          <span className="text-[9.5px] sm:text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7] tabular-nums shrink-0">
+          <span className="text-[11px] sm:text-[11.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] tabular-nums shrink-0">
             آخر تحديث: {formatDate(tracker.updatedAt)}
           </span>
         </div>
@@ -2596,7 +2596,7 @@ function ApplicationTrackerCard({
         />
 
         {nextTask && (
-          <div className="mt-2 flex items-center justify-between gap-2 text-[9.5px] sm:text-[10.5px] text-[#5C707C] dark:text-[#9BB4C7]">
+          <div className="mt-2 flex items-center justify-between gap-2 text-[11px] sm:text-[11.5px] text-[#5C707C] dark:text-[#9BB4C7]">
             <span className="min-w-0 flex-1 break-words leading-snug">
               <strong className="font-bold text-[#0E7C86] dark:text-[#38C6D4]">الخطوة القادمة:</strong>{' '}
               <span className="font-semibold text-[#142B5F] dark:text-[#DCE7F0]">{nextTask.label}</span>
@@ -2607,7 +2607,7 @@ function ApplicationTrackerCard({
 
       {/* Source Unavailability Notice */}
       {tracker.owner && !tracker.owner.available && (
-        <div className="relative z-10 mt-2 rounded-xl bg-[#0E7C86]/[0.06] dark:bg-[#38C6D4]/10 px-3 py-2 text-[10px] font-bold text-[#142B5F] dark:text-[#DCE7F0] flex items-center gap-2 border border-[#0E7C86]/25">
+        <div className="relative z-10 mt-2 rounded-xl bg-[#0E7C86]/[0.06] dark:bg-[#38C6D4]/10 px-3 py-2 text-[11.5px] font-bold text-[#142B5F] dark:text-[#DCE7F0] flex items-center gap-2 border border-[#0E7C86]/25">
           <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-[#0E7C86] dark:text-[#38C6D4]" />
           <span>غير معروضة حاليًا لدى المصدر؛ وسجلك محفوظ بحسابك.</span>
         </div>
@@ -2683,7 +2683,7 @@ function ApplicationTrackerCard({
                 المرحلة الحالية للتقديم
               </label>
             </div>
-            <p className="mt-1 mb-2 text-[9.5px] sm:text-[10px] font-medium leading-snug text-[#5C707C] dark:text-[#9BB4C7]">
+            <p className="mt-1 mb-2 text-[11px] sm:text-[11.5px] font-medium leading-snug text-[#5C707C] dark:text-[#9BB4C7]">
               اختر الخطوة التي وصلت إليها لتحديث حالة ملفك تلقائيًا.
             </p>
             <select
@@ -2711,18 +2711,18 @@ function ApplicationTrackerCard({
                   قائمة المهام والمتطلبات
                 </span>
               </div>
-              <span className="shrink-0 text-[10px] font-bold tabular-nums text-[#0E7C86] dark:text-[#38C6D4]">
+              <span className="shrink-0 text-[11.5px] font-bold tabular-nums text-[#0E7C86] dark:text-[#38C6D4]">
                 {completed} من {total} مكتمل
               </span>
             </div>
-            <p className="mt-1 mb-2 text-[9.5px] sm:text-[10px] font-medium leading-snug text-[#5C707C] dark:text-[#9BB4C7]">
+            <p className="mt-1 mb-2 text-[11px] sm:text-[11.5px] font-medium leading-snug text-[#5C707C] dark:text-[#9BB4C7]">
               علّم على المتطلبات التي أنجزتها لتحديث نسبة الجاهزية.
             </p>
             <div className="space-y-1.5">
               {tracker.checklist.map((item) => (
                 <label
                   key={item.id}
-                  className={`flex min-h-[36px] items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[10.5px] leading-snug transition-colors cursor-pointer ${
+                  className={`flex min-h-[36px] items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[12px] leading-snug transition-colors cursor-pointer ${
                     item.completed
                       ? 'border-[#0E7C86]/22 bg-[#0E7C86]/[0.05] dark:bg-[#38C6D4]/[0.08] text-[#5C707C] dark:text-[#9BB4C7]'
                       : 'border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 text-[#142B5F] dark:text-[#F1F5F9] font-bold'
@@ -2735,11 +2735,11 @@ function ApplicationTrackerCard({
                     onChange={(event) => onChecklistToggle(tracker, item.id, event.target.checked)}
                     className="h-[15px] w-[15px] shrink-0 rounded accent-[#0E7C86]"
                   />
-                  <span className={`min-w-0 flex-1 font-['Cairo',sans-serif] text-[10.5px] leading-snug break-words ${item.completed ? 'line-through opacity-75' : ''}`}>
+                  <span className={`min-w-0 flex-1 font-['Cairo',sans-serif] text-[12px] leading-snug break-words ${item.completed ? 'line-through opacity-75' : ''}`}>
                     {item.label}
                   </span>
                   {item.completedAt && (
-                    <span className="shrink-0 text-[9px] font-semibold tabular-nums text-[#0E7C86] dark:text-[#38C6D4]">
+                    <span className="shrink-0 text-[11px] font-semibold tabular-nums text-[#0E7C86] dark:text-[#38C6D4]">
                       {formatDate(item.completedAt)}
                     </span>
                   )}
@@ -2763,7 +2763,7 @@ function ApplicationTrackerCard({
                 <button
                   type="button"
                   onClick={() => setEditingNotes(true)}
-                  className="inline-flex h-[26px] shrink-0 items-center justify-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 px-2.5 text-[9.5px] font-bold text-[#142B5F] dark:text-[#EDF5F5] transition-colors hover:border-[#0E7C86]/55 cursor-pointer"
+                  className="inline-flex h-[26px] shrink-0 items-center justify-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 px-2.5 text-[11px] font-bold text-[#142B5F] dark:text-[#EDF5F5] transition-colors hover:border-[#0E7C86]/55 cursor-pointer"
                 >
                   <FileText className="h-2.5 w-2.5 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
                   <span>{tracker.notes ? 'تعديل الملاحظة' : 'إضافة ملاحظة'}</span>
@@ -2779,7 +2779,7 @@ function ApplicationTrackerCard({
                   placeholder="سجّل أي تفاصيل مهمة (مثل اسم المشرف، تاريخ المقابلة، الملاحظات المطلوبة)..."
                   rows={3}
                   maxLength={500}
-                  className="min-h-[72px] w-full resize-y rounded-lg border border-[#142B5F]/15 dark:border-white/15 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-2.5 py-1.5 text-[10.5px] leading-relaxed text-[#142B5F] dark:text-[#F1F5F9] outline-none transition-colors placeholder:text-[#5C707C] focus:border-[#0E7C86]"
+                  className="min-h-[72px] w-full resize-y rounded-lg border border-[#142B5F]/15 dark:border-white/15 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-2.5 py-1.5 text-[12px] leading-relaxed text-[#142B5F] dark:text-[#F1F5F9] outline-none transition-colors placeholder:text-[#5C707C] focus:border-[#0E7C86]"
                 />
                 <div className="flex items-center justify-end gap-1.5">
                   <button
@@ -2788,7 +2788,7 @@ function ApplicationTrackerCard({
                       setNotesDraft(tracker.notes || '');
                       setEditingNotes(false);
                     }}
-                    className="inline-flex h-[28px] items-center justify-center rounded-lg border border-[#142B5F]/15 dark:border-white/15 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 text-[10px] font-bold text-[#5C707C] dark:text-[#9BB4C7] transition-colors hover:bg-white cursor-pointer"
+                    className="inline-flex h-[28px] items-center justify-center rounded-lg border border-[#142B5F]/15 dark:border-white/15 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 text-[11.5px] font-bold text-[#5C707C] dark:text-[#9BB4C7] transition-colors hover:bg-white cursor-pointer"
                   >
                     إلغاء
                   </button>
@@ -2796,14 +2796,14 @@ function ApplicationTrackerCard({
                     type="button"
                     disabled={saving}
                     onClick={handleSaveNotes}
-                    className="inline-flex h-[28px] items-center justify-center rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 px-3 text-[10px] font-bold text-white transition-all disabled:opacity-50 cursor-pointer"
+                    className="inline-flex h-[28px] items-center justify-center rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 px-3 text-[11.5px] font-bold text-white transition-all disabled:opacity-50 cursor-pointer"
                   >
                     حفظ الملاحظة
                   </button>
                 </div>
               </div>
             ) : (
-              <p className="mt-1 rounded-lg border border-[#142B5F]/8 dark:border-[#7EAEE5]/22 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-2.5 py-2 text-[10px] sm:text-[10.5px] font-medium leading-relaxed text-[#5C707C] dark:text-[#9BB4C7]">
+              <p className="mt-1 rounded-lg border border-[#142B5F]/8 dark:border-[#7EAEE5]/22 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-2.5 py-2 text-[11.5px] sm:text-[12px] font-medium leading-relaxed text-[#5C707C] dark:text-[#9BB4C7]">
                 {tracker.notes || 'لا توجد ملاحظات مسجلة لهذا الملف حتى الآن.'}
               </p>
             )}
@@ -2895,7 +2895,7 @@ function LearningView({
                   <h4 className="text-[11.5px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white truncate">
                     {resumableCourse.courseName}
                   </h4>
-                  <p className="mt-0.5 text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+                  <p className="mt-0.5 text-[11.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
                     {resumableCourse.lastAccessedAt
                       ? `آخر متابعة: ${formatDate(resumableCourse.lastAccessedAt)}`
                       : `مسجل منذ: ${formatDate(resumableCourse.enrolledAt)}`}
@@ -2910,7 +2910,7 @@ function LearningView({
                 </div>
                 <Link
                   to={`../student/courses/${encodeURIComponent(resumableCourse.courseId)}`}
-                  className="mn-workspace-btn-sm shrink-0 inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] hover:bg-[#142B5F] px-3 text-[10.5px] font-bold text-white"
+                  className="mn-workspace-btn-sm shrink-0 inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] hover:bg-[#142B5F] px-3 text-[12px] font-bold text-white"
                 >
                   <span>متابعة التعلم</span>
                   <ArrowLeft className="h-3 w-3 text-white" aria-hidden="true" />
@@ -2949,7 +2949,7 @@ function LearningView({
                         key={item.id}
                         type="button"
                         onClick={() => setCourseFilter(item.id)}
-                        className={`mn-workspace-btn-sm rounded-lg px-2 text-[10px] sm:text-[11px] font-bold transition-all cursor-pointer truncate ${
+                        className={`mn-workspace-btn-sm rounded-lg px-2 text-[11.5px] sm:text-[12px] font-bold transition-all cursor-pointer truncate ${
                           active
                             ? 'bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] text-white shadow-[0_2px_6px_rgba(20,43,95,0.16)]'
                             : 'bg-[#F6F8FA] dark:bg-[#0B1529]/70 text-[#142B5F] dark:text-[#DCE7F0] hover:bg-white dark:hover:bg-[#152E56]'
@@ -2988,11 +2988,11 @@ function LearningView({
                                 <span className="grid h-6.5 w-6.5 shrink-0 place-items-center rounded-lg bg-[#0E7C86] text-white shadow-[0_2px_6px_rgba(20,43,95,0.14)]">
                                   <BookOpen className="h-3.5 w-3.5 text-white" aria-hidden="true" />
                                 </span>
-                                <h4 className="min-w-0 flex-1 text-[10.5px] sm:text-[12px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] break-words">
+                                <h4 className="min-w-0 flex-1 text-[12px] sm:text-[12px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] break-words">
                                   {course.courseName}
                                 </h4>
                               </div>
-                              <span className="shrink-0 text-[10.5px] sm:text-[11.5px] font-extrabold tabular-nums text-[#0E7C86] dark:text-[#38C6D4]" dir="ltr">
+                              <span className="shrink-0 text-[12px] sm:text-[12.5px] font-extrabold tabular-nums text-[#0E7C86] dark:text-[#38C6D4]" dir="ltr">
                                 {Math.min(100, Math.max(0, course.progressPercentage))}%
                               </span>
                             </div>
@@ -3007,14 +3007,14 @@ function LearningView({
                           </div>
 
                           <div className="mt-2.5 pt-2 border-t border-[#142B5F]/8 dark:border-[#7EAEE5]/22 flex items-center justify-between gap-2">
-                            <span className="text-[9.5px] sm:text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] truncate tabular-nums">
+                            <span className="text-[11px] sm:text-[11.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] truncate tabular-nums">
                               {course.lastAccessedAt
                                 ? `آخر وصول: ${formatDate(course.lastAccessedAt)}`
                                 : `التسجيل: ${formatDate(course.enrolledAt)}`}
                             </span>
                             <Link
                               to={`../student/courses/${encodeURIComponent(course.courseId)}`}
-                              className="mn-workspace-btn-sm shrink-0 inline-flex items-center justify-center gap-1 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 px-2.5 text-[10px] sm:text-[11px] font-bold text-white shadow-[0_2px_6px_rgba(20,43,95,0.16)] transition-all whitespace-nowrap"
+                              className="mn-workspace-btn-sm shrink-0 inline-flex items-center justify-center gap-1 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 px-2.5 text-[11.5px] sm:text-[12px] font-bold text-white shadow-[0_2px_6px_rgba(20,43,95,0.16)] transition-all whitespace-nowrap"
                             >
                               <span>متابعة التعلم</span>
                               <ArrowLeft className="h-3 w-3 text-white shrink-0" aria-hidden="true" />
@@ -3050,23 +3050,23 @@ function LearningView({
                                 <span className="grid h-6.5 w-6.5 shrink-0 place-items-center rounded-lg bg-[#0E7C86] text-white shadow-[0_2px_6px_rgba(20,43,95,0.14)]">
                                   <Check className="h-3.5 w-3.5 text-white" aria-hidden="true" />
                                 </span>
-                                <h4 className="min-w-0 flex-1 text-[10.5px] sm:text-[12px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] break-words">
+                                <h4 className="min-w-0 flex-1 text-[12px] sm:text-[12px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] break-words">
                                   {course.courseName}
                                 </h4>
                               </div>
-                              <span className="shrink-0 text-[10px] sm:text-[11px] font-extrabold tabular-nums text-[#0E7C86] dark:text-[#38C6D4]">
+                              <span className="shrink-0 text-[11.5px] sm:text-[12px] font-extrabold tabular-nums text-[#0E7C86] dark:text-[#38C6D4]">
                                 100% · مكتملة
                               </span>
                             </div>
                           </div>
 
                           <div className="mt-2.5 pt-2 border-t border-[#142B5F]/8 dark:border-[#7EAEE5]/22 flex items-center justify-between gap-2">
-                            <span className="text-[9.5px] sm:text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] truncate tabular-nums">
+                            <span className="text-[11px] sm:text-[11.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] truncate tabular-nums">
                               {course.completedAt ? `أُتمّت: ${formatDate(course.completedAt)}` : 'مكتملة بنجاح'}
                             </span>
                             <Link
                               to={`../student/courses/${encodeURIComponent(course.courseId)}`}
-                              className="mn-workspace-btn-sm shrink-0 inline-flex items-center justify-center gap-1 rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-white hover:bg-gradient-to-l hover:from-[#142B5F] hover:via-[#133A6A] hover:to-[#0E7C86] hover:border-transparent dark:bg-[#10264A] px-2.5 text-[10px] sm:text-[11px] font-bold text-[#142B5F] hover:text-white dark:text-[#EDF5F5] transition-all whitespace-nowrap"
+                              className="mn-workspace-btn-sm shrink-0 inline-flex items-center justify-center gap-1 rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-white hover:bg-gradient-to-l hover:from-[#142B5F] hover:via-[#133A6A] hover:to-[#0E7C86] hover:border-transparent dark:bg-[#10264A] px-2.5 text-[11.5px] sm:text-[12px] font-bold text-[#142B5F] hover:text-white dark:text-[#EDF5F5] transition-all whitespace-nowrap"
                             >
                               <span>مراجعة المواد</span>
                               <ArrowLeft className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -3106,14 +3106,19 @@ function LearningView({
             <button
               type="button"
               onClick={() => setCertRefreshKey((value) => value + 1)}
-              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] hover:border-[#0E7C86]/55 px-2.5 text-[10px] sm:text-[11px] font-bold text-[#142B5F] dark:text-[#EDF5F5] transition-colors cursor-pointer"
+              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] hover:border-[#0E7C86]/55 px-2.5 text-[11.5px] sm:text-[12px] font-bold text-[#142B5F] dark:text-[#EDF5F5] transition-colors cursor-pointer"
             >
               <RefreshCw className="h-3 w-3 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
               <span>تحديث</span>
             </button>
           }
         >
-          <StudentCertificatesPanel initial={certificates} compactLearning externalRefreshKey={certRefreshKey} />
+          <StudentCertificatesPanel
+            initial={certificates}
+            compactLearning
+            externalRefreshKey={certRefreshKey}
+            studentDisplayName={dashboard?.workspace?.displayName ?? undefined}
+          />
         </SummarySectionCard>
       )}
     </div>
@@ -3306,7 +3311,7 @@ function ServiceRequestsView({
           <button
             type="button"
             onClick={onRetry}
-            className="mn-workspace-btn-sm inline-flex items-center rounded-lg border border-[#0E7C86]/28 bg-[#F6F8FA] dark:bg-[#10264A] px-3 text-[10.5px] font-bold text-[#142B5F] dark:text-white cursor-pointer"
+            className="mn-workspace-btn-sm inline-flex items-center rounded-lg border border-[#0E7C86]/28 bg-[#F6F8FA] dark:bg-[#10264A] px-3 text-[12px] font-bold text-[#142B5F] dark:text-white cursor-pointer"
           >
             إعادة تحميل الطلبات
           </button>
@@ -3318,7 +3323,7 @@ function ServiceRequestsView({
           <button
             type="button"
             onClick={onRetry}
-            className="mn-workspace-btn-sm inline-flex items-center rounded-lg border border-[#0E7C86]/28 bg-[#F6F8FA] dark:bg-[#10264A] px-3 text-[10.5px] font-bold text-[#142B5F] dark:text-white cursor-pointer"
+            className="mn-workspace-btn-sm inline-flex items-center rounded-lg border border-[#0E7C86]/28 bg-[#F6F8FA] dark:bg-[#10264A] px-3 text-[12px] font-bold text-[#142B5F] dark:text-white cursor-pointer"
           >
             إعادة تحميل الفواتير
           </button>
@@ -3328,7 +3333,7 @@ function ServiceRequestsView({
       {serviceLoading && (
         <p
           role="status"
-          className="rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-white dark:bg-[#10264A] px-3 py-2 text-[10.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]"
+          className="rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-white dark:bg-[#10264A] px-3 py-2 text-[12px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]"
         >
           جارٍ تحديث الطلبات…
         </p>
@@ -3359,14 +3364,14 @@ function ServiceRequestsView({
               <h4 className="text-[11.5px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white">
                 {statusFilter ? 'لا توجد طلبات مطابقة للحالة المختارة' : 'لا توجد طلبات خدمات أو فواتير مسجلة'}
               </h4>
-              <p className="mt-1 text-[10.5px] sm:text-[11px] leading-relaxed text-[#5C707C] dark:text-[#9BB4C7]">
+              <p className="mt-1 text-[12px] sm:text-[12.5px] leading-relaxed text-[#5C707C] dark:text-[#9BB4C7]">
                 {statusFilter
                   ? 'اختر «جميع الحالات» لعرض الطلبات الأخرى، أو تصفح دليل الخدمات.'
                   : 'يمكنك استكشاف الخدمات الأكاديمية والاستشارية، وستظهر طلباتك وفواتيرك هنا عند توفرها.'}
               </p>
               <Link
                 to="/ar/services"
-                className="mn-workspace-btn-sm mt-3 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 px-3.5 text-[10.5px] font-bold text-white shadow-2xs transition-opacity"
+                className="mn-workspace-btn-sm mt-3 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 px-3.5 text-[12px] font-bold text-white shadow-2xs transition-opacity"
               >
                 <Sparkles className="h-3.5 w-3.5 text-white" aria-hidden="true" />
                 <span>استكشف دليل الخدمات</span>
@@ -3385,14 +3390,14 @@ function ServiceRequestsView({
                       ? 'لا توجد طلبات مطابقة للحالة المختارة'
                       : 'لا توجد طلبات خدمات معروضة حاليًا'}
                 </h4>
-                <p className="mt-1 text-[10.5px] sm:text-[11px] leading-relaxed text-[#5C707C] dark:text-[#9BB4C7]">
+                <p className="mt-1 text-[12px] sm:text-[12.5px] leading-relaxed text-[#5C707C] dark:text-[#9BB4C7]">
                   {serviceError
                     ? 'يمكنك إعادة تحميل الطلبات من الزر أعلاه. ستبقى الفواتير المحمّلة متاحة هنا.'
                     : 'يمكنك اختيار حالة أخرى أو الاطلاع على الفواتير والمدفوعات أو تقديم طلب جديد عبر دليل الخدمات.'}
                 </p>
                 <Link
                   to="/ar/services"
-                  className="mn-workspace-btn-sm mt-3 inline-flex items-center gap-1 rounded-xl bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] px-3 text-[10.5px] font-bold text-white"
+                  className="mn-workspace-btn-sm mt-3 inline-flex items-center gap-1 rounded-xl bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] px-3 text-[12px] font-bold text-white"
                 >
                   <span>دليل الخدمات</span>
                 </Link>
@@ -3476,10 +3481,10 @@ function ServiceRequestsView({
                               <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
                             </span>
                             <div className="min-w-0 flex-1">
-                              <div className="text-[10.5px] sm:text-[12px] font-bold leading-snug text-[#142B5F] dark:text-white break-words tabular-nums">
+                              <div className="text-[12px] sm:text-[12px] font-bold leading-snug text-[#142B5F] dark:text-white break-words tabular-nums">
                                 طلب خدمة رقم #{request.publicId}
                               </div>
-                              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[9.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
+                              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
                                 <span>تاريخ التقديم: {formatDate(request.createdAt)}</span>
                                 {hasDirectInvoice && (
                                   <>
@@ -3494,7 +3499,7 @@ function ServiceRequestsView({
                             </div>
                           </div>
 
-                          <span className={`shrink-0 text-[9.5px] sm:text-[10px] font-bold ${statusInfo.className}`}>
+                          <span className={`shrink-0 text-[11px] sm:text-[11.5px] font-bold ${statusInfo.className}`}>
                             {statusInfo.label}
                           </span>
                         </div>
@@ -3519,13 +3524,13 @@ function ServiceRequestsView({
                           طلب خدمة رقم{' '}
                           <span className="text-[#0E7C86] dark:text-[#38C6D4]">#{selected.publicId}</span>
                         </h4>
-                        <div className="text-[9.5px] sm:text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7] mt-0.5 tabular-nums">
+                        <div className="text-[11px] sm:text-[11.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] mt-0.5 tabular-nums">
                           الإنشاء: {formatDate(selected.createdAt)} · آخر تحديث: {formatDate(selected.updatedAt)}
                         </div>
                       </div>
 
                       <span
-                        className={`text-[10px] sm:text-[10.5px] font-bold ${getServiceRequestStatusBadge(selected.status).className}`}
+                        className={`text-[11.5px] sm:text-[12px] font-bold ${getServiceRequestStatusBadge(selected.status).className}`}
                       >
                         {getServiceRequestStatusBadge(selected.status).label}
                       </span>
@@ -3543,7 +3548,7 @@ function ServiceRequestsView({
                           <div className="text-[11px] font-bold text-[#142B5F] dark:text-white">
                             يتطلب هذا الطلب إجراءً منك
                           </div>
-                          <div className="mt-0.5 leading-relaxed text-[10px] sm:text-[11px] text-[#5C707C] dark:text-[#9BB4C7]">
+                          <div className="mt-0.5 leading-relaxed text-[11.5px] sm:text-[12px] text-[#5C707C] dark:text-[#9BB4C7]">
                             {selected.fulfillmentMetadata &&
                             (selected.fulfillmentMetadata.instructions ||
                               selected.fulfillmentMetadata.actionInstructions)
@@ -3577,17 +3582,17 @@ function ServiceRequestsView({
                                 key={key}
                                 className="rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-2.5"
                               >
-                                <div className="text-[9.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+                                <div className="text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
                                   {formatParameterKey(key)}
                                 </div>
-                                <div className="mt-0.5 text-[10.5px] sm:text-[11.5px] font-bold text-[#142B5F] dark:text-white break-words">
+                                <div className="mt-0.5 text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white break-words">
                                   {formatParameterValue(value)}
                                 </div>
                               </div>
                             ))}
                         </div>
                       ) : (
-                        <div className="rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-3 text-[10.5px] text-[#5C707C] dark:text-[#9BB4C7]">
+                        <div className="rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-3 text-[12px] text-[#5C707C] dark:text-[#9BB4C7]">
                           لا توجد معايير إضافية مدخلة لهذا الطلب.
                         </div>
                       )}
@@ -3600,7 +3605,7 @@ function ServiceRequestsView({
                         <span>سجل المواعيد والتوثيق</span>
                       </h4>
 
-                      <div className="space-y-1.5 text-[10.5px] sm:text-[11px]">
+                      <div className="space-y-1.5 text-[12px] sm:text-[12.5px]">
                         <div className="px-3 py-2 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 flex items-center justify-between gap-2">
                           <span className="text-[#5C707C] dark:text-[#9BB4C7]">تاريخ تقديم الطلب</span>
                           <span className="font-bold text-[#142B5F] dark:text-white tabular-nums">
@@ -3648,14 +3653,14 @@ function ServiceRequestsView({
                           <p className="text-[11px] font-bold text-[#142B5F] dark:text-white">
                             لديك استفسار أو ملف إضافي لهذا الطلب؟
                           </p>
-                          <p className="text-[9.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+                          <p className="text-[11px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
                             يفتح محادثتك الدائمة مع فريق منارتك مباشرة مع بطاقة مرجعية لهذا الطلب.
                           </p>
                         </div>
                         <button
                           type="button"
                           onClick={() => onMessageAboutRequest(selected)}
-                          className="mn-workspace-btn-sm shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-[#0E7C86] hover:bg-[#142B5F] px-3 text-[10.5px] font-bold text-white cursor-pointer transition-colors"
+                          className="mn-workspace-btn-sm shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-[#0E7C86] hover:bg-[#142B5F] px-3 text-[12px] font-bold text-white cursor-pointer transition-colors"
                         >
                           <MessageSquare className="h-3.5 w-3.5 text-white" aria-hidden="true" />
                           <span>مراسلة منارتك</span>
@@ -3678,14 +3683,14 @@ function ServiceRequestsView({
                               <div className="text-[11px] sm:text-[12px] font-bold text-[#142B5F] dark:text-white break-words tabular-nums">
                                 فاتورة مرتبطة #{matchedInvoice.invoiceNumber || matchedInvoice.publicId}
                               </div>
-                              <div className="text-[9.5px] text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
+                              <div className="text-[11px] text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
                                 الإصدار: {formatDate(matchedInvoice.issuedAt || matchedInvoice.updatedAt)}
                               </div>
                             </div>
                           </div>
 
                           <span
-                            className={`shrink-0 text-[9.5px] sm:text-[10px] font-bold ${getInvoiceStatusBadge(matchedInvoice.status).className}`}
+                            className={`shrink-0 text-[11px] sm:text-[11.5px] font-bold ${getInvoiceStatusBadge(matchedInvoice.status).className}`}
                           >
                             {getInvoiceStatusBadge(matchedInvoice.status).label}
                           </span>
@@ -3693,13 +3698,13 @@ function ServiceRequestsView({
 
                         <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#142B5F]/10 dark:border-[#7EAEE5]/24">
                           <div className="p-2 rounded-lg bg-white dark:bg-[#10264A] border border-[#142B5F]/10 dark:border-[#7EAEE5]/24">
-                            <div className="text-[9.5px] text-[#5C707C] dark:text-[#9BB4C7]">إجمالي المبلغ</div>
+                            <div className="text-[11px] text-[#5C707C] dark:text-[#9BB4C7]">إجمالي المبلغ</div>
                             <div className="text-[11px] font-bold text-[#142B5F] dark:text-white mt-0.5 tabular-nums">
                               {formatMoney(matchedInvoice.totalAmount)}
                             </div>
                           </div>
                           <div className="p-2 rounded-lg bg-white dark:bg-[#10264A] border border-[#142B5F]/10 dark:border-[#7EAEE5]/24">
-                            <div className="text-[9.5px] text-[#5C707C] dark:text-[#9BB4C7]">المبلغ المستحق</div>
+                            <div className="text-[11px] text-[#5C707C] dark:text-[#9BB4C7]">المبلغ المستحق</div>
                             <div className="text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] mt-0.5 tabular-nums">
                               {formatMoney(matchedInvoice.amountDue)}
                             </div>
@@ -3707,7 +3712,7 @@ function ServiceRequestsView({
                         </div>
 
                         {matchedInvoice.dueDate && (
-                          <div className="text-[10px] text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
+                          <div className="text-[11.5px] text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
                             تاريخ الاستحقاق:{' '}
                             <strong className="text-[#142B5F] dark:text-white">
                               {formatDate(matchedInvoice.dueDate)}
@@ -3719,7 +3724,7 @@ function ServiceRequestsView({
                           type="button"
                           onClick={() => onTogglePayments(matchedInvoice.id)}
                           aria-expanded={Boolean(paymentsByInvoice[matchedInvoice.id])}
-                          className="mn-workspace-btn-sm w-full text-center rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-white dark:bg-[#10264A] text-[10.5px] font-bold text-[#142B5F] dark:text-white hover:bg-gradient-to-l hover:from-[#142B5F] hover:via-[#133A6A] hover:to-[#0E7C86] hover:text-white hover:border-transparent transition-all cursor-pointer"
+                          className="mn-workspace-btn-sm w-full text-center rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-white dark:bg-[#10264A] text-[12px] font-bold text-[#142B5F] dark:text-white hover:bg-gradient-to-l hover:from-[#142B5F] hover:via-[#133A6A] hover:to-[#0E7C86] hover:text-white hover:border-transparent transition-all cursor-pointer"
                         >
                           {paymentsByInvoice[matchedInvoice.id] ? 'إخفاء سجل الدفعات' : 'عرض سجل الدفعات'}
                         </button>
@@ -3727,7 +3732,7 @@ function ServiceRequestsView({
                         {paymentsByInvoice[matchedInvoice.id] && (
                           <div className="space-y-1.5 pt-2 border-t border-[#142B5F]/10 dark:border-[#7EAEE5]/24">
                             {paymentsByInvoice[matchedInvoice.id].length === 0 ? (
-                              <div className="text-[10.5px] text-[#5C707C] dark:text-[#9BB4C7] text-center py-1">
+                              <div className="text-[12px] text-[#5C707C] dark:text-[#9BB4C7] text-center py-1">
                                 لا توجد عمليات دفع مسجلة حتى الآن.
                               </div>
                             ) : (
@@ -3738,18 +3743,18 @@ function ServiceRequestsView({
                                 return (
                                   <div
                                     key={payment.id}
-                                    className="p-2 rounded-lg bg-white dark:bg-[#10264A] border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 flex items-center justify-between text-[10.5px]"
+                                    className="p-2 rounded-lg bg-white dark:bg-[#10264A] border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 flex items-center justify-between text-[12px]"
                                   >
                                     <div>
                                       <div className="font-bold text-[#142B5F] dark:text-white tabular-nums">
                                         {formatMoney(payment.amount)}
                                       </div>
-                                      <div className="text-[9.5px] text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
+                                      <div className="text-[11px] text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
                                         {formatDate(payment.createdAt)} · {payment.paymentMethod}
                                       </div>
                                     </div>
                                     <span
-                                      className={`text-[10px] font-bold ${
+                                      className={`text-[11.5px] font-bold ${
                                         succeeded
                                           ? 'text-[#0E7C86] dark:text-[#38C6D4]'
                                           : getInvoiceStatusBadge(payment.status).className
@@ -3774,7 +3779,7 @@ function ServiceRequestsView({
                     <h4 className="text-[12px] font-bold text-[#142B5F] dark:text-white">
                       الطلب المطلوب غير موجود أو غير مصرّح بعرضه
                     </h4>
-                    <p className="text-[10.5px] text-[#5C707C] dark:text-[#9BB4C7] mt-1 max-w-xs mx-auto leading-relaxed">
+                    <p className="text-[12px] text-[#5C707C] dark:text-[#9BB4C7] mt-1 max-w-xs mx-auto leading-relaxed">
                       المعرّف المُدخل <span className="font-mono font-bold">#{requestedNotFoundId}</span> لا يطابق
                       أي طلب في سجلك المصرح به.
                     </p>
@@ -3787,7 +3792,7 @@ function ServiceRequestsView({
                     <h4 className="text-[11.5px] font-bold text-[#142B5F] dark:text-white">
                       اختر طلبًا لعرض تفاصيله
                     </h4>
-                    <p className="text-[10px] sm:text-[10.5px] text-[#5C707C] dark:text-[#9BB4C7] mt-0.5 max-w-xs mx-auto">
+                    <p className="text-[11.5px] sm:text-[12px] text-[#5C707C] dark:text-[#9BB4C7] mt-0.5 max-w-xs mx-auto">
                       اضغط على أي طلب من السجل أعلاه للاطلاع على المعايير والمواعيد والفاتورة المرتبطة.
                     </p>
                   </div>
@@ -3810,7 +3815,7 @@ function ServiceRequestsView({
                     ? 'تعذر تحميل الفواتير حاليًا'
                     : 'لا توجد فواتير أو مدفوعات مسجلة بحسابك'}
                 </h4>
-                <p className="text-[10.5px] leading-relaxed text-[#5C707C] dark:text-[#9BB4C7] mt-1 max-w-sm mx-auto">
+                <p className="text-[12px] leading-relaxed text-[#5C707C] dark:text-[#9BB4C7] mt-1 max-w-sm mx-auto">
                   {invoiceError
                     ? 'أعد المحاولة من زر إعادة تحميل الفواتير أعلاه.'
                     : 'عند طلب خدمات مدفوعة أو استشارات خاصة ستظهر فواتيرك وإيصالات السداد هنا.'}
@@ -3842,26 +3847,26 @@ function ServiceRequestsView({
                               <div className="text-[11px] sm:text-[12px] font-bold text-[#142B5F] dark:text-white break-words tabular-nums">
                                 فاتورة #{invoice.invoiceNumber || invoice.publicId}
                               </div>
-                              <div className="text-[9.5px] text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
+                              <div className="text-[11px] text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
                                 الإصدار: {formatDate(invoice.issuedAt || invoice.updatedAt)}
                               </div>
                             </div>
                           </div>
 
-                          <span className={`shrink-0 text-[9.5px] sm:text-[10px] font-bold ${statusInfo.className}`}>
+                          <span className={`shrink-0 text-[11px] sm:text-[11.5px] font-bold ${statusInfo.className}`}>
                             {statusInfo.label}
                           </span>
                         </div>
 
                         <div className="grid grid-cols-2 gap-2 mt-2.5 pt-2.5 border-t border-[#142B5F]/10 dark:border-[#7EAEE5]/24">
                           <div className="p-2 rounded-lg bg-white dark:bg-[#10264A] border border-[#142B5F]/10 dark:border-[#7EAEE5]/24">
-                            <div className="text-[9.5px] text-[#5C707C] dark:text-[#9BB4C7]">إجمالي الفاتورة</div>
+                            <div className="text-[11px] text-[#5C707C] dark:text-[#9BB4C7]">إجمالي الفاتورة</div>
                             <div className="text-[11px] font-bold text-[#142B5F] dark:text-white mt-0.5 tabular-nums">
                               {formatMoney(invoice.totalAmount)}
                             </div>
                           </div>
                           <div className="p-2 rounded-lg bg-white dark:bg-[#10264A] border border-[#142B5F]/10 dark:border-[#7EAEE5]/24">
-                            <div className="text-[9.5px] text-[#5C707C] dark:text-[#9BB4C7]">المتبقي للدفع</div>
+                            <div className="text-[11px] text-[#5C707C] dark:text-[#9BB4C7]">المتبقي للدفع</div>
                             <div className="text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] mt-0.5 tabular-nums">
                               {formatMoney(invoice.amountDue)}
                             </div>
@@ -3869,7 +3874,7 @@ function ServiceRequestsView({
                         </div>
 
                         {invoice.dueDate && (
-                          <div className="mt-2 text-[10px] text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
+                          <div className="mt-2 text-[11.5px] text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
                             تاريخ الاستحقاق:{' '}
                             <strong className="text-[#142B5F] dark:text-white">
                               {formatDate(invoice.dueDate)}
@@ -3879,13 +3884,13 @@ function ServiceRequestsView({
 
                         {invoice.lineItems && invoice.lineItems.length > 0 && (
                           <div className="mt-2.5 space-y-1">
-                            <div className="text-[9.5px] font-bold text-[#142B5F] dark:text-white">
+                            <div className="text-[11px] font-bold text-[#142B5F] dark:text-white">
                               بنود الفاتورة:
                             </div>
                             {invoice.lineItems.map((item, idx) => (
                               <div
                                 key={idx}
-                                className="flex flex-wrap items-start justify-between gap-1.5 text-[10.5px] text-[#5C707C] dark:text-[#9BB4C7]"
+                                className="flex flex-wrap items-start justify-between gap-1.5 text-[12px] text-[#5C707C] dark:text-[#9BB4C7]"
                               >
                                 <span>{item.description}</span>
                                 <span className="shrink-0 font-bold text-[#142B5F] dark:text-white tabular-nums">
@@ -3902,7 +3907,7 @@ function ServiceRequestsView({
                           type="button"
                           onClick={() => onTogglePayments(invoice.id)}
                           aria-expanded={Boolean(paymentsByInvoice[invoice.id])}
-                          className="mn-workspace-btn-sm w-full text-center rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-white dark:bg-[#10264A] text-[10.5px] font-bold text-[#142B5F] dark:text-white hover:bg-gradient-to-l hover:from-[#142B5F] hover:via-[#133A6A] hover:to-[#0E7C86] hover:text-white hover:border-transparent transition-all cursor-pointer"
+                          className="mn-workspace-btn-sm w-full text-center rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-white dark:bg-[#10264A] text-[12px] font-bold text-[#142B5F] dark:text-white hover:bg-gradient-to-l hover:from-[#142B5F] hover:via-[#133A6A] hover:to-[#0E7C86] hover:text-white hover:border-transparent transition-all cursor-pointer"
                         >
                           {hasPayments ? 'إخفاء سجل المعاملات' : 'عرض سجل عمليات الدفع'}
                         </button>
@@ -3910,7 +3915,7 @@ function ServiceRequestsView({
                         {hasPayments && (
                           <div className="space-y-1.5 mt-2 pt-2 border-t border-[#142B5F]/10 dark:border-[#7EAEE5]/24">
                             {paymentsByInvoice[invoice.id].length === 0 ? (
-                              <div className="text-[10.5px] text-[#5C707C] dark:text-[#9BB4C7] text-center py-1">
+                              <div className="text-[12px] text-[#5C707C] dark:text-[#9BB4C7] text-center py-1">
                                 لا توجد عمليات دفع مسجلة لهذه الفاتورة.
                               </div>
                             ) : (
@@ -3921,18 +3926,18 @@ function ServiceRequestsView({
                                 return (
                                   <div
                                     key={payment.id}
-                                    className="p-2 rounded-lg bg-white dark:bg-[#10264A] border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 flex items-center justify-between text-[10.5px]"
+                                    className="p-2 rounded-lg bg-white dark:bg-[#10264A] border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 flex items-center justify-between text-[12px]"
                                   >
                                     <div>
                                       <div className="font-bold text-[#142B5F] dark:text-white tabular-nums">
                                         {formatMoney(payment.amount)}
                                       </div>
-                                      <div className="text-[9.5px] text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
+                                      <div className="text-[11px] text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
                                         {formatDate(payment.createdAt)} · {payment.paymentMethod}
                                       </div>
                                     </div>
                                     <span
-                                      className={`text-[10px] font-bold ${
+                                      className={`text-[11.5px] font-bold ${
                                         succeeded
                                           ? 'text-[#0E7C86] dark:text-[#38C6D4]'
                                           : getInvoiceStatusBadge(payment.status).className
@@ -4173,7 +4178,7 @@ function VaultView({
                     setTypeFilter('ALL');
                     setCollectionFilter('ALL');
                   }}
-                  className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/30 bg-[#0E7C86]/10 px-2 text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4] cursor-pointer"
+                  className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/30 bg-[#0E7C86]/10 px-2 text-[11.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] cursor-pointer"
                 >
                   <span>الكل</span>
                   <span>✕</span>
@@ -4186,7 +4191,7 @@ function VaultView({
                   setIsCollectionsOpen(false);
                 }}
                 aria-expanded={isFilterOpen}
-                className={`mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border px-2.5 text-[10px] font-bold transition-all cursor-pointer ${
+                className={`mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border px-2.5 text-[11.5px] font-bold transition-all cursor-pointer ${
                   isFilterOpen || isFilterActive
                     ? 'border-transparent bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] text-white shadow-2xs'
                     : 'border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] dark:bg-[#0B1529]/70 text-[#142B5F] dark:text-white hover:border-[#0E7C86]'
@@ -4205,7 +4210,7 @@ function VaultView({
                   setIsFilterOpen(false);
                 }}
                 aria-expanded={isCollectionsOpen}
-                className={`mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border px-2.5 text-[10px] font-bold transition-all cursor-pointer tabular-nums ${
+                className={`mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border px-2.5 text-[11.5px] font-bold transition-all cursor-pointer tabular-nums ${
                   isCollectionsOpen || isCollectionActive
                     ? 'border-transparent bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] text-white shadow-2xs'
                     : 'border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] dark:bg-[#0B1529]/70 text-[#142B5F] dark:text-white hover:border-[#0E7C86]'
@@ -4234,7 +4239,7 @@ function VaultView({
                       <button
                         type="button"
                         onClick={() => setTypeFilter('ALL')}
-                        className="mn-workspace-btn-sm text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
+                        className="mn-workspace-btn-sm text-[11.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
                       >
                         عرض الكل
                       </button>
@@ -4257,7 +4262,7 @@ function VaultView({
                       setTypeFilter('ALL');
                       setIsFilterOpen(false);
                     }}
-                    className={`mn-workspace-btn-sm flex items-center justify-between gap-1.5 rounded-lg px-2.5 text-[10.5px] font-bold transition-all cursor-pointer tabular-nums ${
+                    className={`mn-workspace-btn-sm flex items-center justify-between gap-1.5 rounded-lg px-2.5 text-[12px] font-bold transition-all cursor-pointer tabular-nums ${
                       typeFilter === 'ALL'
                         ? 'bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] text-white'
                         : 'bg-white dark:bg-[#10264A] border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 text-[#142B5F] dark:text-white hover:border-[#0E7C86]'
@@ -4267,7 +4272,7 @@ function VaultView({
                       <Layers className="h-3 w-3 shrink-0" aria-hidden="true" />
                       <span className="truncate">جميع الأنواع</span>
                     </span>
-                    <span className="text-[9.5px] opacity-80">({savedItems.length})</span>
+                    <span className="text-[11px] opacity-80">({savedItems.length})</span>
                   </button>
 
                   {VAULT_TYPES.map((type) => {
@@ -4281,7 +4286,7 @@ function VaultView({
                           setTypeFilter(type.id);
                           setIsFilterOpen(false);
                         }}
-                        className={`mn-workspace-btn-sm flex items-center justify-between gap-1.5 rounded-lg px-2.5 text-[10.5px] font-bold transition-all cursor-pointer tabular-nums ${
+                        className={`mn-workspace-btn-sm flex items-center justify-between gap-1.5 rounded-lg px-2.5 text-[12px] font-bold transition-all cursor-pointer tabular-nums ${
                           active
                             ? 'bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] text-white'
                             : 'bg-white dark:bg-[#10264A] border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 text-[#142B5F] dark:text-white hover:border-[#0E7C86]'
@@ -4294,7 +4299,7 @@ function VaultView({
                           )}
                           <span className="truncate">{type.label}</span>
                         </span>
-                        <span className="text-[9.5px] opacity-80 shrink-0">({count})</span>
+                        <span className="text-[11px] opacity-80 shrink-0">({count})</span>
                       </button>
                     );
                   })}
@@ -4314,7 +4319,7 @@ function VaultView({
                     <button
                       type="button"
                       onClick={() => setShowCreateInline(!showCreateInline)}
-                      className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] px-2.5 text-[10px] font-bold text-white hover:opacity-95 cursor-pointer"
+                      className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] px-2.5 text-[11.5px] font-bold text-white hover:opacity-95 cursor-pointer"
                     >
                       <Plus className="h-3 w-3" aria-hidden="true" />
                       <span>مجموعة جديدة</span>
@@ -4346,7 +4351,7 @@ function VaultView({
                       <button
                         type="button"
                         onClick={() => setShowCreateInline(false)}
-                        className="mn-workspace-btn-sm text-[10px] font-semibold text-[#5C707C] hover:underline cursor-pointer"
+                        className="mn-workspace-btn-sm text-[11.5px] font-semibold text-[#5C707C] hover:underline cursor-pointer"
                       >
                         إلغاء
                       </button>
@@ -4370,14 +4375,14 @@ function VaultView({
                       <button
                         type="button"
                         onClick={() => setShowCreateInline(false)}
-                        className="mn-workspace-btn-sm rounded-lg border border-[#142B5F]/15 dark:border-white/15 px-2.5 text-[10px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] cursor-pointer"
+                        className="mn-workspace-btn-sm rounded-lg border border-[#142B5F]/15 dark:border-white/15 px-2.5 text-[11.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] cursor-pointer"
                       >
                         إلغاء
                       </button>
                       <button
                         type="submit"
                         disabled={saving}
-                        className="mn-workspace-btn-sm rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] px-3 text-[10px] font-bold text-white disabled:opacity-50 cursor-pointer"
+                        className="mn-workspace-btn-sm rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] px-3 text-[11.5px] font-bold text-white disabled:opacity-50 cursor-pointer"
                       >
                         حفظ المجموعة
                       </button>
@@ -4392,7 +4397,7 @@ function VaultView({
                       setCollectionFilter('ALL');
                       setIsCollectionsOpen(false);
                     }}
-                    className={`mn-workspace-btn-sm rounded-lg px-2.5 text-[10px] font-bold transition-all cursor-pointer tabular-nums ${
+                    className={`mn-workspace-btn-sm rounded-lg px-2.5 text-[11.5px] font-bold transition-all cursor-pointer tabular-nums ${
                       collectionFilter === 'ALL'
                         ? 'bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] text-white'
                         : 'border border-[#142B5F]/15 dark:border-[#7EAEE5]/28 bg-white dark:bg-[#10264A] text-[#142B5F] dark:text-white hover:border-[#0E7C86]'
@@ -4406,7 +4411,7 @@ function VaultView({
                       setCollectionFilter('UNCOLLECTED');
                       setIsCollectionsOpen(false);
                     }}
-                    className={`mn-workspace-btn-sm rounded-lg px-2.5 text-[10px] font-bold transition-all cursor-pointer tabular-nums ${
+                    className={`mn-workspace-btn-sm rounded-lg px-2.5 text-[11.5px] font-bold transition-all cursor-pointer tabular-nums ${
                       collectionFilter === 'UNCOLLECTED'
                         ? 'bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] text-white'
                         : 'border border-[#142B5F]/15 dark:border-[#7EAEE5]/28 bg-white dark:bg-[#10264A] text-[#142B5F] dark:text-white hover:border-[#0E7C86]'
@@ -4418,7 +4423,7 @@ function VaultView({
 
                 <div className="space-y-1.5 max-h-[240px] overflow-y-auto">
                   {collections.length === 0 ? (
-                    <p className="p-3 text-center text-[10.5px] text-[#5C707C] dark:text-[#9BB4C7] bg-white dark:bg-[#10264A] rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24">
+                    <p className="p-3 text-center text-[12px] text-[#5C707C] dark:text-[#9BB4C7] bg-white dark:bg-[#10264A] rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24">
                       لا توجد مجموعات بعد. انقر على «مجموعة جديدة» لإضافة مجموعتك الأولى.
                     </p>
                   ) : (
@@ -4448,12 +4453,12 @@ function VaultView({
                               <h5 className="text-[11px] font-bold text-[#142B5F] dark:text-white truncate">
                                 {collection.name}
                               </h5>
-                              <span className="text-[9.5px] text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
+                              <span className="text-[11px] text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
                                 {collection.itemCount} عناصر
                               </span>
                             </div>
                             {isSelected && (
-                              <span className="text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+                              <span className="text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
                                 محددة
                               </span>
                             )}
@@ -4470,7 +4475,7 @@ function VaultView({
                                     onRenameCollection(collection.id, collection.name);
                                   }}
                                   title="تعديل اسم المجموعة"
-                                  className="mn-workspace-btn-sm px-2 text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
+                                  className="mn-workspace-btn-sm px-2 text-[11.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
                                 >
                                   تعديل
                                 </button>
@@ -4515,7 +4520,7 @@ function VaultView({
 
             {/* Active Filters Strip */}
             {(typeFilter !== 'ALL' || collectionFilter !== 'ALL' || searchQuery.trim() !== '') && (
-              <div className="flex flex-wrap items-center gap-2 text-[10px]">
+              <div className="flex flex-wrap items-center gap-2 text-[11.5px]">
                 <span className="font-bold text-[#5C707C] dark:text-[#9BB4C7]">التصفية النشطة:</span>
                 {typeFilter !== 'ALL' && (
                   <button
@@ -4557,7 +4562,7 @@ function VaultView({
                     setCollectionFilter('ALL');
                     setSearchQuery('');
                   }}
-                  className="mn-workspace-btn-sm text-[10px] font-bold text-[#5C707C] dark:text-[#9BB4C7] hover:text-[#142B5F] dark:hover:text-white hover:underline cursor-pointer mr-auto"
+                  className="mn-workspace-btn-sm text-[11.5px] font-bold text-[#5C707C] dark:text-[#9BB4C7] hover:text-[#142B5F] dark:hover:text-white hover:underline cursor-pointer mr-auto"
                 >
                   إعادة ضبط الكل
                 </button>
@@ -4573,12 +4578,12 @@ function VaultView({
                 <h4 className="text-[11.5px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white">
                   {collections.length > 0 ? 'مجموعاتك جاهزة لاستقبال المحفوظات' : 'لا توجد عناصر محفوظة بعد'}
                 </h4>
-                <p className="mt-1 text-[10.5px] leading-relaxed text-[#5C707C] dark:text-[#9BB4C7]">
+                <p className="mt-1 text-[12px] leading-relaxed text-[#5C707C] dark:text-[#9BB4C7]">
                   تصفح المنح والجامعات والدورات واضغط رمز الحفظ لإضافتها إلى محفوظاتك.
                 </p>
                 <Link
                   to={`/${language === 'en' ? 'en' : 'ar'}/scholarships`}
-                  className="mn-workspace-btn-sm mt-3 inline-flex items-center justify-center rounded-xl bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] px-4 text-[10.5px] font-bold text-white shadow-2xs"
+                  className="mn-workspace-btn-sm mt-3 inline-flex items-center justify-center rounded-xl bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] px-4 text-[12px] font-bold text-white shadow-2xs"
                 >
                   استكشف المنح
                 </Link>
@@ -4588,7 +4593,7 @@ function VaultView({
                 <h4 className="text-[11.5px] font-bold text-[#142B5F] dark:text-white">
                   لا توجد عناصر مطابقة للتصفية
                 </h4>
-                <p className="mt-1 text-[10.5px] text-[#5C707C] dark:text-[#9BB4C7]">
+                <p className="mt-1 text-[12px] text-[#5C707C] dark:text-[#9BB4C7]">
                   جرّب بحثًا آخر أو اعرض جميع المحفوظات.
                 </p>
                 <button
@@ -4598,7 +4603,7 @@ function VaultView({
                     setCollectionFilter('ALL');
                     setSearchQuery('');
                   }}
-                  className="mn-workspace-btn-sm mt-3 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] px-3 text-[10.5px] font-bold text-white cursor-pointer"
+                  className="mn-workspace-btn-sm mt-3 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] px-3 text-[12px] font-bold text-white cursor-pointer"
                 >
                   إعادة ضبط التصفية
                 </button>
@@ -4672,13 +4677,13 @@ function VaultView({
                             </h4>
                           )}
                           <div className="mt-1 flex items-center gap-1.5 flex-wrap">
-                            <span className="inline-flex items-center rounded-md bg-[#F6F8FA] dark:bg-[#0B1529]/70 border border-[#142B5F]/10 dark:border-[#7EAEE5]/22 px-1.5 py-0.5 text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+                            <span className="inline-flex items-center rounded-md bg-[#F6F8FA] dark:bg-[#0B1529]/70 border border-[#142B5F]/10 dark:border-[#7EAEE5]/22 px-1.5 py-0.5 text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
                               {typeText}
                             </span>
                             {chips.map((chip, idx) => (
                               <span
                                 key={`${item.id}-chip-${idx}`}
-                                className={`text-[10px] truncate ${
+                                className={`text-[11.5px] truncate ${
                                   chip.isCert
                                     ? 'font-bold text-[#0E7C86] dark:text-[#38C6D4]'
                                     : 'font-semibold text-[#5C707C] dark:text-[#9BB4C7]'
@@ -4689,7 +4694,7 @@ function VaultView({
                             ))}
                           </div>
                           {note && (
-                            <p className="mt-0.5 text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7] line-clamp-1">
+                            <p className="mt-0.5 text-[11.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] line-clamp-1">
                               · {note}
                             </p>
                           )}
@@ -4706,7 +4711,7 @@ function VaultView({
                         </button>
                       </div>
 
-                      <div className="pt-2 border-t border-[#142B5F]/8 dark:border-[#7EAEE5]/22 flex items-center justify-between gap-2 text-[10.5px]">
+                      <div className="pt-2 border-t border-[#142B5F]/8 dark:border-[#7EAEE5]/22 flex items-center justify-between gap-2 text-[12px]">
                         <button
                           type="button"
                           disabled={saving}
@@ -4730,7 +4735,7 @@ function VaultView({
                             <ChevronLeft className="h-3.5 w-3.5 text-[#DFC276]" aria-hidden="true" />
                           </Link>
                         ) : (
-                          <span className="text-[10px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+                          <span className="text-[11.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
                             محفوظة
                           </span>
                         )}
@@ -4822,7 +4827,7 @@ function VaultView({
                 <SummarySectionIcon icon={Folder} />
                 <div className="min-w-0">
                   <h4 className="text-[12.5px] font-bold text-[#142B5F] dark:text-white">نقل إلى مجموعة</h4>
-                  <p className="text-[10px] text-[#5C707C] dark:text-[#9BB4C7] truncate max-w-[200px]">
+                  <p className="text-[11.5px] text-[#5C707C] dark:text-[#9BB4C7] truncate max-w-[200px]">
                     {getSavedTitle(movingItem)}
                   </p>
                 </div>
@@ -4890,7 +4895,7 @@ function VaultView({
                   setIsCollectionsOpen(true);
                   setShowCreateInline(true);
                 }}
-                className="mn-workspace-btn-sm w-full flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#0E7C86]/45 bg-[#F6F8FA] dark:bg-[#0B1529]/70 text-[10.5px] font-bold text-[#142B5F] dark:text-white hover:border-[#0E7C86] cursor-pointer"
+                className="mn-workspace-btn-sm w-full flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#0E7C86]/45 bg-[#F6F8FA] dark:bg-[#0B1529]/70 text-[12px] font-bold text-[#142B5F] dark:text-white hover:border-[#0E7C86] cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
                 <span>إنشاء مجموعة جديدة</span>
@@ -5030,14 +5035,14 @@ function StudentAvatarAssetPicker({ currentAssetId }: { currentAssetId: string |
   return (
     <div className="relative overflow-hidden p-2.5 sm:p-3 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 font-['Cairo',sans-serif] space-y-2.5">
       <div className="flex items-center justify-between gap-2">
-        <label className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white">
+        <label className="block text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white">
           الصورة الشخصية (من الأصول الآمنة)
         </label>
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
           disabled={uploading}
-          className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-white dark:bg-[#10264A] hover:bg-gradient-to-l hover:from-[#142B5F] hover:via-[#133A6A] hover:to-[#0E7C86] hover:text-white hover:border-transparent text-[#142B5F] dark:text-white px-2.5 text-[10px] font-bold transition-all cursor-pointer disabled:opacity-50"
+          className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-white dark:bg-[#10264A] hover:bg-gradient-to-l hover:from-[#142B5F] hover:via-[#133A6A] hover:to-[#0E7C86] hover:text-white hover:border-transparent text-[#142B5F] dark:text-white px-2.5 text-[11.5px] font-bold transition-all cursor-pointer disabled:opacity-50"
           title="رفع أو إضافة صورة شخصية جديدة من جهازك"
         >
           {uploading ? (
@@ -5103,13 +5108,13 @@ function StudentAvatarAssetPicker({ currentAssetId }: { currentAssetId: string |
               </option>
             ))}
           </select>
-          <p className="mt-1 text-[9.5px] sm:text-[10px] text-[#5C707C] dark:text-[#9BB4C7]">
+          <p className="mt-1 text-[11px] sm:text-[11.5px] text-[#5C707C] dark:text-[#9BB4C7]">
             تُجلب الصور المعتمدة حصرياً من أصول ملفك الآمنة في المنصة.
           </p>
         </div>
       </div>
       {error && (
-        <span className="block text-[10px] font-semibold text-[#142B5F] dark:text-[#DFC276]">
+        <span className="block text-[11.5px] font-semibold text-[#142B5F] dark:text-[#DFC276]">
           {error}
         </span>
       )}
@@ -5131,11 +5136,11 @@ function ProfileToggle({
   return (
     <label className="mn-student-profile-toggle group flex cursor-pointer items-center justify-between gap-2.5 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2 hover:bg-white dark:hover:bg-[#152E56] hover:border-[#0E7C86]/35 transition-all font-['Cairo',sans-serif]">
       <div className="min-w-0 flex-1">
-        <span className="text-[10.5px] sm:text-[11.5px] font-bold text-[#142B5F] dark:text-white block leading-snug">
+        <span className="text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white block leading-snug">
           {label}
         </span>
         {description && (
-          <span className="mt-0.5 text-[9.5px] sm:text-[10px] text-[#5C707C] dark:text-[#9BB4C7] block leading-tight">
+          <span className="mt-0.5 text-[11px] sm:text-[11.5px] text-[#5C707C] dark:text-[#9BB4C7] block leading-tight">
             {description}
           </span>
         )}
@@ -5241,7 +5246,7 @@ function ProfileView({
             type="button"
             disabled={saving}
             onClick={onLogout}
-            className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-rose-500/25 bg-rose-50/70 dark:bg-rose-500/12 px-2.5 text-[10px] font-bold text-rose-700 dark:text-rose-200 hover:bg-rose-100 dark:hover:bg-rose-500/20 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+            className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-rose-500/25 bg-rose-50/70 dark:bg-rose-500/12 px-2.5 text-[11.5px] font-bold text-rose-700 dark:text-rose-200 hover:bg-rose-100 dark:hover:bg-rose-500/20 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
             title="تسجيل الخروج من الحساب"
           >
             <LogOut className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -5282,7 +5287,7 @@ function ProfileView({
           {dirty && (
             <p
               role="status"
-              className="mn-summary-start-bar relative overflow-hidden rounded-xl border border-[#0E7C86]/30 dark:border-[#38C6D4]/30 bg-white dark:bg-[#10264A] px-3.5 py-2 text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white"
+              className="mn-summary-start-bar relative overflow-hidden rounded-xl border border-[#0E7C86]/30 dark:border-[#38C6D4]/30 bg-white dark:bg-[#10264A] px-3.5 py-2 text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white"
             >
               لديك تعديلات غير محفوظة، اضغط على زر الحفظ بالأسفل لتطبيقها سحابياً.
             </p>
@@ -5300,7 +5305,7 @@ function ProfileView({
 
                 <div className="grid gap-2.5 sm:grid-cols-2">
                   <div>
-                    <label className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+                    <label className="block text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white mb-1">
                       الاسم الظاهر
                     </label>
                     <input
@@ -5314,10 +5319,10 @@ function ProfileView({
 
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white">
+                      <label className="text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white">
                         البريد الإلكتروني الأساسي
                       </label>
-                      <span className="inline-flex items-center gap-1 text-[9.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
                         <LockKeyhole className="h-2.5 w-2.5" aria-hidden="true" />
                         <span>للقراءة فقط</span>
                       </span>
@@ -5346,7 +5351,7 @@ function ProfileView({
               <div className="space-y-3">
                 <div className="grid gap-2.5 sm:grid-cols-2">
                   <div>
-                    <label className="flex items-center gap-1.5 text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+                    <label className="flex items-center gap-1.5 text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white mb-1">
                       <Languages className="h-3.5 w-3.5 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
                       <span>اللغة المفضلة</span>
                     </label>
@@ -5361,7 +5366,7 @@ function ProfileView({
                   </div>
 
                   <div>
-                    <label className="flex items-center gap-1.5 text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+                    <label className="flex items-center gap-1.5 text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white mb-1">
                       <Clock3 className="h-3.5 w-3.5 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
                       <span>المنطقة الزمنية</span>
                     </label>
@@ -5387,7 +5392,7 @@ function ProfileView({
                   </div>
 
                   <div>
-                    <label className="flex items-center gap-1.5 text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+                    <label className="flex items-center gap-1.5 text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white mb-1">
                       <Moon className="h-3.5 w-3.5 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
                       <span>المظهر العام</span>
                     </label>
@@ -5403,7 +5408,7 @@ function ProfileView({
                   </div>
 
                   <div>
-                    <label className="flex items-center gap-1.5 text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+                    <label className="flex items-center gap-1.5 text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white mb-1">
                       <Settings2 className="h-3.5 w-3.5 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
                       <span>حجم خط الواجهة</span>
                     </label>
@@ -5420,7 +5425,7 @@ function ProfileView({
                 </div>
 
                 <div className="pt-2.5 border-t border-[#142B5F]/10 dark:border-[#7EAEE5]/24 space-y-2">
-                  <span className="text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white block">
+                  <span className="text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white block">
                     إمكانية الوصول والراحة
                   </span>
                   <div className="grid gap-2 sm:grid-cols-2">
@@ -5447,7 +5452,7 @@ function ProfileView({
             >
               <div className="space-y-3">
                 <div>
-                  <span className="text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white block mb-1.5">
+                  <span className="text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white block mb-1.5">
                     قنوات الاستقبال
                   </span>
                   <div className="grid gap-2 grid-cols-1 sm:grid-cols-3">
@@ -5470,7 +5475,7 @@ function ProfileView({
                 </div>
 
                 <div className="pt-2.5 border-t border-[#142B5F]/10 dark:border-[#7EAEE5]/24">
-                  <span className="text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white block mb-1.5">
+                  <span className="text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white block mb-1.5">
                     فئات التنبيهات
                   </span>
                   <div className="grid gap-2 grid-cols-1 sm:grid-cols-2">
@@ -5526,10 +5531,10 @@ function ProfileView({
 
                 <div className="p-2.5 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 flex flex-wrap items-center justify-between gap-2.5">
                   <div>
-                    <span className="text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white block">
+                    <span className="text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white block">
                       مسح سجل البحث
                     </span>
-                    <span className="text-[9.5px] sm:text-[10px] text-[#5C707C] dark:text-[#9BB4C7]">
+                    <span className="text-[11px] sm:text-[11.5px] text-[#5C707C] dark:text-[#9BB4C7]">
                       حذف عمليات البحث المحفوظة في حسابك فوراً.
                     </span>
                   </div>
@@ -5538,7 +5543,7 @@ function ProfileView({
                       <button
                         type="button"
                         onClick={() => setConfirmClearSearch(false)}
-                        className="mn-workspace-btn-sm rounded-lg border border-[#142B5F]/15 dark:border-white/15 bg-white dark:bg-[#10264A] px-2.5 text-[10px] font-bold text-[#5C707C] dark:text-[#9BB4C7] cursor-pointer"
+                        className="mn-workspace-btn-sm rounded-lg border border-[#142B5F]/15 dark:border-white/15 bg-white dark:bg-[#10264A] px-2.5 text-[11.5px] font-bold text-[#5C707C] dark:text-[#9BB4C7] cursor-pointer"
                       >
                         إلغاء
                       </button>
@@ -5549,7 +5554,7 @@ function ProfileView({
                           onClearSearch();
                         }}
                         disabled={saving}
-                        className="mn-workspace-btn-sm rounded-lg bg-[#142B5F] hover:opacity-95 px-2.5 text-[10px] font-bold text-white cursor-pointer disabled:opacity-50"
+                        className="mn-workspace-btn-sm rounded-lg bg-[#142B5F] hover:opacity-95 px-2.5 text-[11.5px] font-bold text-white cursor-pointer disabled:opacity-50"
                       >
                         تأكيد المسح
                       </button>
@@ -5559,7 +5564,7 @@ function ProfileView({
                       type="button"
                       onClick={() => setConfirmClearSearch(true)}
                       disabled={saving}
-                      className="mn-workspace-btn-sm rounded-lg border border-[#142B5F]/20 dark:border-white/15 bg-white dark:bg-[#10264A] px-2.5 text-[10px] font-bold text-[#142B5F] dark:text-white hover:border-[#0E7C86] transition-colors shrink-0 disabled:opacity-50 cursor-pointer"
+                      className="mn-workspace-btn-sm rounded-lg border border-[#142B5F]/20 dark:border-white/15 bg-white dark:bg-[#10264A] px-2.5 text-[11.5px] font-bold text-[#142B5F] dark:text-white hover:border-[#0E7C86] transition-colors shrink-0 disabled:opacity-50 cursor-pointer"
                     >
                       مسح السجل
                     </button>
@@ -5576,7 +5581,7 @@ function ProfileView({
                 <button
                   type="button"
                   onClick={() => setShowAdvancedBackups((prev) => !prev)}
-                  className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-2.5 text-[10px] font-bold text-[#142B5F] dark:text-white cursor-pointer"
+                  className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-2.5 text-[11.5px] font-bold text-[#142B5F] dark:text-white cursor-pointer"
                 >
                   <span>{showAdvancedBackups ? 'إخفاء' : 'عرض الخيارات'}</span>
                   {showAdvancedBackups ? (
@@ -5591,19 +5596,19 @@ function ProfileView({
                 <div className="space-y-2.5">
                   <div className="grid gap-2 sm:grid-cols-2">
                     <div className="p-2.5 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70">
-                      <span className="text-[9.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] block">
+                      <span className="text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] block">
                         معرّف النظام الداخلي
                       </span>
-                      <span className="text-[10.5px] font-mono text-[#142B5F] dark:text-white mt-0.5 block truncate select-all">
+                      <span className="text-[12px] font-mono text-[#142B5F] dark:text-white mt-0.5 block truncate select-all">
                         {identity?.principalId || '—'}
                       </span>
                     </div>
 
                     <div className="p-2.5 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70">
-                      <span className="text-[9.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] block">
+                      <span className="text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] block">
                         إصدار مساحة العمل
                       </span>
-                      <span className="text-[10.5px] font-bold text-[#142B5F] dark:text-white mt-0.5 inline-flex items-center gap-1.5 font-mono tabular-nums">
+                      <span className="text-[12px] font-bold text-[#142B5F] dark:text-white mt-0.5 inline-flex items-center gap-1.5 font-mono tabular-nums">
                         <CheckCircle2 className="h-3.5 w-3.5 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
                         <span>الإصدار #{dashboard.workspace.version}</span>
                       </span>
@@ -5615,7 +5620,7 @@ function ProfileView({
                       type="button"
                       onClick={onSnapshot}
                       disabled={saving}
-                      className="mn-workspace-btn-sm rounded-xl border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] dark:bg-[#0B1529]/70 hover:bg-gradient-to-l hover:from-[#142B5F] hover:via-[#133A6A] hover:to-[#0E7C86] hover:text-white hover:border-transparent px-3 text-[10.5px] font-bold text-[#142B5F] dark:text-white transition-all disabled:opacity-50 flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="mn-workspace-btn-sm rounded-xl border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] dark:bg-[#0B1529]/70 hover:bg-gradient-to-l hover:from-[#142B5F] hover:via-[#133A6A] hover:to-[#0E7C86] hover:text-white hover:border-transparent px-3 text-[12px] font-bold text-[#142B5F] dark:text-white transition-all disabled:opacity-50 flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Save className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>حفظ نسخة</span>
@@ -5625,7 +5630,7 @@ function ProfileView({
                       type="button"
                       onClick={onResetLayout}
                       disabled={saving}
-                      className="mn-workspace-btn-sm rounded-xl border border-[#142B5F]/15 dark:border-[#7EAEE5]/28 bg-[#F6F8FA] dark:bg-[#0B1529]/70 hover:border-[#0E7C86] px-3 text-[10.5px] font-bold text-[#5C707C] dark:text-[#9BB4C7] hover:text-[#142B5F] dark:hover:text-white transition-colors disabled:opacity-50 flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="mn-workspace-btn-sm rounded-xl border border-[#142B5F]/15 dark:border-[#7EAEE5]/28 bg-[#F6F8FA] dark:bg-[#0B1529]/70 hover:border-[#0E7C86] px-3 text-[12px] font-bold text-[#5C707C] dark:text-[#9BB4C7] hover:text-[#142B5F] dark:hover:text-white transition-colors disabled:opacity-50 flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>استعادة التخطيط</span>
@@ -5640,10 +5645,10 @@ function ProfileView({
                           className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70"
                         >
                           <div className="min-w-0">
-                            <span className="font-bold text-[#142B5F] dark:text-white block truncate text-[10.5px]">
+                            <span className="font-bold text-[#142B5F] dark:text-white block truncate text-[12px]">
                               {snapshot.label || 'نسخة إعدادات مساحة العمل'}
                             </span>
-                            <span className="text-[9.5px] text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
+                            <span className="text-[11px] text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
                               {formatDate(snapshot.createdAt)}
                             </span>
                           </div>
@@ -5651,7 +5656,7 @@ function ProfileView({
                             type="button"
                             onClick={() => onRestoreSnapshot(snapshot.id)}
                             disabled={saving}
-                            className="mn-workspace-btn-sm rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-white dark:bg-[#10264A] hover:bg-gradient-to-l hover:from-[#142B5F] hover:via-[#133A6A] hover:to-[#0E7C86] hover:text-white hover:border-transparent px-2.5 text-[10px] font-bold text-[#142B5F] dark:text-white transition-all cursor-pointer shrink-0 disabled:opacity-50"
+                            className="mn-workspace-btn-sm rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-white dark:bg-[#10264A] hover:bg-gradient-to-l hover:from-[#142B5F] hover:via-[#133A6A] hover:to-[#0E7C86] hover:text-white hover:border-transparent px-2.5 text-[11.5px] font-bold text-[#142B5F] dark:text-white transition-all cursor-pointer shrink-0 disabled:opacity-50"
                           >
                             استعادة
                           </button>
@@ -5661,7 +5666,7 @@ function ProfileView({
                   )}
                 </div>
               ) : (
-                <p className="text-[10.5px] sm:text-[11px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+                <p className="text-[12px] sm:text-[12.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
                   يتضمن النسخ الاحتياطية لإعدادات مساحة العمل واستعادة التخطيط الافتراضي.
                 </p>
               )}
@@ -5866,11 +5871,11 @@ function InvoicePanel({
                   )}
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <h3 className={compactSummary ? 'text-[10.5px] sm:text-[12px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] break-words tabular-nums' : 'font-bold'}>
+                      <h3 className={compactSummary ? 'text-[12px] sm:text-[12px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] break-words tabular-nums' : 'font-bold'}>
                         {invoice.invoiceNumber}
                       </h3>
                       <span
-                        className={`text-[9.5px] font-bold ${
+                        className={`text-[11px] font-bold ${
                           invoice.status === 'PAID'
                             ? 'text-[#0E7C86] dark:text-[#38C6D4]'
                             : 'text-[#142B5F]/75 dark:text-[#DFC276]'
@@ -5879,7 +5884,7 @@ function InvoicePanel({
                         · {arabicStatus(invoice.status)}
                       </span>
                     </div>
-                    <p className={compactSummary ? 'mt-0.5 text-[9.5px] sm:text-[10.5px] font-semibold leading-snug text-[#5C707C] dark:text-[#9BB4C7] tabular-nums' : 'mt-1 text-sm text-[var(--mn-text-muted)]'}>
+                    <p className={compactSummary ? 'mt-0.5 text-[11px] sm:text-[11.5px] font-semibold leading-snug text-[#5C707C] dark:text-[#9BB4C7] tabular-nums' : 'mt-1 text-sm text-[var(--mn-text-muted)]'}>
                       المستحق {formatMoney(invoice.amountDue)}
                     </p>
                   </div>
@@ -5890,7 +5895,7 @@ function InvoicePanel({
                   onClick={() => onToggle(invoice.id)}
                   className={
                     compactSummary
-                      ? 'mn-summary-cta-secondary shrink-0 inline-flex items-center justify-center rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-white hover:bg-gradient-to-l hover:from-[#142B5F] hover:via-[#133A6A] hover:to-[#0E7C86] hover:border-transparent dark:bg-[#10264A] px-2.5 text-[10px] sm:text-[11px] font-bold text-[#142B5F] hover:text-white dark:text-[#EDF5F5] transition-all cursor-pointer whitespace-nowrap'
+                      ? 'mn-summary-cta-secondary shrink-0 inline-flex items-center justify-center rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-white hover:bg-gradient-to-l hover:from-[#142B5F] hover:via-[#133A6A] hover:to-[#0E7C86] hover:border-transparent dark:bg-[#10264A] px-2.5 text-[11.5px] sm:text-[12px] font-bold text-[#142B5F] hover:text-white dark:text-[#EDF5F5] transition-all cursor-pointer whitespace-nowrap'
                       : 'text-xs font-semibold text-[var(--mn-secondary)]'
                   }
                 >
@@ -5901,12 +5906,12 @@ function InvoicePanel({
                 <div className="mt-2 space-y-1.5 border-t border-[#142B5F]/8 dark:border-[#7EAEE5]/24 pt-2">
                   {paymentsByInvoice[invoice.id].length ? (
                     paymentsByInvoice[invoice.id].map((payment) => (
-                      <p key={payment.id} className="rounded-lg bg-white dark:bg-[#10264A] border border-[#142B5F]/8 dark:border-[#7EAEE5]/24 px-2.5 py-1.5 text-[10px] font-semibold text-[#142B5F] dark:text-[#DCE7F0] tabular-nums">
+                      <p key={payment.id} className="rounded-lg bg-white dark:bg-[#10264A] border border-[#142B5F]/8 dark:border-[#7EAEE5]/24 px-2.5 py-1.5 text-[11.5px] font-semibold text-[#142B5F] dark:text-[#DCE7F0] tabular-nums">
                         {formatMoney(payment.amount)} — {arabicStatus(payment.status)}
                       </p>
                     ))
                   ) : (
-                    <p className="text-[10px] text-[#5C707C] dark:text-[#9BB4C7]">لا توجد دفعات مسجلة.</p>
+                    <p className="text-[11.5px] text-[#5C707C] dark:text-[#9BB4C7]">لا توجد دفعات مسجلة.</p>
                   )}
                 </div>
               )}

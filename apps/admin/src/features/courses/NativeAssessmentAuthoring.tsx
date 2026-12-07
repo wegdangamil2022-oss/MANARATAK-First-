@@ -1,7 +1,7 @@
 import {adminOptionLabel} from '../../components/adminOptionLabels';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { FileQuestion, Pencil, Trash2, Plus } from 'lucide-react';
+import { FileQuestion, Pencil, Trash2, Plus, Upload } from 'lucide-react';
 import {
   CourseQuestionType,
   type CourseCurriculumSnapshotDto,
@@ -36,8 +36,133 @@ export function NativeAssessmentAuthoring({
     [location, setLocation] = useState(''),
     [instructions, setInstructions] = useState(''),
     [assessmentType, setAssessmentType] = useState('QUIZ'),
-    [passingScore, setPassingScore] = useState('70'),
+    [passingScore, setPassingScore] = useState('80'),
     [attempts, setAttempts] = useState('3');
+  const [csvStatus, setCsvStatus] = useState('');
+  const [importingCsv, setImportingCsv] = useState(false);
+
+  const parseCsvRows = (rawText: string): string[][] => {
+    const clean = rawText.replace(/^\uFEFF/, '');
+    const rows: string[][] = [];
+    let row: string[] = [];
+    let cell = '';
+    let inQuotes = false;
+    for (let i = 0; i < clean.length; i++) {
+      const ch = clean[i];
+      if (inQuotes) {
+        if (ch === '"' && clean[i + 1] === '"') {
+          cell += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = false;
+        } else {
+          cell += ch;
+        }
+      } else if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ',') {
+        row.push(cell.trim());
+        cell = '';
+      } else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && clean[i + 1] === '\n') i++;
+        row.push(cell.trim());
+        if (row.some((v) => v.length > 0)) rows.push(row);
+        row = [];
+        cell = '';
+      } else {
+        cell += ch;
+      }
+    }
+    row.push(cell.trim());
+    if (row.some((v) => v.length > 0)) rows.push(row);
+    return rows;
+  };
+
+  const handleImportCsv = async (file: File) => {
+    if (!quizId) {
+      setError(tr('اختر اختباراً أولاً قبل استيراد ملف CSV.', 'Select an assessment first before importing CSV.'));
+      return;
+    }
+    setImportingCsv(true);
+    setError('');
+    setCsvStatus('');
+    try {
+      const text = await file.text();
+      const rows = parseCsvRows(text);
+      if (rows.length < 2) throw new Error(tr('ملف CSV فارغ أو غير صالح.', 'CSV file is empty or invalid.'));
+      const headers = rows[0].map((h) => h.toLowerCase().trim());
+      const col = (name: string) => headers.indexOf(name);
+      const qIdx = col('question') >= 0 ? col('question') : col('prompt');
+      const tIdx = col('type');
+      const aIdx = col('option_a');
+      const bIdx = col('option_b');
+      const cIdx = col('option_c');
+      const dIdx = col('option_d');
+      const ansIdx = col('correct_option') >= 0 ? col('correct_option') : col('correct_answer');
+      const ptsIdx = col('points');
+      const fbIdx = col('feedback') >= 0 ? col('feedback') : col('explanation');
+      if (qIdx < 0 || ansIdx < 0) {
+        throw new Error(tr('يجب أن يحتوي CSV على عمودَي question و correct_option.', 'CSV must include question and correct_option columns.'));
+      }
+      let nextPos =
+        Math.max(
+          0,
+          ...snapshot.questions.filter((q) => q.quizId === quizId).map((q) => q.position),
+        ) + 1;
+      let imported = 0;
+      for (const r of rows.slice(1)) {
+        const promptText = r[qIdx]?.trim();
+        if (!promptText) continue;
+        const rawType = (tIdx >= 0 ? r[tIdx] : '').toLowerCase();
+        const opts = [aIdx, bIdx, cIdx, dIdx]
+          .filter((idx) => idx >= 0)
+          .map((idx) => r[idx]?.trim() ?? '')
+          .filter(Boolean);
+        const isTrueFalse =
+          /صح|خطأ|true.?false/i.test(rawType) ||
+          (opts.length === 2 && /^(صح|true)$/i.test(opts[0]) && /^(خطأ|false)$/i.test(opts[1]));
+        const rawAns = (r[ansIdx] ?? '').trim();
+        const pts = Math.max(1, Number(ptsIdx >= 0 ? r[ptsIdx] : 1) || 1);
+        const explanation = fbIdx >= 0 && r[fbIdx]?.trim() ? r[fbIdx].trim() : undefined;
+
+        if (isTrueFalse) {
+          const isTrue = /^(a|true|صح|1)$/i.test(rawAns);
+          await command(`quizzes/${quizId}/questions`, {
+            questionType: CourseQuestionType.TRUE_FALSE,
+            prompt: promptText,
+            correctAnswer: isTrue,
+            points: pts,
+            position: nextPos++,
+            ...(explanation ? { explanation } : {}),
+          });
+          imported++;
+        } else {
+          const letterMap: Record<string, number> = { A: 0, B: 1, C: 2, D: 3 };
+          const upper = rawAns.toUpperCase();
+          const resolvedAnswer =
+            upper in letterMap && opts[letterMap[upper]] ? opts[letterMap[upper]] : rawAns;
+          if (!opts.length || !resolvedAnswer) continue;
+          await command(`quizzes/${quizId}/questions`, {
+            questionType: CourseQuestionType.MULTIPLE_CHOICE,
+            prompt: promptText,
+            choices: opts,
+            correctAnswer: resolvedAnswer,
+            points: pts,
+            position: nextPos++,
+            ...(explanation ? { explanation } : {}),
+          });
+          imported++;
+        }
+      }
+      setCsvStatus(
+        tr(`تم استيراد ${imported} سؤالاً بنجاح إلى الاختبار المحدد.`, `Imported ${imported} questions into the selected assessment.`),
+      );
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : tr('تعذر استيراد ملف CSV.', 'CSV import failed.'));
+    } finally {
+      setImportingCsv(false);
+    }
+  };
   const [editingQuestion, setEditingQuestion] = useState(''),
     [questionType, setQuestionType] = useState<CourseQuestionType>(
       CourseQuestionType.MULTIPLE_CHOICE,
@@ -288,6 +413,37 @@ export function NativeAssessmentAuthoring({
             </button>
           )}
         </form>
+        <div className="native-csv-import">
+          <div className="native-csv-import-text">
+            <strong>
+              <Upload size={15} />
+              {tr('استيراد سريع لأسئلة الاختبار من ملف CSV', 'Quick Import Questions from CSV')}
+            </strong>
+            <small>
+              {tr(
+                'يدعم صيغة بنوك أسئلة منارتك: id, type, question, option_A..D, correct_option, points, feedback',
+                'Supports Manaratak question bank CSV: id, type, question, option_A..D, correct_option, points, feedback',
+              )}
+            </small>
+          </div>
+          <label className="native-csv-upload-btn">
+            <Upload size={15} />
+            <span>{importingCsv ? tr('جارٍ الاستيراد…', 'Importing…') : tr('اختر ملف CSV للاستيراد', 'Choose CSV file')}</span>
+            <input
+              type="file"
+              accept=".csv,text/csv"
+              disabled={readonly || busy || importingCsv || !quizId}
+              style={{ display: 'none' }}
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = '';
+                if (file) void handleImportCsv(file);
+              }}
+            />
+          </label>
+          {csvStatus && <p className="course-success" role="status">{csvStatus}</p>}
+        </div>
+
         <div className="course-table-scroll">
           <table className="course-table">
             <thead>
@@ -559,6 +715,37 @@ export function NativeAssessmentAuthoring({
             </button>
           )}
         </form>
+        <div className="native-csv-import">
+          <div className="native-csv-import-text">
+            <strong>
+              <Upload size={15} />
+              {tr('استيراد سريع لأسئلة الاختبار من ملف CSV', 'Quick Import Questions from CSV')}
+            </strong>
+            <small>
+              {tr(
+                'يدعم صيغة بنوك أسئلة منارتك: id, type, question, option_A..D, correct_option, points, feedback',
+                'Supports Manaratak question bank CSV: id, type, question, option_A..D, correct_option, points, feedback',
+              )}
+            </small>
+          </div>
+          <label className="native-csv-upload-btn">
+            <Upload size={15} />
+            <span>{importingCsv ? tr('جارٍ الاستيراد…', 'Importing…') : tr('اختر ملف CSV للاستيراد', 'Choose CSV file')}</span>
+            <input
+              type="file"
+              accept=".csv,text/csv"
+              disabled={readonly || busy || importingCsv || !quizId}
+              style={{ display: 'none' }}
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = '';
+                if (file) void handleImportCsv(file);
+              }}
+            />
+          </label>
+          {csvStatus && <p className="course-success" role="status">{csvStatus}</p>}
+        </div>
+
         <div className="course-table-scroll">
           <table className="course-table">
             <thead>

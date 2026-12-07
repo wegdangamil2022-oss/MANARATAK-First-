@@ -469,6 +469,7 @@ export class CertificateUseCases {
       recipientDisplayName: envelope?.recipientDisplayName ?? certificate.recipientDisplayName,
       achievementType: achievement?.type ?? certificate.achievementType,
       achievementDisplayName: achievement?.displayName ?? certificate.achievementDisplayName,
+      achievementDisplayNames: achievement?.displayNames ?? null,
       courseDisplayName: achievement?.type === 'COURSE' ? achievement.displayName : undefined,
       learningPathDisplayName: achievement?.type === 'LEARNING_PATH' ? achievement.displayName : undefined,
       completedAt: achievement ? new Date(achievement.completedAt) : certificate.completedAt,
@@ -480,6 +481,7 @@ export class CertificateUseCases {
       issuerType: envelope?.issuer.issuerType,
       issuerAffiliationSnapshot: envelope?.issuer.affiliation,
       grade: envelope?.grade ?? certificate.grade,
+      score: envelope?.score ?? certificate.score,
       skills: envelope?.skills ?? certificate.skills,
       competencies: envelope?.competencies ?? certificate.competencies,
       templateVersion: envelope?.template.versionNumber ?? certificate.templateVersion,
@@ -531,6 +533,16 @@ export class CertificateUseCases {
         throw Error('COURSE_CERTIFICATE_BINDING_STALE');
     }
     const recipientDisplayName = await this.resolveRecipientDisplayName(payload.studentReferenceId);
+    const score =
+      typeof payload.assessmentScore === 'number' && Number.isFinite(payload.assessmentScore)
+        ? payload.assessmentScore
+        : null;
+    const grade =
+      typeof payload.assessmentGrade === 'string' && payload.assessmentGrade.trim()
+        ? payload.assessmentGrade.trim().slice(0, 40)
+        : score !== null
+          ? `${Math.round(score)}%`
+          : null;
     return this.issueAchievement(event, template, {
       certificateType: 'COURSE',
       type: 'COURSE',
@@ -542,6 +554,8 @@ export class CertificateUseCases {
       courseId: payload.courseId,
       courseDisplayName: course.displayName,
       courseCompletionId: payload.completionId,
+      grade,
+      score,
     }, recipientDisplayName);
   }
 
@@ -597,6 +611,8 @@ export class CertificateUseCases {
       learningPathId?: string;
       learningPathDisplayName?: string;
       learningPathCompletionId?: string;
+      grade?: string | null;
+      score?: number | null;
     },
     recipientDisplayName: string | null,
   ): Promise<CertificateDto> {
@@ -619,6 +635,8 @@ export class CertificateUseCases {
       template,
       issuer,
       replacesCertificateId: null,
+      grade: achievement.grade ?? null,
+      score: achievement.score ?? null,
     });
     const verificationHash = this.digest(this.canonicalJson(envelope));
     const eventPayloadHash = this.digest(this.canonicalJson(event.payload));
@@ -659,6 +677,8 @@ export class CertificateUseCases {
       issuerId: issuer.id,
       issuerName: issuer.name,
       issuerReferenceId: issuer.publicId,
+      grade: achievement.grade ?? null,
+      score: achievement.score ?? null,
       digitalSignature: await this.trustPolicy.signHash(verificationHash, issuer.signingKeyReference),
       signingKeyReference: issuer.signingKeyReference,
       skills: [],

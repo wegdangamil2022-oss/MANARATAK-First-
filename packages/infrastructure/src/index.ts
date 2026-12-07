@@ -188,6 +188,7 @@ export * from './search/PrismaSearchRequestRepository';
 export * from './search/PrismaPublicSearchEngineGateway';
 
 export * from './certificates/ProviderNeutralCertificateRenderingService';
+export * from './certificates/OfficialHtmlCertificateRenderer';
 
 export * from './certificates/EapCertificateArtifactStore';
 
@@ -238,6 +239,7 @@ export * from './universities/PrismaUniversityProgramWorkspaceGateway';
 
 export * from './certificates/CertificateVerificationPolicy';
 export * from './certificates/VaultTransitCertificateSignatureService';
+export * from './certificates/HmacCertificateSignatureService';
 export * from './certificates/HttpCertificateAuthorityResolver';
 export * from './certificates/CertificateArtifactReadinessProbe';
 export * from './certificates/CertificateArtifactRecovery';

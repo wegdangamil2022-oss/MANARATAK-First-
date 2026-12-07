@@ -11,6 +11,7 @@ import {
   Sparkles,
   BookOpen,
   PlayCircle,
+  Award,
 } from 'lucide-react';
 import { ApiClient } from '../../../api/client';
 import { mapCourse } from '../publicLiveDataSource';
@@ -500,6 +501,13 @@ export const CourseTrackPreview: React.FC<CourseTrackPreviewProps> = ({
                         {course.lessonsCount || 8} {publicT('public_lectures')}
                       </span>
                     </span>
+
+                    {course.certificateAvailable && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FDFBF5] dark:bg-[#142B5F]/60 border border-[#DFC276]/60 text-[#142B5F] dark:text-[#DFC276] font-bold text-[9px] sm:text-[9.5px] shrink-0">
+                        <Award className="w-3 h-3 text-[#C99E3D] dark:text-[#DFC276] shrink-0" />
+                        <span>{locale === 'en' ? 'Certificate' : 'شهادة رسمية'}</span>
+                      </span>
+                    )}
                   </div>
 
                   <button

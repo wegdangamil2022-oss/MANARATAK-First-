@@ -13,6 +13,10 @@ export interface StudentCertificateReadModelDto {
   achievementType: 'COURSE' | 'LEARNING_PATH';
   achievementId: string;
   achievementDisplayName: string;
+  achievementDisplayNames?: { ar?: string; en?: string } | null;
+  recipientDisplayName?: string | null;
+  grade?: string | null;
+  score?: number | null;
   issuedAt: Date;
   expiresAt?: Date | null;
   certificatePdfAssetId?: string | null;
@@ -36,6 +40,7 @@ export interface PublicCertificateVerificationDto {
   recipientDisplayName?: string | null;
   achievementType?: 'COURSE' | 'LEARNING_PATH';
   achievementDisplayName?: string;
+  achievementDisplayNames?: { ar?: string; en?: string } | null;
   courseDisplayName?: string | null;
   learningPathDisplayName?: string | null;
   completedAt?: Date;
@@ -44,6 +49,7 @@ export interface PublicCertificateVerificationDto {
   validityPolicy?: CertificateValidityPolicy;
   issuerName?: string;
   grade?: string | null;
+  score?: number | null;
   skills: string[];
   competencies: string[];
   templateVersion?: string;

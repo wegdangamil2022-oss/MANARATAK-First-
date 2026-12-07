@@ -11,10 +11,12 @@ export function StudentCertificatesPanel({
   initial,
   compactLearning = false,
   externalRefreshKey,
+  studentDisplayName,
 }: {
   initial: StudentCertificateProjectionDto[];
   compactLearning?: boolean;
   externalRefreshKey?: number;
+  studentDisplayName?: string;
 }) {
   const { language } = useTranslation();
   const copy = useCallback((text: string) => certificateCopy(language, text), [language]);
@@ -171,12 +173,24 @@ export function StudentCertificatesPanel({
                     {row.serialNumber}
                   </strong>
                 </span>
+                {row.grade && (
+                  <>
+                    <span className="text-[#142B5F]/20 dark:text-white/20">·</span>
+                    <span>
+                      {language === 'en' ? 'Score' : 'الدرجة'}:{' '}
+                      <strong className="font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+                        {row.grade}
+                      </strong>
+                    </span>
+                  </>
+                )}
               </div>
             </div>
 
             {/* Actions Bar */}
             <StudentCertificateActions
               certificate={row}
+              studentName={row.recipientDisplayName || studentDisplayName}
               onSaveReference={async () => {
                 await ApiClient.createMyStudentSavedItem({
                   entityType: 'CERTIFICATE',

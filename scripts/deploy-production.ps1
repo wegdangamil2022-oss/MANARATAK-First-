@@ -56,6 +56,10 @@ if ($Target -eq 'all' -or $Target -eq 'admin') {
   Copy-Item -Force 'apps\admin\dist\index.html' "$stageDir\index.html"
   Copy-Item -Recurse -Force 'apps\admin\dist\brand' "$stageDir\brand"
   Copy-Item -Recurse -Force 'apps\admin\dist\fonts' "$stageDir\fonts"
+  if (Test-Path 'apps\admin\dist\assets\certificate') {
+    New-Item -ItemType Directory -Force -Path "$stageDir\assets" | Out-Null
+    Copy-Item -Recurse -Force 'apps\admin\dist\assets\certificate' "$stageDir\assets\certificate"
+  }
   Copy-Item -Force 'apps\admin\dist\_headers' "$stageDir\_headers"
   [System.IO.File]::WriteAllText("$stageDir\_redirects", "/ /admin/ 301`n", [System.Text.UTF8Encoding]::new($false))
 

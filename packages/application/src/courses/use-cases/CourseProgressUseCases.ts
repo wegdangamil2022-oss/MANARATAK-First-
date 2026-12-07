@@ -5,6 +5,8 @@ import {
   type CourseLearningVersionDto,
 } from '@manaratak/domain';
 import {
+  DEFAULT_CERTIFICATE_PASSING_SCORE,
+  evaluateCourseCertificateAssessments,
   requiredCompletionQuizIds,
   COURSE_COMPLETED_EVENT_TYPE,
   COURSE_ENROLLED_EVENT_TYPE,
@@ -607,6 +609,8 @@ export class CourseProgressUseCases {
     if (enrollment.progressPercentage < 100) throw new Error('Course progress must reach 100% before completion');
     const requiredIds = requiredCompletionQuizIds(curriculum.quizzes, completionCriteria.assessmentRequired);
     const assessmentRequired = requiredIds.length > 0;
+    let assessmentScore: number | null = null;
+    let passingScoreRequired: number | null = null;
     if (assessmentRequired) {
       const requiredQuizzes = curriculum.quizzes.filter(quiz => requiredIds.includes(quiz.id));
       if (requiredQuizzes.length === 0) throw new Error('COURSE_ASSESSMENT_REQUIRED_BUT_MISSING');
@@ -617,7 +621,23 @@ export class CourseProgressUseCases {
           throw new Error(`COURSE_ASSESSMENT_NOT_PASSED:${quiz.id}`);
         }
       }
+      const rawMinimum = completionCriteria.minimumAssessmentScore;
+      const minimumScore =
+        typeof rawMinimum === 'number' && Number.isFinite(rawMinimum) && rawMinimum >= 0 && rawMinimum <= 100
+          ? rawMinimum
+          : DEFAULT_CERTIFICATE_PASSING_SCORE;
+      const evaluation = evaluateCourseCertificateAssessments(requiredQuizzes, attempts, minimumScore);
+      assessmentScore = evaluation.averageScore;
+      if (course.certificateAvailable) {
+        passingScoreRequired = minimumScore;
+        if (!evaluation.meetsScoreThreshold && evaluation.averageScore !== null) {
+          throw new Error(
+            `COURSE_CERTIFICATE_SCORE_BELOW_THRESHOLD:${evaluation.averageScore}:${minimumScore}`,
+          );
+        }
+      }
     }
+    const assessmentGrade = assessmentScore !== null ? `${Math.round(assessmentScore)}%` : null;
 
     const transactional = this.progressRepository as Partial<ITransactionalCourseProgressRepository>;
     if (!this.atomicMutations || typeof transactional.withTransaction !== 'function') {
@@ -635,6 +655,8 @@ export class CourseProgressUseCases {
           courseId, studentReferenceId, enrollmentId: enrollment.id, completionId, courseVersion: course.version,
           progressPercentage: 100, enrollmentStatus: CourseEnrollmentStatus.COMPLETED,
           enrolledAt: enrollment.enrolledAt.toISOString(), completedAt: completedAt.toISOString(), eligibleForCertificate: Boolean(course.certificateAvailable),
+          ...(assessmentScore !== null ? { assessmentScore, assessmentGrade } : {}),
+          ...(passingScoreRequired !== null ? { passingScoreRequired } : {}),
           certificateOwnerPhase: 'Phase 14 - Enterprise Certificates Platform', sourcePhase: 'Phase 13 - Learning Platform',
         },
         metadata: { eventVersion: '1.0.0', category: 'LearningPlatform' },
@@ -652,7 +674,11 @@ export class CourseProgressUseCases {
         id: completionId, courseId, studentReferenceId, courseVersion: course.version,
         status: course.certificateAvailable ? CourseCompletionStatus.CERTIFICATE_SIGNAL_READY : CourseCompletionStatus.COMPLETED,
         completionSource: 'PHASE_13_LEARNING_PROGRESS', eligibleForCertificate: Boolean(course.certificateAvailable),
-        metadata: { phase14OwnsCertificateIssuance: true },
+        metadata: {
+          phase14OwnsCertificateIssuance: true,
+          ...(assessmentScore !== null ? { assessmentScore, assessmentGrade } : {}),
+          ...(passingScoreRequired !== null ? { passingScoreRequired } : {}),
+        },
       });
       await tx.markEnrollmentCompleted(courseId, studentReferenceId);
       return true;

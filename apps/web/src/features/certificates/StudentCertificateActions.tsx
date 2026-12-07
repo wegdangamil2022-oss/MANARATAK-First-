@@ -4,14 +4,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createQrMatrix } from '@manaratak/shared';
 import { ApiClient, type StudentCertificateProjectionDto } from '../../api/client';
-import { Eye, ShieldCheck, Download, Bookmark, FileText, FolderPlus } from 'lucide-react';
+import { Eye, ShieldCheck, Download, Bookmark, FileText, FolderPlus, Award } from 'lucide-react';
+import { OfficialCertificateViewer } from './OfficialCertificateViewer';
 
 export function StudentCertificateActions({
   certificate,
+  studentName,
   onSaveReference,
   onLinkToDocuments,
 }: {
   certificate: StudentCertificateProjectionDto;
+  studentName?: string;
   onSaveReference?: () => Promise<void>;
   onLinkToDocuments?: () => Promise<void>;
 }) {
@@ -24,6 +27,7 @@ export function StudentCertificateActions({
   const [linkedDocDone, setLinkedDocDone] = useState(false);
   const [error, setError] = useState('');
   const [preview, setPreview] = useState('');
+  const [showOfficialTemplate, setShowOfficialTemplate] = useState(false);
   const previewRef = useRef('');
   const [previewBusy, setPreviewBusy] = useState(false);
   const requestRef = useRef<AbortController | null>(null);
@@ -78,11 +82,15 @@ export function StudentCertificateActions({
   };
 
   const verifyPath = certificate.verificationCode
+    ? `/${language === 'en' ? 'en' : 'ar'}/certificates/verify?code=${encodeURIComponent(certificate.verificationCode)}`
+    : null;
+  const canonicalVerifyUrl = certificate.verificationCode
     ? `/certificates/verify?code=${encodeURIComponent(certificate.verificationCode)}`
     : null;
   const verificationUrl =
     certificate.verificationUrl ||
-    (verifyPath ? new URL(verifyPath, window.location.origin).href : '');
+    (canonicalVerifyUrl ? new URL(canonicalVerifyUrl, window.location.origin).href : '');
+  const isCertificateActive = certificate.status === 'ACTIVE' || certificate.status === 'ISSUED';
   const matrix = useMemo(() => {
     try {
       return verificationUrl ? createQrMatrix(verificationUrl) : null;
@@ -175,14 +183,33 @@ export function StudentCertificateActions({
 
       {/* Action Buttons Row */}
       <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+        {isCertificateActive && (
+          <button
+            type="button"
+            onClick={() => setShowOfficialTemplate((prev) => !prev)}
+            className="mn-workspace-btn-sm inline-flex items-center justify-center gap-1 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 px-2.5 text-[10px] sm:text-[11px] font-bold text-white transition-all shadow-2xs cursor-pointer font-['Cairo',sans-serif]"
+          >
+            <Award className="h-3 w-3 shrink-0 text-[#DFC276]" aria-hidden="true" />
+            <span>
+              {showOfficialTemplate
+                ? language === 'en'
+                  ? 'Hide Official'
+                  : 'إخفاء الرسمية'
+                : language === 'en'
+                  ? 'Official Certificate'
+                  : 'الشهادة الرسمية'}
+            </span>
+          </button>
+        )}
+
         {certificate.previewImageAssetId && (
           <button
             type="button"
             disabled={previewBusy}
             onClick={() => void viewPreview()}
-            className="mn-workspace-btn-sm inline-flex items-center justify-center gap-1 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 px-2.5 text-[10px] sm:text-[11px] font-bold text-white transition-all shadow-2xs cursor-pointer disabled:opacity-50 font-['Cairo',sans-serif]"
+            className="mn-workspace-btn-sm inline-flex items-center justify-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-white hover:bg-[#F6F8FA] dark:bg-[#10264A] dark:hover:bg-[#152E56] hover:border-[#0E7C86]/55 px-2.5 text-[10px] sm:text-[11px] font-bold text-[#142B5F] dark:text-[#EDF5F5] transition-all cursor-pointer disabled:opacity-50 font-['Cairo',sans-serif]"
           >
-            <Eye className="h-3 w-3 shrink-0 text-white" aria-hidden="true" />
+            <Eye className="h-3 w-3 shrink-0 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
             <span>{previewBusy ? copy('جارٍ التحميل…') : copy('عرض الشهادة')}</span>
           </button>
         )}
@@ -235,7 +262,7 @@ export function StudentCertificateActions({
           </button>
         )}
 
-        {onLinkToDocuments && certificate.status === 'ISSUED' && (
+        {onLinkToDocuments && isCertificateActive && (
           <button
             type="button"
             disabled={linkBusy || linkedDocDone}
@@ -257,6 +284,33 @@ export function StudentCertificateActions({
           </button>
         )}
       </div>
+
+      {showOfficialTemplate && (
+        <div className="mt-2.5 space-y-2 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-white dark:bg-[#10264A] p-2.5 shadow-2xs">
+          <div className="flex items-center justify-between">
+            <span className="text-[10.5px] font-bold text-[#142B5F] dark:text-[#F1F5F9]">
+              {language === 'en' ? 'Official Manaratak Certificate' : 'قالب شهادة منارتك الرسمي'}
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowOfficialTemplate(false)}
+              className="text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
+            >
+              {copy('إغلاق')}
+            </button>
+          </div>
+          <OfficialCertificateViewer
+            locale={language === 'en' ? 'en' : 'ar'}
+            studentName={certificate.recipientDisplayName || studentName || ''}
+            courseName={certificate.courseDisplayName}
+            courseNameAr={certificate.achievementDisplayNames?.ar}
+            courseNameEn={certificate.achievementDisplayNames?.en}
+            issueDate={certificate.issuedAt}
+            certificateNumber={certificate.serialNumber}
+            verificationUrl={verificationUrl}
+          />
+        </div>
+      )}
 
       {preview && (
         <div className="mt-2 space-y-2 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-white dark:bg-[#10264A] p-2.5 shadow-2xs">

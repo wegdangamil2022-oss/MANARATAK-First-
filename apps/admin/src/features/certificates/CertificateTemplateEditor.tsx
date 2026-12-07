@@ -2,7 +2,9 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   APPROVED_CERTIFICATE_DESIGN,
+  OFFICIAL_HTML_CERTIFICATE_DESIGN,
   approvedCertificateCopy,
+  officialHtmlCertificateDefaults,
   certificateCopy,
 } from '@manaratak/shared';
 import { AssetPicker } from '../../components/AssetPicker';
@@ -210,7 +212,10 @@ export function CertificateTemplateEditor({
               <label>
                 <span className="text-xs font-bold">{copy('لغة الشهادة')}</span>
                 <select
-                  disabled={draft.metadata?.designId === APPROVED_CERTIFICATE_DESIGN}
+                  disabled={
+                    draft.metadata?.designId === APPROVED_CERTIFICATE_DESIGN ||
+                    draft.metadata?.designId === OFFICIAL_HTML_CERTIFICATE_DESIGN
+                  }
                   value={draft.language}
                   onChange={(e) =>
                     setDraft({ ...draft, language: e.target.value as typeof draft.language })
@@ -225,7 +230,10 @@ export function CertificateTemplateEditor({
               <label>
                 <span className="text-xs font-bold">{copy('اتجاه القالب')}</span>
                 <select
-                  disabled={draft.metadata?.designId === APPROVED_CERTIFICATE_DESIGN}
+                  disabled={
+                    draft.metadata?.designId === APPROVED_CERTIFICATE_DESIGN ||
+                    draft.metadata?.designId === OFFICIAL_HTML_CERTIFICATE_DESIGN
+                  }
                   value={draft.layout}
                   onChange={(e) =>
                     setDraft({ ...draft, layout: e.target.value as typeof draft.layout })
@@ -240,29 +248,38 @@ export function CertificateTemplateEditor({
                 <span className="text-xs font-bold">{copy('تصميم الشهادة')}</span>
                 <select
                   value={String(draft.metadata?.designId || 'LEGACY')}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const nextDesign = e.target.value;
+                    const isOfficialHtml = nextDesign === OFFICIAL_HTML_CERTIFICATE_DESIGN;
+                    const isApproved = nextDesign === APPROVED_CERTIFICATE_DESIGN;
+                    const defaults = isOfficialHtml
+                      ? officialHtmlCertificateDefaults
+                      : approvedCertificateCopy;
                     setDraft({
                       ...draft,
                       metadata: {
                         ...draft.metadata,
-                        designId: e.target.value === 'LEGACY' ? null : APPROVED_CERTIFICATE_DESIGN,
+                        designId: nextDesign === 'LEGACY' ? null : nextDesign,
                       },
-                      ...(e.target.value !== 'LEGACY'
+                      ...(isOfficialHtml || isApproved
                         ? {
                             layout: 'LANDSCAPE',
                             language: 'BILINGUAL',
                             designAssetId: '',
                             logoAssetId: '',
-                            titleAr: approvedCertificateCopy.titleAr,
-                            titleEn: approvedCertificateCopy.titleEn,
-                            bodyAr: approvedCertificateCopy.bodyAr,
-                            bodyEn: approvedCertificateCopy.bodyEn,
+                            titleAr: defaults.titleAr,
+                            titleEn: defaults.titleEn,
+                            bodyAr: defaults.bodyAr,
+                            bodyEn: defaults.bodyEn,
                           }
                         : {}),
-                    })
-                  }
+                    });
+                  }}
                   className="mt-1 w-full rounded-xl border px-3 py-2 text-sm"
                 >
+                  <option value={OFFICIAL_HTML_CERTIFICATE_DESIGN}>
+                    {copy('قالب منارتك الرسمي (HTML — A4 أفقي)')}
+                  </option>
                   <option value={APPROVED_CERTIFICATE_DESIGN}>
                     {copy('قالب منارتك المعتمد — عربي / English')}
                   </option>

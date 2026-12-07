@@ -28,7 +28,7 @@ import { TestDiscoveryOwnerUseCases } from '@manaratak/application';
 import { PrismaStudentToolTestDiscoveryLinkRepository, PrismaServiceTestDiscoveryLinkRepository, StudentToolTestDiscoveryOwnerGateway, ServiceTestDiscoveryOwnerGateway } from '@manaratak/infrastructure';
 import { CrossModuleIntegrityUseCase } from '@manaratak/application';
 import { CrossModuleIntegrityRouter } from '../../presentation/api/router/CrossModuleIntegrityRouter.js';
-import { CertificateVerificationPolicy, VaultTransitCertificateSignatureService, HttpCertificateAuthorityResolver, CertificateArtifactReadinessProbe, CertificateArtifactRecovery, PrismaCertificateAuthorityDirectory } from '@manaratak/infrastructure';
+import { CertificateVerificationPolicy, VaultTransitCertificateSignatureService, HmacCertificateSignatureService, HttpCertificateAuthorityResolver, CertificateArtifactReadinessProbe, CertificateArtifactRecovery, PrismaCertificateAuthorityDirectory } from '@manaratak/infrastructure';
 import { UniversityProgramWorkspaceUseCases } from '@manaratak/application';
 import { PrismaUniversityProgramWorkspaceGateway } from '@manaratak/infrastructure';
 import { UniversityProgramWorkspaceRouter } from '../../presentation/api/router/UniversityProgramWorkspaceRouter.js';
@@ -1039,9 +1039,16 @@ export function registerDependencies(
       new NativeCourseUseCases(courseRepository, courseCurriculumRepository, assetRecordRepository, coursePublicationService, courseRelationshipRepository, courseEnrollmentPolicyRepository)).scoped(),
     certificateSignatureService: asFunction(()=> {
       const baseUrl=readConfig<string>('CERTIFICATE_VAULT_BASE_URL'),token=readConfig<string>('CERTIFICATE_VAULT_TOKEN'),keys=readConfig<string>('CERTIFICATE_VAULT_KEYS_JSON');
-      if(!baseUrl && !token && !keys)return null;
-      if(!baseUrl || !token || !keys)throw new Error('CERTIFICATE_KMS_CONFIGURATION_INCOMPLETE');
-      return new VaultTransitCertificateSignatureService({baseUrl,token,mount:readConfig<string>('CERTIFICATE_VAULT_TRANSIT_MOUNT'),keys:JSON.parse(keys)});
+      if(baseUrl || token || keys) {
+        if(!baseUrl || !token || !keys)throw new Error('CERTIFICATE_KMS_CONFIGURATION_INCOMPLETE');
+        return new VaultTransitCertificateSignatureService({baseUrl,token,mount:readConfig<string>('CERTIFICATE_VAULT_TRANSIT_MOUNT'),keys:JSON.parse(keys)});
+      }
+      const keyRef=readConfig<string>('CERTIFICATE_SIGNING_KEY_REFERENCE')?.trim();
+      const secret=readConfig<string>('CERTIFICATE_SIGNING_SECRET')?.trim();
+      if(keyRef && secret && secret.length >= 32) {
+        return new HmacCertificateSignatureService({ keyReference: keyRef, secret, issuerCode: 'MANARATAK' });
+      }
+      return null;
     }).singleton(),
     certificateAuthorityDirectory: asFunction(({prisma,assetRecordRepository,universityRepository})=>new PrismaCertificateAuthorityDirectory(prisma,assetRecordRepository,universityRepository)).scoped(),
     certificateAuthorityResolver: asFunction(({universityRepository,certificateAuthorityDirectory})=> {
