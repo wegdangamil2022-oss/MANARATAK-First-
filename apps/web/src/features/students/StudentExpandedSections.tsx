@@ -164,7 +164,7 @@ export function HorizontalSwipeTabs<T extends string>({
             className="mn-student-subtab-btn inline-flex items-center justify-center gap-1 transition-all cursor-pointer truncate"
           >
             <Icon
-              className={`h-3 w-3 shrink-0 ${
+              className={`h-3.5 w-3.5 shrink-0 ${
                 active ? 'text-white' : 'text-[#0E7C86] dark:text-[#38C6D4]'
               }`}
               aria-hidden="true"
@@ -235,7 +235,7 @@ export function WorkspaceTabCanopy({
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <SummarySectionIcon icon={icon} size="lg" />
             <div className="inline-flex max-w-full flex-col items-start min-w-0 overflow-hidden">
-              <h2 className="max-w-full text-[13px] sm:text-[15px] font-extrabold leading-tight text-[#142B5F] dark:text-[#F1F5F9] truncate font-['Cairo',sans-serif]">
+              <h2 className="max-w-full text-[14px] sm:text-[15.5px] font-extrabold leading-tight text-[#142B5F] dark:text-[#F1F5F9] truncate font-['Cairo',sans-serif]">
                 {title}
               </h2>
               <span
@@ -248,7 +248,7 @@ export function WorkspaceTabCanopy({
           {(metaLabel || actions) && (
             <div className="flex items-center gap-1.5 shrink-0">
               {metaLabel && (
-                <span className="text-[10px] sm:text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] tabular-nums whitespace-nowrap">
+                <span className="text-[11px] sm:text-[11.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] tabular-nums whitespace-nowrap">
                   {metaLabel}
                 </span>
               )}
@@ -258,7 +258,7 @@ export function WorkspaceTabCanopy({
         </div>
 
         {subtitle && (
-          <p className="mt-1.5 text-[10px] sm:text-[11.5px] font-semibold leading-snug text-[#5C707C] dark:text-[#9BB4C7] truncate">
+          <p className="mt-1.5 text-[11.5px] sm:text-[12.5px] font-semibold leading-relaxed text-[#5C707C] dark:text-[#9BB4C7] whitespace-normal font-['Cairo',sans-serif]">
             {subtitle}
           </p>
         )}
@@ -318,7 +318,7 @@ export function CalmSectionCard({
 
         <div className="flex items-center gap-1.5 shrink-0">
           {badge && (
-            <span className="rounded-md border border-[#0E7C86]/25 bg-[#0E7C86]/10 px-2 py-0.5 text-[9.5px] font-bold text-[#0E7C86] dark:text-[#55CBC5]">
+            <span className="rounded-md border border-[#0E7C86]/25 bg-[#0E7C86]/10 px-2 py-0.5 text-[11px] font-bold text-[#0E7C86] dark:text-[#55CBC5]">
               {badge}
             </span>
           )}
@@ -418,7 +418,7 @@ export function SummarySectionCard({
         {(metaLabel || action) && (
           <div className="flex items-center gap-1.5 shrink-0">
             {metaLabel && (
-              <span className="text-[10.5px] sm:text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] tabular-nums whitespace-nowrap">
+              <span className="text-[11px] sm:text-[11.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] tabular-nums whitespace-nowrap">
                 {metaLabel}
               </span>
             )}
@@ -482,7 +482,7 @@ export function NextStepHeroCard({
               <h4 className="text-[11px] sm:text-[12.5px] font-extrabold leading-snug text-[#142B5F] dark:text-[#F1F5F9] break-words">
                 {step.subtitle}
               </h4>
-              <p className="mt-0.5 text-[10px] sm:text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] leading-snug break-words">
+              <p className="mt-0.5 text-[11.5px] sm:text-[12px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] leading-snug break-words">
                 {step.title}
               </p>
             </div>
@@ -491,7 +491,7 @@ export function NextStepHeroCard({
           <button
             type="button"
             onClick={() => handleNavigate(step.targetTab)}
-            className="mn-summary-cta-primary self-end sm:self-center shrink-0 inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 text-white px-3 py-1.5 text-[10px] sm:text-[11px] font-bold shadow-[0_2px_8px_rgba(20,43,95,0.18)] transition-all active:scale-[0.98] cursor-pointer whitespace-nowrap"
+            className="mn-summary-cta-primary self-end sm:self-center shrink-0 inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 text-white px-3 py-1.5 text-[11.5px] sm:text-[12px] font-bold shadow-[0_2px_8px_rgba(20,43,95,0.18)] transition-all active:scale-[0.98] cursor-pointer whitespace-nowrap"
           >
             <span>{step.ctaLabel}</span>
             <ArrowLeft className="h-3 w-3 text-white shrink-0" aria-hidden="true" />
@@ -572,7 +572,7 @@ export function ThisWeekScheduleCard({
         <button
           type="button"
           onClick={onOpenCalendar}
-          className="mn-summary-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] hover:border-[#0E7C86]/55 px-2.5 text-[10px] sm:text-[11px] font-bold text-[#142B5F] dark:text-[#EDF5F5] transition-colors cursor-pointer whitespace-nowrap"
+          className="mn-summary-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] hover:border-[#0E7C86]/55 px-2.5 text-[11.5px] sm:text-[12px] font-bold text-[#142B5F] dark:text-[#EDF5F5] transition-colors cursor-pointer whitespace-nowrap"
         >
           <span>التقويم والمهام</span>
           <ChevronLeft className="h-3 w-3 text-[#0E7C86] dark:text-[#38C6D4] shrink-0" aria-hidden="true" />
@@ -581,20 +581,20 @@ export function ThisWeekScheduleCard({
     >
       {items.length === 0 ? (
         <div className="rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-3 text-center">
-          <p className="text-[10.5px] sm:text-[11.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+          <p className="text-[12px] sm:text-[12.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
             لا توجد مواعيد أو مهام مجدولة هذا الأسبوع بعد.
           </p>
           <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
             <Link
               to={localePath(language, '/scholarships')}
-              className="mn-summary-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-white dark:bg-[#10264A] px-2.5 text-[10px] font-bold text-[#142B5F] dark:text-[#EDF5F5] hover:border-[#0E7C86]"
+              className="mn-summary-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-white dark:bg-[#10264A] px-2.5 text-[11.5px] font-bold text-[#142B5F] dark:text-[#EDF5F5] hover:border-[#0E7C86]"
             >
               <span>استكشف المنح</span>
               <ArrowUpLeft className="h-3 w-3 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
             </Link>
             <Link
               to={localePath(language, '/courses')}
-              className="mn-summary-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-white dark:bg-[#10264A] px-2.5 text-[10px] font-bold text-[#142B5F] dark:text-[#EDF5F5] hover:border-[#0E7C86]"
+              className="mn-summary-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-white dark:bg-[#10264A] px-2.5 text-[11.5px] font-bold text-[#142B5F] dark:text-[#EDF5F5] hover:border-[#0E7C86]"
             >
               <span>تصفح الدورات</span>
               <ArrowUpLeft className="h-3 w-3 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
@@ -619,17 +619,17 @@ export function ThisWeekScheduleCard({
                   )}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h4 className="text-[10.5px] sm:text-[12px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] truncate">
+                  <h4 className="text-[12px] sm:text-[12px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] truncate">
                     {item.title}
                   </h4>
-                  <p className="mt-0.5 text-[9.5px] sm:text-[10.5px] font-medium leading-snug text-[#5C707C] dark:text-[#9BB4C7] truncate">
+                  <p className="mt-0.5 text-[11px] sm:text-[11.5px] font-medium leading-snug text-[#5C707C] dark:text-[#9BB4C7] truncate">
                     {item.meta}
                   </p>
                 </div>
               </div>
 
               <div className="flex items-center gap-1 shrink-0">
-                <span className="text-[10px] sm:text-[11px] font-bold tabular-nums text-[#0E7C86] dark:text-[#38C6D4] whitespace-nowrap">
+                <span className="text-[11.5px] sm:text-[12px] font-bold tabular-nums text-[#0E7C86] dark:text-[#38C6D4] whitespace-nowrap">
                   {item.tag}
                 </span>
                 <ChevronLeft className="h-3.5 w-3.5 text-[#5C707C]/70 dark:text-[#9BB4C7]/70 shrink-0" aria-hidden="true" />
@@ -802,7 +802,7 @@ export function GoalMatchedSection({
           <button
             type="button"
             onClick={handleCycleGoal}
-            className="mn-summary-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] hover:border-[#0E7C86]/55 px-2.5 text-[10px] sm:text-[11px] font-bold text-[#142B5F] dark:text-[#EDF5F5] transition-colors cursor-pointer whitespace-nowrap"
+            className="mn-summary-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] hover:border-[#0E7C86]/55 px-2.5 text-[11.5px] sm:text-[12px] font-bold text-[#142B5F] dark:text-[#EDF5F5] transition-colors cursor-pointer whitespace-nowrap"
           >
             <span>تغيير المسار</span>
           </button>
@@ -819,21 +819,21 @@ export function GoalMatchedSection({
               <h4 className="text-[11.5px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-[#F1F5F9]">
                 لم تحدد هدفك الأكاديمي بعد
               </h4>
-              <p className="mt-0.5 text-[10px] sm:text-[11px] font-medium leading-relaxed text-[#5C707C] dark:text-[#9BB4C7]">
+              <p className="mt-0.5 text-[11.5px] sm:text-[12px] font-medium leading-relaxed text-[#5C707C] dark:text-[#9BB4C7]">
                 أضف مؤهلك ودرجتك المستهدفة في ملفك الأكاديمي لنرشح لك المنح والفرص المطابقة لملفك بدقة دون توصيات عشوائية.
               </p>
               <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => onNavigate?.('PROFILE')}
-                  className="mn-summary-btn-sm inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] hover:bg-[#0B6670] px-3 text-[10.5px] font-bold text-white transition-colors cursor-pointer"
+                  className="mn-summary-btn-sm inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] hover:bg-[#0B6670] px-3 text-[12px] font-bold text-white transition-colors cursor-pointer"
                 >
                   <span>إعداد ملفي الأكاديمي</span>
                   <ArrowLeft className="h-3 w-3 text-white shrink-0" aria-hidden="true" />
                 </button>
                 <Link
                   to={localePath(locale, '/scholarships')}
-                  className="mn-summary-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-white dark:bg-[#10264A] px-2.5 text-[10px] font-bold text-[#142B5F] dark:text-[#EDF5F5]"
+                  className="mn-summary-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-white dark:bg-[#10264A] px-2.5 text-[11.5px] font-bold text-[#142B5F] dark:text-[#EDF5F5]"
                 >
                   <span>تصفح كل المنح</span>
                 </Link>
@@ -844,10 +844,10 @@ export function GoalMatchedSection({
       ) : (
         <>
           <div className="mb-2.5 flex items-center justify-between gap-2 rounded-xl border border-[#0E7C86]/20 dark:border-[#38C6D4]/22 bg-[#0E7C86]/[0.05] dark:bg-[#38C6D4]/[0.07] px-3 py-1.5">
-            <span className="text-[9.5px] sm:text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] shrink-0">
+            <span className="text-[11px] sm:text-[11.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] shrink-0">
               هدفي الأكاديمي
             </span>
-            <span className="text-[10.5px] sm:text-[11.5px] font-extrabold text-[#142B5F] dark:text-[#F1F5F9] truncate">
+            <span className="text-[12px] sm:text-[12.5px] font-extrabold text-[#142B5F] dark:text-[#F1F5F9] truncate">
               {academicProfile?.targetDegree?.trim() || currentGoal.label}
             </span>
           </div>
@@ -863,12 +863,12 @@ export function GoalMatchedSection({
             </div>
           ) : liveItems.length === 0 ? (
             <div className="rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-3 text-center">
-              <p className="text-[10.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+              <p className="text-[12px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
                 تصفح دليل المنح والدورات لاكتشاف الفرص المناسبة لمسارك.
               </p>
               <Link
                 to={localePath(locale, '/scholarships')}
-                className="mn-summary-btn-sm mt-2 inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] px-3 text-[10.5px] font-bold text-white"
+                className="mn-summary-btn-sm mt-2 inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] px-3 text-[12px] font-bold text-white"
               >
                 <span>تصفح المنح</span>
               </Link>
@@ -895,10 +895,10 @@ export function GoalMatchedSection({
                         <RecIcon className="h-3.5 w-3.5 text-white" aria-hidden="true" />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <h4 className="text-[10.5px] sm:text-[12px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] truncate group-hover:text-[#0E7C86] dark:group-hover:text-[#38C6D4] transition-colors">
+                        <h4 className="text-[12px] sm:text-[12px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] truncate group-hover:text-[#0E7C86] dark:group-hover:text-[#38C6D4] transition-colors">
                           {rec.title}
                         </h4>
-                        <p className="mt-0.5 text-[9.5px] sm:text-[10.5px] font-medium leading-snug text-[#5C707C] dark:text-[#9BB4C7] truncate">
+                        <p className="mt-0.5 text-[11px] sm:text-[11.5px] font-medium leading-snug text-[#5C707C] dark:text-[#9BB4C7] truncate">
                           {rec.reason}
                         </p>
                       </div>
@@ -1068,7 +1068,7 @@ export function OpportunitiesDiscoverPanel({
       action={
         <Link
           to={localePath(locale, '/scholarships')}
-          className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] hover:border-[#0E7C86]/55 px-2.5 text-[10px] sm:text-[11px] font-bold text-[#142B5F] dark:text-[#EDF5F5] transition-colors whitespace-nowrap"
+          className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] hover:border-[#0E7C86]/55 px-2.5 text-[11.5px] sm:text-[12px] font-bold text-[#142B5F] dark:text-[#EDF5F5] transition-colors whitespace-nowrap"
         >
           <span>دليل المنح</span>
           <ChevronLeft className="h-3 w-3 text-[#0E7C86] dark:text-[#38C6D4] shrink-0" aria-hidden="true" />
@@ -1088,7 +1088,7 @@ export function OpportunitiesDiscoverPanel({
               key={f.id}
               type="button"
               onClick={() => setFilterView(f.id)}
-              className={`mn-workspace-btn-sm rounded-lg px-2 text-[10px] sm:text-[11px] font-bold cursor-pointer transition-all truncate ${
+              className={`mn-workspace-btn-sm rounded-lg px-2 text-[11.5px] sm:text-[12px] font-bold cursor-pointer transition-all truncate ${
                 active
                   ? 'bg-[#142B5F] text-white shadow-2xs'
                   : 'text-[#142B5F] dark:text-[#DCE7F0] hover:bg-white dark:hover:bg-[#152E56]'
@@ -1102,13 +1102,13 @@ export function OpportunitiesDiscoverPanel({
 
       {!hasAcademicGoal && onConfigureProfile && (
         <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DFC276]/45 bg-[#FCFAF3] dark:bg-[#10264A] dark:border-[#DFC276]/30 px-3 py-2">
-          <p className="min-w-0 flex-1 text-[10px] sm:text-[11px] font-semibold text-[#142B5F] dark:text-[#E2EDF5]">
+          <p className="min-w-0 flex-1 text-[11.5px] sm:text-[12px] font-semibold text-[#142B5F] dark:text-[#E2EDF5]">
             ملفك الأكاديمي لم يكتمل بعد؛ يمكنك استعراض جميع المنح أدناه أو استكمال ملفك لتفعيل المطابقة المفسّرة.
           </p>
           <button
             type="button"
             onClick={onConfigureProfile}
-            className="mn-workspace-btn-sm shrink-0 rounded-lg bg-[#0E7C86] hover:bg-[#0B6670] px-2.5 text-[10px] font-bold text-white cursor-pointer transition-colors"
+            className="mn-workspace-btn-sm shrink-0 rounded-lg bg-[#0E7C86] hover:bg-[#0B6670] px-2.5 text-[11.5px] font-bold text-white cursor-pointer transition-colors"
           >
             استكمال ملفي
           </button>
@@ -1135,7 +1135,7 @@ export function OpportunitiesDiscoverPanel({
           </p>
           <Link
             to={localePath(locale, '/scholarships')}
-            className="mn-workspace-btn-sm mt-2.5 inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] px-3 text-[10.5px] font-bold text-white"
+            className="mn-workspace-btn-sm mt-2.5 inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] px-3 text-[12px] font-bold text-white"
           >
             <span>تصفح دليل المنح</span>
             <ArrowLeft className="h-3 w-3 text-white" aria-hidden="true" />
@@ -1164,7 +1164,7 @@ export function OpportunitiesDiscoverPanel({
                         <h4 className="text-[11.5px] sm:text-[12.5px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] line-clamp-2 break-words">
                           {item.displayName || item.canonicalName}
                         </h4>
-                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] sm:text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px] sm:text-[12px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
                           <span className="truncate max-w-full">{countryLabel}</span>
                           <span aria-hidden="true">·</span>
                           <span className="text-[#0E7C86] dark:text-[#38C6D4] font-bold">{fundingLabel}</span>
@@ -1175,9 +1175,9 @@ export function OpportunitiesDiscoverPanel({
                     {/* V8.0 Three Independent Dimensions: Eligibility | Preference Fit | Document Readiness */}
                     <div className="mt-2 grid grid-cols-3 gap-1">
                       <div className="rounded-lg border border-[#142B5F]/8 dark:border-[#7EAEE5]/20 bg-white dark:bg-[#10264A] px-2 py-1">
-                        <span className="block text-[8.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">الأهلية</span>
+                        <span className="block text-[10.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">الأهلية</span>
                         <span
-                          className={`block text-[9.5px] font-bold truncate ${
+                          className={`block text-[11px] font-bold truncate ${
                             match.eligibility === 'ELIGIBLE'
                               ? 'text-[#0E7C86] dark:text-[#38C6D4]'
                               : match.eligibility === 'INELIGIBLE'
@@ -1189,21 +1189,21 @@ export function OpportunitiesDiscoverPanel({
                         </span>
                       </div>
                       <div className="rounded-lg border border-[#142B5F]/8 dark:border-[#7EAEE5]/20 bg-white dark:bg-[#10264A] px-2 py-1">
-                        <span className="block text-[8.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">الملاءمة</span>
-                        <span className="block text-[9.5px] font-bold text-[#142B5F] dark:text-white tabular-nums truncate">
+                        <span className="block text-[10.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">الملاءمة</span>
+                        <span className="block text-[11px] font-bold text-[#142B5F] dark:text-white tabular-nums truncate">
                           {match.fitScore !== null ? `${match.fitScore}%` : 'تحتاج بيانات'}
                         </span>
                       </div>
                       <div className="rounded-lg border border-[#142B5F]/8 dark:border-[#7EAEE5]/20 bg-white dark:bg-[#10264A] px-2 py-1">
-                        <span className="block text-[8.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">المستندات</span>
-                        <span className="block text-[9.5px] font-bold text-[#5C707C] dark:text-[#9BB4C7] truncate">
+                        <span className="block text-[10.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">المستندات</span>
+                        <span className="block text-[11px] font-bold text-[#5C707C] dark:text-[#9BB4C7] truncate">
                           {match.readinessScore !== null ? `${match.readinessScore}%` : 'حسب الدورة'}
                         </span>
                       </div>
                     </div>
 
                     {expanded && (
-                      <div className="mt-2 rounded-lg border border-[#DFC276]/40 bg-[#FCFAF3] dark:bg-[#0B1529] dark:border-[#DFC276]/25 p-2 space-y-1 text-[9.5px]">
+                      <div className="mt-2 rounded-lg border border-[#DFC276]/40 bg-[#FCFAF3] dark:bg-[#0B1529] dark:border-[#DFC276]/25 p-2 space-y-1 text-[11px]">
                         {match.matchedPoints.map((pt, i) => (
                           <p key={`m-${i}`} className="font-semibold text-[#0E7C86] dark:text-[#38C6D4]">
                             ✓ {pt}
@@ -1219,14 +1219,14 @@ export function OpportunitiesDiscoverPanel({
                             ! {md}
                           </p>
                         ))}
-                        <p className="pt-1 border-t border-[#142B5F]/8 text-[9px] text-[#5C707C] dark:text-[#9BB4C7]">
+                        <p className="pt-1 border-t border-[#142B5F]/8 text-[11px] text-[#5C707C] dark:text-[#9BB4C7]">
                           {match.disclaimer}
                         </p>
                       </div>
                     )}
 
                     {deadlineLabel && (
-                      <p className="mt-1.5 text-[9.5px] sm:text-[10px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] line-clamp-1 break-words">
+                      <p className="mt-1.5 text-[11px] sm:text-[11.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] line-clamp-1 break-words">
                         الموعد: <span className="text-[#142B5F] dark:text-[#DCE7F0]">{deadlineLabel}</span>
                       </p>
                     )}
@@ -1236,7 +1236,7 @@ export function OpportunitiesDiscoverPanel({
                     <button
                       type="button"
                       onClick={() => setExpandedMatchId(expanded ? null : cardKey)}
-                      className="text-[9.5px] sm:text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
+                      className="text-[11px] sm:text-[11.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
                     >
                       {expanded ? 'إخفاء الأسباب' : 'أسباب المطابقة'}
                     </button>
@@ -1251,14 +1251,14 @@ export function OpportunitiesDiscoverPanel({
                               kind: 'SCHOLARSHIP',
                             })
                           }
-                          className="mn-workspace-btn-sm rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-white dark:bg-[#10264A] px-2 text-[9.5px] sm:text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:bg-[#0E7C86] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                          className="mn-workspace-btn-sm rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-white dark:bg-[#10264A] px-2 text-[11px] sm:text-[11.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:bg-[#0E7C86] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
                         >
                           تقديم بمنارتك
                         </button>
                       )}
                       <Link
                         to={localePath(locale, `/scholarships/${encodeURIComponent(item.slug)}`)}
-                        className="mn-workspace-btn-sm shrink-0 inline-flex items-center justify-center gap-1 rounded-lg bg-[#142B5F] hover:bg-[#0E7C86] px-2.5 text-[9.5px] sm:text-[10.5px] font-bold text-white transition-colors whitespace-nowrap"
+                        className="mn-workspace-btn-sm shrink-0 inline-flex items-center justify-center gap-1 rounded-lg bg-[#142B5F] hover:bg-[#0E7C86] px-2.5 text-[11px] sm:text-[11.5px] font-bold text-white transition-colors whitespace-nowrap"
                       >
                         <span>التفاصيل</span>
                         <ArrowLeft className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -1269,7 +1269,7 @@ export function OpportunitiesDiscoverPanel({
               );
             })}
           </div>
-          <p className="mt-2 text-[9.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] text-center">
+          <p className="mt-2 text-[11px] font-medium text-[#5C707C] dark:text-[#9BB4C7] text-center">
             ملاحظة: نسبة الملاءمة مؤشر تفسيري لتوافق التفضيلات فقط وليست احتمال القبول.
           </p>
         </>
@@ -1364,7 +1364,7 @@ export function JourneyAcademicOpportunitiesPanel({
                 key={t.id}
                 type="button"
                 onClick={() => setCategory(t.id)}
-                className={`mn-workspace-btn-sm rounded-lg px-2 text-[10px] sm:text-[11px] font-bold cursor-pointer transition-all truncate ${
+                className={`mn-workspace-btn-sm rounded-lg px-2 text-[11.5px] sm:text-[12px] font-bold cursor-pointer transition-all truncate ${
                   active
                     ? 'bg-[#142B5F] text-white shadow-2xs'
                     : 'text-[#142B5F] dark:text-[#DCE7F0] hover:bg-white dark:hover:bg-[#152E56]'
@@ -1385,7 +1385,7 @@ export function JourneyAcademicOpportunitiesPanel({
               <h4 className="text-[12px] sm:text-[13px] font-bold text-[#142B5F] dark:text-white">
                 {activeTrack.label}
               </h4>
-              <p className="mt-0.5 text-[10.5px] sm:text-[11.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] leading-relaxed">
+              <p className="mt-0.5 text-[12px] sm:text-[12.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] leading-relaxed">
                 {activeTrack.desc}
               </p>
             </div>
@@ -1395,7 +1395,7 @@ export function JourneyAcademicOpportunitiesPanel({
             {activeTrack.highlights.map((hl, idx) => (
               <li
                 key={idx}
-                className="flex items-start gap-1.5 text-[10px] sm:text-[11px] font-semibold text-[#142B5F] dark:text-[#DCE7F0]"
+                className="flex items-start gap-1.5 text-[11.5px] sm:text-[12px] font-semibold text-[#142B5F] dark:text-[#DCE7F0]"
               >
                 <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0E7C86] dark:text-[#38C6D4]" />
                 <span>{hl}</span>
@@ -1406,7 +1406,7 @@ export function JourneyAcademicOpportunitiesPanel({
           <div className="pt-2 border-t border-[#142B5F]/10 dark:border-[#7EAEE5]/22 flex flex-wrap items-center gap-2">
             <Link
               to={activeTrack.ctaHref}
-              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-[#142B5F] hover:bg-[#0E7C86] px-3 text-[10.5px] font-bold text-white transition-colors"
+              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-[#142B5F] hover:bg-[#0E7C86] px-3 text-[12px] font-bold text-white transition-colors"
             >
               <span>{activeTrack.ctaLabel}</span>
               <ArrowUpLeft className="h-3 w-3 text-white" aria-hidden="true" />
@@ -1420,7 +1420,7 @@ export function JourneyAcademicOpportunitiesPanel({
                     kind: 'OPPORTUNITY',
                   })
                 }
-                className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/35 dark:border-[#38C6D4]/35 bg-white dark:bg-[#10264A] px-3 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:bg-[#0E7C86] hover:text-white transition-colors cursor-pointer"
+                className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/35 dark:border-[#38C6D4]/35 bg-white dark:bg-[#10264A] px-3 text-[12px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:bg-[#0E7C86] hover:text-white transition-colors cursor-pointer"
               >
                 <BriefcaseBusiness className="h-3 w-3" aria-hidden="true" />
                 <span>اطلب مساعدة منارتك</span>
@@ -1506,7 +1506,7 @@ export function OpportunitiesShortlistPanel({
           <button
             type="button"
             onClick={handleAction}
-            className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] hover:border-[#0E7C86]/55 px-2.5 text-[10px] sm:text-[11px] font-bold text-[#142B5F] dark:text-[#EDF5F5] transition-colors cursor-pointer whitespace-nowrap"
+            className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] hover:border-[#0E7C86]/55 px-2.5 text-[11.5px] sm:text-[12px] font-bold text-[#142B5F] dark:text-[#EDF5F5] transition-colors cursor-pointer whitespace-nowrap"
           >
             <span>إدارة التقديمات</span>
             <ChevronLeft className="h-3 w-3 text-[#0E7C86] dark:text-[#38C6D4] shrink-0" aria-hidden="true" />
@@ -1522,13 +1522,13 @@ export function OpportunitiesShortlistPanel({
           <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
             <Link
               to={localePath(language, '/scholarships')}
-              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] px-3 text-[10.5px] font-bold text-white"
+              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] px-3 text-[12px] font-bold text-white"
             >
               <span>تصفح المنح</span>
             </Link>
             <Link
               to={localePath(language, '/universities')}
-              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-white dark:bg-[#10264A] px-3 text-[10.5px] font-bold text-[#142B5F] dark:text-[#EDF5F5]"
+              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-white dark:bg-[#10264A] px-3 text-[12px] font-bold text-[#142B5F] dark:text-[#EDF5F5]"
             >
               <span>دليل الجامعات</span>
             </Link>
@@ -1563,10 +1563,10 @@ export function OpportunitiesShortlistPanel({
                     <GraduationCap className="h-3.5 w-3.5 text-white" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <h4 className="text-[10.5px] sm:text-[12px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] truncate group-hover:text-[#0E7C86] dark:group-hover:text-[#38C6D4] transition-colors">
+                    <h4 className="text-[12px] sm:text-[12px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] truncate group-hover:text-[#0E7C86] dark:group-hover:text-[#38C6D4] transition-colors">
                       {title}
                     </h4>
-                    <p className="mt-0.5 text-[9.5px] sm:text-[10.5px] font-medium leading-snug text-[#5C707C] dark:text-[#9BB4C7] truncate">
+                    <p className="mt-0.5 text-[11px] sm:text-[11.5px] font-medium leading-snug text-[#5C707C] dark:text-[#9BB4C7] truncate">
                       {subtitle}
                     </p>
                   </div>
@@ -1640,12 +1640,12 @@ export function OpportunitiesOffersPanel({
             <p className="text-[11px] font-bold text-[#142B5F] dark:text-[#F1F5F9]">
               لا توجد نتائج قبول مسجلة بعد
             </p>
-            <p className="mt-1 text-[10px] sm:text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] leading-relaxed">
+            <p className="mt-1 text-[11.5px] sm:text-[12px] font-medium text-[#5C707C] dark:text-[#9BB4C7] leading-relaxed">
               تظهر هنا قرارات القبول والمنح الرسمية تلقائياً فور فتح ملف تقديم وتحديث مرحلته.
             </p>
             <Link
               to={localePath(language, '/scholarships')}
-              className="mn-workspace-btn-sm mt-2.5 inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] px-3 text-[10.5px] font-bold text-white"
+              className="mn-workspace-btn-sm mt-2.5 inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] px-3 text-[12px] font-bold text-white"
             >
               <span>استكشف المنح الدراسية</span>
               <ArrowUpLeft className="h-3 w-3 text-white" aria-hidden="true" />
@@ -1671,16 +1671,16 @@ export function OpportunitiesOffersPanel({
                       <Award className="h-3.5 w-3.5 text-white" aria-hidden="true" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <h4 className="text-[10.5px] sm:text-[12px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] truncate">
+                      <h4 className="text-[12px] sm:text-[12px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] truncate">
                         {name}
                       </h4>
-                      <p className="mt-0.5 text-[9.5px] sm:text-[10.5px] font-medium leading-snug text-[#5C707C] dark:text-[#9BB4C7] truncate">
+                      <p className="mt-0.5 text-[11px] sm:text-[11.5px] font-medium leading-snug text-[#5C707C] dark:text-[#9BB4C7] truncate">
                         المرحلة الحالية: {t.stage}
                       </p>
                     </div>
                   </div>
                   <span
-                    className={`shrink-0 text-[10px] sm:text-[10.5px] font-extrabold whitespace-nowrap ${
+                    className={`shrink-0 text-[11.5px] sm:text-[12px] font-extrabold whitespace-nowrap ${
                       isAccepted
                         ? 'text-[#142B5F] dark:text-[#DFC276]'
                         : 'text-[#0E7C86] dark:text-[#38C6D4]'
@@ -1703,7 +1703,7 @@ export function OpportunitiesOffersPanel({
           <button
             type="button"
             onClick={() => setShowPostAcceptance((prev) => !prev)}
-            className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-2.5 text-[10px] font-bold text-[#142B5F] dark:text-[#EDF5F5] cursor-pointer"
+            className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-2.5 text-[11.5px] font-bold text-[#142B5F] dark:text-[#EDF5F5] cursor-pointer"
           >
             <span>{showPostAcceptance ? 'إخفاء القائمة' : 'عرض 6 خطوات'}</span>
             <ChevronDown
@@ -1714,13 +1714,13 @@ export function OpportunitiesOffersPanel({
         }
       >
         {!showPostAcceptance ? (
-          <p className="text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+          <p className="text-[12px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
             قائمة استرشادية لخطوات الفيزا والسفر والسكن الجامعي بعد استلام خطاب القبول الرسمي ({completedCount} من {steps.length} مكتملة).
           </p>
         ) : (
           <>
             <div className="mb-2.5 rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2.5">
-              <div className="flex items-center justify-between text-[10px] sm:text-[11px] mb-2">
+              <div className="flex items-center justify-between text-[11.5px] sm:text-[12px] mb-2">
                 <span className="font-bold text-[#142B5F] dark:text-[#F1F5F9]">
                   جاهزية السفر والالتحاق الجامعي
                 </span>
@@ -1741,7 +1741,7 @@ export function OpportunitiesOffersPanel({
               {steps.map((step) => (
                 <label
                   key={step.id}
-                  className="flex items-center gap-2.5 px-3 py-2 text-[10.5px] sm:text-[11.5px] hover:bg-white dark:hover:bg-[#152E56] transition-colors cursor-pointer"
+                  className="flex items-center gap-2.5 px-3 py-2 text-[12px] sm:text-[12.5px] hover:bg-white dark:hover:bg-[#152E56] transition-colors cursor-pointer"
                 >
                   <input
                     type="checkbox"
@@ -1993,7 +1993,7 @@ export function StudentDocumentsLibraryPanel({
               key={tab.id}
               type="button"
               onClick={() => setSubFilter(tab.id)}
-              className={`mn-workspace-btn-sm rounded-lg px-2 text-[10px] sm:text-[11px] font-bold cursor-pointer transition-all truncate ${
+              className={`mn-workspace-btn-sm rounded-lg px-2 text-[11.5px] sm:text-[12px] font-bold cursor-pointer transition-all truncate ${
                 active
                   ? 'bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] text-white shadow-[0_2px_6px_rgba(20,43,95,0.16)]'
                   : 'bg-transparent text-[#142B5F] dark:text-[#DCE7F0] hover:bg-white dark:hover:bg-[#152E56]'
@@ -2007,7 +2007,7 @@ export function StudentDocumentsLibraryPanel({
 
       {/* Upload + Structured Metadata Form */}
       <div className="mb-3 rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-3 space-y-2">
-        <p className="text-[10.5px] font-bold text-[#142B5F] dark:text-white">
+        <p className="text-[12px] font-bold text-[#142B5F] dark:text-white">
           رفع مستند جديد وتسجيل بياناته (الإصدار، العلاقة، الجهة وتاريخ الانتهاء)
         </p>
         <div className="grid gap-2 sm:grid-cols-3">
@@ -2015,7 +2015,7 @@ export function StudentDocumentsLibraryPanel({
             value={newDocType}
             onChange={(e) => setNewDocType(e.target.value)}
             aria-label="نوع المستند"
-            className="h-8 rounded-lg border border-[#142B5F]/15 bg-white dark:bg-[#10264A] px-2 text-[10.5px] font-bold text-[#142B5F] dark:text-white"
+            className="h-8 rounded-lg border border-[#142B5F]/15 bg-white dark:bg-[#10264A] px-2 text-[12px] font-bold text-[#142B5F] dark:text-white"
           >
             {DOC_TYPE_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -2028,7 +2028,7 @@ export function StudentDocumentsLibraryPanel({
             value={newDocTitle}
             onChange={(e) => setNewDocTitle(e.target.value)}
             placeholder="عنوان المستند (مثال: جواز السفر)"
-            className="h-8 rounded-lg border border-[#142B5F]/15 bg-white dark:bg-[#10264A] px-2.5 text-[10.5px] font-medium text-[#142B5F] dark:text-white"
+            className="h-8 rounded-lg border border-[#142B5F]/15 bg-white dark:bg-[#10264A] px-2.5 text-[12px] font-medium text-[#142B5F] dark:text-white"
           />
           <select
             value={newDocRelation}
@@ -2036,7 +2036,7 @@ export function StudentDocumentsLibraryPanel({
               setNewDocRelation(e.target.value as 'ORIGINAL' | 'TRANSLATED' | 'CERTIFIED')
             }
             aria-label="نسخة المستند"
-            className="h-8 rounded-lg border border-[#142B5F]/15 bg-white dark:bg-[#10264A] px-2 text-[10.5px] font-bold text-[#142B5F] dark:text-white"
+            className="h-8 rounded-lg border border-[#142B5F]/15 bg-white dark:bg-[#10264A] px-2 text-[12px] font-bold text-[#142B5F] dark:text-white"
           >
             <option value="ORIGINAL">نسخة أصلية</option>
             <option value="TRANSLATED">نسخة مترجمة</option>
@@ -2047,21 +2047,21 @@ export function StudentDocumentsLibraryPanel({
             value={newDocLanguage}
             onChange={(e) => setNewDocLanguage(e.target.value)}
             placeholder="اللغة (ar / en)"
-            className="h-8 rounded-lg border border-[#142B5F]/15 bg-white dark:bg-[#10264A] px-2.5 text-[10.5px] font-medium text-[#142B5F] dark:text-white"
+            className="h-8 rounded-lg border border-[#142B5F]/15 bg-white dark:bg-[#10264A] px-2.5 text-[12px] font-medium text-[#142B5F] dark:text-white"
           />
           <input
             type="text"
             value={newDocIssuer}
             onChange={(e) => setNewDocIssuer(e.target.value)}
             placeholder="جهة الإصدار (اختياري)"
-            className="h-8 rounded-lg border border-[#142B5F]/15 bg-white dark:bg-[#10264A] px-2.5 text-[10.5px] font-medium text-[#142B5F] dark:text-white"
+            className="h-8 rounded-lg border border-[#142B5F]/15 bg-white dark:bg-[#10264A] px-2.5 text-[12px] font-medium text-[#142B5F] dark:text-white"
           />
           <input
             type="date"
             value={newDocExpiresAt}
             onChange={(e) => setNewDocExpiresAt(e.target.value)}
             aria-label="تاريخ انتهاء الصلاحية"
-            className="h-8 rounded-lg border border-[#142B5F]/15 bg-white dark:bg-[#10264A] px-2 text-[10.5px] font-medium text-[#142B5F] dark:text-white"
+            className="h-8 rounded-lg border border-[#142B5F]/15 bg-white dark:bg-[#10264A] px-2 text-[12px] font-medium text-[#142B5F] dark:text-white"
           />
         </div>
         {newDocRelation !== 'ORIGINAL' && smartDocs.filter((d) => d.isActiveVersion).length > 0 && (
@@ -2069,7 +2069,7 @@ export function StudentDocumentsLibraryPanel({
             value={newDocRelatedId}
             onChange={(e) => setNewDocRelatedId(e.target.value)}
             aria-label="المستند الأصلي المرتبط بهذه النسخة"
-            className="w-full h-8 rounded-lg border border-[#0E7C86]/30 bg-white dark:bg-[#10264A] px-2 text-[10.5px] font-bold text-[#142B5F] dark:text-white"
+            className="w-full h-8 rounded-lg border border-[#0E7C86]/30 bg-white dark:bg-[#10264A] px-2 text-[12px] font-bold text-[#142B5F] dark:text-white"
           >
             <option value="">ربط هذه النسخة (المترجمة/المصدّقة) بمستندها الأصلي (اختياري)</option>
             {smartDocs
@@ -2113,19 +2113,19 @@ export function StudentDocumentsLibraryPanel({
       </div>
 
       {actionMsg && (
-        <div className="mb-2.5 rounded-xl border border-[#0E7C86]/35 bg-[#0E7C86]/10 px-3 py-2 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+        <div className="mb-2.5 rounded-xl border border-[#0E7C86]/35 bg-[#0E7C86]/10 px-3 py-2 text-[12px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
           {actionMsg}
         </div>
       )}
 
       {(loadError || openError) && (
-        <div role="alert" className="mb-2.5 flex items-center justify-between gap-2 rounded-xl border border-rose-300/60 bg-rose-50/70 dark:bg-rose-950/30 px-3 py-2 text-[10.5px] font-bold text-rose-800 dark:text-rose-200">
+        <div role="alert" className="mb-2.5 flex items-center justify-between gap-2 rounded-xl border border-rose-300/60 bg-rose-50/70 dark:bg-rose-950/30 px-3 py-2 text-[12px] font-bold text-rose-800 dark:text-rose-200">
           <span>{loadError || openError}</span>
           {loadError && (
             <button
               type="button"
               onClick={() => void loadSmartDocs()}
-              className="rounded-lg bg-[#142B5F] px-2.5 py-1 text-[10px] font-bold text-white cursor-pointer"
+              className="rounded-lg bg-[#142B5F] px-2.5 py-1 text-[11.5px] font-bold text-white cursor-pointer"
             >
               إعادة المحاولة
             </button>
@@ -2167,10 +2167,10 @@ export function StudentDocumentsLibraryPanel({
                       <FileText className="h-3.5 w-3.5 text-white" aria-hidden="true" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <h4 className="text-[10.5px] sm:text-[12px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] break-words">
+                      <h4 className="text-[12px] sm:text-[12px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] break-words">
                         {doc.title}
                       </h4>
-                      <span className="mt-0.5 block text-[9.5px] sm:text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+                      <span className="mt-0.5 block text-[11px] sm:text-[11.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
                         إصدار v{doc.version} · {DOC_RELATION_LABEL[doc.relationType] || doc.relationType}
                         {doc.relatedDocumentTitle ? ` (مرتبط بالأصل: ${doc.relatedDocumentTitle})` : ''}
                         {doc.language ? ` · اللغة: ${doc.language}` : ''}
@@ -2185,7 +2185,7 @@ export function StudentDocumentsLibraryPanel({
                         type="button"
                         disabled={openingId === doc.assetId}
                         onClick={() => void openDocument(doc.assetId)}
-                        className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#142B5F]/15 dark:border-white/15 bg-white dark:bg-[#10264A] px-2 text-[9.5px] font-bold text-[#142B5F] dark:text-[#EDF5F5] hover:border-[#0E7C86] cursor-pointer disabled:opacity-50"
+                        className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#142B5F]/15 dark:border-white/15 bg-white dark:bg-[#10264A] px-2 text-[11px] font-bold text-[#142B5F] dark:text-[#EDF5F5] hover:border-[#0E7C86] cursor-pointer disabled:opacity-50"
                         title="فتح المستند"
                       >
                         <Download className="h-3 w-3 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
@@ -2209,7 +2209,7 @@ export function StudentDocumentsLibraryPanel({
                           setEditExpiresAt(doc.expiresAt ? doc.expiresAt.slice(0, 10) : '');
                         }
                       }}
-                      className="mn-workspace-btn-sm rounded-lg border border-[#142B5F]/15 bg-white dark:bg-[#10264A] px-2 text-[9.5px] font-bold text-[#142B5F] dark:text-white cursor-pointer"
+                      className="mn-workspace-btn-sm rounded-lg border border-[#142B5F]/15 bg-white dark:bg-[#10264A] px-2 text-[11px] font-bold text-[#142B5F] dark:text-white cursor-pointer"
                     >
                       {isEditing ? 'إغلاق' : 'تعديل البيانات'}
                     </button>
@@ -2219,7 +2219,7 @@ export function StudentDocumentsLibraryPanel({
                         setReplacingDocId((cur) => (cur === doc.id ? null : doc.id));
                         setEditingDocId(null);
                       }}
-                      className="mn-workspace-btn-sm rounded-lg border border-[#0E7C86]/35 bg-white dark:bg-[#10264A] px-2 text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] cursor-pointer"
+                      className="mn-workspace-btn-sm rounded-lg border border-[#0E7C86]/35 bg-white dark:bg-[#10264A] px-2 text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] cursor-pointer"
                     >
                       استبدال بإصدار جديد
                     </button>
@@ -2229,9 +2229,9 @@ export function StudentDocumentsLibraryPanel({
                 {/* 4 Independent Real Status Dimensions (Scan vs Academic Verification clearly separated) */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                   <div className="rounded-lg border border-[#142B5F]/8 dark:border-[#7EAEE5]/22 bg-white dark:bg-[#10264A] px-2.5 py-1.5">
-                    <span className="block text-[9px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">صلاحية الوثيقة</span>
+                    <span className="block text-[11px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">صلاحية الوثيقة</span>
                     <span
-                      className={`mt-0.5 block text-[10px] font-bold ${
+                      className={`mt-0.5 block text-[11.5px] font-bold ${
                         dims.isExpired
                           ? 'text-rose-700 dark:text-rose-300'
                           : dims.isExpiringSoon
@@ -2246,20 +2246,20 @@ export function StudentDocumentsLibraryPanel({
                     </span>
                   </div>
                   <div className="rounded-lg border border-[#142B5F]/8 dark:border-[#7EAEE5]/22 bg-white dark:bg-[#10264A] px-2.5 py-1.5">
-                    <span className="block text-[9px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">الفحص الأمني للملف</span>
-                    <span className="mt-0.5 block text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+                    <span className="block text-[11px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">الفحص الأمني للملف</span>
+                    <span className="mt-0.5 block text-[11.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
                       {DOC_SCAN_LABEL[doc.scanStatus] || doc.scanStatus}
                     </span>
                   </div>
                   <div className="rounded-lg border border-[#142B5F]/8 dark:border-[#7EAEE5]/22 bg-white dark:bg-[#10264A] px-2.5 py-1.5">
-                    <span className="block text-[9px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">التدقيق الأكاديمي</span>
-                    <span className="mt-0.5 block text-[10px] font-bold text-[#142B5F] dark:text-[#F1F5F9]">
+                    <span className="block text-[11px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">التدقيق الأكاديمي</span>
+                    <span className="mt-0.5 block text-[11.5px] font-bold text-[#142B5F] dark:text-[#F1F5F9]">
                       {dims.verificationLabel}
                     </span>
                   </div>
                   <div className="rounded-lg border border-[#142B5F]/8 dark:border-[#7EAEE5]/22 bg-white dark:bg-[#10264A] px-2.5 py-1.5">
-                    <span className="block text-[9px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">الارتباط والمشاركة</span>
-                    <span className="mt-0.5 block text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+                    <span className="block text-[11px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">الارتباط والمشاركة</span>
+                    <span className="mt-0.5 block text-[11.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
                       {doc.usageCount > 0 ? `${doc.usageCount} استخدام نشط` : 'خاص بك فقط'}
                     </span>
                   </div>
@@ -2268,13 +2268,13 @@ export function StudentDocumentsLibraryPanel({
                 {/* Real Usages & Revoke Consent per target */}
                 {doc.usages.length > 0 && (
                   <div className="rounded-lg border border-[#142B5F]/10 bg-white dark:bg-[#10264A] p-2 space-y-1">
-                    <span className="block text-[9.5px] font-bold text-[#142B5F] dark:text-white">
+                    <span className="block text-[11px] font-bold text-[#142B5F] dark:text-white">
                       أين يُستخدم هذا المستند:
                     </span>
                     {doc.usages.map((u) => (
                       <div
                         key={u.id}
-                        className="flex flex-wrap items-center justify-between gap-2 text-[10px]"
+                        className="flex flex-wrap items-center justify-between gap-2 text-[11.5px]"
                       >
                         <span className="text-[#5C707C] dark:text-[#9BB4C7]">
                           {u.targetLabel} (إصدار v{u.documentVersion}) ·{' '}
@@ -2287,7 +2287,7 @@ export function StudentDocumentsLibraryPanel({
                             type="button"
                             disabled={savingId === u.id}
                             onClick={() => void handleRevokeUsage(u.id, u.shareKind)}
-                            className="text-[9.5px] font-bold text-rose-700 dark:text-rose-300 hover:underline cursor-pointer disabled:opacity-50"
+                            className="text-[11px] font-bold text-rose-700 dark:text-rose-300 hover:underline cursor-pointer disabled:opacity-50"
                           >
                             سحب المشاركة
                           </button>
@@ -2299,7 +2299,7 @@ export function StudentDocumentsLibraryPanel({
 
                 {/* Version Lineage History when older archived versions exist */}
                 {(doc.versionHistory?.length ?? 0) > 1 && (
-                  <details className="rounded-lg border border-[#142B5F]/10 bg-white dark:bg-[#10264A] px-2.5 py-1.5 text-[10px]">
+                  <details className="rounded-lg border border-[#142B5F]/10 bg-white dark:bg-[#10264A] px-2.5 py-1.5 text-[11.5px]">
                     <summary className="cursor-pointer font-bold text-[#142B5F] dark:text-white">
                       سجل إصدارات هذا المستند ({doc.versionHistory!.length} إصدارات محفوظة)
                     </summary>
@@ -2332,12 +2332,12 @@ export function StudentDocumentsLibraryPanel({
                         type="text"
                         value={editTitle}
                         onChange={(e) => setEditTitle(e.target.value)}
-                        className="h-8 rounded-lg border border-[#142B5F]/15 px-2 text-[10.5px] font-medium text-[#142B5F] dark:bg-[#0B1529] dark:text-white"
+                        className="h-8 rounded-lg border border-[#142B5F]/15 px-2 text-[12px] font-medium text-[#142B5F] dark:bg-[#0B1529] dark:text-white"
                       />
                       <select
                         value={editType}
                         onChange={(e) => setEditType(e.target.value)}
-                        className="h-8 rounded-lg border border-[#142B5F]/15 px-2 text-[10.5px] font-bold text-[#142B5F] dark:bg-[#0B1529] dark:text-white"
+                        className="h-8 rounded-lg border border-[#142B5F]/15 px-2 text-[12px] font-bold text-[#142B5F] dark:bg-[#0B1529] dark:text-white"
                       >
                         {DOC_TYPE_OPTIONS.map((opt) => (
                           <option key={opt.value} value={opt.value}>
@@ -2352,7 +2352,7 @@ export function StudentDocumentsLibraryPanel({
                             e.target.value as 'ORIGINAL' | 'TRANSLATED' | 'CERTIFIED',
                           )
                         }
-                        className="h-8 rounded-lg border border-[#142B5F]/15 px-2 text-[10.5px] font-bold text-[#142B5F] dark:bg-[#0B1529] dark:text-white"
+                        className="h-8 rounded-lg border border-[#142B5F]/15 px-2 text-[12px] font-bold text-[#142B5F] dark:bg-[#0B1529] dark:text-white"
                       >
                         <option value="ORIGINAL">نسخة أصلية</option>
                         <option value="TRANSLATED">نسخة مترجمة</option>
@@ -2363,20 +2363,20 @@ export function StudentDocumentsLibraryPanel({
                         value={editLanguage}
                         onChange={(e) => setEditLanguage(e.target.value)}
                         placeholder="اللغة"
-                        className="h-8 rounded-lg border border-[#142B5F]/15 px-2 text-[10.5px] text-[#142B5F] dark:bg-[#0B1529] dark:text-white"
+                        className="h-8 rounded-lg border border-[#142B5F]/15 px-2 text-[12px] text-[#142B5F] dark:bg-[#0B1529] dark:text-white"
                       />
                       <input
                         type="text"
                         value={editIssuer}
                         onChange={(e) => setEditIssuer(e.target.value)}
                         placeholder="جهة الإصدار"
-                        className="h-8 rounded-lg border border-[#142B5F]/15 px-2 text-[10.5px] text-[#142B5F] dark:bg-[#0B1529] dark:text-white"
+                        className="h-8 rounded-lg border border-[#142B5F]/15 px-2 text-[12px] text-[#142B5F] dark:bg-[#0B1529] dark:text-white"
                       />
                       <input
                         type="date"
                         value={editExpiresAt}
                         onChange={(e) => setEditExpiresAt(e.target.value)}
-                        className="h-8 rounded-lg border border-[#142B5F]/15 px-2 text-[10.5px] text-[#142B5F] dark:bg-[#0B1529] dark:text-white"
+                        className="h-8 rounded-lg border border-[#142B5F]/15 px-2 text-[12px] text-[#142B5F] dark:bg-[#0B1529] dark:text-white"
                       />
                     </div>
                     {editRelation !== 'ORIGINAL' && (
@@ -2384,7 +2384,7 @@ export function StudentDocumentsLibraryPanel({
                         value={editRelatedId}
                         onChange={(e) => setEditRelatedId(e.target.value)}
                         aria-label="المستند الأصلي المرتبط"
-                        className="w-full h-8 rounded-lg border border-[#0E7C86]/30 px-2 text-[10.5px] font-bold text-[#142B5F] dark:bg-[#0B1529] dark:text-white"
+                        className="w-full h-8 rounded-lg border border-[#0E7C86]/30 px-2 text-[12px] font-bold text-[#142B5F] dark:bg-[#0B1529] dark:text-white"
                       >
                         <option value="">بدون ربط بمستند أصلي</option>
                         {smartDocs
@@ -2400,7 +2400,7 @@ export function StudentDocumentsLibraryPanel({
                       <button
                         type="button"
                         onClick={() => setEditingDocId(null)}
-                        className="rounded-lg px-2.5 py-1 text-[10px] font-bold text-[#5C707C] cursor-pointer"
+                        className="rounded-lg px-2.5 py-1 text-[11.5px] font-bold text-[#5C707C] cursor-pointer"
                       >
                         إلغاء
                       </button>
@@ -2408,7 +2408,7 @@ export function StudentDocumentsLibraryPanel({
                         type="button"
                         disabled={savingId === doc.id}
                         onClick={() => void handleSaveEdit(doc.id)}
-                        className="rounded-lg bg-[#0E7C86] px-3 py-1 text-[10px] font-bold text-white cursor-pointer disabled:opacity-50"
+                        className="rounded-lg bg-[#0E7C86] px-3 py-1 text-[11.5px] font-bold text-white cursor-pointer disabled:opacity-50"
                       >
                         حفظ التعديلات
                       </button>
@@ -2419,7 +2419,7 @@ export function StudentDocumentsLibraryPanel({
                 {/* Safe Version Replacement Drawer */}
                 {isReplacing && (
                   <div className="rounded-lg border border-[#DFC276]/55 bg-[#FCFAF3] dark:bg-[#0B1529] p-2.5 space-y-2">
-                    <p className="text-[10px] font-bold text-[#142B5F] dark:text-[#DFC276]">
+                    <p className="text-[11.5px] font-bold text-[#142B5F] dark:text-[#DFC276]">
                       استبدال آمن بالإصدار v{doc.version + 1}: تحتفظ التقديمات والطلبات السابقة بنسختها التاريخية المسلمة دون تلف، بينما يُعتمد الإصدار الجديد لطلباتك القادمة.
                     </p>
                     <StudentDocumentUpload
@@ -2542,13 +2542,13 @@ export function LearningStudyPlanPanel({
           <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
             <Link
               to={localePath(language, '/courses')}
-              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] px-3 text-[10.5px] font-bold text-white"
+              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] px-3 text-[12px] font-bold text-white"
             >
               <span>تصفح الدورات</span>
             </Link>
             <Link
               to={localePath(language, '/international-tests')}
-              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-white dark:bg-[#10264A] px-3 text-[10.5px] font-bold text-[#142B5F] dark:text-[#EDF5F5]"
+              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-white dark:bg-[#10264A] px-3 text-[12px] font-bold text-[#142B5F] dark:text-[#EDF5F5]"
             >
               <span>الاختبارات الدولية</span>
             </Link>
@@ -2575,19 +2575,19 @@ export function LearningStudyPlanPanel({
                       <Target className="h-3 w-3 text-white" aria-hidden="true" />
                     )}
                   </span>
-                  <span className="text-[9.5px] sm:text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] truncate">
+                  <span className="text-[11px] sm:text-[11.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] truncate">
                     {m.stageLabel} · {m.status}
                   </span>
                 </div>
                 <span
-                  className="shrink-0 text-[10.5px] sm:text-[11.5px] font-extrabold tabular-nums text-[#142B5F] dark:text-[#DFC276]"
+                  className="shrink-0 text-[12px] sm:text-[12.5px] font-extrabold tabular-nums text-[#142B5F] dark:text-[#DFC276]"
                   dir="ltr"
                 >
                   {m.progress}%
                 </span>
               </div>
 
-              <h4 className="mt-1.5 text-[10.5px] sm:text-[12px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9]">
+              <h4 className="mt-1.5 text-[12px] sm:text-[12px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9]">
                 {m.title}
               </h4>
 
@@ -2666,17 +2666,17 @@ export function LearningTestPrepPanel({
                 <span className="grid h-6.5 w-6.5 shrink-0 place-items-center rounded-lg bg-[#0E7C86] text-white shadow-2xs">
                   <ClipboardList className="h-3.5 w-3.5 text-white" aria-hidden="true" />
                 </span>
-                <h4 className="text-[10.5px] sm:text-[12px] font-bold text-[#142B5F] dark:text-[#F1F5F9] truncate">
+                <h4 className="text-[12px] sm:text-[12px] font-bold text-[#142B5F] dark:text-[#F1F5F9] truncate">
                   الاختبارات المحفوظة للتحضير
                 </h4>
               </div>
-              <span className="shrink-0 text-[10px] font-extrabold tabular-nums text-[#0E7C86] dark:text-[#38C6D4]">
+              <span className="shrink-0 text-[11.5px] font-extrabold tabular-nums text-[#0E7C86] dark:text-[#38C6D4]">
                 {savedExams.length} اختبار
               </span>
             </div>
 
             {savedExams.length === 0 ? (
-              <p className="mt-2 text-[10px] sm:text-[11px] font-medium text-[#5C707C] dark:text-[#9BB4C7] leading-relaxed">
+              <p className="mt-2 text-[11.5px] sm:text-[12px] font-medium text-[#5C707C] dark:text-[#9BB4C7] leading-relaxed">
                 احفظ الاختبارات الدولية التي تستعد لها (مثل IELTS أو TOEFL أو GRE) من دليل الاختبارات لتظهر هنا مباشرة.
               </p>
             ) : (
@@ -2694,7 +2694,7 @@ export function LearningTestPrepPanel({
                       }
                       className="flex items-center justify-between gap-2 rounded-lg border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-white dark:bg-[#10264A] px-2.5 py-1.5 hover:border-[#0E7C86]"
                     >
-                      <span className="text-[10.5px] font-bold text-[#142B5F] dark:text-white truncate">
+                      <span className="text-[12px] font-bold text-[#142B5F] dark:text-white truncate">
                         {owner?.displayName || item.displayName || item.entityId}
                       </span>
                       <ArrowUpLeft className="h-3 w-3 shrink-0 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
@@ -2706,12 +2706,12 @@ export function LearningTestPrepPanel({
           </div>
 
           <div className="mt-2.5 pt-2 border-t border-[#142B5F]/8 dark:border-[#7EAEE5]/22 flex items-center justify-between gap-2">
-            <span className="text-[9.5px] sm:text-[10.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] truncate">
+            <span className="text-[11px] sm:text-[11.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] truncate">
               دليل شامل لأكثر من 230 اختباراً دولياً
             </span>
             <Link
               to={localePath(language, '/international-tests')}
-              className="shrink-0 inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline whitespace-nowrap"
+              className="shrink-0 inline-flex items-center gap-1 text-[11.5px] sm:text-[12px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline whitespace-nowrap"
             >
               <span>تصفح الاختبارات</span>
               <ArrowLeft className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -2726,14 +2726,14 @@ export function LearningTestPrepPanel({
                 <span className="grid h-6.5 w-6.5 shrink-0 place-items-center rounded-lg bg-[#0E7C86] text-white shadow-2xs">
                   <ShieldCheck className="h-3.5 w-3.5 text-white" aria-hidden="true" />
                 </span>
-                <h4 className="text-[10.5px] sm:text-[12px] font-bold text-[#142B5F] dark:text-[#F1F5F9] truncate">
+                <h4 className="text-[12px] sm:text-[12px] font-bold text-[#142B5F] dark:text-[#F1F5F9] truncate">
                   الدرجة الرسمية الموثقة
                 </h4>
               </div>
               <button
                 type="button"
                 onClick={() => setEditingScore((v) => !v)}
-                className="mn-workspace-btn-sm shrink-0 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-white dark:bg-[#10264A] px-2 text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] cursor-pointer"
+                className="mn-workspace-btn-sm shrink-0 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-white dark:bg-[#10264A] px-2 text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] cursor-pointer"
               >
                 {editingScore ? 'إلغاء' : officialScore ? 'تعديل' : '+ تسجيل درجة'}
               </button>
@@ -2748,7 +2748,7 @@ export function LearningTestPrepPanel({
                     value={examDraft}
                     onChange={(e) => setExamDraft(e.target.value)}
                     placeholder="الاختبار (مثل IELTS)"
-                    className="h-8 rounded-lg border border-[#142B5F]/15 dark:border-white/15 bg-white dark:bg-[#10264A] px-2 text-[10.5px] text-[#142B5F] dark:text-white outline-none focus:border-[#0E7C86]"
+                    className="h-8 rounded-lg border border-[#142B5F]/15 dark:border-white/15 bg-white dark:bg-[#10264A] px-2 text-[12px] text-[#142B5F] dark:text-white outline-none focus:border-[#0E7C86]"
                   />
                   <input
                     type="text"
@@ -2756,7 +2756,7 @@ export function LearningTestPrepPanel({
                     value={scoreDraft}
                     onChange={(e) => setScoreDraft(e.target.value)}
                     placeholder="الدرجة (مثل 6.5)"
-                    className="h-8 rounded-lg border border-[#142B5F]/15 dark:border-white/15 bg-white dark:bg-[#10264A] px-2 text-[10.5px] text-[#142B5F] dark:text-white outline-none focus:border-[#0E7C86]"
+                    className="h-8 rounded-lg border border-[#142B5F]/15 dark:border-white/15 bg-white dark:bg-[#10264A] px-2 text-[12px] text-[#142B5F] dark:text-white outline-none focus:border-[#0E7C86]"
                   />
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -2765,31 +2765,31 @@ export function LearningTestPrepPanel({
                     value={validDraft}
                     onChange={(e) => setValidDraft(e.target.value)}
                     placeholder="صالح حتى (اختياري)"
-                    className="flex-1 h-8 rounded-lg border border-[#142B5F]/15 dark:border-white/15 bg-white dark:bg-[#10264A] px-2 text-[10.5px] text-[#142B5F] dark:text-white outline-none focus:border-[#0E7C86]"
+                    className="flex-1 h-8 rounded-lg border border-[#142B5F]/15 dark:border-white/15 bg-white dark:bg-[#10264A] px-2 text-[12px] text-[#142B5F] dark:text-white outline-none focus:border-[#0E7C86]"
                   />
                   <button
                     type="submit"
-                    className="mn-workspace-btn-sm rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] px-3 text-[10px] font-bold text-white cursor-pointer"
+                    className="mn-workspace-btn-sm rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] px-3 text-[11.5px] font-bold text-white cursor-pointer"
                   >
                     حفظ
                   </button>
                 </div>
               </form>
             ) : (
-              <p className="mt-2 text-[10px] sm:text-[11px] font-medium text-[#5C707C] dark:text-[#9BB4C7] leading-relaxed">
+              <p className="mt-2 text-[11.5px] sm:text-[12px] font-medium text-[#5C707C] dark:text-[#9BB4C7] leading-relaxed">
                 الدرجة الرسمية المعتمدة في ملف التقديم منفصلة عن محاولات التدريب، ويمكنك إرفاق شهادتها في «مستنداتي».
               </p>
             )}
           </div>
           <div className="mt-2.5 pt-2 border-t border-[#142B5F]/8 dark:border-[#7EAEE5]/22 flex items-center justify-between gap-2">
-            <span className="text-[10px] sm:text-[10.5px] font-bold text-[#142B5F] dark:text-[#F1F5F9] truncate tabular-nums">
+            <span className="text-[11.5px] sm:text-[12px] font-bold text-[#142B5F] dark:text-[#F1F5F9] truncate tabular-nums">
               {officialScore
                 ? `${officialScore.examName} · ${officialScore.score}${officialScore.validUntil ? ` (${officialScore.validUntil})` : ''}`
                 : 'لم تسجل درجة رسمية بعد'}
             </span>
             <Link
               to={localePath(language, '/international-tests')}
-              className="shrink-0 inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline whitespace-nowrap"
+              className="shrink-0 inline-flex items-center gap-1 text-[11.5px] sm:text-[12px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline whitespace-nowrap"
             >
               <span>دليل الاختبارات</span>
               <ArrowLeft className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -2887,7 +2887,7 @@ export function VaultComparisonsPanel({
       action={
         <Link
           to={localePath(language, '/compare')}
-          className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-2.5 text-[10px] font-bold text-[#142B5F] dark:text-white hover:border-[#0E7C86]"
+          className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-2.5 text-[11.5px] font-bold text-[#142B5F] dark:text-white hover:border-[#0E7C86]"
         >
           <span>أداة المقارنة</span>
           <ArrowUpLeft className="h-3 w-3 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
@@ -2902,13 +2902,13 @@ export function VaultComparisonsPanel({
           <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
             <Link
               to={localePath(language, '/scholarships')}
-              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] px-3 text-[10.5px] font-bold text-white"
+              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] px-3 text-[12px] font-bold text-white"
             >
               <span>تصفح المنح</span>
             </Link>
             <Link
               to={localePath(language, '/universities')}
-              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-white dark:bg-[#10264A] px-3 text-[10.5px] font-bold text-[#142B5F] dark:text-[#EDF5F5]"
+              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-white dark:bg-[#10264A] px-3 text-[12px] font-bold text-[#142B5F] dark:text-[#EDF5F5]"
             >
               <span>تصفح الجامعات</span>
             </Link>
@@ -2955,7 +2955,7 @@ export function VaultComparisonsPanel({
               )}
 
               <div className="overflow-x-auto rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24">
-                <table className="w-full text-right text-[10.5px] sm:text-[11.5px] font-['Cairo',sans-serif] border-collapse">
+                <table className="w-full text-right text-[12px] sm:text-[12.5px] font-['Cairo',sans-serif] border-collapse">
                   <thead>
                     <tr className="bg-[#142B5F] text-white">
                       <th className="p-2 sm:p-2.5 font-bold text-[#DFC276] w-[28%] border-l border-white/10">
@@ -3001,7 +3001,7 @@ export function VaultComparisonsPanel({
               </div>
 
               <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-2.5">
-                <span className="text-[10.5px] sm:text-[11.5px] font-bold text-[#142B5F] dark:text-white">
+                <span className="text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white">
                   الخيار المفضل للتقديم الأول:
                 </span>
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -3012,7 +3012,7 @@ export function VaultComparisonsPanel({
                         key={choice.id}
                         type="button"
                         onClick={() => selectPreferred(choice.id)}
-                        className={`mn-workspace-btn-sm rounded-lg border px-2.5 text-[10px] sm:text-[10.5px] font-bold cursor-pointer transition-all max-w-[180px] truncate ${
+                        className={`mn-workspace-btn-sm rounded-lg border px-2.5 text-[11.5px] sm:text-[12px] font-bold cursor-pointer transition-all max-w-[180px] truncate ${
                           selected
                             ? 'border-transparent bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] text-white shadow-2xs'
                             : 'border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-white dark:bg-[#10264A] text-[#142B5F] dark:text-white hover:border-[#0E7C86]'
@@ -3069,7 +3069,7 @@ export function VaultToolsResultsPanel({
           </p>
           <Link
             to={localePath(language, '/tools')}
-            className="mn-workspace-btn-sm mt-2.5 inline-flex items-center gap-1 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] px-3.5 text-[10.5px] font-bold text-white"
+            className="mn-workspace-btn-sm mt-2.5 inline-flex items-center gap-1 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] px-3.5 text-[12px] font-bold text-white"
           >
             <span>فتح أدوات منارتك</span>
             <ArrowUpLeft className="h-3 w-3 text-white" aria-hidden="true" />
@@ -3102,15 +3102,15 @@ export function VaultToolsResultsPanel({
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+                      <span className="text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
                         محفوظة في حسابك
                       </span>
                       <LockKeyhole className="h-3 w-3 shrink-0 text-[#5C707C] dark:text-[#9BB4C7]" aria-hidden="true" />
                     </div>
-                    <h4 className="mt-0.5 text-[10.5px] sm:text-[12px] font-bold text-[#142B5F] dark:text-white leading-snug">
+                    <h4 className="mt-0.5 text-[12px] sm:text-[12px] font-bold text-[#142B5F] dark:text-white leading-snug">
                       {title}
                     </h4>
-                    <p className="mt-0.5 text-[10px] sm:text-[11px] font-medium text-[#5C707C] dark:text-[#9BB4C7] leading-relaxed">
+                    <p className="mt-0.5 text-[11.5px] sm:text-[12px] font-medium text-[#5C707C] dark:text-[#9BB4C7] leading-relaxed">
                       {summary}
                     </p>
                   </div>
@@ -3118,7 +3118,7 @@ export function VaultToolsResultsPanel({
                 <div className="mt-2.5 pt-2 border-t border-[#142B5F]/10 dark:border-[#7EAEE5]/24 flex justify-end">
                   <Link
                     to={href}
-                    className="inline-flex items-center gap-1 text-[10px] sm:text-[10.5px] font-bold text-[#142B5F] dark:text-white hover:text-[#0E7C86] dark:hover:text-[#38C6D4] transition-colors"
+                    className="inline-flex items-center gap-1 text-[11.5px] sm:text-[12px] font-bold text-[#142B5F] dark:text-white hover:text-[#0E7C86] dark:hover:text-[#38C6D4] transition-colors"
                   >
                     <span>فتح الأداة</span>
                     <ArrowUpLeft className="h-3 w-3 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
@@ -3174,7 +3174,7 @@ export function ServiceDeliverablesPanel({
           </p>
           <Link
             to={localePath(language, '/services')}
-            className="mn-workspace-btn-sm mt-2.5 inline-flex items-center gap-1 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] px-3 text-[10.5px] font-bold text-white"
+            className="mn-workspace-btn-sm mt-2.5 inline-flex items-center gap-1 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] px-3 text-[12px] font-bold text-white"
           >
             <span>استكشف دليل الخدمات</span>
             <ArrowUpLeft className="h-3 w-3 text-white" aria-hidden="true" />
@@ -3194,18 +3194,18 @@ export function ServiceDeliverablesPanel({
                   <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-1.5 text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] tabular-nums">
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] tabular-nums">
                     <span>طلب #{item.requestCode}</span>
                     <span className="text-[#5C707C]/50">·</span>
                     <span>{item.version}</span>
                   </div>
-                  <h4 className="mt-0.5 text-[10.5px] sm:text-[12px] font-bold text-[#142B5F] dark:text-white leading-snug">
+                  <h4 className="mt-0.5 text-[12px] sm:text-[12px] font-bold text-[#142B5F] dark:text-white leading-snug">
                     {item.title}
                   </h4>
                 </div>
               </div>
               <span
-                className={`shrink-0 self-end sm:self-center text-[9.5px] sm:text-[10px] font-bold ${
+                className={`shrink-0 self-end sm:self-center text-[11px] sm:text-[11.5px] font-bold ${
                   item.ready
                     ? 'text-[#0E7C86] dark:text-[#38C6D4]'
                     : 'text-[#5C707C] dark:text-[#9BB4C7]'
@@ -3273,7 +3273,7 @@ export function CareerJobsExplorePanel({
           </p>
           <Link
             to={localePath(language, '/careers')}
-            className="mn-workspace-btn-sm mt-2.5 inline-flex items-center gap-1 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] px-3 text-[10.5px] font-bold text-white"
+            className="mn-workspace-btn-sm mt-2.5 inline-flex items-center gap-1 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] px-3 text-[12px] font-bold text-white"
           >
             <span>تصفح دليل الوظائف</span>
             <ArrowUpLeft className="h-3 w-3 text-white" aria-hidden="true" />
@@ -3298,13 +3298,13 @@ export function CareerJobsExplorePanel({
                     <BriefcaseBusiness className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <span className="text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+                    <span className="text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
                       {modeLabel}
                     </span>
-                    <h4 className="mt-0.5 text-[10.5px] sm:text-[12px] font-bold text-[#142B5F] dark:text-white leading-snug">
+                    <h4 className="mt-0.5 text-[12px] sm:text-[12px] font-bold text-[#142B5F] dark:text-white leading-snug">
                       {item.title}
                     </h4>
-                    <p className="mt-0.5 text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+                    <p className="mt-0.5 text-[11.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
                       {employerName}
                     </p>
                   </div>
@@ -3313,14 +3313,14 @@ export function CareerJobsExplorePanel({
                   <button
                     type="button"
                     onClick={() => onSelectJob({ id: item.id, title: item.title })}
-                    className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 px-2.5 text-[10px] sm:text-[10.5px] font-bold text-white cursor-pointer shadow-2xs transition-opacity"
+                    className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 px-2.5 text-[11.5px] sm:text-[12px] font-bold text-white cursor-pointer shadow-2xs transition-opacity"
                   >
                     <span>التقديم بملفي المهني</span>
                     <ArrowLeft className="h-3 w-3 text-white" aria-hidden="true" />
                   </button>
                   <Link
                     to={localePath(language, `/careers/${encodeURIComponent(item.slug)}`)}
-                    className="inline-flex items-center gap-0.5 text-[10px] sm:text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline"
+                    className="inline-flex items-center gap-0.5 text-[11.5px] sm:text-[12px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline"
                   >
                     <span>التفاصيل</span>
                     <ArrowUpLeft className="h-3 w-3" aria-hidden="true" />
@@ -3369,17 +3369,17 @@ export function CareerSkillDevelopmentPanel({
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">
-                <span className="text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+                <span className="text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
                   {t.status}
                 </span>
-                <h4 className="mt-0.5 text-[10.5px] sm:text-[12px] font-bold text-[#142B5F] dark:text-white leading-snug">
+                <h4 className="mt-0.5 text-[12px] sm:text-[12px] font-bold text-[#142B5F] dark:text-white leading-snug">
                   {t.title}
                 </h4>
               </div>
             </div>
             <Link
               to={t.href}
-              className="mn-workspace-btn-sm shrink-0 inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-white dark:bg-[#10264A] px-2.5 text-[10px] font-bold text-[#142B5F] dark:text-white hover:bg-gradient-to-l hover:from-[#142B5F] hover:via-[#133A6A] hover:to-[#0E7C86] hover:text-white hover:border-transparent transition-all"
+              className="mn-workspace-btn-sm shrink-0 inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-white dark:bg-[#10264A] px-2.5 text-[11.5px] font-bold text-[#142B5F] dark:text-white hover:bg-gradient-to-l hover:from-[#142B5F] hover:via-[#133A6A] hover:to-[#0E7C86] hover:text-white hover:border-transparent transition-all"
             >
               <span>فتح</span>
               <ArrowUpLeft className="h-3 w-3" aria-hidden="true" />
@@ -3570,7 +3570,7 @@ export function AcademicProfileSummaryCard({
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
-          className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-[#142B5F] hover:bg-[#0E7C86] px-2.5 text-[10px] sm:text-[11px] font-bold text-white cursor-pointer transition-colors whitespace-nowrap"
+          className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-[#142B5F] hover:bg-[#0E7C86] px-2.5 text-[11.5px] sm:text-[12px] font-bold text-white cursor-pointer transition-colors whitespace-nowrap"
         >
           <span>{expanded ? 'إخفاء التعديل' : 'عرض وتحديث ملفي الأكاديمي'}</span>
           <ChevronDown
@@ -3582,7 +3582,7 @@ export function AcademicProfileSummaryCard({
     >
       {/* Compact Overview Bar */}
       <div className="space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-[11px]">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px] sm:text-[12px]">
           <span className="font-bold text-[#142B5F] dark:text-[#EDF5F5]">
             {completion.filledCount} من {completion.totalCount} بيانات أساسية مكتملة
           </span>
@@ -3612,14 +3612,14 @@ export function AcademicProfileSummaryCard({
             .map((chip) => (
               <span
                 key={chip.label}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-2 py-0.5 text-[10px] font-bold text-[#142B5F] dark:text-[#EDF5F5]"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-2 py-0.5 text-[11.5px] font-bold text-[#142B5F] dark:text-[#EDF5F5]"
               >
                 <span className="text-[#5C707C] dark:text-[#9BB4C7] font-semibold">{chip.label}:</span>
                 <span>{chip.value}</span>
               </span>
             ))}
           {completion.filledCount === 0 && (
-            <p className="text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+            <p className="text-[12px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
               أضف مؤهلك ومعدلك والدول والتخصصات المفضلة لتفعيل مطابقة المنح والفرص وإعادة استخدام بياناتك تلقائياً في الخدمات.
             </p>
           )}
@@ -3631,7 +3631,7 @@ export function AcademicProfileSummaryCard({
         <div className="mt-3 pt-3 border-t border-[#142B5F]/10 dark:border-[#7EAEE5]/24 space-y-2.5">
           <div className="grid gap-2.5 sm:grid-cols-2">
             <label className="block">
-              <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+              <span className="block text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white mb-1">
                 الجنسية
               </span>
               <input
@@ -3647,7 +3647,7 @@ export function AcademicProfileSummaryCard({
             </label>
 
             <label className="block">
-              <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+              <span className="block text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white mb-1">
                 المؤهل الأكاديمي والتخصص الحالي
               </span>
               <input
@@ -3664,7 +3664,7 @@ export function AcademicProfileSummaryCard({
 
             <div className="grid grid-cols-2 gap-2">
               <label className="block">
-                <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+                <span className="block text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white mb-1">
                   المعدل التراكمي
                 </span>
                 <input
@@ -3679,7 +3679,7 @@ export function AcademicProfileSummaryCard({
                 />
               </label>
               <label className="block">
-                <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+                <span className="block text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white mb-1">
                   مقياس المعدل
                 </span>
                 <select
@@ -3698,7 +3698,7 @@ export function AcademicProfileSummaryCard({
             </div>
 
             <label className="block">
-              <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+              <span className="block text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white mb-1">
                 المرحلة الدراسية المطلوبة
               </span>
               <input
@@ -3714,7 +3714,7 @@ export function AcademicProfileSummaryCard({
             </label>
 
             <label className="block">
-              <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+              <span className="block text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white mb-1">
                 التخصصات المفضلة
               </span>
               <input
@@ -3730,7 +3730,7 @@ export function AcademicProfileSummaryCard({
             </label>
 
             <label className="block">
-              <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+              <span className="block text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white mb-1">
                 الدول المفضلة للدراسة
               </span>
               <input
@@ -3746,7 +3746,7 @@ export function AcademicProfileSummaryCard({
             </label>
 
             <label className="block">
-              <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+              <span className="block text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white mb-1">
                 مستوى اللغة والاختبارات المعتمدة
               </span>
               <input
@@ -3762,7 +3762,7 @@ export function AcademicProfileSummaryCard({
             </label>
 
             <label className="block">
-              <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+              <span className="block text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white mb-1">
                 تفضيل التمويل
               </span>
               <select
@@ -3783,7 +3783,7 @@ export function AcademicProfileSummaryCard({
 
           <div className="grid gap-2.5 sm:grid-cols-2">
             <label className="block">
-              <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+              <span className="block text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white mb-1">
                 بلد الإقامة الحالي (اختياري)
               </span>
               <input
@@ -3798,7 +3798,7 @@ export function AcademicProfileSummaryCard({
               />
             </label>
             <label className="block">
-              <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+              <span className="block text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white mb-1">
                 سنة الميلاد (للتحقق من شروط العمر)
               </span>
               <input
@@ -3814,7 +3814,7 @@ export function AcademicProfileSummaryCard({
               />
             </label>
             <label className="block">
-              <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+              <span className="block text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white mb-1">
                 المؤسسة التعليمية / الجامعة وسنة التخرج
               </span>
               <div className="grid grid-cols-3 gap-1.5">
@@ -3842,7 +3842,7 @@ export function AcademicProfileSummaryCard({
               </div>
             </label>
             <label className="block">
-              <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+              <span className="block text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white mb-1">
                 الميزانية المتوقعة (للدراسة الذاتية أو الجزئية)
               </span>
               <input
@@ -3859,7 +3859,7 @@ export function AcademicProfileSummaryCard({
           </div>
 
           <label className="block">
-            <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+            <span className="block text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white mb-1">
               لغات إضافية أو مؤهلات وخبرات داعمة (اختياري)
             </span>
             <input
@@ -3874,7 +3874,7 @@ export function AcademicProfileSummaryCard({
             />
           </label>
           <label className="block">
-            <span className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
+            <span className="block text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white mb-1">
               خبرات بحثية / تطوعية / مؤهلات إضافية (اختياري)
             </span>
             <input
@@ -3890,14 +3890,14 @@ export function AcademicProfileSummaryCard({
           </label>
 
           {saveError && (
-            <div role="alert" className="rounded-lg border border-rose-300/60 bg-rose-50/80 dark:bg-rose-950/30 px-3 py-2 text-[10.5px] font-bold text-rose-800 dark:text-rose-200">
+            <div role="alert" className="rounded-lg border border-rose-300/60 bg-rose-50/80 dark:bg-rose-950/30 px-3 py-2 text-[12px] font-bold text-rose-800 dark:text-rose-200">
               {saveError}
             </div>
           )}
 
           <div className="pt-2 border-t border-[#142B5F]/10 dark:border-[#7EAEE5]/24 flex flex-wrap items-center justify-between gap-2">
             <span
-              className={`text-[10px] sm:text-[10.5px] font-semibold ${
+              className={`text-[11.5px] sm:text-[12px] font-semibold ${
                 savedNotice
                   ? 'text-[#0E7C86] dark:text-[#38C6D4]'
                   : 'text-[#5C707C] dark:text-[#9BB4C7]'
@@ -3911,7 +3911,7 @@ export function AcademicProfileSummaryCard({
               type="button"
               disabled={saving}
               onClick={() => void handleSave()}
-              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] hover:bg-[#142B5F] px-3 text-[10.5px] font-bold text-white cursor-pointer shadow-2xs transition-colors disabled:opacity-50"
+              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] hover:bg-[#142B5F] px-3 text-[12px] font-bold text-white cursor-pointer shadow-2xs transition-colors disabled:opacity-50"
             >
               {saving && <RefreshCw className="h-3 w-3 animate-spin text-white" aria-hidden="true" />}
               <span>حفظ الملف الأكاديمي</span>
@@ -3976,7 +3976,7 @@ export function StudentCalendarTasksPanel({
         />
         <button
           type="submit"
-          className="mn-workspace-btn-sm shrink-0 inline-flex items-center gap-1 rounded-xl bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 px-3 text-[10.5px] font-bold text-white cursor-pointer shadow-2xs transition-opacity"
+          className="mn-workspace-btn-sm shrink-0 inline-flex items-center gap-1 rounded-xl bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 px-3 text-[12px] font-bold text-white cursor-pointer shadow-2xs transition-opacity"
         >
           <Plus className="h-3.5 w-3.5 text-white" aria-hidden="true" />
           <span>إضافة</span>
@@ -3990,7 +3990,7 @@ export function StudentCalendarTasksPanel({
           </p>
           <Link
             to={localePath(language, '/scholarships')}
-            className="mn-workspace-btn-sm mt-2.5 inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-white dark:bg-[#10264A] px-3 text-[10.5px] font-bold text-[#142B5F] dark:text-[#EDF5F5]"
+            className="mn-workspace-btn-sm mt-2.5 inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-white dark:bg-[#10264A] px-3 text-[12px] font-bold text-[#142B5F] dark:text-[#EDF5F5]"
           >
             <span>استكشف المنح</span>
             <ArrowUpLeft className="h-3 w-3 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
@@ -4004,14 +4004,14 @@ export function StudentCalendarTasksPanel({
               className="mn-summary-start-bar relative overflow-hidden flex items-center justify-between gap-2 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2"
             >
               <div className="min-w-0">
-                <span className="text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+                <span className="text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
                   موعد منحة
                 </span>
-                <h4 className="text-[10.5px] sm:text-[11.5px] font-bold text-[#142B5F] dark:text-white truncate">
+                <h4 className="text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white truncate">
                   {t.owner?.displayName || 'ملف تقديم منحة'}
                 </h4>
               </div>
-              <span className="shrink-0 text-[9.5px] sm:text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4] tabular-nums">
+              <span className="shrink-0 text-[11px] sm:text-[11.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] tabular-nums">
                 {t.deadlineAt
                   ? new Date(t.deadlineAt).toLocaleDateString('ar', {
                       year: 'numeric',
@@ -4042,14 +4042,14 @@ export function StudentCalendarTasksPanel({
                   className="h-3.5 w-3.5 rounded accent-[#0E7C86] cursor-pointer shrink-0"
                 />
                 <span
-                  className={`text-[10.5px] sm:text-[11.5px] font-bold text-[#142B5F] dark:text-white ${
+                  className={`text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white ${
                     task.done ? 'line-through opacity-55' : ''
                   }`}
                 >
                   {task.title}
                 </span>
               </div>
-              <span className="shrink-0 text-[9.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
+              <span className="shrink-0 text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
                 {task.date}
               </span>
             </label>
@@ -4153,10 +4153,10 @@ export function StudentSupportCenterPanel({ studentId }: { studentId?: string } 
               key={item.q}
               className="rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-2.5 sm:p-3"
             >
-              <h4 className="text-[10.5px] sm:text-[11.5px] font-bold text-[#142B5F] dark:text-white leading-snug">
+              <h4 className="text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white leading-snug">
                 {item.q}
               </h4>
-              <p className="mt-1 text-[10px] sm:text-[11px] font-medium text-[#5C707C] dark:text-[#9BB4C7] leading-relaxed">
+              <p className="mt-1 text-[11.5px] sm:text-[12px] font-medium text-[#5C707C] dark:text-[#9BB4C7] leading-relaxed">
                 {item.a}
               </p>
             </article>
@@ -4174,7 +4174,7 @@ export function StudentSupportCenterPanel({ studentId }: { studentId?: string } 
             />
             <button
               type="submit"
-              className="mn-workspace-btn-sm shrink-0 inline-flex items-center gap-1 rounded-xl bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 px-3 text-[10.5px] font-bold text-white cursor-pointer shadow-2xs transition-opacity"
+              className="mn-workspace-btn-sm shrink-0 inline-flex items-center gap-1 rounded-xl bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 px-3 text-[12px] font-bold text-white cursor-pointer shadow-2xs transition-opacity"
             >
               <Send className="h-3 w-3 text-white" aria-hidden="true" />
               <span>إرسال</span>
@@ -4195,14 +4195,14 @@ export function StudentSupportCenterPanel({ studentId }: { studentId?: string } 
                   className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-2.5 sm:p-3"
                 >
                   <div className="min-w-0 flex-1">
-                    <span className="text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] tabular-nums">
+                    <span className="text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] tabular-nums">
                       #{t.id} · {t.category} · {t.updatedAt}
                     </span>
-                    <h4 className="mt-0.5 text-[10.5px] sm:text-[11.5px] font-bold text-[#142B5F] dark:text-white">
+                    <h4 className="mt-0.5 text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white">
                       {t.subject}
                     </h4>
                   </div>
-                  <span className="shrink-0 text-[9.5px] sm:text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+                  <span className="shrink-0 text-[11px] sm:text-[11.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
                     {t.status}
                   </span>
                 </div>
@@ -4560,7 +4560,7 @@ export function AccountQuickSearchModal({
                 setScope(pill.id);
                 setPage(1);
               }}
-              className={`rounded-lg px-2 py-1 text-[10px] font-bold cursor-pointer transition-colors ${
+              className={`rounded-lg px-2 py-1 text-[11.5px] font-bold cursor-pointer transition-colors ${
                 scope === pill.id
                   ? 'bg-[#142B5F] text-white'
                   : 'bg-[#F6F8FA] dark:bg-[#0B1529]/70 text-[#142B5F] dark:text-[#DCE7F0]'
@@ -4574,13 +4574,13 @@ export function AccountQuickSearchModal({
         {/* Recent Searches (ONLY shown when retainSearchHistory === true) */}
         {!q && retainSearchHistory && recentHistory.length > 0 && (
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            <span className="text-[9.5px] font-bold text-[#5C707C]">عمليات بحث سابقة:</span>
+            <span className="text-[11px] font-bold text-[#5C707C]">عمليات بحث سابقة:</span>
             {recentHistory.map((h) => (
               <button
                 key={h.id}
                 type="button"
                 onClick={() => setQuery(h.query)}
-                className="rounded-full border border-[#142B5F]/15 px-2 py-0.5 text-[9.5px] font-semibold text-[#142B5F] dark:text-white hover:border-[#0E7C86] cursor-pointer"
+                className="rounded-full border border-[#142B5F]/15 px-2 py-0.5 text-[11px] font-semibold text-[#142B5F] dark:text-white hover:border-[#0E7C86] cursor-pointer"
               >
                 {h.query}
               </button>
@@ -4589,7 +4589,7 @@ export function AccountQuickSearchModal({
         )}
 
         {searchError && (
-          <p className="mt-2 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+          <p className="mt-2 text-[11.5px] font-semibold text-amber-700 dark:text-amber-300">
             {searchError}
           </p>
         )}
@@ -4607,7 +4607,7 @@ export function AccountQuickSearchModal({
             <>
               {groupedResults.map(([groupScope, groupItems]) => (
                 <div key={groupScope} className="space-y-1">
-                  <div className="flex items-center justify-between px-1 text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+                  <div className="flex items-center justify-between px-1 text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
                     <span>{SEARCH_SCOPE_LABEL[groupScope] || groupScope}</span>
                     <span>{groupItems.length}</span>
                   </div>
@@ -4623,12 +4623,12 @@ export function AccountQuickSearchModal({
                           {item.title}
                         </span>
                         {item.subtitle && (
-                          <span className="block text-[9.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] truncate">
+                          <span className="block text-[11px] font-medium text-[#5C707C] dark:text-[#9BB4C7] truncate">
                             {item.subtitle}
                           </span>
                         )}
                       </div>
-                      <span className="shrink-0 text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+                      <span className="shrink-0 text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
                         {SEARCH_SCOPE_LABEL[groupScope] || groupScope}
                       </span>
                     </button>
@@ -4641,7 +4641,7 @@ export function AccountQuickSearchModal({
                     type="button"
                     disabled={searching}
                     onClick={() => setPage((p) => p + 1)}
-                    className="rounded-lg border border-[#0E7C86]/35 px-3 py-1 text-[10px] font-bold text-[#0E7C86] cursor-pointer disabled:opacity-50"
+                    className="rounded-lg border border-[#0E7C86]/35 px-3 py-1 text-[11.5px] font-bold text-[#0E7C86] cursor-pointer disabled:opacity-50"
                   >
                     {searching ? 'جارٍ التحميل...' : 'عرض المزيد من النتائج'}
                   </button>

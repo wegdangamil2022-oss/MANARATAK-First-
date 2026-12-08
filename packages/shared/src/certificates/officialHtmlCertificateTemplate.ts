@@ -268,6 +268,7 @@ export function renderOfficialCertificateHtml(input: OfficialCertificateInput): 
   const studentEnStyle = computeAdaptiveStyle(f.studentNameEn, 28, 18, 29);
   const courseArStyle = computeAdaptiveStyle(f.courseNameAr, 46, 14.5, 18.5);
   const courseEnStyle = computeAdaptiveStyle(f.courseNameEn, 46, 15, 20.5);
+  const serialStyle = computeAdaptiveStyle(f.certificateNumber, 22, 13.5, 17);
 
   const pageTitle = f.certificateNumber
     ? `${escapeCertificateHtml(f.titleAr)} — ${escapeCertificateHtml(f.certificateNumber)}`
@@ -372,7 +373,7 @@ export function renderOfficialCertificateHtml(input: OfficialCertificateInput): 
     width: 1404px;
     height: 993px;
     position: relative;
-    background: radial-gradient(ellipse at 50% 42%, #FFFFFF 0%, #FDFBF7 65%, #F8F4EA 100%);
+    background: #FFFFFF;
     padding: 36px;
     display: flex;
   }
@@ -669,7 +670,8 @@ export function renderOfficialCertificateHtml(input: OfficialCertificateInput): 
     font-weight: 700;
     font-size: 17px;
     color: #142B5F;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.6px;
+    white-space: nowrap;
     padding-bottom: 8px;
     min-width: 190px;
     border-bottom: 1.4px solid rgba(20, 43, 95, 0.35);
@@ -779,7 +781,7 @@ export function renderOfficialCertificateHtml(input: OfficialCertificateInput): 
           </div>
 
           <div class="meta-block">
-            <div class="meta-val" data-cert-field="certificateNumber" dir="ltr">${f.certificateNumber ? escapeCertificateHtml(f.certificateNumber) : '&nbsp;'}</div>
+            <div class="meta-val" data-cert-field="certificateNumber" dir="ltr"${serialStyle}>${f.certificateNumber ? escapeCertificateHtml(f.certificateNumber) : '&nbsp;'}</div>
             <span class="meta-lbl-ar">رقم الشهادة</span>
             <span class="meta-lbl-en">Certificate No.</span>
           </div>

@@ -575,7 +575,7 @@ export function StudentServiceRequestWizard({
                   {createdResult.receiptMessageError || 'خطأ مؤقت'}.
                 </p>
               )}
-              <p className="text-[10px]">
+              <p className="text-[11.5px]">
                 تم الاحتفاظ ببياناتك وبمفتاح منع التكرار — يمكنك إعادة المحاولة الآن لإكمال الربط والرسالة دون إنشاء طلب مكرر.
               </p>
             </div>
@@ -653,7 +653,7 @@ export function StudentServiceRequestWizard({
               onClick={() => {
                 if (s.num === 1 || selectedService) setStep(s.num);
               }}
-              className={`rounded-lg py-1.5 px-1 text-[9.5px] sm:text-[10.5px] font-bold truncate cursor-pointer transition-colors disabled:opacity-45 ${
+              className={`rounded-lg py-1.5 px-1 text-[11px] sm:text-[11.5px] font-bold truncate cursor-pointer transition-colors disabled:opacity-45 ${
                 active
                   ? 'bg-[#142B5F] text-white shadow-2xs'
                   : completed
@@ -668,7 +668,7 @@ export function StudentServiceRequestWizard({
       </div>
 
       {sourceContext && (
-        <div className="mb-3 rounded-xl border border-[#DFC276]/45 bg-[#FCFAF3] dark:bg-[#0B1529] px-3 py-2 flex items-center justify-between gap-2 text-[10.5px]">
+        <div className="mb-3 rounded-xl border border-[#DFC276]/45 bg-[#FCFAF3] dark:bg-[#0B1529] px-3 py-2 flex items-center justify-between gap-2 text-[12px]">
           <span className="font-bold text-[#142B5F] dark:text-[#DFC276] truncate">
             {sourceContext.opportunityKind === 'UNIVERSITY_ADMISSION'
               ? 'قبول جامعي'
@@ -694,7 +694,7 @@ export function StudentServiceRequestWizard({
       )}
 
       {draftNotice && (
-        <div className="mb-2.5 rounded-xl border border-[#0E7C86]/35 bg-[#0E7C86]/10 px-3 py-1.5 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+        <div className="mb-2.5 rounded-xl border border-[#0E7C86]/35 bg-[#0E7C86]/10 px-3 py-1.5 text-[12px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
           {draftNotice}
         </div>
       )}
@@ -702,14 +702,14 @@ export function StudentServiceRequestWizard({
       {/* Resumable Server Drafts Banner (Step 1) */}
       {step === 1 && drafts.length > 0 && (
         <div className="mb-3 rounded-xl border border-[#DFC276]/50 bg-[#FCFAF3] dark:bg-[#0B1529] p-2.5 space-y-1.5">
-          <span className="block text-[10.5px] font-bold text-[#142B5F] dark:text-[#DFC276]">
+          <span className="block text-[12px] font-bold text-[#142B5F] dark:text-[#DFC276]">
             مسودات محفوظة غير مكتملة ({drafts.length})
           </span>
           <div className="space-y-1">
             {drafts.slice(0, 3).map((d) => (
               <div
                 key={d.id}
-                className="flex items-center justify-between gap-2 rounded-lg border border-[#142B5F]/10 bg-white dark:bg-[#10264A] px-2.5 py-1.5 text-[10.5px]"
+                className="flex items-center justify-between gap-2 rounded-lg border border-[#142B5F]/10 bg-white dark:bg-[#10264A] px-2.5 py-1.5 text-[12px]"
               >
                 <div className="min-w-0">
                   <strong className="block truncate text-[#142B5F] dark:text-white">
@@ -717,7 +717,7 @@ export function StudentServiceRequestWizard({
                       ? d.payload.serviceTitle
                       : d.serviceKey || 'مسودة طلب خدمة'}
                   </strong>
-                  <span className="text-[9.5px] text-[#5C707C] dark:text-[#9BB4C7]">
+                  <span className="text-[11px] text-[#5C707C] dark:text-[#9BB4C7]">
                     المرحلة {d.step} من 4
                   </span>
                 </div>
@@ -725,7 +725,7 @@ export function StudentServiceRequestWizard({
                   <button
                     type="button"
                     onClick={() => handleResumeDraft(d)}
-                    className="rounded-lg bg-[#0E7C86] px-2.5 py-1 text-[10px] font-bold text-white cursor-pointer"
+                    className="rounded-lg bg-[#0E7C86] px-2.5 py-1 text-[11.5px] font-bold text-white cursor-pointer"
                   >
                     استئناف
                   </button>
@@ -775,7 +775,7 @@ export function StudentServiceRequestWizard({
                     className={`h-4 w-4 ${active ? 'text-[#DFC276]' : 'text-[#0E7C86] dark:text-[#38C6D4]'}`}
                     aria-hidden="true"
                   />
-                  <span className="text-[10px] sm:text-[11px] font-bold leading-tight">
+                  <span className="text-[11.5px] sm:text-[12px] font-bold leading-tight">
                     {sec.title}
                   </span>
                 </button>
@@ -839,11 +839,11 @@ export function StudentServiceRequestWizard({
                         {svc.title}
                       </h4>
                     </div>
-                    <p className="mt-1 text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7] line-clamp-2">
+                    <p className="mt-1 text-[11.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] line-clamp-2">
                       {svc.shortDescription}
                     </p>
                   </div>
-                  <div className="pt-1.5 border-t border-[#142B5F]/8 flex items-center justify-between text-[9.5px] font-bold">
+                  <div className="pt-1.5 border-t border-[#142B5F]/8 flex items-center justify-between text-[11px] font-bold">
                     <span className="text-[#0E7C86] dark:text-[#38C6D4]">
                       {svc.priceLabel || 'يُحدد لاحقاً'}
                     </span>
@@ -859,7 +859,7 @@ export function StudentServiceRequestWizard({
               <button
                 type="button"
                 onClick={() => setVisibleCount((c) => c + 24)}
-                className="mn-workspace-btn-sm rounded-lg border border-[#0E7C86]/35 bg-white dark:bg-[#10264A] px-4 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] cursor-pointer"
+                className="mn-workspace-btn-sm rounded-lg border border-[#0E7C86]/35 bg-white dark:bg-[#10264A] px-4 text-[12px] font-bold text-[#0E7C86] dark:text-[#38C6D4] cursor-pointer"
               >
                 عرض المزيد من الخدمات ({filteredServices.length - visibleCount} متبقية)
               </button>
@@ -879,15 +879,15 @@ export function StudentServiceRequestWizard({
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer shrink-0"
+                className="text-[11.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer shrink-0"
               >
                 تغيير الخدمة
               </button>
             </div>
-            <p className="text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+            <p className="text-[12px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
               {selectedService.shortDescription}
             </p>
-            <div className="pt-1 flex flex-wrap gap-2 text-[10px] font-bold text-[#142B5F] dark:text-[#DCE7F0]">
+            <div className="pt-1 flex flex-wrap gap-2 text-[11.5px] font-bold text-[#142B5F] dark:text-[#DCE7F0]">
               <span>التسعير: {selectedService.priceLabel || 'يحتاج عرض سعر'}</span>
               {selectedService.turnaround && <span>· المدة المتوقعة: {selectedService.turnaround}</span>}
             </div>
@@ -899,7 +899,7 @@ export function StudentServiceRequestWizard({
               <span className="text-[11px] font-bold text-[#142B5F] dark:text-white">
                 بياناتك المستدعاة تلقائياً من الحساب (بدون إعادة إدخال)
               </span>
-              <div className="flex items-center gap-2 text-[10px] font-bold">
+              <div className="flex items-center gap-2 text-[11.5px] font-bold">
                 {onEditAccountProfile && (
                   <button
                     type="button"
@@ -920,24 +920,24 @@ export function StudentServiceRequestWizard({
                 )}
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-2 text-[10.5px]">
+            <div className="grid grid-cols-2 gap-2 text-[12px]">
               <div className="rounded-lg bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-2.5 py-1.5">
-                <span className="block text-[9.5px] text-[#5C707C] dark:text-[#9BB4C7]">الاسم المسجل</span>
+                <span className="block text-[11px] text-[#5C707C] dark:text-[#9BB4C7]">الاسم المسجل</span>
                 <strong className="text-[#142B5F] dark:text-white">{studentDisplayName || '—'}</strong>
               </div>
               <div className="rounded-lg bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-2.5 py-1.5">
-                <span className="block text-[9.5px] text-[#5C707C] dark:text-[#9BB4C7]">البريد الإلكتروني</span>
+                <span className="block text-[11px] text-[#5C707C] dark:text-[#9BB4C7]">البريد الإلكتروني</span>
                 <strong dir="ltr" className="block truncate text-[#142B5F] dark:text-white">{studentEmail || '—'}</strong>
               </div>
               {academicProfile?.qualification && (
                 <div className="rounded-lg bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-2.5 py-1.5">
-                  <span className="block text-[9.5px] text-[#5C707C] dark:text-[#9BB4C7]">المؤهل</span>
+                  <span className="block text-[11px] text-[#5C707C] dark:text-[#9BB4C7]">المؤهل</span>
                   <strong className="text-[#142B5F] dark:text-white">{academicProfile.qualification}</strong>
                 </div>
               )}
               {academicProfile?.targetDegree && (
                 <div className="rounded-lg bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-2.5 py-1.5">
-                  <span className="block text-[9.5px] text-[#5C707C] dark:text-[#9BB4C7]">المرحلة المستهدفة</span>
+                  <span className="block text-[11px] text-[#5C707C] dark:text-[#9BB4C7]">المرحلة المستهدفة</span>
                   <strong className="text-[#142B5F] dark:text-white">{academicProfile.targetDegree}</strong>
                 </div>
               )}
@@ -947,7 +947,7 @@ export function StudentServiceRequestWizard({
           {/* Official Scholarship Cycle Selector when coming from a scholarship */}
           {availableCycles.length > 0 && (
             <label className="block rounded-xl border border-[#DFC276]/50 bg-[#FCFAF3] dark:bg-[#0B1529] p-3">
-              <span className="block text-[10.5px] font-bold text-[#142B5F] dark:text-[#DFC276] mb-1">
+              <span className="block text-[12px] font-bold text-[#142B5F] dark:text-[#DFC276] mb-1">
                 دورة التقديم الرسمية للمنحة (تُربط بسجل تقديمك بدقة)
               </span>
               <select
@@ -968,13 +968,13 @@ export function StudentServiceRequestWizard({
           {/* Server-defined Dynamic Schema Inputs (ONLY these go into requestParameters) */}
           {(serverService?.inputSchema ?? []).length > 0 && (
             <div className="rounded-xl border border-[#0E7C86]/25 bg-white dark:bg-[#10264A] p-3 space-y-2">
-              <span className="block text-[10.5px] font-bold text-[#142B5F] dark:text-white">
+              <span className="block text-[12px] font-bold text-[#142B5F] dark:text-white">
                 حقول نموذج الخدمة المعتمد
               </span>
               <div className="grid gap-2 sm:grid-cols-2">
                 {(serverService?.inputSchema ?? []).map((field) => (
                   <label key={field.key} className="block">
-                    <span className="block text-[10px] font-bold text-[#142B5F] dark:text-white mb-1">
+                    <span className="block text-[11.5px] font-bold text-[#142B5F] dark:text-white mb-1">
                       {field.key} {field.required ? '*' : ''}
                     </span>
                     {field.type === 'BOOLEAN' ? (
@@ -1006,7 +1006,7 @@ export function StudentServiceRequestWizard({
           {/* Service-Specific Inputs Only */}
           <div className="grid gap-2.5 sm:grid-cols-2">
             <label className="block">
-              <span className="block text-[10.5px] font-bold text-[#142B5F] dark:text-white mb-1">
+              <span className="block text-[12px] font-bold text-[#142B5F] dark:text-white mb-1">
                 الجهة / المنحة / الدولة المستهدفة (خاص بالخدمة)
               </span>
               <input
@@ -1018,7 +1018,7 @@ export function StudentServiceRequestWizard({
               />
             </label>
             <label className="block">
-              <span className="block text-[10.5px] font-bold text-[#142B5F] dark:text-white mb-1">
+              <span className="block text-[12px] font-bold text-[#142B5F] dark:text-white mb-1">
                 رقم واتساب / هاتف للتواصل السريع (اختياري)
               </span>
               <input
@@ -1032,7 +1032,7 @@ export function StudentServiceRequestWizard({
             </label>
           </div>
           <label className="block">
-            <span className="block text-[10.5px] font-bold text-[#142B5F] dark:text-white mb-1">
+            <span className="block text-[12px] font-bold text-[#142B5F] dark:text-white mb-1">
               تفاصيل إضافية أو تعليمات خاصة بالطلب
             </span>
             <textarea
@@ -1048,7 +1048,7 @@ export function StudentServiceRequestWizard({
             <button
               type="button"
               onClick={() => setStep(1)}
-              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#142B5F]/15 px-3 text-[10.5px] font-bold text-[#142B5F] dark:text-white cursor-pointer"
+              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#142B5F]/15 px-3 text-[12px] font-bold text-[#142B5F] dark:text-white cursor-pointer"
             >
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               <span>السابق</span>
@@ -1058,7 +1058,7 @@ export function StudentServiceRequestWizard({
                 type="button"
                 disabled={savingDraft}
                 onClick={() => void handleSaveDraft()}
-                className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/35 px-2.5 text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4] cursor-pointer disabled:opacity-50"
+                className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/35 px-2.5 text-[11.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] cursor-pointer disabled:opacity-50"
               >
                 <Save className="h-3 w-3" aria-hidden="true" />
                 <span>{savingDraft ? 'جارٍ الحفظ...' : 'حفظ مسودة'}</span>
@@ -1085,7 +1085,7 @@ export function StudentServiceRequestWizard({
               <h4 className="text-[11.5px] font-bold text-[#142B5F] dark:text-white">
                 ربط كل متطلب بمستنده الصحيح من «مستنداتي الذكية»
               </h4>
-              {loadingDocs && <span className="text-[10px] text-[#5C707C]">جارٍ التحميل...</span>}
+              {loadingDocs && <span className="text-[11.5px] text-[#5C707C]">جارٍ التحميل...</span>}
             </div>
             {catalogRequirements.length > 0 ? (
               <div className="space-y-2">
@@ -1099,12 +1099,12 @@ export function StudentServiceRequestWizard({
                       key={reqItem.key}
                       className="rounded-lg border border-[#142B5F]/10 bg-white dark:bg-[#10264A] p-2.5 space-y-1.5"
                     >
-                      <div className="flex items-start justify-between gap-2 text-[10.5px] font-bold text-[#142B5F] dark:text-white">
+                      <div className="flex items-start justify-between gap-2 text-[12px] font-bold text-[#142B5F] dark:text-white">
                         <span className="flex items-start gap-1.5">
                           <FileCheck2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0E7C86]" />
                           <span>{reqItem.label}</span>
                         </span>
-                        <span className="shrink-0 text-[9.5px] text-[#0E7C86] dark:text-[#38C6D4]">
+                        <span className="shrink-0 text-[11px] text-[#0E7C86] dark:text-[#38C6D4]">
                           {bound ? 'مربوط بمستند' : 'يمكن إرفاقه لاحقاً'}
                         </span>
                       </div>
@@ -1130,7 +1130,7 @@ export function StudentServiceRequestWizard({
                             },
                           }));
                         }}
-                        className="w-full h-8 rounded-lg border border-[#142B5F]/15 dark:border-[#7EAEE5]/25 bg-[#F6F8FA] dark:bg-[#0B1529] px-2 text-[10.5px] font-semibold text-[#142B5F] dark:text-white outline-none focus:border-[#0E7C86]"
+                        className="w-full h-8 rounded-lg border border-[#142B5F]/15 dark:border-[#7EAEE5]/25 bg-[#F6F8FA] dark:bg-[#0B1529] px-2 text-[12px] font-semibold text-[#142B5F] dark:text-white outline-none focus:border-[#0E7C86]"
                       >
                         <option value="">— سأرفقه لاحقاً أو عبر مراسلاتي —</option>
                         {smartDocs.map((doc) => (
@@ -1151,7 +1151,7 @@ export function StudentServiceRequestWizard({
                         ))}
                       </select>
                       {boundDoc?.validityStatus === 'EXPIRED' && (
-                        <p className="text-[9.5px] font-bold text-rose-700 dark:text-rose-300">
+                        <p className="text-[11px] font-bold text-rose-700 dark:text-rose-300">
                           تنبيه: صلاحية المستند المختار منتهية؛ يُنصح باستبداله بإصدار أحدث من «مستنداتي».
                         </p>
                       )}
@@ -1160,7 +1160,7 @@ export function StudentServiceRequestWizard({
                 })}
               </div>
             ) : (
-              <p className="text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+              <p className="text-[12px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
                 تُراجع المتطلبات التفصيلية مع مستشار منارتك بعد الاستلام الأولي للطلب.
               </p>
             )}
@@ -1172,9 +1172,9 @@ export function StudentServiceRequestWizard({
               مستندات داعمة إضافية من «مستنداتي» أو رفع مستند جديد
             </h4>
             {loadingDocs ? (
-              <p className="text-[10.5px] text-[#5C707C]">جارٍ تحميل مستنداتك الذكية...</p>
+              <p className="text-[12px] text-[#5C707C]">جارٍ تحميل مستنداتك الذكية...</p>
             ) : smartDocs.length === 0 ? (
-              <p className="text-[10.5px] text-[#5C707C] dark:text-[#9BB4C7]">
+              <p className="text-[12px] text-[#5C707C] dark:text-[#9BB4C7]">
                 لا توجد مستندات محفوظة في مكتبتك حالياً. ارفع مستنداً الآن ليُحفظ تلقائياً في «مستنداتي الذكية» ويصبح متاحاً للربط أعلاه.
               </p>
             ) : (
@@ -1198,11 +1198,11 @@ export function StudentServiceRequestWizard({
                           className="h-4 w-4 accent-[#0E7C86]"
                         />
                         <FileText className="h-3.5 w-3.5 shrink-0 text-[#0E7C86]" />
-                        <span className="text-[10.5px] font-bold text-[#142B5F] dark:text-white truncate">
+                        <span className="text-[12px] font-bold text-[#142B5F] dark:text-white truncate">
                           {doc.title} (v{doc.version})
                         </span>
                       </span>
-                      <span className="shrink-0 text-[9.5px] font-bold text-[#0E7C86]">
+                      <span className="shrink-0 text-[11px] font-bold text-[#0E7C86]">
                         {doc.validityStatus === 'EXPIRED' ? 'منتهي الصلاحية' : 'متوفر في مستنداتي'}
                       </span>
                     </label>
@@ -1260,10 +1260,10 @@ export function StudentServiceRequestWizard({
                         className="mt-0.5 h-4 w-4 accent-[#0E7C86]"
                       />
                       <div className="min-w-0 flex-1">
-                        <p className="text-[10.5px] font-bold text-[#142B5F] dark:text-white">
+                        <p className="text-[12px] font-bold text-[#142B5F] dark:text-white">
                           {addon.title}
                         </p>
-                        <span className="text-[9.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+                        <span className="text-[11px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
                           {addon.priceLabel || 'يُحدد لاحقاً'}
                         </span>
                       </div>
@@ -1278,7 +1278,7 @@ export function StudentServiceRequestWizard({
             <button
               type="button"
               onClick={() => setStep(2)}
-              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#142B5F]/15 px-3 text-[10.5px] font-bold text-[#142B5F] dark:text-white cursor-pointer"
+              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#142B5F]/15 px-3 text-[12px] font-bold text-[#142B5F] dark:text-white cursor-pointer"
             >
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               <span>السابق</span>
@@ -1288,7 +1288,7 @@ export function StudentServiceRequestWizard({
                 type="button"
                 disabled={savingDraft}
                 onClick={() => void handleSaveDraft()}
-                className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/35 px-2.5 text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4] cursor-pointer disabled:opacity-50"
+                className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/35 px-2.5 text-[11.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] cursor-pointer disabled:opacity-50"
               >
                 <Save className="h-3 w-3" aria-hidden="true" />
                 <span>{savingDraft ? 'جارٍ الحفظ...' : 'حفظ مسودة'}</span>
@@ -1345,7 +1345,7 @@ export function StudentServiceRequestWizard({
                 </strong>
               </div>
             </div>
-            <p className="text-[9.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] leading-relaxed">
+            <p className="text-[11px] font-medium text-[#5C707C] dark:text-[#9BB4C7] leading-relaxed">
               رسوم الجهات الخارجية (مثل رسوم الجامعات أو السفارات أو الاختبارات) منفصلة عن رسوم منارتك. إذا كانت الخدمة تحتاج عرض سعر، فإن إرسال الطلب لا يُعد موافقة على مبلغ غير معلوم، ويُعرض السعر النهائي لموافقتك أولاً.
             </p>
           </div>
@@ -1357,13 +1357,13 @@ export function StudentServiceRequestWizard({
               onChange={(e) => setConsentChecked(e.target.checked)}
               className="mt-0.5 h-4 w-4 accent-[#0E7C86]"
             />
-            <span className="text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-white leading-relaxed">
+            <span className="text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white leading-relaxed">
               أؤكد صحة البيانات المرسلة وأوافق على إتاحة المستندات المحددة لفريق تنفيذ الخدمات في منارتك لغرض مراجعة وتنفيذ هذا الطلب وفق سياسة الخصوصية.
             </span>
           </label>
 
           {submitError && (
-            <div role="alert" className="rounded-xl border border-rose-300/60 bg-rose-50/80 dark:bg-rose-950/30 px-3 py-2 text-[10.5px] font-bold text-rose-800 dark:text-rose-200">
+            <div role="alert" className="rounded-xl border border-rose-300/60 bg-rose-50/80 dark:bg-rose-950/30 px-3 py-2 text-[12px] font-bold text-rose-800 dark:text-rose-200">
               {submitError}
             </div>
           )}
@@ -1372,7 +1372,7 @@ export function StudentServiceRequestWizard({
             <button
               type="button"
               onClick={() => setStep(3)}
-              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#142B5F]/15 px-3 text-[10.5px] font-bold text-[#142B5F] dark:text-white cursor-pointer"
+              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#142B5F]/15 px-3 text-[12px] font-bold text-[#142B5F] dark:text-white cursor-pointer"
             >
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               <span>السابق</span>

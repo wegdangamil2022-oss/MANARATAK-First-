@@ -107,10 +107,10 @@ export function StudentApplicationDocuments({
             <FileCheck2 className="h-3.5 w-3.5 text-white" aria-hidden="true" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[10.5px] sm:text-[11.5px] leading-snug font-bold text-[#142B5F] dark:text-[#F1F5F9] truncate font-['Cairo',sans-serif]">
+            <span className="block text-[12px] sm:text-[12.5px] leading-snug font-bold text-[#142B5F] dark:text-[#F1F5F9] truncate font-['Cairo',sans-serif]">
               {text('مستندات ودورة التقديم', 'Documents and application cycle')}
             </span>
-            <span className="block text-[9.5px] sm:text-[10px] leading-snug font-medium text-[#5C707C] dark:text-[#9BB4C7] truncate font-['Cairo',sans-serif]">
+            <span className="block text-[11px] sm:text-[11.5px] leading-snug font-medium text-[#5C707C] dark:text-[#9BB4C7] truncate font-['Cairo',sans-serif]">
               {text('مراجعة المتطلبات الرسمية وربط الوثائق الخاصة', 'Review requirements and link documents')}
             </span>
           </span>
@@ -123,7 +123,7 @@ export function StudentApplicationDocuments({
       {open && (
         <div id={detailsId} className="mn-student-documents-detail space-y-2.5 border-t border-[#142B5F]/10 dark:border-[#7EAEE5]/24 p-2.5 sm:p-3 text-[11px] leading-[1.7] text-[#142B5F] dark:text-[#F1F5F9] font-['Cairo',sans-serif] w-full max-w-full min-w-0 overflow-hidden">
           {/* Informative Guidance Banner */}
-          <div className="flex items-start gap-2 rounded-xl bg-[#0E7C86]/[0.06] dark:bg-[#38C6D4]/10 border border-[#0E7C86]/22 p-2.5 text-[10px] sm:text-[10.5px] font-medium text-[#142B5F] dark:text-[#DCE7F0] leading-relaxed">
+          <div className="flex items-start gap-2 rounded-xl bg-[#0E7C86]/[0.06] dark:bg-[#38C6D4]/10 border border-[#0E7C86]/22 p-2.5 text-[11.5px] sm:text-[12px] font-medium text-[#142B5F] dark:text-[#DCE7F0] leading-relaxed">
             <Info className="w-3.5 h-3.5 text-[#0E7C86] dark:text-[#38C6D4] shrink-0 mt-0.5" />
             <span>
               {text(
@@ -147,7 +147,7 @@ export function StudentApplicationDocuments({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div className="flex items-center justify-between gap-2 rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2">
                 <div className="min-w-0">
-                  <span className="block text-[9.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+                  <span className="block text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
                     {text('الدورة الأكاديمية', 'Cycle')}
                   </span>
                   <span className="mt-0.5 block text-[11px] font-bold text-[#142B5F] dark:text-[#F1F5F9] break-words">
@@ -163,7 +163,7 @@ export function StudentApplicationDocuments({
               {snapshotDeadline ? (
                 <div className="flex items-center justify-between gap-2 rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2">
                   <div className="min-w-0">
-                    <span className="block text-[9.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+                    <span className="block text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
                       {text('الموعد المرجعي', 'Reference deadline')}
                     </span>
                     <strong className="mt-0.5 block text-[11px] font-bold tabular-nums text-[#0E7C86] dark:text-[#38C6D4]">
@@ -176,7 +176,7 @@ export function StudentApplicationDocuments({
                 typeof tracker.ownerSnapshot?.displayName === 'string' && (
                   <div className="flex items-center justify-between gap-2 rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2">
                     <div className="min-w-0">
-                      <span className="block text-[9.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+                      <span className="block text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
                         {text('الفرصة المرتبطة', 'Linked Scholarship')}
                       </span>
                       <span className="mt-0.5 block text-[11px] font-bold text-[#142B5F] dark:text-[#F1F5F9] break-words">
@@ -224,7 +224,7 @@ export function StudentApplicationDocuments({
                         : text('حالة متطلبات الجهة المانحة', 'Donor requirements state')}
                     </h5>
                   </div>
-                  <span className="text-[10px] font-bold tabular-nums text-[#0E7C86] dark:text-[#38C6D4]">
+                  <span className="text-[11.5px] font-bold tabular-nums text-[#0E7C86] dark:text-[#38C6D4]">
                     {readiness.entries.length} {text('متطلبات', 'requirements')}
                   </span>
                 </div>
@@ -247,7 +247,7 @@ export function StudentApplicationDocuments({
                               <span className="block font-bold text-[11px] sm:text-[11.5px] text-[#142B5F] dark:text-[#F1F5F9] break-words leading-snug">
                                 {r.displayName}
                               </span>
-                              <div className="text-[9.5px] sm:text-[10px] flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
+                              <div className="text-[11px] sm:text-[11.5px] flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
                                 <span className={`font-bold ${isLinked ? 'text-[#0E7C86] dark:text-[#38C6D4]' : 'text-[#5C707C] dark:text-[#9BB4C7]'}`}>
                                   {stateLabel}
                                 </span>
@@ -284,7 +284,7 @@ export function StudentApplicationDocuments({
                                     if (current === generation.current) setBusy(false);
                                   });
                                 }}
-                                className="px-2.5 py-1 rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-white hover:bg-gradient-to-l hover:from-[#142B5F] hover:via-[#133A6A] hover:to-[#0E7C86] hover:border-transparent hover:text-white dark:bg-[#10264A] text-[#142B5F] dark:text-[#EDF5F5] text-[10px] font-bold transition cursor-pointer disabled:opacity-50"
+                                className="px-2.5 py-1 rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-white hover:bg-gradient-to-l hover:from-[#142B5F] hover:via-[#133A6A] hover:to-[#0E7C86] hover:border-transparent hover:text-white dark:bg-[#10264A] text-[#142B5F] dark:text-[#EDF5F5] text-[11.5px] font-bold transition cursor-pointer disabled:opacity-50"
                               >
                                 {r.reviewConsentGranted ? text('سحب المراجعة', 'Withdraw review') : text('طلب مراجعة أكاديمية', 'Request review')}
                               </button>
@@ -301,7 +301,7 @@ export function StudentApplicationDocuments({
                                     if (current === generation.current) setError(text('تعذر إلغاء الربط؛ حدّث الملف.', 'Could not unlink; refresh the tracker.'));
                                   }).finally(() => setBusy(false));
                                 }}
-                                className="px-2.5 py-1 rounded-lg border border-[#142B5F]/15 dark:border-white/15 bg-transparent hover:bg-white dark:hover:bg-[#152E56] text-[#5C707C] dark:text-[#9BB4C7] hover:text-[#142B5F] dark:hover:text-white text-[10px] font-bold transition cursor-pointer disabled:opacity-50"
+                                className="px-2.5 py-1 rounded-lg border border-[#142B5F]/15 dark:border-white/15 bg-transparent hover:bg-white dark:hover:bg-[#152E56] text-[#5C707C] dark:text-[#9BB4C7] hover:text-[#142B5F] dark:hover:text-white text-[11.5px] font-bold transition cursor-pointer disabled:opacity-50"
                               >
                                 {text('إلغاء الربط', 'Unlink')}
                               </button>
@@ -351,7 +351,7 @@ export function StudentApplicationDocuments({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <label className="block space-y-1">
-                      <span className="text-[10.5px] font-bold text-[#142B5F] dark:text-[#F1F5F9]">{text('١. اختر المتطلب المطلوب', 'Requirement')}</span>
+                      <span className="text-[12px] font-bold text-[#142B5F] dark:text-[#F1F5F9]">{text('١. اختر المتطلب المطلوب', 'Requirement')}</span>
                       <select
                         value={requirement}
                         onChange={(e) => setRequirement(e.target.value)}
@@ -367,7 +367,7 @@ export function StudentApplicationDocuments({
                     </label>
 
                     <label className="block space-y-1">
-                      <span className="text-[10.5px] font-bold text-[#142B5F] dark:text-[#F1F5F9]">{text('٢. اختر المستند من أصولك', 'Asset file')}</span>
+                      <span className="text-[12px] font-bold text-[#142B5F] dark:text-[#F1F5F9]">{text('٢. اختر المستند من أصولك', 'Asset file')}</span>
                       <select
                         value={asset}
                         onChange={(e) => setAsset(e.target.value)}
@@ -384,7 +384,7 @@ export function StudentApplicationDocuments({
                   </div>
 
                   <label className="block space-y-1">
-                    <span className="text-[10.5px] font-bold text-[#142B5F] dark:text-[#F1F5F9]">{text('٣. تاريخ انتهاء صلاحية المستند (اختياري)', 'Document expiry date (optional)')}</span>
+                    <span className="text-[12px] font-bold text-[#142B5F] dark:text-[#F1F5F9]">{text('٣. تاريخ انتهاء صلاحية المستند (اختياري)', 'Document expiry date (optional)')}</span>
                     <input
                       type="date"
                       value={expiry}
@@ -393,7 +393,7 @@ export function StudentApplicationDocuments({
                     />
                   </label>
 
-                  <label className="flex items-start gap-2 rounded-lg border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-2.5 text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] cursor-pointer leading-relaxed">
+                  <label className="flex items-start gap-2 rounded-lg border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-2.5 text-[12px] font-medium text-[#5C707C] dark:text-[#9BB4C7] cursor-pointer leading-relaxed">
                     <input
                       type="checkbox"
                       checked={consent}

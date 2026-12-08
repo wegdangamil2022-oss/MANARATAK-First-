@@ -215,7 +215,7 @@ export function StudentNotificationsView({
                 type="button"
                 disabled={requestingNotif}
                 onClick={() => void handleEnableBrowserNotif()}
-                className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] px-2 text-[9.5px] sm:text-[10.5px] font-bold text-white transition-opacity hover:opacity-95 cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] px-2 text-[11px] sm:text-[11.5px] font-bold text-white transition-opacity hover:opacity-95 cursor-pointer disabled:opacity-50 whitespace-nowrap"
               >
                 <BellRing className="h-3 w-3 shrink-0 text-[#DFC276]" aria-hidden="true" />
                 <span>{requestingNotif ? 'جارٍ...' : 'تفعيل التنبيهات'}</span>
@@ -226,7 +226,7 @@ export function StudentNotificationsView({
                 type="button"
                 disabled={Boolean(reading)}
                 onClick={() => void markAllRead()}
-                className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-[#F6F8FA] hover:bg-gradient-to-l hover:from-[#142B5F] hover:via-[#133A6A] hover:to-[#0E7C86] hover:border-transparent dark:bg-[#0B1529]/70 px-2 text-[9.5px] sm:text-[10.5px] font-bold text-[#142B5F] hover:text-white dark:text-[#EDF5F5] transition-all cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/32 dark:border-[#38C6D4]/35 bg-[#F6F8FA] hover:bg-gradient-to-l hover:from-[#142B5F] hover:via-[#133A6A] hover:to-[#0E7C86] hover:border-transparent dark:bg-[#0B1529]/70 px-2 text-[11px] sm:text-[11.5px] font-bold text-[#142B5F] hover:text-white dark:text-[#EDF5F5] transition-all cursor-pointer disabled:opacity-50 whitespace-nowrap"
               >
                 <CheckCircle2 className="h-3 w-3 shrink-0 text-[#0E7C86] dark:text-[#38C6D4] group-hover:text-white" aria-hidden="true" />
                 <span>قراءة الكل</span>
@@ -236,7 +236,7 @@ export function StudentNotificationsView({
               type="button"
               onClick={onRefresh}
               aria-label="تحديث الإشعارات"
-              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] hover:border-[#0E7C86]/55 px-2 text-[9.5px] sm:text-[10.5px] font-bold text-[#142B5F] dark:text-[#EDF5F5] transition-colors cursor-pointer whitespace-nowrap"
+              className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 dark:hover:bg-[#152E56] hover:border-[#0E7C86]/55 px-2 text-[11px] sm:text-[11.5px] font-bold text-[#142B5F] dark:text-[#EDF5F5] transition-colors cursor-pointer whitespace-nowrap"
             >
               <RefreshCw className="h-3 w-3 shrink-0 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
               <span>تحديث</span>
@@ -260,7 +260,7 @@ export function StudentNotificationsView({
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-[#142B5F]/15 dark:border-[#7EAEE5]/28 bg-white dark:bg-[#10264A] px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-[#F1F5F9]"
+          className="rounded-xl border border-[#142B5F]/15 dark:border-[#7EAEE5]/28 bg-white dark:bg-[#10264A] px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-[#F1F5F9]"
         >
           <span>{error}</span>
           {failedMarkReadIds.length > 0 && (
@@ -268,7 +268,7 @@ export function StudentNotificationsView({
               type="button"
               disabled={Boolean(reading)}
               onClick={() => void markAllRead(failedMarkReadIds)}
-              className="rounded-lg bg-[#0E7C86] px-2.5 py-1 text-[10px] font-bold text-white cursor-pointer disabled:opacity-50"
+              className="rounded-lg bg-[#0E7C86] px-2.5 py-1 text-[11.5px] font-bold text-white cursor-pointer disabled:opacity-50"
             >
               إعادة محاولة الفاشلة ({failedMarkReadIds.length})
             </button>
@@ -288,7 +288,7 @@ export function StudentNotificationsView({
             <button
               type="button"
               onClick={onRefresh}
-              className="mn-workspace-btn-sm mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 px-3.5 text-[10.5px] font-bold text-white shadow-2xs cursor-pointer"
+              className="mn-workspace-btn-sm mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 px-3.5 text-[12px] font-bold text-white shadow-2xs cursor-pointer"
             >
               <RefreshCw className="h-3 w-3 text-white" />
               <span>إعادة المحاولة</span>
@@ -312,7 +312,7 @@ export function StudentNotificationsView({
               <button
                 type="button"
                 onClick={() => setFilterMode('ALL')}
-                className="mn-workspace-btn-sm mt-2.5 inline-flex items-center justify-center rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 px-3.5 text-[10.5px] font-bold text-white transition-opacity cursor-pointer"
+                className="mn-workspace-btn-sm mt-2.5 inline-flex items-center justify-center rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 px-3.5 text-[12px] font-bold text-white transition-opacity cursor-pointer"
               >
                 <span>عرض جميع الإشعارات</span>
               </button>
@@ -354,11 +354,11 @@ export function StudentNotificationsView({
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
-                          <h4 className="text-[10.5px] sm:text-[12px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] break-words">
+                          <h4 className="text-[12px] sm:text-[12px] font-bold leading-snug text-[#142B5F] dark:text-[#F1F5F9] break-words">
                             {item.title}
                           </h4>
                           <span
-                            className={`shrink-0 text-[9.5px] sm:text-[10px] font-bold whitespace-nowrap ${
+                            className={`shrink-0 text-[11px] sm:text-[11.5px] font-bold whitespace-nowrap ${
                               isUnread
                                 ? 'text-[#0E7C86] dark:text-[#38C6D4]'
                                 : 'text-[#5C707C] dark:text-[#9BB4C7]'
@@ -367,7 +367,7 @@ export function StudentNotificationsView({
                             {isUnread ? 'جديد' : 'مقروء'}
                           </span>
                         </div>
-                        <p className="mt-0.5 text-[10px] sm:text-[11px] font-medium leading-relaxed text-[#5C707C] dark:text-[#9BB4C7]">
+                        <p className="mt-0.5 text-[11.5px] sm:text-[12px] font-medium leading-relaxed text-[#5C707C] dark:text-[#9BB4C7]">
                           {item.message}
                         </p>
                       </div>
@@ -375,7 +375,7 @@ export function StudentNotificationsView({
                   </div>
 
                   <div className="mt-2 pt-2 border-t border-[#142B5F]/8 dark:border-[#7EAEE5]/22 flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1 text-[9.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] tabular-nums whitespace-nowrap">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] tabular-nums whitespace-nowrap">
                       <Clock3 className="w-3 h-3 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
                       <time>
                         {Number.isNaN(occurred.getTime())
@@ -393,13 +393,13 @@ export function StudentNotificationsView({
                           type="button"
                           disabled={Boolean(reading)}
                           onClick={() => void markRead(item.id)}
-                          className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-white hover:bg-[#F6F8FA] dark:bg-[#10264A] dark:hover:bg-[#152E56] hover:border-[#0E7C86]/55 px-2.5 text-[10px] font-bold text-[#142B5F] dark:text-[#EDF5F5] transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                          className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-white hover:bg-[#F6F8FA] dark:bg-[#10264A] dark:hover:bg-[#152E56] hover:border-[#0E7C86]/55 px-2.5 text-[11.5px] font-bold text-[#142B5F] dark:text-[#EDF5F5] transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
                         >
                           <CheckCircle2 className="w-3 h-3 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
                           <span>{reading === item.id ? 'جارٍ الحفظ…' : 'تحديد كمقروء'}</span>
                         </button>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[9.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
                           <Check className="w-3 h-3 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
                           <span>تم الاطلاع</span>
                         </span>
@@ -409,7 +409,7 @@ export function StudentNotificationsView({
                         <button
                           type="button"
                           onClick={onOpenMessages}
-                          className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 px-2.5 text-[10px] font-bold text-white shadow-2xs transition-opacity whitespace-nowrap cursor-pointer"
+                          className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 px-2.5 text-[11.5px] font-bold text-white shadow-2xs transition-opacity whitespace-nowrap cursor-pointer"
                         >
                           <span>فتح مراسلاتي</span>
                           <ArrowUpLeft className="h-3 w-3 text-white shrink-0" aria-hidden="true" />
@@ -420,7 +420,7 @@ export function StudentNotificationsView({
                           onClick={() => {
                             if (isUnread) void markRead(item.id);
                           }}
-                          className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 px-2.5 text-[10px] font-bold text-white shadow-2xs transition-opacity whitespace-nowrap"
+                          className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 px-2.5 text-[11.5px] font-bold text-white shadow-2xs transition-opacity whitespace-nowrap"
                         >
                           <span>التفاصيل</span>
                           <ArrowUpLeft className="h-3 w-3 text-white shrink-0" aria-hidden="true" />

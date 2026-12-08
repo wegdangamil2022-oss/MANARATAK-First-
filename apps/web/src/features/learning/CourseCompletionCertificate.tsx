@@ -64,8 +64,8 @@ export function CourseCompletionCertificate({
       'Completion recorded; your signed certificate and QR verification code are being issued…',
     ),
     ACTIVE: tr(
-      'مبارك! شهادتك الرسمية فعّالة وموثّقة ومتاحة للعرض والطباعة وفي حساب الطالب.',
-      'Congratulations! Your official verified certificate is active and ready to view, print, or access in your student account.',
+      'مبارك! شهادتك الرسمية فعّالة وموثّقة ومتاحة للمعاينة والتنزيل المباشر بصيغة PDF وفي حساب الطالب.',
+      'Congratulations! Your official verified certificate is active and ready to preview, download directly as PDF, or access in your student account.',
     ),
     REVOKED: tr(
       'الشهادة مبطلة. راجع التفاصيل في حسابك.',
@@ -92,60 +92,61 @@ export function CourseCompletionCertificate({
     >
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-[#142B5F] via-[#DFC276] to-[#0E7C86]"
+        className="pointer-events-none absolute top-0 inset-x-0 h-[3px] bg-[#142B5F]"
       />
 
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div className="flex items-start gap-2.5">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#142B5F] via-[#153B75] to-[#0E7C86] text-[#DFC276] shadow-sm">
-            {issued ? <CheckCircle2 className="h-5 w-5" /> : <Award className="h-5 w-5" />}
-          </span>
-          <div className="text-start">
-            <h2 className="text-[13.5px] sm:text-[15px] font-extrabold text-[#142B5F] dark:text-[#F1F5F9]">
+      <div className="space-y-3.5 pt-0.5">
+        <div className="space-y-2.5">
+          <div className="flex items-center gap-3">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#142B5F] text-[#DFC276] shadow-sm">
+              {issued ? <CheckCircle2 className="h-5 w-5" /> : <Award className="h-5 w-5" />}
+            </span>
+            <h2 className="text-[14.5px] sm:text-[16px] font-extrabold leading-snug text-[#142B5F] dark:text-[#F1F5F9]">
               {issued ? tr('شهادتك الرسمية جاهزة!', 'Your Official Certificate Is Ready!') : tr('اكتملت الدورة', 'Course Completed')}
             </h2>
-            <p role="status" className="mt-0.5 text-[11px] sm:text-[12px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
-              {loading && !state
-                ? tr('جارٍ قراءة حالة الشهادة…', 'Reading certificate status…')
-                : error
-                  ? tr(
-                      'تعذرت قراءة حالة الشهادة؛ لا يمكن تأكيد الإصدار الآن.',
-                      'Certificate status is unavailable; issuance cannot be confirmed.',
-                    )
-                  : state
-                    ? labels[state.status] ?? tr('راجع حالة الشهادة في حسابك.', 'Review the certificate status in your account.')
-                    : ''}
-            </p>
           </div>
+
+          <p role="status" className="text-[11.5px] sm:text-[12.5px] font-medium leading-relaxed text-[#5C707C] dark:text-[#9BB4C7]">
+            {loading && !state
+              ? tr('جارٍ قراءة حالة الشهادة…', 'Reading certificate status…')
+              : error
+                ? tr(
+                    'تعذرت قراءة حالة الشهادة؛ لا يمكن تأكيد الإصدار الآن.',
+                    'Certificate status is unavailable; issuance cannot be confirmed.',
+                  )
+                : state
+                  ? labels[state.status] ?? tr('راجع حالة الشهادة في حسابك.', 'Review the certificate status in your account.')
+                  : ''}
+          </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className={`grid gap-2 ${verifyPath ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2'}`}>
           <button
             type="button"
             disabled={loading}
             onClick={() => void load()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#142B5F]/15 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-1.5 text-[11px] font-bold text-[#142B5F] dark:text-[#EDF5F5] hover:border-[#0E7C86]/50 cursor-pointer disabled:opacity-50"
+            className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl border border-[#142B5F]/15 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2 text-[11px] sm:text-[11.5px] font-bold text-[#142B5F] dark:text-[#EDF5F5] hover:border-[#0E7C86]/50 transition-colors cursor-pointer disabled:opacity-50"
           >
-            <RefreshCw className={`h-3.5 w-3.5 text-[#0E7C86] ${loading ? 'animate-spin' : ''}`} />
-            <span>{tr('تحديث الحالة', 'Refresh')}</span>
+            <RefreshCw className={`h-3.5 w-3.5 shrink-0 text-[#0E7C86] ${loading ? 'animate-spin' : ''}`} />
+            <span className="truncate">{tr('تحديث الحالة', 'Refresh')}</span>
           </button>
 
           {verifyPath && (
             <Link
               to={verifyPath}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#0E7C86]/35 bg-[#DDEFF2]/55 dark:bg-[#0E7C86]/20 px-3 py-1.5 text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:opacity-90"
+              className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl border border-[#0E7C86]/35 bg-[#DDEFF2]/55 dark:bg-[#0E7C86]/20 px-3 py-2 text-[11px] sm:text-[11.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:opacity-90 transition-opacity"
             >
-              <ShieldCheck className="h-3.5 w-3.5" />
-              <span>{tr('صفحة التحقق (QR)', 'QR Verification')}</span>
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{tr('صفحة التحقق (QR)', 'QR Verification')}</span>
             </Link>
           )}
 
           <Link
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-l from-[#142B5F] via-[#153B75] to-[#0E7C86] px-3.5 py-1.5 text-[11px] font-bold text-white hover:opacity-95"
+            className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-l from-[#142B5F] via-[#153B75] to-[#0E7C86] px-3.5 py-2 text-[11px] sm:text-[11.5px] font-bold text-white hover:opacity-95 transition-opacity ${verifyPath ? 'col-span-2 sm:col-span-1' : ''}`}
             to={`/${locale}/student?tab=LEARNING#certificates`}
           >
-            <Award className="h-3.5 w-3.5 text-[#DFC276]" />
-            <span>{tr('شهاداتي في حساب الطالب', 'My Certificates')}</span>
+            <Award className="h-3.5 w-3.5 shrink-0 text-[#DFC276]" />
+            <span className="truncate">{tr('شهاداتي في حساب الطالب', 'My Certificates')}</span>
           </Link>
         </div>
       </div>

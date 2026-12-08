@@ -270,6 +270,14 @@ const router = createBrowserRouter([
         element: <PublicTemplateApp />,
       },
       {
+        path: 'channels',
+        element: <PublicTemplateApp />,
+      },
+      {
+        path: 'notifications',
+        element: <PublicTemplateApp />,
+      },
+      {
         path: 'tracker',
         element: <PublicTemplateApp />,
       },

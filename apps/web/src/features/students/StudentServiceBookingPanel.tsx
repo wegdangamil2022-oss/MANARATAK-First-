@@ -159,14 +159,14 @@ export function StudentServiceBookingPanel({ requestId }: { requestId: string })
       </div>
 
       {notice && (
-        <p role="status" className="rounded-xl border border-[#0E7C86]/25 dark:border-[#38C6D4]/25 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2 text-[10.5px] font-semibold leading-relaxed text-[#0E7C86] dark:text-[#38C6D4]">
+        <p role="status" className="rounded-xl border border-[#0E7C86]/25 dark:border-[#38C6D4]/25 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2 text-[12px] font-semibold leading-relaxed text-[#0E7C86] dark:text-[#38C6D4]">
           {notice}
         </p>
       )}
 
       {packages.length > 0 && (
         <div className="space-y-2">
-          <label className="block text-[10.5px] sm:text-[11px] font-bold text-[#142B5F] dark:text-[#F1F5F9]">
+          <label className="block text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-[#F1F5F9]">
             {label('الخدمة أو الباقة', 'Service or package')}
             <select
               value={packageId}
@@ -191,7 +191,7 @@ export function StudentServiceBookingPanel({ requestId }: { requestId: string })
               type="button"
               disabled={busy}
               onClick={() => void more('packages')}
-              className="mn-workspace-btn-sm inline-flex items-center rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 px-3 text-[10.5px] font-bold text-[#142B5F] dark:text-[#EDF5F5] disabled:opacity-50 cursor-pointer"
+              className="mn-workspace-btn-sm inline-flex items-center rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 px-3 text-[12px] font-bold text-[#142B5F] dark:text-[#EDF5F5] disabled:opacity-50 cursor-pointer"
             >
               {label('المزيد من الباقات', 'More packages')}
             </button>
@@ -208,7 +208,7 @@ export function StudentServiceBookingPanel({ requestId }: { requestId: string })
                 {item.quantity}
               </legend>
               {item.inputSchema.map((field) => (
-                <label key={field.key} className="block text-[10.5px] font-semibold text-[#142B5F] dark:text-[#DCE7F0]">
+                <label key={field.key} className="block text-[12px] font-semibold text-[#142B5F] dark:text-[#DCE7F0]">
                   {field.key}
                   <input
                     type={
@@ -254,7 +254,7 @@ export function StudentServiceBookingPanel({ requestId }: { requestId: string })
               ))}
             </fieldset>
           ))}
-          <label className="flex items-start gap-2 rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-2.5 text-[10.5px] font-semibold leading-relaxed text-[#142B5F] dark:text-[#DCE7F0] cursor-pointer">
+          <label className="flex items-start gap-2 rounded-xl border border-[#142B5F]/10 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-2.5 text-[12px] font-semibold leading-relaxed text-[#142B5F] dark:text-[#DCE7F0] cursor-pointer">
             <input
               className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-[#0E7C86]"
               type="checkbox"
@@ -276,7 +276,7 @@ export function StudentServiceBookingPanel({ requestId }: { requestId: string })
               type="button"
               key={slot.id}
               disabled={busy || Boolean(selected && !consent)}
-              className="mn-workspace-btn-sm rounded-lg border border-[#0E7C86]/30 dark:border-[#38C6D4]/32 bg-[#F6F8FA] hover:bg-gradient-to-l hover:from-[#142B5F] hover:via-[#133A6A] hover:to-[#0E7C86] hover:border-transparent dark:bg-[#0B1529]/70 px-3 text-[10.5px] font-bold text-[#142B5F] hover:text-white dark:text-[#EDF5F5] transition-all disabled:opacity-50 cursor-pointer tabular-nums"
+              className="mn-workspace-btn-sm rounded-lg border border-[#0E7C86]/30 dark:border-[#38C6D4]/32 bg-[#F6F8FA] hover:bg-gradient-to-l hover:from-[#142B5F] hover:via-[#133A6A] hover:to-[#0E7C86] hover:border-transparent dark:bg-[#0B1529]/70 px-3 text-[12px] font-bold text-[#142B5F] hover:text-white dark:text-[#EDF5F5] transition-all disabled:opacity-50 cursor-pointer tabular-nums"
               onClick={() => void book(slot.id)}
             >
               {new Date(slot.startsAt).toLocaleString(language, { timeZone: slot.timezone })} —{' '}
@@ -291,7 +291,7 @@ export function StudentServiceBookingPanel({ requestId }: { requestId: string })
           type="button"
           disabled={busy}
           onClick={() => void more('slots')}
-          className="mn-workspace-btn-sm rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 px-3 text-[10.5px] font-bold text-[#142B5F] dark:text-[#EDF5F5] disabled:opacity-50 cursor-pointer"
+          className="mn-workspace-btn-sm rounded-lg border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] hover:bg-white dark:bg-[#0B1529]/70 px-3 text-[12px] font-bold text-[#142B5F] dark:text-[#EDF5F5] disabled:opacity-50 cursor-pointer"
         >
           {label('المزيد من المواعيد', 'More availability')}
         </button>

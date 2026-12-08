@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Printer, Download } from 'lucide-react';
+import { Download, Loader2 } from 'lucide-react';
 import {
   renderOfficialCertificateHtml,
   type OfficialCertificateInput,
 } from '@manaratak/shared';
+import { downloadOfficialCertificatePdf } from './certificatePdfExport';
 
 const CERT_WIDTH = 1404;
 const CERT_HEIGHT = 993;
@@ -24,10 +25,15 @@ export function OfficialCertificateViewer({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const [scale, setScale] = useState(0.5);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [downloadError, setDownloadError] = useState('');
 
+  const basePath = `${(import.meta.env.BASE_URL || '/').replace(/\/?$/, '/')}assets/certificate/`;
   const resolvedAssetBase =
     assetBaseUrl ??
-    `${(import.meta.env.BASE_URL || '/').replace(/\/?$/, '/')}assets/certificate/`;
+    (typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null'
+      ? `${window.location.origin}${basePath}`
+      : basePath);
 
   const html = useMemo(
     () =>
@@ -74,19 +80,24 @@ export function OfficialCertificateViewer({
     return () => observer.disconnect();
   }, []);
 
-  const handlePrint = () => {
-    iframeRef.current?.contentWindow?.focus();
-    iframeRef.current?.contentWindow?.print();
-  };
-
-  const handleDownloadHtml = () => {
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = `${data.certificateNumber || 'manaratak-certificate'}.html`;
-    anchor.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 10000);
+  const handleDownloadPdf = async () => {
+    if (downloadingPdf) return;
+    setDownloadingPdf(true);
+    setDownloadError('');
+    try {
+      await downloadOfficialCertificatePdf({
+        ...data,
+        assetBaseUrl: resolvedAssetBase,
+      });
+    } catch {
+      setDownloadError(
+        locale === 'ar'
+          ? 'تعذر تجهيز ملف الشهادة PDF حالياً. حاول مرة أخرى.'
+          : 'Unable to generate certificate PDF right now. Please try again.',
+      );
+    } finally {
+      setDownloadingPdf(false);
+    }
   };
 
   const ar = locale === 'ar';
@@ -95,6 +106,7 @@ export function OfficialCertificateViewer({
     <div className={`space-y-3 ${className}`}>
       <div
         ref={containerRef}
+        dir="ltr"
         className="relative w-full overflow-hidden rounded-xl border border-[#142B5F]/15 bg-white shadow-md"
         style={{ height: `${Math.round(CERT_HEIGHT * scale)}px` }}
       >
@@ -108,8 +120,11 @@ export function OfficialCertificateViewer({
                 : 'Official Manaratak Certificate'
           }
           srcDoc={html}
-          sandbox="allow-same-origin allow-modals"
+          sandbox="allow-same-origin"
           style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
             width: `${CERT_WIDTH}px`,
             height: `${CERT_HEIGHT}px`,
             transform: `scale(${scale})`,
@@ -121,23 +136,35 @@ export function OfficialCertificateViewer({
       </div>
 
       {showActions && (
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={handlePrint}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#142B5F] px-3 py-1.5 text-xs font-bold text-white hover:opacity-95 cursor-pointer"
-          >
-            <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{ar ? 'طباعة / حفظ PDF' : 'Print / Save PDF'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleDownloadHtml}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#0E7C86]/30 bg-white px-3 py-1.5 text-xs font-bold text-[#142B5F] hover:bg-[#F6F8FA] cursor-pointer"
-          >
-            <Download className="h-3.5 w-3.5 text-[#0E7C86]" aria-hidden="true" />
-            <span>{ar ? 'تنزيل القالب HTML' : 'Download HTML'}</span>
-          </button>
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={downloadingPdf}
+              onClick={() => void handleDownloadPdf()}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#142B5F] hover:bg-[#1a3778] px-4 py-2 text-xs font-bold text-white shadow-xs transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60"
+            >
+              {downloadingPdf ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <Download className="h-3.5 w-3.5 text-[#DFC276]" aria-hidden="true" />
+              )}
+              <span>
+                {downloadingPdf
+                  ? ar
+                    ? 'جارٍ تنزيل الشهادة PDF…'
+                    : 'Downloading PDF…'
+                  : ar
+                    ? 'تنزيل الشهادة PDF'
+                    : 'Download Certificate PDF'}
+              </span>
+            </button>
+          </div>
+          {downloadError && (
+            <p role="alert" className="text-[11px] font-bold text-rose-600 dark:text-rose-300">
+              {downloadError}
+            </p>
+          )}
         </div>
       )}
     </div>

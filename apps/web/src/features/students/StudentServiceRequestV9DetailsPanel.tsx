@@ -137,7 +137,7 @@ export function StudentServiceRequestV9DetailsPanel({
     <div className="space-y-3">
       {/* Execution Stage Stepper */}
       <div className="rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-3 space-y-2">
-        <div className="flex items-center justify-between gap-2 text-[10.5px] font-bold text-[#142B5F] dark:text-white">
+        <div className="flex items-center justify-between gap-2 text-[12px] font-bold text-[#142B5F] dark:text-white">
           <span>مراحل تنفيذ الطلب</span>
           {isCancelled && <span className="text-rose-700 dark:text-rose-300">تم إلغاء الطلب</span>}
         </div>
@@ -148,7 +148,7 @@ export function StudentServiceRequestV9DetailsPanel({
             return (
               <li
                 key={st.key}
-                className={`rounded-lg border px-2 py-1.5 text-center text-[9.5px] font-bold ${
+                className={`rounded-lg border px-2 py-1.5 text-center text-[11px] font-bold ${
                   current
                     ? 'border-[#0E7C86] bg-[#0E7C86] text-white'
                     : done
@@ -164,7 +164,7 @@ export function StudentServiceRequestV9DetailsPanel({
       </div>
 
       {loading && (
-        <div className="flex items-center gap-1.5 text-[10.5px] font-semibold text-[#5C707C]">
+        <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[#5C707C]">
           <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0E7C86]" />
           <span>جارٍ تحميل عرض السعر والخدمات الفرعية والمستندات المرتبطة...</span>
         </div>
@@ -182,7 +182,7 @@ export function StudentServiceRequestV9DetailsPanel({
                 مرتبط بملف {OPPORTUNITY_KIND_AR[details.applicationLink.opportunityKind] || 'تقديم أكاديمي'}
                 {details.applicationLink.opportunityTitle ? ` — ${details.applicationLink.opportunityTitle}` : ''} في «رحلتي الدراسية»
               </p>
-              <p className="text-[9.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+              <p className="text-[11px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
                 تبقى حالة التقديم الأكاديمي مستقلة عن حالة طلب الخدمة ({details.applicationLink.tracker?.stage || 'نشط'})
                 {details.applicationLink.cycleId ? ` · الدورة: ${details.applicationLink.cycleId}` : ''}.
               </p>
@@ -192,7 +192,7 @@ export function StudentServiceRequestV9DetailsPanel({
             <button
               type="button"
               onClick={onOpenJourney}
-              className="rounded-lg bg-[#142B5F] px-2.5 py-1 text-[10px] font-bold text-white cursor-pointer"
+              className="rounded-lg bg-[#142B5F] px-2.5 py-1 text-[11.5px] font-bold text-white cursor-pointer"
             >
               فتح تقديماتي
             </button>
@@ -208,7 +208,7 @@ export function StudentServiceRequestV9DetailsPanel({
               <CreditCard className="h-4 w-4 text-[#0E7C86]" aria-hidden="true" />
               <span>عرض السعر التفصيلي (الإصدار v{details.activeQuote.version})</span>
             </div>
-            <span className="rounded-full bg-[#142B5F] px-2.5 py-0.5 text-[9.5px] font-bold text-white">
+            <span className="rounded-full bg-[#142B5F] px-2.5 py-0.5 text-[11px] font-bold text-white">
               {details.activeQuote.status === 'ACCEPTED'
                 ? 'معتمد منك'
                 : details.activeQuote.status === 'DECLINED'
@@ -217,7 +217,7 @@ export function StudentServiceRequestV9DetailsPanel({
             </span>
           </div>
 
-          <div className="grid grid-cols-3 gap-1.5 text-[10px]">
+          <div className="grid grid-cols-3 gap-1.5 text-[11.5px]">
             <div className="rounded-lg bg-white dark:bg-[#0B1529] p-2 border border-[#142B5F]/10">
               <span className="block text-[#5C707C]">رسوم منارتك</span>
               <strong className="text-[#142B5F] dark:text-white tabular-nums">
@@ -239,7 +239,7 @@ export function StudentServiceRequestV9DetailsPanel({
           </div>
 
           {details.activeQuote.lineItems?.length > 0 && (
-            <ul className="space-y-1 text-[10px]">
+            <ul className="space-y-1 text-[11.5px]">
               {details.activeQuote.lineItems.map((li, idx) => (
                 <li
                   key={idx}
@@ -247,7 +247,7 @@ export function StudentServiceRequestV9DetailsPanel({
                 >
                   <span className="font-semibold text-[#142B5F] dark:text-white">
                     {li.label}{' '}
-                    <span className="text-[9px] text-[#5C707C]">
+                    <span className="text-[11px] text-[#5C707C]">
                       ({li.kind === 'EXTERNAL_FEE' ? 'رسوم خارجية' : 'رسوم منارتك'})
                     </span>
                   </span>
@@ -260,16 +260,16 @@ export function StudentServiceRequestV9DetailsPanel({
           )}
 
           {details.activeQuote.notes && (
-            <p className="text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+            <p className="text-[11.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
               {details.activeQuote.notes}
             </p>
           )}
 
           {decisionMsg && (
-            <p className="text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">{decisionMsg}</p>
+            <p className="text-[12px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">{decisionMsg}</p>
           )}
           {decisionErr && (
-            <p role="alert" className="text-[10.5px] font-bold text-rose-700 dark:text-rose-300">
+            <p role="alert" className="text-[12px] font-bold text-rose-700 dark:text-rose-300">
               {decisionErr}
             </p>
           )}
@@ -280,7 +280,7 @@ export function StudentServiceRequestV9DetailsPanel({
                 type="button"
                 disabled={deciding}
                 onClick={() => void handleQuoteDecision(details.activeQuote!.id, 'ACCEPTED')}
-                className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] hover:bg-[#142B5F] px-3 text-[10.5px] font-bold text-white cursor-pointer disabled:opacity-50"
+                className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] hover:bg-[#142B5F] px-3 text-[12px] font-bold text-white cursor-pointer disabled:opacity-50"
               >
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 <span>الموافقة على عرض السعر</span>
@@ -289,7 +289,7 @@ export function StudentServiceRequestV9DetailsPanel({
                 type="button"
                 disabled={deciding}
                 onClick={() => void handleQuoteDecision(details.activeQuote!.id, 'DECLINED')}
-                className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-rose-300 bg-white dark:bg-[#0B1529] px-3 text-[10.5px] font-bold text-rose-700 dark:text-rose-300 cursor-pointer disabled:opacity-50"
+                className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-rose-300 bg-white dark:bg-[#0B1529] px-3 text-[12px] font-bold text-rose-700 dark:text-rose-300 cursor-pointer disabled:opacity-50"
               >
                 <XCircle className="h-3.5 w-3.5" />
                 <span>رفض العرض</span>
@@ -310,11 +310,11 @@ export function StudentServiceRequestV9DetailsPanel({
             {details.subItems.map((sub) => (
               <div
                 key={sub.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#142B5F]/10 bg-white dark:bg-[#10264A] px-2.5 py-2 text-[10.5px]"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#142B5F]/10 bg-white dark:bg-[#10264A] px-2.5 py-2 text-[12px]"
               >
                 <div>
                   <strong className="text-[#142B5F] dark:text-white">{sub.serviceTitle}</strong>
-                  <span className="block text-[9.5px] text-[#5C707C] dark:text-[#9BB4C7]">
+                  <span className="block text-[11px] text-[#5C707C] dark:text-[#9BB4C7]">
                     الحالة: {SUB_ITEM_STATUS_AR[sub.status] || sub.status} · التسعير:{' '}
                     {SUB_ITEM_PRICING_AR[sub.pricingMode] || sub.pricingMode}
                     {sub.externalFeeMinor > 0
@@ -322,7 +322,7 @@ export function StudentServiceRequestV9DetailsPanel({
                       : ''}
                   </span>
                   {sub.deliverable && (
-                    <span className="mt-0.5 inline-block rounded bg-[#0E7C86]/12 px-1.5 py-0.5 text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+                    <span className="mt-0.5 inline-block rounded bg-[#0E7C86]/12 px-1.5 py-0.5 text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
                       مخرج مسلَّم: {sub.deliverable.filename} (v{sub.deliverable.version})
                     </span>
                   )}
@@ -351,12 +351,12 @@ export function StudentServiceRequestV9DetailsPanel({
               return (
                 <div
                   key={rev.id}
-                  className="flex flex-wrap items-start justify-between gap-2 rounded-lg border border-[#142B5F]/10 bg-white dark:bg-[#10264A] px-2.5 py-2 text-[10.5px]"
+                  className="flex flex-wrap items-start justify-between gap-2 rounded-lg border border-[#142B5F]/10 bg-white dark:bg-[#10264A] px-2.5 py-2 text-[12px]"
                 >
                   <div className="min-w-0">
                     <strong className="text-[#142B5F] dark:text-white">{rev.requirementLabel}</strong>
                     {rev.documentTitle && (
-                      <p className="mt-0.5 text-[9.5px] text-[#5C707C] dark:text-[#9BB4C7]">
+                      <p className="mt-0.5 text-[11px] text-[#5C707C] dark:text-[#9BB4C7]">
                         المستند المربوط: {rev.documentTitle}
                         {rev.documentVersion ? ` (v${rev.documentVersion})` : ''}
                         {rev.documentValidityStatus === 'EXPIRED' ? ' · منتهي الصلاحية' : ''}
@@ -364,12 +364,12 @@ export function StudentServiceRequestV9DetailsPanel({
                       </p>
                     )}
                     {rev.reviewReason && (
-                      <p className="mt-0.5 text-[9.5px] font-medium text-amber-800 dark:text-amber-200">
+                      <p className="mt-0.5 text-[11px] font-medium text-amber-800 dark:text-amber-200">
                         ملاحظة المراجع: {rev.reviewReason}
                       </p>
                     )}
                   </div>
-                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[9.5px] font-bold ${badge.cls}`}>
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${badge.cls}`}>
                     {badge.label}
                   </span>
                 </div>

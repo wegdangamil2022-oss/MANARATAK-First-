@@ -526,8 +526,8 @@ export function CertificateVerificationPage() {
                       <div className="flex items-center justify-between gap-2 mb-3">
                         <p className="text-[10.5px] sm:text-[11.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
                           {isAr
-                            ? 'معاينة طبق الأصل لقالب الشهادة الرسمي مع إمكانية الطباعة أو الحفظ بصيغة PDF.'
-                            : 'Official A4 certificate layout ready for viewing, printing, or saving as PDF.'}
+                            ? 'معاينة طبق الأصل لقالب الشهادة الرسمي مع إمكانية تنزيلها مباشرة بصيغة PDF.'
+                            : 'Official A4 certificate layout ready for viewing or direct PDF download.'}
                         </p>
                         <button
                           type="button"

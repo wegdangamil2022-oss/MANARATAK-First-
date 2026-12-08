@@ -150,7 +150,7 @@ export function StudentServiceDeliverablesSection({
             <h4 className="text-[11.5px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white">
               مخرجات الخدمة واستلام الملفات
             </h4>
-            <p className="text-[9.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+            <p className="text-[11px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
               يعرض فقط الملفات والمخرجات المسلمة رسمياً من فريق منارتك
             </p>
           </div>
@@ -166,25 +166,25 @@ export function StudentServiceDeliverablesSection({
       </div>
 
       {error && (
-        <div role="alert" className="rounded-lg border border-rose-300/60 bg-rose-50/80 dark:bg-rose-950/30 px-2.5 py-1.5 text-[10.5px] font-bold text-rose-800 dark:text-rose-200">
+        <div role="alert" className="rounded-lg border border-rose-300/60 bg-rose-50/80 dark:bg-rose-950/30 px-2.5 py-1.5 text-[12px] font-bold text-rose-800 dark:text-rose-200">
           {error}
         </div>
       )}
 
       {feedback && (
-        <div className="rounded-lg border border-[#0E7C86]/35 bg-[#0E7C86]/10 px-2.5 py-1.5 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+        <div className="rounded-lg border border-[#0E7C86]/35 bg-[#0E7C86]/10 px-2.5 py-1.5 text-[12px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
           {feedback}
         </div>
       )}
 
       {loading ? (
-        <div className="py-4 flex items-center justify-center gap-2 text-[10.5px] font-bold text-[#5C707C]">
+        <div className="py-4 flex items-center justify-center gap-2 text-[12px] font-bold text-[#5C707C]">
           <Loader2 className="h-4 w-4 animate-spin text-[#0E7C86]" />
           <span>جارٍ التحقق من المخرجات المتاحة...</span>
         </div>
       ) : deliverables.length === 0 && legacyItems.length === 0 ? (
         <div className="rounded-lg border border-dashed border-[#142B5F]/15 dark:border-[#7EAEE5]/25 bg-white/80 dark:bg-[#10264A]/60 p-3 text-center">
-          <p className="text-[10.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
+          <p className="text-[12px] font-semibold text-[#5C707C] dark:text-[#9BB4C7]">
             لا توجد مخرجات أو ملفات مسلّمة رسمياً لهذا الطلب بعد. ستظهر هنا فور رفعها ونشرها من فريق منارتك.
           </p>
         </div>
@@ -197,7 +197,7 @@ export function StudentServiceDeliverablesSection({
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-1.5 text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
                     <span>إصدار v{item.version}</span>
                     <span>·</span>
                     <span>{item.artifactType}</span>
@@ -212,12 +212,12 @@ export function StudentServiceDeliverablesSection({
                     {item.filename}
                   </h5>
                   {item.notes && (
-                    <p className="mt-0.5 text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+                    <p className="mt-0.5 text-[11.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
                       {item.notes}
                     </p>
                   )}
                   {item.sessionDetails && (
-                    <div className="mt-1.5 rounded-lg border border-[#0E7C86]/25 bg-white dark:bg-[#0B1529] p-2 space-y-1 text-[10px]">
+                    <div className="mt-1.5 rounded-lg border border-[#0E7C86]/25 bg-white dark:bg-[#0B1529] p-2 space-y-1 text-[11.5px]">
                       <p className="font-bold text-[#142B5F] dark:text-white inline-flex items-center gap-1">
                         <CalendarClock className="h-3.5 w-3.5 text-[#0E7C86]" />
                         <span>تفاصيل الجلسة / المخرج التفاعلي</span>
@@ -252,7 +252,7 @@ export function StudentServiceDeliverablesSection({
                         )}
                     </div>
                   )}
-                  <span className="mt-1 block text-[9.5px] text-[#5C707C] dark:text-[#9BB4C7]">
+                  <span className="mt-1 block text-[11px] text-[#5C707C] dark:text-[#9BB4C7]">
                     تاريخ التسليم:{' '}
                     {new Date(item.deliveredAt).toLocaleDateString('ar', {
                       year: 'numeric',
@@ -263,17 +263,17 @@ export function StudentServiceDeliverablesSection({
                 </div>
 
                 {item.receiptConfirmedAt ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#0E7C86]/15 px-2.5 py-1 text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#0E7C86]/15 px-2.5 py-1 text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
                     <CheckCircle2 className="h-3 w-3" />
                     <span>تم تأكيد الاستلام</span>
                   </span>
                 ) : item.revisionRequestedAt ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 dark:bg-amber-950/50 px-2.5 py-1 text-[9.5px] font-bold text-amber-800 dark:text-amber-300">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 dark:bg-amber-950/50 px-2.5 py-1 text-[11px] font-bold text-amber-800 dark:text-amber-300">
                     <MessageSquareWarning className="h-3 w-3" />
                     <span>بانتظار مراجعة التصحيح</span>
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#142B5F] px-2.5 py-1 text-[9.5px] font-bold text-white">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#142B5F] px-2.5 py-1 text-[11px] font-bold text-white">
                     <span>جاهز للاستلام</span>
                   </span>
                 )}
@@ -285,7 +285,7 @@ export function StudentServiceDeliverablesSection({
                     type="button"
                     disabled={busyId === item.id}
                     onClick={() => void handleDownload(item)}
-                    className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] hover:bg-[#142B5F] px-2.5 text-[10px] font-bold text-white cursor-pointer disabled:opacity-50"
+                    className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] hover:bg-[#142B5F] px-2.5 text-[11.5px] font-bold text-white cursor-pointer disabled:opacity-50"
                   >
                     <Download className="h-3 w-3" />
                     <span>عرض / تحميل آمن</span>
@@ -297,7 +297,7 @@ export function StudentServiceDeliverablesSection({
                     type="button"
                     disabled={busyId === item.id || Boolean(item.linkedDocumentId || linkedDocIds[item.id])}
                     onClick={() => void handleLinkToDocuments(item)}
-                    className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/30 bg-white dark:bg-[#0B1529] px-2.5 text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4] cursor-pointer disabled:opacity-60"
+                    className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#0E7C86]/30 bg-white dark:bg-[#0B1529] px-2.5 text-[11.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] cursor-pointer disabled:opacity-60"
                   >
                     <FolderPlus className="h-3 w-3" />
                     <span>
@@ -313,7 +313,7 @@ export function StudentServiceDeliverablesSection({
                     type="button"
                     disabled={busyId === item.id}
                     onClick={() => void handleConfirmReceipt(item)}
-                    className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-[#142B5F] hover:bg-[#0E7C86] px-2.5 text-[10px] font-bold text-white cursor-pointer disabled:opacity-50"
+                    className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-[#142B5F] hover:bg-[#0E7C86] px-2.5 text-[11.5px] font-bold text-white cursor-pointer disabled:opacity-50"
                   >
                     <CheckCircle2 className="h-3 w-3" />
                     <span>تأكيد الاستلام</span>
@@ -326,7 +326,7 @@ export function StudentServiceDeliverablesSection({
                     onClick={() =>
                       setRevisionOpenId((cur) => (cur === item.id ? null : item.id))
                     }
-                    className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#142B5F]/20 dark:border-white/20 bg-white dark:bg-[#0B1529] px-2.5 text-[10px] font-bold text-[#142B5F] dark:text-white cursor-pointer"
+                    className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#142B5F]/20 dark:border-white/20 bg-white dark:bg-[#0B1529] px-2.5 text-[11.5px] font-bold text-[#142B5F] dark:text-white cursor-pointer"
                   >
                     <MessageSquareWarning className="h-3 w-3 text-[#0E7C86]" />
                     <span>طلب تصحيح</span>
@@ -337,7 +337,7 @@ export function StudentServiceDeliverablesSection({
                   <button
                     type="button"
                     onClick={onOpenChat}
-                    className="mr-auto text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
+                    className="mr-auto text-[11.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
                   >
                     مراسلة منارتك
                   </button>
@@ -351,13 +351,13 @@ export function StudentServiceDeliverablesSection({
                     value={revisionReason}
                     onChange={(e) => setRevisionReason(e.target.value)}
                     placeholder="اكتب ملاحظتك أو التعديل المطلوب على هذا المخرج..."
-                    className="w-full rounded-lg border border-[#142B5F]/15 bg-white dark:bg-[#0B1529] px-2.5 py-1.5 text-[10.5px] font-medium text-[#142B5F] dark:text-white outline-none focus:border-[#0E7C86]"
+                    className="w-full rounded-lg border border-[#142B5F]/15 bg-white dark:bg-[#0B1529] px-2.5 py-1.5 text-[12px] font-medium text-[#142B5F] dark:text-white outline-none focus:border-[#0E7C86]"
                   />
                   <div className="flex items-center justify-end gap-1.5">
                     <button
                       type="button"
                       onClick={() => setRevisionOpenId(null)}
-                      className="rounded-lg px-2.5 py-1 text-[10px] font-bold text-[#5C707C] cursor-pointer"
+                      className="rounded-lg px-2.5 py-1 text-[11.5px] font-bold text-[#5C707C] cursor-pointer"
                     >
                       إلغاء
                     </button>
@@ -365,7 +365,7 @@ export function StudentServiceDeliverablesSection({
                       type="button"
                       disabled={busyId === item.id}
                       onClick={() => void handleRequestRevision(item)}
-                      className="rounded-lg bg-[#142B5F] px-3 py-1 text-[10px] font-bold text-white cursor-pointer disabled:opacity-50"
+                      className="rounded-lg bg-[#142B5F] px-3 py-1 text-[11.5px] font-bold text-white cursor-pointer disabled:opacity-50"
                     >
                       إرسال طلب التصحيح
                     </button>
@@ -384,7 +384,7 @@ export function StudentServiceDeliverablesSection({
                 <p className="text-[11px] font-bold text-[#142B5F] dark:text-white">
                   {leg.artifactType}
                 </p>
-                <span className="text-[9.5px] text-[#5C707C]">
+                <span className="text-[11px] text-[#5C707C]">
                   {new Date(leg.deliveredAt).toLocaleDateString('ar')}
                 </span>
               </div>
@@ -392,7 +392,7 @@ export function StudentServiceDeliverablesSection({
                 type="button"
                 disabled={busyId === leg.id}
                 onClick={() => void handleLegacyDownload(leg.id)}
-                className="rounded-lg bg-[#0E7C86] px-2.5 py-1 text-[10px] font-bold text-white cursor-pointer"
+                className="rounded-lg bg-[#0E7C86] px-2.5 py-1 text-[11.5px] font-bold text-white cursor-pointer"
               >
                 فتح الملف
               </button>

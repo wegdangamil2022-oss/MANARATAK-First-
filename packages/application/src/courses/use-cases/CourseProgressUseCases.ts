@@ -44,14 +44,13 @@ export class CourseProgressUseCases {
     lessonId: string,
   ) {
     const policy = normalizeCourseDeliveryPolicy(definition.course.optionalFields?.deliveryPolicy);
-    const progress =
+    const [progress, attempts] =
       policy.sequence === 'SEQUENTIAL'
-        ? await this.progressRepository.listLessonProgress(definition.course.id, studentId)
-        : [];
-    const attempts =
-      policy.sequence === 'SEQUENTIAL'
-        ? await this.progressRepository.listQuizAttempts(definition.course.id, studentId)
-        : [];
+        ? await Promise.all([
+            this.progressRepository.listLessonProgress(definition.course.id, studentId),
+            this.progressRepository.listQuizAttempts(definition.course.id, studentId),
+          ])
+        : [[], []];
     const access = courseLessonAccess(
       definition.curriculum,
       policy,
@@ -71,12 +70,16 @@ export class CourseProgressUseCases {
       return;
     const quiz = definition.curriculum.quizzes.find((row) => row.id === quizId);
     if (!quiz) throw Error('COURSE_QUIZ_SCOPE_MISMATCH');
+    const [progress, attempts] = await Promise.all([
+      this.progressRepository.listLessonProgress(definition.course.id, studentId),
+      this.progressRepository.listQuizAttempts(definition.course.id, studentId),
+    ]);
     const access = courseLessonAccess(
       definition.curriculum,
       policy,
-      await this.progressRepository.listLessonProgress(definition.course.id, studentId),
+      progress,
       new Date(),
-      await this.progressRepository.listQuizAttempts(definition.course.id, studentId),
+      attempts,
     );
     const activeModules = new Set(
       definition.curriculum.modules
@@ -170,26 +173,46 @@ export class CourseProgressUseCases {
     return course;
   }
 
-  private async requireActiveEnrollment(courseId: string, studentReferenceId: string) {
-    const enrollment = await this.progressRepository.findEnrollment(courseId, studentReferenceId);
+  private async requireActiveEnrollment(
+    courseId: string,
+    studentReferenceId: string,
+    prefetchedCourse?: CourseDto,
+    prefetchedEnrollment?: CourseEnrollmentDto | null,
+  ) {
+    const enrollment =
+      prefetchedEnrollment !== undefined
+        ? prefetchedEnrollment
+        : await this.progressRepository.findEnrollment(courseId, studentReferenceId);
     if (!enrollment) throw new Error('COURSE_ENROLLMENT_REQUIRED');
     if (enrollment.status !== CourseEnrollmentStatus.ACTIVE) throw new Error(`COURSE_ENROLLMENT_NOT_ACTIVE:${enrollment.status}`);
-    await this.assertWithdrawalAccess(courseId,enrollment);
+    await this.assertWithdrawalAccess(courseId, enrollment, prefetchedCourse);
     return enrollment;
   }
 
-  private async requireLearningAccessEnrollment(courseId: string, studentReferenceId: string) {
-    const enrollment = await this.progressRepository.findEnrollment(courseId, studentReferenceId);
+  private async requireLearningAccessEnrollment(
+    courseId: string,
+    studentReferenceId: string,
+    prefetchedCourse?: CourseDto,
+    prefetchedEnrollment?: CourseEnrollmentDto | null,
+  ) {
+    const enrollment =
+      prefetchedEnrollment !== undefined
+        ? prefetchedEnrollment
+        : await this.progressRepository.findEnrollment(courseId, studentReferenceId);
     if (!enrollment) throw new Error('COURSE_ENROLLMENT_REQUIRED');
     if (enrollment.status !== CourseEnrollmentStatus.ACTIVE && enrollment.status !== CourseEnrollmentStatus.COMPLETED) {
       throw new Error(`COURSE_ENROLLMENT_NOT_ACCESSIBLE:${enrollment.status}`);
     }
-    await this.assertWithdrawalAccess(courseId,enrollment);
+    await this.assertWithdrawalAccess(courseId, enrollment, prefetchedCourse);
     return enrollment;
   }
 
-  private async assertWithdrawalAccess(courseId: string, enrollment: CourseEnrollmentDto): Promise<void> {
-    const current = await this.ensureTrackableCourse(courseId);
+  private async assertWithdrawalAccess(
+    courseId: string,
+    enrollment: CourseEnrollmentDto,
+    prefetchedCourse?: CourseDto,
+  ): Promise<void> {
+    const current = prefetchedCourse ?? (await this.ensureTrackableCourse(courseId));
     if (current.status === CourseStatus.PUBLISHED) return;
     const original = await this.learningVersion(courseId, enrollment);
     const policy = original.course.optionalFields?.withdrawalAccessPolicy;
@@ -219,8 +242,16 @@ export class CourseProgressUseCases {
     courseId: string,
     studentReferenceId: string,
   ): Promise<CourseLearnerWorkspaceDto> {
-    await this.ensureTrackableCourse(courseId);
-    const enrollment = await this.requireLearningAccessEnrollment(courseId, studentReferenceId);
+    const [course, foundEnrollment] = await Promise.all([
+      this.ensureTrackableCourse(courseId),
+      this.progressRepository.findEnrollment(courseId, studentReferenceId),
+    ]);
+    const enrollment = await this.requireLearningAccessEnrollment(
+      courseId,
+      studentReferenceId,
+      course,
+      foundEnrollment,
+    );
     const [progress, definition] = await Promise.all([
       this.progressRepository.getStudentProgressSnapshot(courseId, studentReferenceId),
       this.learningVersion(courseId, enrollment),
@@ -414,8 +445,16 @@ export class CourseProgressUseCases {
     data: UpsertLessonProgressDto,
     context?: AtomicMutationRequestContext,
   ): Promise<StudentCourseProgressSnapshotDto> {
-    await this.ensureTrackableCourse(data.courseId);
-    const enrollment = await this.requireActiveEnrollment(data.courseId, data.studentReferenceId);
+    const [course, foundEnrollment] = await Promise.all([
+      this.ensureTrackableCourse(data.courseId),
+      this.progressRepository.findEnrollment(data.courseId, data.studentReferenceId),
+    ]);
+    const enrollment = await this.requireActiveEnrollment(
+      data.courseId,
+      data.studentReferenceId,
+      course,
+      foundEnrollment,
+    );
     const definition = await this.learningVersion(data.courseId, enrollment),
       { curriculum } = definition;
     if (!curriculum.lessons.some(lesson => lesson.id === data.lessonId && lesson.status !== CourseContentStatus.ARCHIVED)) {
@@ -473,25 +512,45 @@ export class CourseProgressUseCases {
   public async startQuizAttempt(
     data: Omit<CreateQuizAttemptDto, 'attemptNumber'>,
   ): Promise<CourseQuizAttemptDto> {
-    await this.ensureTrackableCourse(data.courseId);
-    const enrollment = await this.requireActiveEnrollment(data.courseId, data.studentReferenceId);
+    const [course, foundEnrollment] = await Promise.all([
+      this.ensureTrackableCourse(data.courseId),
+      this.progressRepository.findEnrollment(data.courseId, data.studentReferenceId),
+    ]);
+    const enrollment = await this.requireActiveEnrollment(
+      data.courseId,
+      data.studentReferenceId,
+      course,
+      foundEnrollment,
+    );
     const definition = await this.learningVersion(data.courseId, enrollment),
       { curriculum } = definition;
     const quiz = curriculum.quizzes.find(item => item.id === data.quizId && item.status !== CourseContentStatus.ARCHIVED);
     if (!quiz) throw new Error('COURSE_QUIZ_SCOPE_MISMATCH');
     await this.assertAvailableQuiz(definition, data.studentReferenceId, quiz.id);
-    const existing = (await this.progressRepository.listQuizAttempts(data.courseId, data.studentReferenceId))
-      .find(attempt => attempt.quizId === quiz.id && attempt.status === CourseQuizAttemptStatus.IN_PROGRESS && !attempt.submittedAt);
+    const [existingAttempts, attempts] = await Promise.all([
+      this.progressRepository.listQuizAttempts(data.courseId, data.studentReferenceId),
+      this.progressRepository.countQuizAttempts(quiz.id, data.studentReferenceId),
+    ]);
+    const existing = existingAttempts.find(
+      attempt => attempt.quizId === quiz.id && attempt.status === CourseQuizAttemptStatus.IN_PROGRESS && !attempt.submittedAt,
+    );
     if (existing) return existing;
-    const attempts = await this.progressRepository.countQuizAttempts(quiz.id, data.studentReferenceId);
     if (quiz.maxAttempts != null && attempts >= quiz.maxAttempts) throw new Error('COURSE_QUIZ_MAX_ATTEMPTS_REACHED');
     return this.progressRepository.createQuizAttempt({ ...data, attemptNumber: attempts + 1 });
   }
 
   public async submitQuizAttempt(data: SubmitQuizAttemptDto): Promise<CourseQuizAttemptDto> {
-    await this.ensureTrackableCourse(data.courseId);
-    const enrollment = await this.requireActiveEnrollment(data.courseId, data.studentReferenceId);
-    const attempt = await this.progressRepository.findQuizAttempt(data.attemptId);
+    const [course, foundEnrollment, attempt] = await Promise.all([
+      this.ensureTrackableCourse(data.courseId),
+      this.progressRepository.findEnrollment(data.courseId, data.studentReferenceId),
+      this.progressRepository.findQuizAttempt(data.attemptId),
+    ]);
+    const enrollment = await this.requireActiveEnrollment(
+      data.courseId,
+      data.studentReferenceId,
+      course,
+      foundEnrollment,
+    );
     if (!attempt || attempt.courseId !== data.courseId || attempt.studentReferenceId !== data.studentReferenceId) {
       throw new Error('COURSE_QUIZ_ATTEMPT_SCOPE_MISMATCH');
     }

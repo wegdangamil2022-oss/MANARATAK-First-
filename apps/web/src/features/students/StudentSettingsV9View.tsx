@@ -1073,12 +1073,12 @@ export function StudentSettingsV9View({
                   {initialDisplayName || 'حساب الطالب'}
                 </h2>
                 <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
-                  <p dir="ltr" className="text-[10.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7] truncate">
+                  <p dir="ltr" className="text-[12px] font-medium text-[#5C707C] dark:text-[#9BB4C7] truncate">
                     {effectiveEmail || 'البريد الإلكتروني غير متاح'}
                   </p>
                   {isEmailVerified !== null && (
                     <span
-                      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[9px] font-bold ${
+                      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold ${
                         isEmailVerified
                           ? 'bg-[#0E7C86]/12 text-[#0E7C86] dark:text-[#38C6D4]'
                           : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200'
@@ -1094,7 +1094,7 @@ export function StudentSettingsV9View({
             <button
               type="button"
               onClick={() => setSubPage('ACCOUNT')}
-              className="mn-workspace-btn-sm shrink-0 rounded-xl bg-[#0E7C86] hover:bg-[#142B5F] px-3 text-[10.5px] font-bold text-white cursor-pointer transition-colors"
+              className="mn-workspace-btn-sm shrink-0 rounded-xl bg-[#0E7C86] hover:bg-[#142B5F] px-3 text-[12px] font-bold text-white cursor-pointer transition-colors"
             >
               تعديل الحساب
             </button>
@@ -1128,7 +1128,7 @@ export function StudentSettingsV9View({
                     <h3 className="text-[12px] sm:text-[13px] font-bold text-[#142B5F] dark:text-white leading-snug">
                       {item.title}
                     </h3>
-                    <p className="mt-0.5 text-[10px] sm:text-[11px] font-medium text-[#5C707C] dark:text-[#9BB4C7] leading-snug">
+                    <p className="mt-0.5 text-[11.5px] sm:text-[12px] font-medium text-[#5C707C] dark:text-[#9BB4C7] leading-snug">
                       {item.subtitle}
                     </p>
                   </div>
@@ -1140,13 +1140,13 @@ export function StudentSettingsV9View({
         </nav>
 
         <div className="rounded-xl border border-[#DFC276]/40 bg-[#FCFAF3] dark:bg-[#0B1529]/80 px-3.5 py-2.5 flex items-center justify-between gap-2">
-          <span className="text-[10.5px] font-semibold text-[#142B5F] dark:text-[#DCE7F0]">
+          <span className="text-[12px] font-semibold text-[#142B5F] dark:text-[#DCE7F0]">
             هل تبحث عن مؤهلاتك الأكاديمية والمعدل والوجهات المفضلة؟ نُقل «ملفي الأكاديمي» إلى «رحلتي الدراسية».
           </span>
           <button
             type="button"
             onClick={onOpenJourneyProfile}
-            className="shrink-0 text-[10.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
+            className="shrink-0 text-[12px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
           >
             فتح رحلتي
           </button>
@@ -1203,7 +1203,7 @@ export function StudentSettingsV9View({
             <button
               type="button"
               onClick={() => void handleReloadLatestWorkspace()}
-              className="inline-flex items-center gap-1 rounded-lg bg-[#142B5F] px-2.5 py-1 text-[10px] font-bold text-white cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-lg bg-[#142B5F] px-2.5 py-1 text-[11.5px] font-bold text-white cursor-pointer"
             >
               <RefreshCw className="h-3 w-3" />
               <span>تحديث أحدث البيانات</span>
@@ -1239,7 +1239,7 @@ export function StudentSettingsV9View({
                   </div>
                   <div>
                     <p className="text-[11.5px] font-bold text-[#142B5F] dark:text-white">الصورة الشخصية</p>
-                    <p className="text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+                    <p className="text-[11.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
                       JPG · PNG · WebP حتى 5 ميجابايت — مخصصة للصورة الشخصية ومنفصلة عن مستنداتك الخاصة
                     </p>
                   </div>
@@ -1257,7 +1257,7 @@ export function StudentSettingsV9View({
                     type="button"
                     disabled={uploadingAvatar}
                     onClick={() => avatarInputRef.current?.click()}
-                    className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] hover:bg-[#142B5F] px-3 text-[10.5px] font-bold text-white cursor-pointer disabled:opacity-50"
+                    className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] hover:bg-[#142B5F] px-3 text-[12px] font-bold text-white cursor-pointer disabled:opacity-50"
                   >
                     {uploadingAvatar ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
                     <span>{uploadingAvatar ? 'جارٍ الرفع والفحص...' : 'تغيير الصورة'}</span>
@@ -1274,7 +1274,7 @@ export function StudentSettingsV9View({
                         setAvatarAssetId(null);
                         setAvatarPreviewUrl(null);
                       }}
-                      className="mn-workspace-btn-sm rounded-lg border border-[#142B5F]/20 bg-white dark:bg-[#10264A] px-2.5 text-[10.5px] font-bold text-[#142B5F] dark:text-white cursor-pointer"
+                      className="mn-workspace-btn-sm rounded-lg border border-[#142B5F]/20 bg-white dark:bg-[#10264A] px-2.5 text-[12px] font-bold text-[#142B5F] dark:text-white cursor-pointer"
                     >
                       إزالة
                     </button>
@@ -1283,7 +1283,7 @@ export function StudentSettingsV9View({
               </div>
 
               {avatarError && (
-                <div role="alert" className="rounded-lg border border-rose-300/70 bg-rose-50/80 dark:bg-rose-950/30 px-3 py-2 text-[10.5px] font-bold text-rose-800 dark:text-rose-200">
+                <div role="alert" className="rounded-lg border border-rose-300/70 bg-rose-50/80 dark:bg-rose-950/30 px-3 py-2 text-[12px] font-bold text-rose-800 dark:text-rose-200">
                   {avatarError}
                 </div>
               )}
@@ -1299,7 +1299,7 @@ export function StudentSettingsV9View({
                     onChange={(e) => setDisplayName(e.target.value)}
                     className={inputClass}
                   />
-                  <span className="mt-1 block text-[9.5px] text-[#5C707C] dark:text-[#9BB4C7]">
+                  <span className="mt-1 block text-[11px] text-[#5C707C] dark:text-[#9BB4C7]">
                     مصدر الهوية المركزي للطلبات والمراسلات دون تعديل رجعي للشهادات الصادرة.
                   </span>
                 </label>
@@ -1307,7 +1307,7 @@ export function StudentSettingsV9View({
                 <label className="block">
                   <span className="flex items-center justify-between text-[11px] font-bold text-[#142B5F] dark:text-white mb-1">
                     <span>رقم الهاتف للتواصل (اختياري)</span>
-                    <span className="text-[9.5px] font-bold text-[#5C707C] dark:text-[#9BB4C7]">
+                    <span className="text-[11px] font-bold text-[#5C707C] dark:text-[#9BB4C7]">
                       {securityOverview?.isPhoneVerified ? 'موثق' : 'غير موثق — للتواصل فقط'}
                     </span>
                   </span>
@@ -1319,7 +1319,7 @@ export function StudentSettingsV9View({
                     placeholder="+967770000000"
                     className={inputClass}
                   />
-                  <span className="mt-1 block text-[9.5px] text-[#5C707C] dark:text-[#9BB4C7]">
+                  <span className="mt-1 block text-[11px] text-[#5C707C] dark:text-[#9BB4C7]">
                     بصيغة دولية (+رمز الدولة). لا يُستخدم كوسيلة دخول أو استرداد.
                   </span>
                 </label>
@@ -1347,7 +1347,7 @@ export function StudentSettingsV9View({
                   <p dir="ltr" className="font-bold text-[#142B5F] dark:text-white">
                     {effectiveEmail || 'غير متوفر'}
                   </p>
-                  <p className="mt-0.5 text-[10px] text-[#5C707C] dark:text-[#9BB4C7]">
+                  <p className="mt-0.5 text-[11.5px] text-[#5C707C] dark:text-[#9BB4C7]">
                     الحالة: {isEmailVerified ? 'مؤكد ومتحقق منه' : 'غير مؤكد بعد'} — تغيير البريد يحافظ على معرف حسابك وطلباتك ومحادثتك.
                   </p>
                 </div>
@@ -1357,7 +1357,7 @@ export function StudentSettingsV9View({
                       type="button"
                       disabled={resendingVerify}
                       onClick={() => void handleResendVerification()}
-                      className="mn-workspace-btn-sm rounded-lg border border-[#0E7C86]/40 bg-white dark:bg-[#10264A] px-2.5 text-[10px] font-bold text-[#0E7C86] cursor-pointer"
+                      className="mn-workspace-btn-sm rounded-lg border border-[#0E7C86]/40 bg-white dark:bg-[#10264A] px-2.5 text-[11.5px] font-bold text-[#0E7C86] cursor-pointer"
                     >
                       {resendingVerify ? 'جارٍ الإرسال...' : 'إعادة إرسال التأكيد'}
                     </button>
@@ -1365,7 +1365,7 @@ export function StudentSettingsV9View({
                   <button
                     type="button"
                     onClick={() => setShowEmailChange((v) => !v)}
-                    className="mn-workspace-btn-sm rounded-lg bg-[#0E7C86] hover:bg-[#142B5F] px-3 text-[10px] font-bold text-white cursor-pointer"
+                    className="mn-workspace-btn-sm rounded-lg bg-[#0E7C86] hover:bg-[#142B5F] px-3 text-[11.5px] font-bold text-white cursor-pointer"
                   >
                     {showEmailChange ? 'إخفاء' : 'تغيير البريد الإلكتروني'}
                   </button>
@@ -1377,7 +1377,7 @@ export function StudentSettingsV9View({
                   <p className="font-bold text-[#142B5F] dark:text-[#DFC276]">
                     طلب تغيير بريد قيد التأكيد إلى: <span dir="ltr">{securityOverview.pendingEmailChange.newEmail}</span>
                   </p>
-                  <p className="text-[10px] text-[#5C707C] dark:text-[#9BB4C7]">
+                  <p className="text-[11.5px] text-[#5C707C] dark:text-[#9BB4C7]">
                     يبقى بريدك الحالي فعالاً حتى إدخال رمز التأكيد المرسل للبريد الجديد.
                   </p>
                   <div className="flex flex-wrap items-center gap-2">
@@ -1394,7 +1394,7 @@ export function StudentSettingsV9View({
                       type="button"
                       disabled={emailActionBusy}
                       onClick={() => void handleConfirmEmailChange()}
-                      className="mn-workspace-btn-sm rounded-lg bg-[#142B5F] px-3 text-[10.5px] font-bold text-white cursor-pointer"
+                      className="mn-workspace-btn-sm rounded-lg bg-[#142B5F] px-3 text-[12px] font-bold text-white cursor-pointer"
                     >
                       تأكيد البريد الجديد
                     </button>
@@ -1402,7 +1402,7 @@ export function StudentSettingsV9View({
                       type="button"
                       disabled={emailActionBusy}
                       onClick={() => void handleCancelEmailChange()}
-                      className="mn-workspace-btn-sm rounded-lg border border-rose-300 px-2.5 text-[10px] font-bold text-rose-700 cursor-pointer"
+                      className="mn-workspace-btn-sm rounded-lg border border-rose-300 px-2.5 text-[11.5px] font-bold text-rose-700 cursor-pointer"
                     >
                       إلغاء الطلب
                     </button>
@@ -1414,7 +1414,7 @@ export function StudentSettingsV9View({
                 <div className="rounded-xl border border-[#142B5F]/15 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-3 space-y-2.5">
                   <div className="grid gap-2.5 sm:grid-cols-2">
                     <label className="block">
-                      <span className="block text-[10.5px] font-bold text-[#142B5F] dark:text-white mb-1">
+                      <span className="block text-[12px] font-bold text-[#142B5F] dark:text-white mb-1">
                         البريد الإلكتروني الجديد
                       </span>
                       <input
@@ -1428,7 +1428,7 @@ export function StudentSettingsV9View({
                     </label>
                     {securityOverview?.loginMethods.hasPassword && (
                       <label className="block">
-                        <span className="block text-[10.5px] font-bold text-[#142B5F] dark:text-white mb-1">
+                        <span className="block text-[12px] font-bold text-[#142B5F] dark:text-white mb-1">
                           كلمة المرور الحالية (لإعادة التحقق)
                         </span>
                         <input
@@ -1444,7 +1444,7 @@ export function StudentSettingsV9View({
                     type="button"
                     disabled={emailActionBusy}
                     onClick={() => void handleRequestEmailChange()}
-                    className="mn-workspace-btn-sm rounded-lg bg-[#142B5F] hover:bg-[#0E7C86] px-3.5 text-[10.5px] font-bold text-white cursor-pointer"
+                    className="mn-workspace-btn-sm rounded-lg bg-[#142B5F] hover:bg-[#0E7C86] px-3.5 text-[12px] font-bold text-white cursor-pointer"
                   >
                     {emailActionBusy ? 'جارٍ الإرسال...' : 'إرسال رمز تأكيد للبريد الجديد'}
                   </button>
@@ -1480,14 +1480,14 @@ export function StudentSettingsV9View({
           >
             <div className="space-y-2.5 text-[11px]">
               {securityOverview?.loginMethods.isGoogleOnly && (
-                <p className="rounded-lg bg-[#FCFAF3] border border-[#DFC276]/45 px-3 py-2 text-[10.5px] font-semibold text-[#142B5F]">
+                <p className="rounded-lg bg-[#FCFAF3] border border-[#DFC276]/45 px-3 py-2 text-[12px] font-semibold text-[#142B5F]">
                   حسابك مرتبط حالياً بتسجيل الدخول عبر Google فقط دون كلمة مرور محلية. يمكنك تعيين كلمة مرور هنا عند الرغبة.
                 </p>
               )}
               <div className="grid gap-2.5 sm:grid-cols-2">
                 {!securityOverview?.loginMethods.isGoogleOnly && (
                   <label className="block sm:col-span-2">
-                    <span className="block text-[10.5px] font-bold text-[#142B5F] dark:text-white mb-1">
+                    <span className="block text-[12px] font-bold text-[#142B5F] dark:text-white mb-1">
                       كلمة المرور الحالية
                     </span>
                     <input
@@ -1499,7 +1499,7 @@ export function StudentSettingsV9View({
                   </label>
                 )}
                 <label className="block">
-                  <span className="block text-[10.5px] font-bold text-[#142B5F] dark:text-white mb-1">
+                  <span className="block text-[12px] font-bold text-[#142B5F] dark:text-white mb-1">
                     كلمة المرور الجديدة (8 أحرف فأكثر)
                   </span>
                   <input
@@ -1510,7 +1510,7 @@ export function StudentSettingsV9View({
                   />
                 </label>
                 <label className="block">
-                  <span className="block text-[10.5px] font-bold text-[#142B5F] dark:text-white mb-1">
+                  <span className="block text-[12px] font-bold text-[#142B5F] dark:text-white mb-1">
                     تأكيد كلمة المرور الجديدة
                   </span>
                   <input
@@ -1526,12 +1526,12 @@ export function StudentSettingsV9View({
                   <button
                     type="button"
                     onClick={() => setShowPasswords((v) => !v)}
-                    className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#0E7C86] cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[12px] font-bold text-[#0E7C86] cursor-pointer"
                   >
                     {showPasswords ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                     <span>{showPasswords ? 'إخفاء الأحرف' : 'إظهار الأحرف'}</span>
                   </button>
-                  <Link to={forgotPasswordPath} className="text-[10.5px] font-bold text-[#5C707C] hover:text-[#142B5F] underline">
+                  <Link to={forgotPasswordPath} className="text-[12px] font-bold text-[#5C707C] hover:text-[#142B5F] underline">
                     نسيت كلمة المرور؟
                   </Link>
                 </div>
@@ -1539,7 +1539,7 @@ export function StudentSettingsV9View({
                   type="button"
                   disabled={securityActionBusy}
                   onClick={() => void handleChangeOrSetPassword()}
-                  className="mn-workspace-btn-sm rounded-xl bg-[#142B5F] hover:bg-[#0E7C86] px-4 text-[10.5px] font-bold text-white cursor-pointer disabled:opacity-50"
+                  className="mn-workspace-btn-sm rounded-xl bg-[#142B5F] hover:bg-[#0E7C86] px-4 text-[12px] font-bold text-white cursor-pointer disabled:opacity-50"
                 >
                   {securityOverview?.loginMethods.isGoogleOnly ? 'تعيين كلمة المرور' : 'تحديث كلمة المرور'}
                 </button>
@@ -1553,9 +1553,9 @@ export function StudentSettingsV9View({
               <div className="rounded-xl border border-[#142B5F]/12 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2.5 flex items-center justify-between">
                 <div>
                   <p className="font-bold text-[#142B5F] dark:text-white">البريد الإلكتروني وكلمة المرور</p>
-                  <p dir="ltr" className="text-[10px] text-[#5C707C]">{effectiveEmail || '—'}</p>
+                  <p dir="ltr" className="text-[11.5px] text-[#5C707C]">{effectiveEmail || '—'}</p>
                 </div>
-                <span className="rounded-full bg-[#0E7C86]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#0E7C86]">
+                <span className="rounded-full bg-[#0E7C86]/15 px-2.5 py-0.5 text-[11.5px] font-bold text-[#0E7C86]">
                   {securityOverview?.loginMethods.hasPassword ? 'مفعّل' : 'غير مُعد'}
                 </span>
               </div>
@@ -1564,7 +1564,7 @@ export function StudentSettingsV9View({
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="font-bold text-[#142B5F] dark:text-white">حساب Google</p>
-                    <p className="text-[10px] text-[#5C707C]">
+                    <p className="text-[11.5px] text-[#5C707C]">
                       {securityOverview?.loginMethods.hasGoogle
                         ? securityOverview.loginMethods.canUnlinkGoogle
                           ? 'مرتبط — يمكنك فصله بعد تأكيد كلمة المرور.'
@@ -1572,7 +1572,7 @@ export function StudentSettingsV9View({
                         : 'غير مرتبط حالياً.'}
                     </p>
                   </div>
-                  <span className="rounded-full bg-[#142B5F]/10 px-2.5 py-0.5 text-[10px] font-bold text-[#142B5F] dark:text-white">
+                  <span className="rounded-full bg-[#142B5F]/10 px-2.5 py-0.5 text-[11.5px] font-bold text-[#142B5F] dark:text-white">
                     {securityOverview?.loginMethods.hasGoogle ? 'مرتبط' : 'غير مرتبط'}
                   </span>
                 </div>
@@ -1589,7 +1589,7 @@ export function StudentSettingsV9View({
                       type="button"
                       disabled={securityActionBusy}
                       onClick={() => void handleUnlinkGoogle()}
-                      className="mn-workspace-btn-sm rounded-lg border border-rose-300 px-3 text-[10px] font-bold text-rose-700 cursor-pointer"
+                      className="mn-workspace-btn-sm rounded-lg border border-rose-300 px-3 text-[11.5px] font-bold text-rose-700 cursor-pointer"
                     >
                       فصل Google
                     </button>
@@ -1603,7 +1603,7 @@ export function StudentSettingsV9View({
           <SummarySectionCard title="الأجهزة والجلسات النشطة" icon={Laptop}>
             <div className="space-y-2.5 text-[11px]">
               {(securityOverview?.sessions ?? []).length === 0 ? (
-                <p className="text-[10.5px] text-[#5C707C]">لا تتوفر تفاصيل جلسات نشطة حالياً.</p>
+                <p className="text-[12px] text-[#5C707C]">لا تتوفر تفاصيل جلسات نشطة حالياً.</p>
               ) : (
                 <div className="space-y-2">
                   {(securityOverview?.sessions ?? []).map((s) => (
@@ -1617,7 +1617,7 @@ export function StudentSettingsV9View({
                           <p className="font-bold text-[#142B5F] dark:text-white truncate">
                             {s.deviceLabel} {s.isCurrent ? '(الجهاز الحالي)' : ''}
                           </p>
-                          <p className="text-[9.5px] text-[#5C707C]">
+                          <p className="text-[11px] text-[#5C707C]">
                             آخر نشاط: {s.lastSeenAt ? new Date(s.lastSeenAt).toLocaleString('ar') : '—'}
                           </p>
                         </div>
@@ -1627,7 +1627,7 @@ export function StudentSettingsV9View({
                           type="button"
                           disabled={securityActionBusy}
                           onClick={() => void handleRevokeSession(s.id)}
-                          className="rounded-lg border border-rose-300 px-2.5 py-1 text-[10px] font-bold text-rose-700 cursor-pointer"
+                          className="rounded-lg border border-rose-300 px-2.5 py-1 text-[11.5px] font-bold text-rose-700 cursor-pointer"
                         >
                           إنهاء الجلسة
                         </button>
@@ -1641,14 +1641,14 @@ export function StudentSettingsV9View({
                   type="button"
                   disabled={securityActionBusy}
                   onClick={() => void handleRevokeOtherSessions()}
-                  className="mn-workspace-btn-sm rounded-lg border border-[#142B5F]/20 bg-white dark:bg-[#10264A] px-3 text-[10.5px] font-bold text-[#142B5F] dark:text-white cursor-pointer"
+                  className="mn-workspace-btn-sm rounded-lg border border-[#142B5F]/20 bg-white dark:bg-[#10264A] px-3 text-[12px] font-bold text-[#142B5F] dark:text-white cursor-pointer"
                 >
                   إنهاء جميع الجلسات الأخرى
                 </button>
                 <button
                   type="button"
                   onClick={onLogout}
-                  className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-rose-300 bg-white dark:bg-[#10264A] px-3 text-[10.5px] font-bold text-rose-700 cursor-pointer"
+                  className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-rose-300 bg-white dark:bg-[#10264A] px-3 text-[12px] font-bold text-rose-700 cursor-pointer"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   <span>إنهاء الجلسة الحالية وتسجيل الخروج</span>
@@ -1663,7 +1663,7 @@ export function StudentSettingsV9View({
               <div className="flex items-center justify-between rounded-xl bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2">
                 <span className="font-bold text-[#142B5F] dark:text-white">حالة التحقق بخطوتين</span>
                 <span
-                  className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                  className={`rounded-full px-2.5 py-0.5 text-[11.5px] font-bold ${
                     securityOverview?.mfa.enabled
                       ? 'bg-[#0E7C86]/15 text-[#0E7C86]'
                       : 'bg-slate-200/80 text-[#5C707C]'
@@ -1674,7 +1674,7 @@ export function StudentSettingsV9View({
               </div>
 
               {securityOverview?.loginMethods.isGoogleOnly && !securityOverview.mfa.enabled ? (
-                <p className="text-[10.5px] text-[#5C707C]">
+                <p className="text-[12px] text-[#5C707C]">
                   يلزم تعيين كلمة مرور محلية أعلاه أولاً قبل تفعيل التحقق بخطوتين (TOTP).
                 </p>
               ) : !securityOverview?.mfa.enabled ? (
@@ -1692,7 +1692,7 @@ export function StudentSettingsV9View({
                         type="button"
                         disabled={securityActionBusy}
                         onClick={() => void handleBeginMfaEnroll()}
-                        className="mn-workspace-btn-sm rounded-lg bg-[#0E7C86] px-3 text-[10.5px] font-bold text-white cursor-pointer"
+                        className="mn-workspace-btn-sm rounded-lg bg-[#0E7C86] px-3 text-[12px] font-bold text-white cursor-pointer"
                       >
                         تفعيل التحقق بخطوتين
                       </button>
@@ -1719,7 +1719,7 @@ export function StudentSettingsV9View({
                           type="button"
                           disabled={securityActionBusy}
                           onClick={() => void handleConfirmMfaEnroll()}
-                          className="mn-workspace-btn-sm rounded-lg bg-[#142B5F] px-3 text-[10.5px] font-bold text-white cursor-pointer"
+                          className="mn-workspace-btn-sm rounded-lg bg-[#142B5F] px-3 text-[12px] font-bold text-white cursor-pointer"
                         >
                           تأكيد التفعيل
                         </button>
@@ -1729,7 +1729,7 @@ export function StudentSettingsV9View({
                 </div>
               ) : (
                 <div className="space-y-2.5">
-                  <p className="text-[10.5px] text-[#5C707C]">
+                  <p className="text-[12px] text-[#5C707C]">
                     رموز الاسترداد المتبقية: <strong>{securityOverview.mfa.recoveryCodesRemaining}</strong>
                   </p>
                   <div className="grid gap-2 sm:grid-cols-2">
@@ -1755,7 +1755,7 @@ export function StudentSettingsV9View({
                       type="button"
                       disabled={securityActionBusy}
                       onClick={() => void handleRegenerateRecoveryCodes()}
-                      className="mn-workspace-btn-sm rounded-lg bg-[#0E7C86] px-3 text-[10.5px] font-bold text-white cursor-pointer"
+                      className="mn-workspace-btn-sm rounded-lg bg-[#0E7C86] px-3 text-[12px] font-bold text-white cursor-pointer"
                     >
                       إصدار رموز استرداد جديدة
                     </button>
@@ -1763,7 +1763,7 @@ export function StudentSettingsV9View({
                       type="button"
                       disabled={securityActionBusy}
                       onClick={() => void handleDisableMfa()}
-                      className="mn-workspace-btn-sm rounded-lg border border-rose-300 px-3 text-[10.5px] font-bold text-rose-700 cursor-pointer"
+                      className="mn-workspace-btn-sm rounded-lg border border-rose-300 px-3 text-[12px] font-bold text-rose-700 cursor-pointer"
                     >
                       إيقاف التحقق بخطوتين
                     </button>
@@ -1788,7 +1788,7 @@ export function StudentSettingsV9View({
           {/* Security Alerts Log */}
           {(securityOverview?.securityAlerts ?? []).length > 0 && (
             <SummarySectionCard title="أحدث إشعارات الأمان" icon={ShieldAlert}>
-              <div className="space-y-1.5 text-[10.5px]">
+              <div className="space-y-1.5 text-[12px]">
                 {(securityOverview?.securityAlerts ?? []).slice(0, 5).map((alert) => (
                   <div key={alert.id} className="rounded-lg bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2">
                     <p className="font-bold text-[#142B5F] dark:text-white">{alert.title}</p>
@@ -1810,7 +1810,7 @@ export function StudentSettingsV9View({
                 <p className="text-[11px] font-bold text-[#142B5F] dark:text-white">
                   حالة إذن تنبيهات المتصفح الحقيقية
                 </p>
-                <p className="text-[10px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+                <p className="text-[11.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
                   {browserPerm === 'granted'
                     ? 'مسموح به في هذا المتصفح'
                     : browserPerm === 'denied'
@@ -1824,7 +1824,7 @@ export function StudentSettingsV9View({
                 <button
                   type="button"
                   onClick={async () => setBrowserPerm(await requestBrowserNotifications('ar'))}
-                  className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] px-3 text-[10.5px] font-bold text-white cursor-pointer"
+                  className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] px-3 text-[12px] font-bold text-white cursor-pointer"
                 >
                   <BellRing className="h-3.5 w-3.5" />
                   <span>طلب إذن المتصفح</span>
@@ -1853,7 +1853,7 @@ export function StudentSettingsV9View({
                     <span className="block text-[11px] font-bold text-[#142B5F] dark:text-white">
                       {item.label}
                     </span>
-                    <span className="block text-[9.5px] text-[#5C707C] dark:text-[#9BB4C7]">
+                    <span className="block text-[11px] text-[#5C707C] dark:text-[#9BB4C7]">
                       {item.desc}
                     </span>
                   </div>
@@ -1869,7 +1869,7 @@ export function StudentSettingsV9View({
               ))}
             </div>
 
-            <p className="text-[10px] text-[#5C707C] dark:text-[#9BB4C7]">
+            <p className="text-[11.5px] text-[#5C707C] dark:text-[#9BB4C7]">
               ملاحظة: إيقاف التنبيهات الاختيارية لا يمسح المحادثة أو الفواتير أو إشعارات الأمان وسجل العمليات.
             </p>
 
@@ -1915,7 +1915,7 @@ export function StudentSettingsV9View({
                   <button
                     type="button"
                     onClick={handleDetectTimezone}
-                    className="text-[10px] font-bold text-[#0E7C86] hover:underline cursor-pointer"
+                    className="text-[11.5px] font-bold text-[#0E7C86] hover:underline cursor-pointer"
                   >
                     اكتشاف منطقة جهازي
                   </button>
@@ -1942,7 +1942,7 @@ export function StudentSettingsV9View({
                     </option>
                   ))}
                 </select>
-                <p className="text-[9.5px] text-[#5C707C] dark:text-[#9BB4C7]">
+                <p className="text-[11px] text-[#5C707C] dark:text-[#9BB4C7]">
                   تغيير المنطقة الزمنية يعدّل طريقة العرض فقط؛ الموعد الرسمي للجهة المانحة محفوظ بتوقيتها الأصلي.
                 </p>
               </div>
@@ -1996,7 +1996,7 @@ export function StudentSettingsV9View({
               </label>
 
               <label className="flex items-center justify-between gap-2 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2 cursor-pointer">
-                <span className="text-[10.5px] font-bold text-[#142B5F] dark:text-white">تقليل الحركة</span>
+                <span className="text-[12px] font-bold text-[#142B5F] dark:text-white">تقليل الحركة</span>
                 <input
                   type="checkbox"
                   checked={reduceMotion}
@@ -2006,7 +2006,7 @@ export function StudentSettingsV9View({
               </label>
 
               <label className="flex items-center justify-between gap-2 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2 cursor-pointer">
-                <span className="text-[10.5px] font-bold text-[#142B5F] dark:text-white">تباين عالٍ</span>
+                <span className="text-[12px] font-bold text-[#142B5F] dark:text-white">تباين عالٍ</span>
                 <input
                   type="checkbox"
                   checked={highContrast}
@@ -2021,7 +2021,7 @@ export function StudentSettingsV9View({
                 type="button"
                 disabled={saving}
                 onClick={() => void handleSaveAppearance(true)}
-                className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-xl border border-[#142B5F]/20 px-3 text-[10.5px] font-bold text-[#142B5F] dark:text-white cursor-pointer"
+                className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-xl border border-[#142B5F]/20 px-3 text-[12px] font-bold text-[#142B5F] dark:text-white cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>استعادة افتراضيات العرض فقط</span>
@@ -2070,7 +2070,7 @@ export function StudentSettingsV9View({
                     <span className="block text-[11px] font-bold text-[#142B5F] dark:text-white">
                       {item.label}
                     </span>
-                    <span className="block text-[9.5px] text-[#5C707C] dark:text-[#9BB4C7]">
+                    <span className="block text-[11px] text-[#5C707C] dark:text-[#9BB4C7]">
                       {item.desc}
                     </span>
                   </div>
@@ -2091,13 +2091,13 @@ export function StudentSettingsV9View({
                     <button
                       type="button"
                       onClick={() => setConfirmClearSearch(true)}
-                      className="inline-flex items-center gap-1 text-[10.5px] font-bold text-rose-700 dark:text-rose-300 hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[12px] font-bold text-rose-700 dark:text-rose-300 hover:underline cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       <span>مسح سجل البحث المحفوظ</span>
                     </button>
                   ) : (
-                    <div className="flex items-center gap-2 text-[10.5px]">
+                    <div className="flex items-center gap-2 text-[12px]">
                       <span className="font-bold text-rose-700">تأكيد المسح؟</span>
                       <button
                         type="button"
@@ -2139,7 +2139,7 @@ export function StudentSettingsV9View({
               {privacyDataLoading ? (
                 <p className="text-[#5C707C]">جارٍ تحميل سجل المشاركات...</p>
               ) : sharings.length === 0 ? (
-                <p className="text-[10.5px] text-[#5C707C]">
+                <p className="text-[12px] text-[#5C707C]">
                   لا توجد مستندات مشاركة حالياً مع أي طلب خدمة أو تقديم أكاديمي.
                 </p>
               ) : (
@@ -2152,7 +2152,7 @@ export function StudentSettingsV9View({
                       <p className="font-bold text-[#142B5F] dark:text-white truncate">
                         {row.documentTitle} (الإصدار {row.documentVersion})
                       </p>
-                      <p className="text-[9.5px] text-[#5C707C]">
+                      <p className="text-[11px] text-[#5C707C]">
                         {row.targetLabel} • {row.authorizedAudience} • {row.purpose}
                       </p>
                     </div>
@@ -2161,12 +2161,12 @@ export function StudentSettingsV9View({
                         type="button"
                         disabled={privacyActionBusy}
                         onClick={() => void handleRevokeSharing(row)}
-                        className="rounded-lg border border-rose-300 px-2.5 py-1 text-[10px] font-bold text-rose-700 cursor-pointer"
+                        className="rounded-lg border border-rose-300 px-2.5 py-1 text-[11.5px] font-bold text-rose-700 cursor-pointer"
                       >
                         سحب المشاركة
                       </button>
                     ) : (
-                      <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[9.5px] font-bold text-[#5C707C]">
+                      <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-bold text-[#5C707C]">
                         تم السحب
                       </span>
                     )}
@@ -2179,7 +2179,7 @@ export function StudentSettingsV9View({
           {/* Personal Data Export (Clause 42) */}
           <SummarySectionCard title="طلب نسخة من بياناتي الشخصية" icon={Download}>
             <div className="space-y-2.5 text-[11px]">
-              <p className="text-[10.5px] text-[#5C707C] dark:text-[#9BB4C7]">
+              <p className="text-[12px] text-[#5C707C] dark:text-[#9BB4C7]">
                 تصدير آمن لبياناتك الشخصية وحسابك وطلباتك ورسائلك العامة فقط (مستثنى منها أسرار المصادقة والملاحظات الإدارية الداخلية).
               </p>
               {securityOverview?.loginMethods.hasPassword && (
@@ -2196,7 +2196,7 @@ export function StudentSettingsV9View({
                 type="button"
                 disabled={privacyActionBusy}
                 onClick={() => void handleRequestDataExport()}
-                className="mn-workspace-btn-sm inline-flex items-center gap-1.5 rounded-xl bg-[#0E7C86] hover:bg-[#142B5F] px-3.5 text-[10.5px] font-bold text-white cursor-pointer"
+                className="mn-workspace-btn-sm inline-flex items-center gap-1.5 rounded-xl bg-[#0E7C86] hover:bg-[#142B5F] px-3.5 text-[12px] font-bold text-white cursor-pointer"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>إنشاء نسخة بيانات جديدة</span>
@@ -2206,7 +2206,7 @@ export function StudentSettingsV9View({
                   {readyExportRequests.slice(0, 3).map((exp) => (
                     <div
                       key={exp.id}
-                      className="flex items-center justify-between rounded-lg bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-1.5 text-[10.5px]"
+                      className="flex items-center justify-between rounded-lg bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-1.5 text-[12px]"
                     >
                       <span>
                         نسخة جاهزة — {exp.createdAt ? new Date(exp.createdAt).toLocaleDateString('ar') : ''}
@@ -2233,34 +2233,34 @@ export function StudentSettingsV9View({
                   <p className="font-bold text-amber-900 dark:text-amber-200">
                     لديك طلب حذف حساب قيد المراجعة (حالة: {pendingDeletionRequest.status})
                   </p>
-                  <p className="text-[10px] text-amber-800 dark:text-amber-300">
+                  <p className="text-[11.5px] text-amber-800 dark:text-amber-300">
                     يُراجع الطلب مع الطلبات النشطة والفواتير والشهادات وفق السياسة المعلنة قبل التنفيذ النهائي.
                   </p>
                   <button
                     type="button"
                     disabled={privacyActionBusy}
                     onClick={() => void handleCancelDeletion(pendingDeletionRequest.id)}
-                    className="mn-workspace-btn-sm rounded-lg bg-[#142B5F] px-3 text-[10.5px] font-bold text-white cursor-pointer"
+                    className="mn-workspace-btn-sm rounded-lg bg-[#142B5F] px-3 text-[12px] font-bold text-white cursor-pointer"
                   >
                     إلغاء طلب الحذف
                   </button>
                 </div>
               ) : !showDeleteConfirm ? (
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-[10.5px] text-[#5C707C]">
+                  <p className="text-[12px] text-[#5C707C]">
                     تقديم طلب حذف خاضع لمراجعة السياسة والالتزامات القائمة (لا يعني مسحاً فورياً غير مدروس).
                   </p>
                   <button
                     type="button"
                     onClick={() => setShowDeleteConfirm(true)}
-                    className="mn-workspace-btn-sm rounded-lg border border-rose-300 px-3 text-[10.5px] font-bold text-rose-700 cursor-pointer"
+                    className="mn-workspace-btn-sm rounded-lg border border-rose-300 px-3 text-[12px] font-bold text-rose-700 cursor-pointer"
                   >
                     تقديم طلب حذف الحساب
                   </button>
                 </div>
               ) : (
                 <div className="rounded-xl border border-rose-300/70 bg-rose-50/60 dark:bg-rose-950/30 p-3 space-y-2.5">
-                  <p className="text-[10.5px] font-semibold text-rose-900 dark:text-rose-200">
+                  <p className="text-[12px] font-semibold text-rose-900 dark:text-rose-200">
                     سيُراجع حسابك لمعالجة الخدمات النشطة والفواتير والشهادات التي قد يلزم الاحتفاظ بسجلها لأسباب قانونية أو توثيقية، وتُلغى جميع الجلسات عند التنفيذ النهائي.
                   </p>
                   <input
@@ -2279,7 +2279,7 @@ export function StudentSettingsV9View({
                       className={inputClass}
                     />
                   )}
-                  <label className="flex items-start gap-2 text-[10.5px] font-bold text-rose-900 dark:text-rose-200 cursor-pointer">
+                  <label className="flex items-start gap-2 text-[12px] font-bold text-rose-900 dark:text-rose-200 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={deletePolicyAck}
@@ -2293,14 +2293,14 @@ export function StudentSettingsV9View({
                       type="button"
                       disabled={privacyActionBusy || !deletePolicyAck}
                       onClick={() => void handleRequestAccountDeletion()}
-                      className="mn-workspace-btn-sm rounded-lg bg-rose-600 px-3.5 text-[10.5px] font-bold text-white cursor-pointer disabled:opacity-50"
+                      className="mn-workspace-btn-sm rounded-lg bg-rose-600 px-3.5 text-[12px] font-bold text-white cursor-pointer disabled:opacity-50"
                     >
                       تأكيد إرسال طلب الحذف
                     </button>
                     <button
                       type="button"
                       onClick={() => setShowDeleteConfirm(false)}
-                      className="mn-workspace-btn-sm rounded-lg border border-[#142B5F]/20 px-3 text-[10.5px] font-bold text-[#142B5F] cursor-pointer"
+                      className="mn-workspace-btn-sm rounded-lg border border-[#142B5F]/20 px-3 text-[12px] font-bold text-[#142B5F] cursor-pointer"
                     >
                       تراجع
                     </button>
@@ -2311,7 +2311,7 @@ export function StudentSettingsV9View({
           </SummarySectionCard>
 
           {/* Official Policy Links + Unified Chat Inquiry (Clause 42) */}
-          <div className="rounded-2xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-white dark:bg-[#10264A] p-3 flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
+          <div className="rounded-2xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-white dark:bg-[#10264A] p-3 flex flex-wrap items-center justify-between gap-2 text-[12px]">
             <div className="flex flex-wrap items-center gap-3 font-bold text-[#0E7C86]">
               <Link to="/ar/privacy" className="hover:underline">سياسة الخصوصية</Link>
               <Link to="/ar/terms" className="hover:underline">شروط الاستخدام</Link>
@@ -2339,19 +2339,19 @@ export function StudentSettingsV9View({
                 <Eye className="h-3.5 w-3.5 text-[#0E7C86]" />
                 <span>نسخ تفضيلات العرض وإعادة الضبط ({snapshots.length})</span>
               </span>
-              <span className="text-[10px] text-[#0E7C86]">{showBackups ? 'إخفاء' : 'عرض'}</span>
+              <span className="text-[11.5px] text-[#0E7C86]">{showBackups ? 'إخفاء' : 'عرض'}</span>
             </button>
 
             {showBackups && (
               <div className="mt-2.5 pt-2.5 border-t border-[#142B5F]/10 space-y-2">
-                <p className="text-[10px] text-[#5C707C]">
+                <p className="text-[11.5px] text-[#5C707C]">
                   الاستعادة تطبق على تفضيلات العرض فقط ولا تعيد موافقات خصوصية مسحوبة ولا تغير الهوية أو الطلبات.
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={onSnapshot}
-                    className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] px-3 text-[10.5px] font-bold text-white cursor-pointer"
+                    className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg bg-[#0E7C86] px-3 text-[12px] font-bold text-white cursor-pointer"
                   >
                     <Save className="h-3 w-3" />
                     <span>حفظ نسخة تفضيلات</span>
@@ -2359,7 +2359,7 @@ export function StudentSettingsV9View({
                   <button
                     type="button"
                     onClick={onResetLayout}
-                    className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#142B5F]/20 px-3 text-[10.5px] font-bold text-[#142B5F] dark:text-white cursor-pointer"
+                    className="mn-workspace-btn-sm inline-flex items-center gap-1 rounded-lg border border-[#142B5F]/20 px-3 text-[12px] font-bold text-[#142B5F] dark:text-white cursor-pointer"
                   >
                     <RotateCcw className="h-3 w-3" />
                     <span>إعادة تخطيط افتراضي</span>
@@ -2368,7 +2368,7 @@ export function StudentSettingsV9View({
                 {snapshots.slice(0, 4).map((snap) => (
                   <div
                     key={snap.id}
-                    className="flex items-center justify-between rounded-lg bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-2.5 py-1.5 text-[10.5px]"
+                    className="flex items-center justify-between rounded-lg bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-2.5 py-1.5 text-[12px]"
                   >
                     <span className="font-bold text-[#142B5F] dark:text-white truncate">
                       {snap.label || `نسخة #${snap.workspaceVersion}`}

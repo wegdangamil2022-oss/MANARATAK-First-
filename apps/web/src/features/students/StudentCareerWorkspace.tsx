@@ -227,11 +227,11 @@ export function StudentCareerWorkspace() {
   const inputStyle =
     "mt-1 block w-full rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/28 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-1.5 text-[11px] sm:text-[12px] font-['Cairo',sans-serif] font-medium text-[#142B5F] dark:text-white placeholder:text-[#5C707C] dark:placeholder:text-[#9BB4C7] outline-none transition-colors focus:border-[#0E7C86] dark:focus:border-[#38C6D4] focus:bg-white dark:focus:bg-[#111E38]";
   const labelStyle =
-    "block text-[10.5px] sm:text-[11px] font-['Cairo',sans-serif] font-bold leading-snug text-[#142B5F] dark:text-white";
+    "block text-[12px] sm:text-[12.5px] font-['Cairo',sans-serif] font-bold leading-snug text-[#142B5F] dark:text-white";
   const primaryActionStyle =
-    "mn-workspace-btn-sm inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 px-3.5 text-[10.5px] sm:text-[11px] font-['Cairo',sans-serif] font-bold text-white transition-opacity shadow-2xs cursor-pointer disabled:cursor-not-allowed disabled:opacity-50";
+    "mn-workspace-btn-sm inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-l from-[#142B5F] via-[#133A6A] to-[#0E7C86] hover:opacity-95 px-3.5 text-[12px] sm:text-[12.5px] font-['Cairo',sans-serif] font-bold text-white transition-opacity shadow-2xs cursor-pointer disabled:cursor-not-allowed disabled:opacity-50";
   const secondaryActionStyle =
-    "mn-workspace-btn-sm inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 text-[10.5px] sm:text-[11px] font-['Cairo',sans-serif] font-bold text-[#142B5F] dark:text-white transition-all hover:bg-gradient-to-l hover:from-[#142B5F] hover:via-[#133A6A] hover:to-[#0E7C86] hover:text-white hover:border-transparent cursor-pointer disabled:cursor-not-allowed disabled:opacity-50";
+    "mn-workspace-btn-sm inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#0E7C86]/28 dark:border-[#38C6D4]/30 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 text-[12px] sm:text-[12.5px] font-['Cairo',sans-serif] font-bold text-[#142B5F] dark:text-white transition-all hover:bg-gradient-to-l hover:from-[#142B5F] hover:via-[#133A6A] hover:to-[#0E7C86] hover:text-white hover:border-transparent cursor-pointer disabled:cursor-not-allowed disabled:opacity-50";
 
   return (
     <div dir={dir} className="mn-student-career-page mt-0 space-y-3 font-['Cairo',sans-serif]">
@@ -272,7 +272,7 @@ export function StudentCareerWorkspace() {
       {notice && (
         <div
           role="status"
-          className="flex items-center justify-between gap-2 rounded-xl border border-[#0E7C86]/25 dark:border-[#38C6D4]/30 bg-[#F6F8FA] dark:bg-[#10264A] px-3 py-2 text-[10.5px] sm:text-[11px] font-semibold text-[#142B5F] dark:text-white"
+          className="flex items-center justify-between gap-2 rounded-xl border border-[#0E7C86]/25 dark:border-[#38C6D4]/30 bg-[#F6F8FA] dark:bg-[#10264A] px-3 py-2 text-[12px] sm:text-[12.5px] font-semibold text-[#142B5F] dark:text-white"
         >
           <div className="flex items-center gap-2 min-w-0">
             <Info className="h-3.5 w-3.5 shrink-0 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
@@ -281,7 +281,7 @@ export function StudentCareerWorkspace() {
           <button
             type="button"
             onClick={() => setNotice('')}
-            className="mn-workspace-btn-sm shrink-0 text-[10px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
+            className="mn-workspace-btn-sm shrink-0 text-[11.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4] hover:underline cursor-pointer"
           >
             {c('إغلاق', 'Close')}
           </button>
@@ -296,7 +296,7 @@ export function StudentCareerWorkspace() {
           icon={UserRound}
           metaLabel={c('خاص بك', 'Private')}
         >
-          <div className="rounded-xl border border-[#0E7C86]/20 dark:border-[#38C6D4]/25 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2 mb-3 flex items-center gap-2 text-[10px] sm:text-[11px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+          <div className="rounded-xl border border-[#0E7C86]/20 dark:border-[#38C6D4]/25 bg-[#F6F8FA] dark:bg-[#0B1529]/70 px-3 py-2 mb-3 flex items-center gap-2 text-[11.5px] sm:text-[12px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
             <LockKeyhole className="h-3.5 w-3.5 shrink-0 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
             <span>
               {c(
@@ -354,7 +354,7 @@ export function StudentCareerWorkspace() {
                 />
               </label>
               {parsedSkillsList.length > 0 && (
-                <p className="mt-1.5 text-[10px] font-semibold text-[#0E7C86] dark:text-[#38C6D4]">
+                <p className="mt-1.5 text-[11.5px] font-semibold text-[#0E7C86] dark:text-[#38C6D4]">
                   {parsedSkillsList.join(' · ')}
                 </p>
               )}
@@ -363,7 +363,7 @@ export function StudentCareerWorkspace() {
             <label className={labelStyle}>
               <div className="flex items-center justify-between">
                 <span>{c('السيرة الذاتية المعتمدة (PDF)', 'CV (PDF from my files)')}</span>
-                <span className="text-[9.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
+                <span className="text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
                   {assets.length > 0
                     ? c(`${assets.length} ملف متاح`, `${assets.length} files`)
                     : c('لا توجد ملفات PDF', 'No PDF files')}
@@ -430,7 +430,7 @@ export function StudentCareerWorkspace() {
                 className="space-y-2.5"
               >
                 <div className="mn-summary-start-bar relative overflow-hidden rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-2.5">
-                  <span className="text-[9.5px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
+                  <span className="text-[11px] font-bold text-[#0E7C86] dark:text-[#38C6D4]">
                     {c('الفرصة المختارة', 'Selected role')}
                   </span>
                   <h4 className="mt-0.5 text-[11px] sm:text-[12px] font-bold text-[#142B5F] dark:text-white">
@@ -453,7 +453,7 @@ export function StudentCareerWorkspace() {
                   />
                 </label>
 
-                <label className="flex items-start gap-2 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-2.5 text-[10.5px] sm:text-[11px] font-medium text-[#142B5F] dark:text-white cursor-pointer">
+                <label className="flex items-start gap-2 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-2.5 text-[12px] sm:text-[12.5px] font-medium text-[#142B5F] dark:text-white cursor-pointer">
                   <input
                     className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded accent-[#0E7C86] cursor-pointer"
                     type="checkbox"
@@ -507,7 +507,7 @@ export function StudentCareerWorkspace() {
               <h4 className="text-[11px] sm:text-[12px] font-bold text-[#142B5F] dark:text-white">
                 {c('لا توجد طلبات تقديم مهنية مسجلة بعد', 'No career applications yet')}
               </h4>
-              <p className="mt-1 text-[10px] sm:text-[11px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+              <p className="mt-1 text-[11.5px] sm:text-[12px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
                 {c(
                   'تصفح فرص التدريب والعمل المتاحة وقدّم مباشرة باستخدام ملفك المهني.',
                   'Browse available training and career roles and apply directly with your profile.',
@@ -542,15 +542,15 @@ export function StudentCareerWorkspace() {
                             <BriefcaseBusiness className="h-3.5 w-3.5" aria-hidden="true" />
                           </span>
                           <div className="min-w-0 flex-1">
-                            <h4 className="text-[10.5px] sm:text-[12px] font-bold leading-snug text-[#142B5F] dark:text-white">
+                            <h4 className="text-[12px] sm:text-[12px] font-bold leading-snug text-[#142B5F] dark:text-white">
                               {row.jobSnapshot?.title || c('فرصة مهنية', 'Career opportunity')}
                             </h4>
-                            <div className="mt-0.5 text-[9.5px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
+                            <div className="mt-0.5 text-[11px] font-semibold text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
                               #{row.publicId}
                             </div>
                           </div>
                         </div>
-                        <span className={`shrink-0 text-[9.5px] font-bold ${statusInfo.className}`}>
+                        <span className={`shrink-0 text-[11px] font-bold ${statusInfo.className}`}>
                           {statusInfo.label}
                         </span>
                       </div>
@@ -559,7 +559,7 @@ export function StudentCareerWorkspace() {
                         <div className="mt-2.5 flex justify-end border-t border-[#142B5F]/10 dark:border-[#7EAEE5]/24 pt-2">
                           <button
                             type="button"
-                            className="mn-workspace-btn-sm rounded-lg border border-[#142B5F]/20 dark:border-white/15 bg-white dark:bg-[#10264A] px-2.5 text-[10px] font-bold text-[#5C707C] dark:text-[#9BB4C7] hover:text-[#142B5F] dark:hover:text-white hover:border-[#0E7C86] transition-colors cursor-pointer disabled:opacity-50"
+                            className="mn-workspace-btn-sm rounded-lg border border-[#142B5F]/20 dark:border-white/15 bg-white dark:bg-[#10264A] px-2.5 text-[11.5px] font-bold text-[#5C707C] dark:text-[#9BB4C7] hover:text-[#142B5F] dark:hover:text-white hover:border-[#0E7C86] transition-colors cursor-pointer disabled:opacity-50"
                             disabled={busy}
                             onClick={() =>
                               void write(`applications/${row.id}/withdraw`, 'POST', {
@@ -587,7 +587,7 @@ export function StudentCareerWorkspace() {
                     <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{c('السابق', 'Prev')}</span>
                   </button>
-                  <span className="text-[10.5px] font-bold text-[#142B5F] dark:text-white tabular-nums">
+                  <span className="text-[12px] font-bold text-[#142B5F] dark:text-white tabular-nums">
                     {page} / {totalPages}
                   </span>
                   <button
@@ -708,7 +708,7 @@ export function StudentCareerWorkspace() {
                 </label>
               </div>
 
-              <label className="flex items-start gap-2 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-2.5 text-[10.5px] sm:text-[11px] font-medium text-[#142B5F] dark:text-white cursor-pointer">
+              <label className="flex items-start gap-2 rounded-xl border border-[#142B5F]/12 dark:border-[#7EAEE5]/24 bg-[#F6F8FA] dark:bg-[#0B1529]/70 p-2.5 text-[12px] sm:text-[12.5px] font-medium text-[#142B5F] dark:text-white cursor-pointer">
                 <input
                   type="checkbox"
                   className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded accent-[#0E7C86] cursor-pointer"
@@ -752,7 +752,7 @@ export function StudentCareerWorkspace() {
               </button>
             }
           >
-            <p className="text-[10.5px] sm:text-[11px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+            <p className="text-[12px] sm:text-[12.5px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
               {alumni.visibility === 'PRIVATE'
                 ? c(
                     'فعّل ظهور ملفك إلى «للخريجين الموافقين» لاستعراض زملائك.',
@@ -774,10 +774,10 @@ export function StudentCareerWorkspace() {
                           <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
                         </span>
                         <div className="min-w-0">
-                          <h4 className="text-[10.5px] sm:text-[11.5px] font-bold text-[#142B5F] dark:text-white truncate">
+                          <h4 className="text-[12px] sm:text-[12.5px] font-bold text-[#142B5F] dark:text-white truncate">
                             {row.displayName}
                           </h4>
-                          <div className="flex items-center gap-2 text-[9.5px] text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
+                          <div className="flex items-center gap-2 text-[11px] text-[#5C707C] dark:text-[#9BB4C7] tabular-nums">
                             {row.graduationYear && (
                               <span className="inline-flex items-center gap-1">
                                 <Calendar className="h-3 w-3 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
@@ -808,7 +808,7 @@ export function StudentCareerWorkspace() {
                       <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{c('السابق', 'Prev')}</span>
                     </button>
-                    <span className="text-[10.5px] font-bold text-[#142B5F] dark:text-white tabular-nums">
+                    <span className="text-[12px] font-bold text-[#142B5F] dark:text-white tabular-nums">
                       {networkPage} / {networkPages}
                     </span>
                     <button

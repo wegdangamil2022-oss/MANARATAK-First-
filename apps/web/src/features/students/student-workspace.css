@@ -9,18 +9,18 @@
 
 .mn-student-workspace .mn-student-attention-action {
   box-sizing: border-box;
-  min-height: 26px !important;
-  height: 26px;
+  min-height: 30px !important;
+  height: 30px;
   font-family: 'Cairo', sans-serif !important;
-  font-size: 10.5px !important;
-  line-height: 16px !important;
+  font-size: 11.5px !important;
+  line-height: 18px !important;
   padding-block: 3px !important;
-  padding-inline: 9px !important;
+  padding-inline: 10px !important;
 }
 
 .mn-student-workspace .mn-student-summary-meta {
   font-family: 'Cairo', sans-serif;
-  font-size: 10px;
+  font-size: 11.5px;
   line-height: 18px;
 }
 
@@ -186,9 +186,9 @@
 .mn-student-workspace .mn-student-summary-header-link,
 .mn-student-workspace .mn-student-summary-header-link span {
   font-family: 'Cairo', sans-serif !important;
-  font-size: 9.5px !important;
+  font-size: 11px !important;
   font-weight: 700 !important;
-  line-height: 14px !important;
+  line-height: 16px !important;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -196,11 +196,11 @@
   position: relative;
   overflow: hidden;
   box-sizing: border-box;
-  min-height: 24px !important;
-  height: 24px !important;
+  min-height: 28px !important;
+  height: 28px !important;
   white-space: nowrap;
-  padding: 2px 8px !important;
-  border-radius: 6px !important;
+  padding: 2px 10px !important;
+  border-radius: 7px !important;
   background-color: #ffffff !important;
   border: 1px solid rgba(20, 43, 95, 0.45) !important;
   color: #142B5F !important;
@@ -215,8 +215,8 @@
 .mn-student-workspace .mn-student-summary-primary-action span,
 .mn-student-workspace .mn-student-summary-primary-action svg {
   font-family: 'Cairo', sans-serif !important;
-  font-size: 9.5px !important;
-  line-height: 14px !important;
+  font-size: 11px !important;
+  line-height: 16px !important;
   font-weight: 700;
   color: #DFC276 !important;
   -webkit-text-size-adjust: 100%;
@@ -226,10 +226,10 @@
   position: relative;
   overflow: hidden;
   box-sizing: border-box;
-  min-height: 25px !important;
-  height: 25px !important;
-  padding: 2px 9px !important;
-  border-radius: 6px !important;
+  min-height: 28px !important;
+  height: 28px !important;
+  padding: 2px 10px !important;
+  border-radius: 7px !important;
   white-space: nowrap;
   background: #142B5F !important;
   border: 1px solid rgba(223,194,118, 0.55) !important;
@@ -309,25 +309,25 @@
 }
 .mn-student-workspace .mn-workspace-select-sm {
   box-sizing: border-box;
-  min-height: 28px !important;
-  height: 28px !important;
+  min-height: 32px !important;
+  height: 32px !important;
   font-family: 'Cairo', sans-serif !important;
-  font-size: 10px !important;
-  line-height: 1.25 !important;
+  font-size: 11.5px !important;
+  line-height: 1.35 !important;
 }
 .mn-student-workspace .mn-student-subtab-btn {
   box-sizing: border-box;
-  min-height: 30px !important;
-  height: 30px !important;
-  padding: 2px 6px !important;
-  border-radius: 9px !important;
+  min-height: 34px !important;
+  height: 34px !important;
+  padding: 3px 8px !important;
+  border-radius: 10px !important;
   font-family: 'Cairo', sans-serif !important;
-  font-size: 10px !important;
+  font-size: 11.5px !important;
   line-height: 1.4 !important;
 }
 .mn-student-workspace .mn-student-subtab-btn span {
   font-family: 'Cairo', sans-serif !important;
-  font-size: 10px !important;
+  font-size: 11.5px !important;
   line-height: 1.4 !important;
 }
 .mn-student-workspace .mn-student-subtab-btn[aria-pressed='true'] {
@@ -363,32 +363,32 @@
 }
 .mn-student-workspace .mn-student-opp-btn-primary {
   box-sizing: border-box;
-  min-height: 28px !important;
-  height: 28px !important;
-  padding: 2px 10px !important;
+  min-height: 32px !important;
+  height: 32px !important;
+  padding: 3px 11px !important;
   border-radius: 8px !important;
   font-family: 'Cairo', sans-serif !important;
-  font-size: 10px !important;
+  font-size: 11.5px !important;
   font-weight: 700 !important;
-  line-height: 1.2 !important;
+  line-height: 1.3 !important;
 }
 .mn-student-workspace .mn-student-opp-btn-secondary {
   box-sizing: border-box;
-  min-height: 28px !important;
-  height: 28px !important;
-  padding: 2px 8px !important;
+  min-height: 32px !important;
+  height: 32px !important;
+  padding: 3px 10px !important;
   border-radius: 8px !important;
   font-family: 'Cairo', sans-serif !important;
-  font-size: 9.5px !important;
+  font-size: 11px !important;
   font-weight: 700 !important;
-  line-height: 1.2 !important;
+  line-height: 1.3 !important;
 }
 .mn-student-workspace .mn-student-tracker-details select,
 .mn-student-workspace .mn-student-tracker-details input:not([type='checkbox']),
 .mn-student-workspace .mn-student-tracker-details textarea {
-  min-height: 34px !important;
+  min-height: 36px !important;
   font-family: 'Cairo', sans-serif !important;
-  font-size: 11px !important;
+  font-size: 12px !important;
   line-height: 1.5 !important;
 }
 .mn-student-workspace .mn-student-tracker-details textarea {
@@ -401,9 +401,9 @@
   height: 15px !important;
 }
 .mn-student-workspace .mn-student-tracker-details button {
-  min-height: 26px !important;
+  min-height: 30px !important;
   font-family: 'Cairo', sans-serif !important;
-  font-size: 10px !important;
+  font-size: 11.5px !important;
   line-height: 1.35 !important;
 }
 .mn-student-workspace .mn-student-documents-detail select,
@@ -411,13 +411,13 @@
 .mn-student-workspace .mn-student-documents-detail textarea {
   min-height: 36px !important;
   font-family: 'Cairo', sans-serif !important;
-  font-size: 11px !important;
+  font-size: 12px !important;
   line-height: 1.5 !important;
 }
 .mn-student-workspace .mn-student-documents-detail button:not(.mn-student-documents-toggle) {
-  min-height: 30px !important;
+  min-height: 32px !important;
   font-family: 'Cairo', sans-serif !important;
-  font-size: 10.5px !important;
+  font-size: 11.5px !important;
   line-height: 1.35 !important;
 }
 .mn-student-workspace .mn-student-summary-stat-btn {
@@ -474,7 +474,7 @@
 .mn-student-workspace .mn-student-opportunities-activity p,
 .mn-student-workspace .mn-student-opportunities-activity time {
   font-family: 'Cairo', sans-serif !important;
-  font-size: 11px !important;
+  font-size: 11.5px !important;
   line-height: 1.7;
 }
 .mn-student-workspace .mn-student-opportunities-section progress {
@@ -519,7 +519,7 @@
 }
 .mn-student-workspace .mn-student-learning-certificates :where(p, time) {
   font-family: 'Cairo', sans-serif !important;
-  font-size: 11px;
+  font-size: 11.5px;
   line-height: 1.7;
 }
 
@@ -839,7 +839,7 @@
 .mn-student-notifications-page button:not(.mn-workspace-btn-sm):not(.mn-student-subtab-btn),
 .mn-student-workspace .mn-student-notifications-page button:not(.mn-workspace-btn-sm):not(.mn-student-subtab-btn) {
   font-family: 'Cairo', sans-serif !important;
-  font-size: 11px !important;
+  font-size: 11.5px !important;
   line-height: 1.45 !important;
 }
 
