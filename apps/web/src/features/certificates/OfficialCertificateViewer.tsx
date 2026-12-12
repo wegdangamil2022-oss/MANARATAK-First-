@@ -1,13 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Download, Loader2 } from 'lucide-react';
+import type { OfficialCertificateInput } from '@manaratak/shared';
 import {
-  renderOfficialCertificateHtml,
-  type OfficialCertificateInput,
-} from '@manaratak/shared';
-import { downloadOfficialCertificatePdf } from './certificatePdfExport';
-
-const CERT_WIDTH = 1404;
-const CERT_HEIGHT = 993;
+  downloadOfficialCertificatePdf,
+  renderOfficialCertificatePreviewBlob,
+  resolveCertificateAssetBaseUrl,
+} from './certificatePdfExport';
 
 export interface OfficialCertificateViewerProps extends OfficialCertificateInput {
   locale?: 'ar' | 'en';
@@ -22,25 +20,39 @@ export function OfficialCertificateViewer({
   assetBaseUrl,
   ...data
 }: OfficialCertificateViewerProps) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const iframeRef = useRef<HTMLIFrameElement | null>(null);
-  const [scale, setScale] = useState(0.5);
+  const [previewUrl, setPreviewUrl] = useState('');
+  const [rendering, setRendering] = useState(true);
+  const [renderFailed, setRenderFailed] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [downloadError, setDownloadError] = useState('');
+  const previewUrlRef = useRef('');
 
-  const basePath = `${(import.meta.env.BASE_URL || '/').replace(/\/?$/, '/')}assets/certificate/`;
-  const resolvedAssetBase =
-    assetBaseUrl ??
-    (typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null'
-      ? `${window.location.origin}${basePath}`
-      : basePath);
+  const resolvedAssetBase = resolveCertificateAssetBaseUrl(assetBaseUrl);
 
-  const html = useMemo(
-    () =>
-      renderOfficialCertificateHtml({
-        ...data,
-        assetBaseUrl: resolvedAssetBase,
-      }),
+  const certificateInput = useMemo<OfficialCertificateInput>(
+    () => ({
+      studentName: data.studentName,
+      studentNameAr: data.studentNameAr,
+      studentNameEn: data.studentNameEn,
+      courseName: data.courseName,
+      courseNameAr: data.courseNameAr,
+      courseNameEn: data.courseNameEn,
+      issueDate: data.issueDate,
+      certificateNumber: data.certificateNumber,
+      verificationUrl: data.verificationUrl,
+      titleAr: data.titleAr,
+      titleEn: data.titleEn,
+      leadAr: data.leadAr,
+      leadEn: data.leadEn,
+      subAr: data.subAr,
+      subEn: data.subEn,
+      bodyAr: data.bodyAr,
+      bodyEn: data.bodyEn,
+      signatoryNameAr: data.signatoryNameAr,
+      signatoryNameEn: data.signatoryNameEn,
+      signatureUrl: data.signatureUrl,
+      assetBaseUrl: resolvedAssetBase,
+    }),
     [
       data.studentName,
       data.studentNameAr,
@@ -67,28 +79,47 @@ export function OfficialCertificateViewer({
   );
 
   useEffect(() => {
-    const node = containerRef.current;
-    if (!node) return;
-    const update = () => {
-      const width = node.clientWidth;
-      if (width > 0) setScale(width / CERT_WIDTH);
+    let active = true;
+    setRendering(true);
+    setRenderFailed(false);
+
+    void renderOfficialCertificatePreviewBlob(certificateInput)
+      .then((blob) => {
+        if (!active) return;
+        const nextUrl = URL.createObjectURL(blob);
+        if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+        previewUrlRef.current = nextUrl;
+        setPreviewUrl(nextUrl);
+      })
+      .catch(() => {
+        if (!active) return;
+        setRenderFailed(true);
+      })
+      .finally(() => {
+        if (active) setRendering(false);
+      });
+
+    return () => {
+      active = false;
     };
-    update();
-    if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(update);
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
+  }, [certificateInput]);
+
+  useEffect(
+    () => () => {
+      if (previewUrlRef.current) {
+        URL.revokeObjectURL(previewUrlRef.current);
+        previewUrlRef.current = '';
+      }
+    },
+    [],
+  );
 
   const handleDownloadPdf = async () => {
     if (downloadingPdf) return;
     setDownloadingPdf(true);
     setDownloadError('');
     try {
-      await downloadOfficialCertificatePdf({
-        ...data,
-        assetBaseUrl: resolvedAssetBase,
-      });
+      await downloadOfficialCertificatePdf(certificateInput);
     } catch {
       setDownloadError(
         locale === 'ar'
@@ -101,38 +132,46 @@ export function OfficialCertificateViewer({
   };
 
   const ar = locale === 'ar';
+  const altText = data.certificateNumber
+    ? `${ar ? 'شهادة منارتك الرسمية' : 'Official Manaratak Certificate'} ${data.certificateNumber}`
+    : ar
+      ? 'شهادة منارتك الرسمية'
+      : 'Official Manaratak Certificate';
 
   return (
     <div className={`space-y-3 ${className}`}>
       <div
-        ref={containerRef}
         dir="ltr"
-        className="relative w-full overflow-hidden rounded-xl border border-[#142B5F]/15 bg-white shadow-md"
-        style={{ height: `${Math.round(CERT_HEIGHT * scale)}px` }}
+        className="relative w-full aspect-[1404/993] overflow-hidden rounded-xl border border-[#142B5F]/15 dark:border-[#7EAEE5]/25 bg-white shadow-[0_3px_14px_rgba(20,43,95,0.08)]"
       >
-        <iframe
-          ref={iframeRef}
-          title={
-            data.certificateNumber
-              ? `${ar ? 'شهادة' : 'Certificate'} ${data.certificateNumber}`
-              : ar
-                ? 'شهادة منارتك الرسمية'
-                : 'Official Manaratak Certificate'
-          }
-          srcDoc={html}
-          sandbox="allow-same-origin"
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            width: `${CERT_WIDTH}px`,
-            height: `${CERT_HEIGHT}px`,
-            transform: `scale(${scale})`,
-            transformOrigin: 'top left',
-            border: 0,
-            display: 'block',
-          }}
-        />
+        {previewUrl ? (
+          <img
+            src={previewUrl}
+            alt={altText}
+            className="block h-full w-full object-contain select-none"
+          />
+        ) : rendering ? (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#F6F8FA] dark:bg-[#0B1529]/80 text-[#142B5F] dark:text-[#CBD5E1]">
+            <Loader2 className="h-5 w-5 animate-spin text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
+            <span className="text-[11px] font-bold">
+              {ar ? 'جارٍ تجهيز معاينة الشهادة الرسمية…' : 'Rendering official certificate preview…'}
+            </span>
+          </div>
+        ) : renderFailed ? (
+          <div
+            dir={ar ? 'rtl' : 'ltr'}
+            className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-[#F6F8FA] dark:bg-[#0B1529]/80 p-4 text-center"
+          >
+            <p className="text-xs font-extrabold text-[#142B5F] dark:text-[#F1F5F9]">
+              {ar ? 'تعذر عرض المعاينة المرئية حالياً' : 'Visual preview is currently unavailable'}
+            </p>
+            <p className="text-[11px] font-medium text-[#5C707C] dark:text-[#9BB4C7]">
+              {ar
+                ? 'يمكنك تنزيل الشهادة مباشرة بصيغة PDF الرسمية بالضغط على الزر أدناه.'
+                : 'You can still download the official A4 PDF using the button below.'}
+            </p>
+          </div>
+        ) : null}
       </div>
 
       {showActions && (

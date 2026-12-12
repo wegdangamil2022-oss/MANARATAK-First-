@@ -9,9 +9,19 @@ import {
 
 const CERT_WIDTH = 1404;
 const CERT_HEIGHT = 993;
+const PREVIEW_SCALE = 1.5; // 2106x1489px crisp responsive preview
 const EXPORT_SCALE = 2; // 2808x1986px (~240 DPI on A4 Landscape)
 const A4_LANDSCAPE_WIDTH_PT = 841.89;
 const A4_LANDSCAPE_HEIGHT_PT = 595.28;
+
+export function resolveCertificateAssetBaseUrl(assetBaseUrl?: string): string {
+  if (assetBaseUrl) return normalizeCertificateAssetBaseUrl(assetBaseUrl);
+  const basePath = `${(import.meta.env.BASE_URL || '/').replace(/\/?$/, '/')}assets/certificate/`;
+  if (typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null') {
+    return `${window.location.origin}${basePath}`;
+  }
+  return basePath;
+}
 
 const ARABIC_UNICODE_RANGE =
   'U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC';
@@ -78,20 +88,65 @@ function ensureCertificateFonts(assetBaseUrl: string): Promise<void> {
   return loadedFontsPromise;
 }
 
+function loadImageElement(src: string, crossOrigin?: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    if (crossOrigin) img.crossOrigin = crossOrigin;
+    img.onload = async () => {
+      try {
+        if (typeof img.decode === 'function') await img.decode();
+      } catch {
+        // decode() may reject on certain SVGs even after onload succeeds
+      }
+      resolve(img);
+    };
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
 function loadImage(url: string): Promise<HTMLImageElement | null> {
   if (!url) return Promise.resolve(null);
   const cached = imageCache.get(url);
   if (cached) return cached;
-  const promise = new Promise<HTMLImageElement | null>((resolve) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => resolve(img);
-    img.onerror = () => {
-      imageCache.delete(url);
-      resolve(null);
-    };
-    img.src = url;
-  });
+  const promise = (async () => {
+    try {
+      if (typeof fetch === 'function' && !url.startsWith('data:') && !url.startsWith('blob:')) {
+        const sameOrigin =
+          typeof window !== 'undefined' &&
+          (url.startsWith('/') || url.startsWith('./') || url.startsWith(window.location.origin));
+        const response = await fetch(url, {
+          credentials: sameOrigin ? 'same-origin' : 'omit',
+          mode: sameOrigin ? 'same-origin' : 'cors',
+        });
+        if (response.ok) {
+          const contentType = response.headers.get('content-type') || '';
+          const isSvg = /\.svg(?:$|[?#])/i.test(url) || contentType.includes('image/svg+xml');
+          if (isSvg) {
+            const svgText = await response.text();
+            if (svgText.includes('<svg')) {
+              const svgDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgText)}`;
+              const svgImg = await loadImageElement(svgDataUrl);
+              if (svgImg) return svgImg;
+            }
+          } else {
+            const blob = await response.blob();
+            const objectUrl = URL.createObjectURL(blob);
+            const blobImg = await loadImageElement(objectUrl);
+            if (blobImg) return blobImg;
+            URL.revokeObjectURL(objectUrl);
+          }
+        }
+      }
+    } catch {
+      // Fallback to direct Image loading
+    }
+
+    const direct = await loadImageElement(url, 'anonymous');
+    if (direct) return direct;
+    imageCache.delete(url);
+    return null;
+  })();
   imageCache.set(url, promise);
   return promise;
 }
@@ -252,18 +307,21 @@ function buildSinglePageA4LandscapePdf(
   pushText('%PDF-1.4\n');
   pushBytes(new Uint8Array([0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
 
-  // 1: Catalog
+  // 1: Catalog (Single full-bleed A4 Landscape page, fit window, no print shrinkage)
   offsets.push(offset);
-  pushText('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  pushText(
+    '1 0 obj\n<< /Type /Catalog /Pages 2 0 R /PageLayout /SinglePage /PageMode /UseNone /OpenAction [3 0 R /Fit] /ViewerPreferences << /FitWindow true /CenterWindow true /PrintScaling /None >> >>\nendobj\n',
+  );
 
   // 2: Pages
   offsets.push(offset);
   pushText('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
 
-  // 3: Page (A4 Landscape)
+  // 3: Page (Exact A4 Landscape: 841.89 x 595.28 pt = 297 x 210 mm)
+  const box = `[0 0 ${A4_LANDSCAPE_WIDTH_PT.toFixed(2)} ${A4_LANDSCAPE_HEIGHT_PT.toFixed(2)}]`;
   offsets.push(offset);
   pushText(
-    `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${A4_LANDSCAPE_WIDTH_PT.toFixed(2)} ${A4_LANDSCAPE_HEIGHT_PT.toFixed(2)}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`,
+    `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox ${box} /CropBox ${box} /TrimBox ${box} /BleedBox ${box} /ArtBox ${box} /Rotate 0 /Resources << /ProcSet [/PDF /ImageC] /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`,
   );
 
   // 4: Image XObject (JPEG)
@@ -301,10 +359,11 @@ function buildSinglePageA4LandscapePdf(
   return output;
 }
 
-export async function generateOfficialCertificatePdfBlob(
+export async function renderOfficialCertificateCanvas(
   input: OfficialCertificateInput,
-): Promise<Blob> {
-  const assetBaseUrl = normalizeCertificateAssetBaseUrl(input.assetBaseUrl);
+  scale = EXPORT_SCALE,
+): Promise<HTMLCanvasElement> {
+  const assetBaseUrl = resolveCertificateAssetBaseUrl(input.assetBaseUrl);
 
   const hasAnyStudent = Boolean(
     input.studentName?.trim() || input.studentNameAr?.trim() || input.studentNameEn?.trim(),
@@ -351,12 +410,12 @@ export async function generateOfficialCertificatePdfBlob(
   ]);
 
   const canvas = document.createElement('canvas');
-  canvas.width = CERT_WIDTH * EXPORT_SCALE;
-  canvas.height = CERT_HEIGHT * EXPORT_SCALE;
+  canvas.width = Math.round(CERT_WIDTH * scale);
+  canvas.height = Math.round(CERT_HEIGHT * scale);
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('CANVAS_2D_UNAVAILABLE');
 
-  ctx.scale(EXPORT_SCALE, EXPORT_SCALE);
+  ctx.scale(scale, scale);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
 
@@ -415,7 +474,7 @@ export async function generateOfficialCertificatePdfBlob(
     const logoH = 112;
     const ratio = logoImg.naturalWidth && logoImg.naturalHeight
       ? logoImg.naturalWidth / logoImg.naturalHeight
-      : 1;
+      : 696 / 734;
     const logoW = logoH * ratio;
     ctx.drawImage(logoImg, centerX - logoW / 2, 83, logoW, logoH);
   }
@@ -792,6 +851,29 @@ export async function generateOfficialCertificatePdfBlob(
   ctx.restore();
 
   ctx.restore(); // inner frame clip
+  return canvas;
+}
+
+export async function renderOfficialCertificatePreviewBlob(
+  input: OfficialCertificateInput,
+  scale = PREVIEW_SCALE,
+): Promise<Blob> {
+  const canvas = await renderOfficialCertificateCanvas(input, scale);
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => {
+        if (blob) resolve(blob);
+        else reject(new Error('CERTIFICATE_PREVIEW_IMAGE_ENCODING_FAILED'));
+      },
+      'image/png',
+    );
+  });
+}
+
+export async function generateOfficialCertificatePdfBlob(
+  input: OfficialCertificateInput,
+): Promise<Blob> {
+  const canvas = await renderOfficialCertificateCanvas(input, EXPORT_SCALE);
 
   const jpegBlob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(

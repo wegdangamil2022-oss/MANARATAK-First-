@@ -4,8 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createQrMatrix } from '@manaratak/shared';
 import { ApiClient, type StudentCertificateProjectionDto } from '../../api/client';
-import { Eye, ShieldCheck, Download, Bookmark, FileText, FolderPlus, Award } from 'lucide-react';
+import { Eye, ShieldCheck, Download, Bookmark, FileText, FolderPlus, Award, Loader2 } from 'lucide-react';
 import { OfficialCertificateViewer } from './OfficialCertificateViewer';
+import {
+  downloadOfficialCertificatePdf,
+  resolveCertificateAssetBaseUrl,
+} from './certificatePdfExport';
 
 export function StudentCertificateActions({
   certificate,
@@ -22,6 +26,7 @@ export function StudentCertificateActions({
   const isPrototype = import.meta.env.VITE_PUBLIC_TEMPLATE_DATA_MODE === 'prototype';
   const copy = useCallback((value: string) => certificateCopy(language, value), [language]);
   const [busy, setBusy] = useState(false);
+  const [officialPdfBusy, setOfficialPdfBusy] = useState(false);
   const [saveBusy, setSaveBusy] = useState(false);
   const [linkBusy, setLinkBusy] = useState(false);
   const [linkedDocDone, setLinkedDocDone] = useState(false);
@@ -122,6 +127,38 @@ export function StudentCertificateActions({
     }
   };
 
+  const downloadOfficialCertificate = async () => {
+    if (officialPdfBusy) return;
+    setOfficialPdfBusy(true);
+    setError('');
+    try {
+      if (isPrototype) {
+        setError(copy('معاينة فقط: لا توجد شهادة رسمية أو ملف PDF قابل للتنزيل. استخدم زر عرض الشهادة لتجربة التصميم.'));
+        return;
+      }
+      await downloadOfficialCertificatePdf({
+        studentName: certificate.recipientDisplayName || studentName || '',
+        studentNameAr: certificate.recipientDisplayNames?.ar,
+        studentNameEn: certificate.recipientDisplayNames?.en,
+        courseName: certificate.courseDisplayName,
+        courseNameAr: certificate.achievementDisplayNames?.ar,
+        courseNameEn: certificate.achievementDisplayNames?.en,
+        issueDate: certificate.issuedAt,
+        certificateNumber: certificate.serialNumber,
+        verificationUrl,
+        assetBaseUrl: resolveCertificateAssetBaseUrl(),
+      });
+    } catch {
+      setError(
+        language === 'en'
+          ? 'Unable to generate certificate PDF right now. Please try again.'
+          : 'تعذر تجهيز ملف الشهادة PDF حالياً. حاول مرة أخرى.',
+      );
+    } finally {
+      setOfficialPdfBusy(false);
+    }
+  };
+
   const handleSave = async () => {
     if (!onSaveReference || saveBusy) return;
     setSaveBusy(true);
@@ -198,6 +235,28 @@ export function StudentCertificateActions({
                 : language === 'en'
                   ? 'Official Certificate'
                   : 'الشهادة الرسمية'}
+            </span>
+          </button>
+        )}
+
+        {isCertificateActive && (
+          <button
+            type="button"
+            disabled={officialPdfBusy}
+            onClick={() => void downloadOfficialCertificate()}
+            className="mn-workspace-btn-sm inline-flex items-center justify-center gap-1 rounded-lg border border-[#0E7C86]/35 dark:border-[#38C6D4]/38 bg-[#DDEFF2]/55 hover:bg-[#DDEFF2]/85 dark:bg-[#0E7C86]/22 dark:hover:bg-[#0E7C86]/35 px-2.5 text-[10px] sm:text-[11px] font-bold text-[#142B5F] dark:text-[#EDF5F5] transition-all cursor-pointer disabled:opacity-60 font-['Cairo',sans-serif]"
+          >
+            {officialPdfBusy ? (
+              <Loader2 className="h-3 w-3 shrink-0 animate-spin text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
+            ) : (
+              <Download className="h-3 w-3 shrink-0 text-[#0E7C86] dark:text-[#38C6D4]" aria-hidden="true" />
+            )}
+            <span>
+              {officialPdfBusy
+                ? copy('جارٍ التحميل…')
+                : language === 'en'
+                  ? 'Download Certificate'
+                  : 'تحميل الشهادة'}
             </span>
           </button>
         )}
